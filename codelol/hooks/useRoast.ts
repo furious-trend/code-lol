@@ -21,10 +21,10 @@ export function useRoast() {
   // Monotonic run-id for stale-result guard
   const runIdRef = useRef(0);
 
-  const clearRoast = () => {
+  const clearRoast = useCallback(() => {
     setRoastData(null);
     setRoastError('');
-  };
+  }, []);
 
   const handleRoast = useCallback(async (
     code: string,

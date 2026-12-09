@@ -60,7 +60,7 @@ export function InteractiveCompiler({
     setError(null);
     setMatchedExpected(null);
     clearRoast();
-  }, [initialCode, clearRoast]);
+  }, [initialCode, language, clearRoast]);
 
   const handleRun = async () => {
     setIsRunning(true);
