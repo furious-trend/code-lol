@@ -1,6 +1,7 @@
 // agent-notes: { ctx: "Zero-to-Hero 20-chapter master Python curriculum with beginner-friendly Chapters 1 & 2", deps: ["./types"], state: active, last: "sato@2026-10-31" }
 import { Chapter, PythonLesson } from './types';
 import { w3schoolsPythonExtras } from './w3schoolsExtras';
+import { openstaxPythonExtras } from './openstaxExtras';
 
 const basePythonCurriculum: Chapter[] = [
   {
@@ -2426,7 +2427,11 @@ const basePythonCurriculum: Chapter[] = [
 
 export const pythonCurriculum: Chapter[] = basePythonCurriculum.map((ch) => ({
   ...ch,
-  lessons: [...ch.lessons, ...(w3schoolsPythonExtras[ch.id] || [])],
+  lessons: [
+    ...ch.lessons,
+    ...(w3schoolsPythonExtras[ch.id] || []),
+    ...(openstaxPythonExtras[ch.id] || []),
+  ],
 }));
 
 export const pythonLessons: PythonLesson[] = pythonCurriculum.flatMap(chapter =>
