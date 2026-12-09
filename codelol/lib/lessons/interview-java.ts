@@ -256,5 +256,47 @@ export const javaInterviewLessons: Lesson[] = [
       funnyEgTamil: "Oru class-kku oru appa (extends) dhaan, aana pala skills/contracts (implements A, B) irukkalam!",
       funnyEgGeneral: "One parent class, unlimited interfaces, plus 'var' for clean local variables."
     }
+  },
+  {
+    id: 51,
+    chapter: "Chapter 12: Java Data Structures & APIs",
+    tier: "Interview",
+    title: "Linked Nodes & Binary Trees",
+    sticker: "🌳",
+    codeExample: "class Node {\n    int val;\n    Node left, right;\n    Node(int v) { val = v; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Node root = new Node(10);\n        root.left = new Node(5);\n        System.out.println(root.val + \" -> \" + root.left.val);\n    }\n}",
+    expectedOutput: "10 -> 5",
+    gifKeyword: "tree branch",
+    miniQuizQuestion: {
+      question: "In a Binary Search Tree (BST), where are values smaller than the root stored?",
+      options: ["Right subtree", "Left subtree", "In a static field", "At the leaves only"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "Java classes can hold references to objects of the same class (Node left, right), forming linked lists and binary trees for fast searching and recursion.",
+      meaningGeneral: "Self-referential Node classes power linked lists, trees, and graphs in Java.",
+      funnyEgTamil: "Oru Node class-kulla adhey Node type-la left & right link vacha adhu dhaan Binary Tree!",
+      funnyEgGeneral: "A class pointing to itself? That's how linked lists and trees are born."
+    }
+  },
+  {
+    id: 52,
+    chapter: "Chapter 12: Java Data Structures & APIs",
+    tier: "Interview",
+    title: "Comparable & Custom Sorting",
+    sticker: "📊",
+    codeExample: "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<String> names = Arrays.asList(\"Zoe\", \"Amy\", \"Leo\");\n        names.sort((a, b) -> a.compareTo(b));\n        System.out.println(names);\n    }\n}",
+    expectedOutput: "[Amy, Leo, Zoe]",
+    gifKeyword: "sorting",
+    miniQuizQuestion: {
+      question: "What does a Java Comparator's compare(a, b) method return when `a` should come BEFORE `b`?",
+      options: ["A positive integer", "A negative integer", "0", "true"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "Implement Comparable<T> for a class's natural sort order, or pass a Comparator lambda `(a, b) -> ...` to Collections.sort() / list.sort() for custom ordering.",
+      meaningGeneral: "Use Comparable for default sorting and Comparator lambdas for custom rules.",
+      funnyEgTamil: "Custom objects-a height, mark, illa name padi sort panna Comparator lambda podu!",
+      funnyEgGeneral: "Comparable is the default rule; Comparator lets you invent any sorting rule on the fly."
+    }
   }
 ];

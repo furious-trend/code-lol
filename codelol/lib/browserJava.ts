@@ -74,6 +74,15 @@ function transpileSimpleJavaToJs(javaCode: string): string {
     js = js.replace(callRegex, `${cls}.${fn}(`);
   }
 
+  // Convert Java 2D array declarations: int[][] grid = { {1, 2}, {3, 4} }; -> let grid = [[1, 2], [3, 4]];
+  js = js.replace(
+    /\b(?:final\s+)?(?:int|long|double|float|boolean|char|String)\[\]\[\]\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\{([\s\S]*?)\}\s*;/g,
+    (_m, name: string, inner: string) => {
+      const converted = inner.replace(/\{/g, '[').replace(/\}/g, ']');
+      return `let ${name} = [${converted}];`;
+    }
+  );
+
   // Convert Java array declarations: int[] nums = {1, 2, 3}; -> let nums = [1, 2, 3];
   js = js.replace(
     /\b(?:final\s+)?(?:int|long|double|float|boolean|char|String)\[\]\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\{([^}]*)\}\s*;/g,

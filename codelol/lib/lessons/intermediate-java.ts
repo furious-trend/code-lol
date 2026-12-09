@@ -293,5 +293,68 @@ export const javaIntermediateLessons: Lesson[] = [
       funnyEgTamil: "Keezha vizhundhalum meesaile mann ottaadha maari: code crash aagaama catch block la catch panni safe-ah continue panra trick!",
       funnyEgGeneral: "A safety net catching you when you fall off the tightrope."
     }
+  },
+  {
+    id: 45,
+    chapter: "Chapter 3: Loops & Arrays",
+    tier: "Intermediate",
+    title: "2D Arrays (Matrices) in Java",
+    sticker: "🧮",
+    codeExample: "public class Main {\n    public static void main(String[] args) {\n        int[][] grid = { {1, 2}, {3, 4} };\n        System.out.println(grid[1][0]);\n    }\n}",
+    expectedOutput: "3",
+    gifKeyword: "chessboard",
+    miniQuizQuestion: {
+      question: "In int[][] grid = { {1, 2}, {3, 4} }; what is grid[0][1]?",
+      options: ["1", "2", "3", "4"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "A 2D array (int[][]) is an array of arrays organized in rows and columns—access elements with grid[row][col].",
+      meaningGeneral: "Store tables, grids, and game boards in Java using int[][] row-and-column arrays.",
+      funnyEgTamil: "Excel sheet maari row-um column-um serndha grid[row][col] matrix!",
+      funnyEgGeneral: "Think of int[][] as a spreadsheet: row first, column second."
+    }
+  },
+  {
+    id: 46,
+    chapter: "Chapter 5: Java OOP",
+    tier: "Intermediate",
+    title: "The this & super Keywords",
+    sticker: "🏷️",
+    codeExample: "class Parent {\n    String role = \"Parent\";\n}\nclass Child extends Parent {\n    String role = \"Child\";\n    void show() {\n        System.out.println(this.role);\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Child c = new Child();\n        c.show();\n    }\n}",
+    expectedOutput: "Child",
+    gifKeyword: "pointing finger",
+    miniQuizQuestion: {
+      question: "What does the `this` keyword refer to inside a Java instance method or constructor?",
+      options: ["The parent class", "The current object instance", "A static variable", "The main() method"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "`this` refers to the current object instance (useful when parameter names match field names), while `super` accesses the parent class's constructor or overridden methods.",
+      meaningGeneral: "'this' means me (current object); 'super' means my parent class.",
+      funnyEgTamil: "this na 'naan'; super na 'enga appa (parent class)'—confusion-eh illa!",
+      funnyEgGeneral: "'this' points to yourself; 'super' calls your parent."
+    }
+  },
+  {
+    id: 47,
+    chapter: "Chapter 5: Java OOP",
+    tier: "Intermediate",
+    title: "Abstract Classes vs Interfaces",
+    sticker: "📐",
+    codeExample: "class Circle {\n    double radius;\n    Circle(double r) { this.radius = r; }\n    void draw() { System.out.println(\"Drawing circle\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Circle c = new Circle(5);\n        c.draw();\n    }\n}",
+    expectedOutput: "Drawing circle",
+    gifKeyword: "blueprint",
+    miniQuizQuestion: {
+      question: "Can you instantiate an abstract class directly using `new` in Java?",
+      options: ["Yes, always", "No—you must subclass it and implement its abstract methods", "Only inside main()", "Only with static"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "An abstract class can hold both implemented methods and abstract (unimplemented) methods, while an interface defines a pure contract that any class can implement.",
+      meaningGeneral: "Use abstract classes to share base state/code, and interfaces to define capabilities.",
+      funnyEgTamil: "Abstract class na paadhi kattiya veedu (subclass dhaan complete pannanum); Interface na pure agreement!",
+      funnyEgGeneral: "An abstract class is a half-built house; an interface is just the rulebook."
+    }
   }
 ];

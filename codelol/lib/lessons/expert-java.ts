@@ -227,5 +227,68 @@ export const javaExpertLessons: Lesson[] = [
       funnyEgTamil: "Orey nerathula phone pesikitte, tea kudikkira multitasking hero feel dhaan multithreading!",
       funnyEgGeneral: "Texting, eating pizza, and compiling code all at once."
     }
+  },
+  {
+    id: 48,
+    chapter: "Chapter 7: Java OOP Deep Dive",
+    tier: "Expert",
+    title: "Static vs Instance Members",
+    sticker: "🏛️",
+    codeExample: "class Counter {\n    static int total = 0;\n    Counter() { total++; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new Counter();\n        new Counter();\n        System.out.println(Counter.total);\n    }\n}",
+    expectedOutput: "2",
+    gifKeyword: "shared scoreboard",
+    miniQuizQuestion: {
+      question: "Who owns a `static` field in a Java class?",
+      options: ["Each individual object separately", "The class itself (shared across all instances)", "Only main()", "Only subclasses"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "Instance fields belong to each separate object, whereas `static` fields and methods belong to the class itself and are shared by every instance.",
+      meaningGeneral: "static belongs to the class as a whole; non-static belongs to each object.",
+      funnyEgTamil: "Instance variable na unga personal phone; static variable na hostel notice board—ellarukkum common!",
+      funnyEgGeneral: "Instance fields are personal lockers; static fields are the classroom whiteboard."
+    }
+  },
+  {
+    id: 49,
+    chapter: "Chapter 8: Java APIs, Input & Dates",
+    tier: "Expert",
+    title: "Assertions & Defensive Programming",
+    sticker: "🛡️",
+    codeExample: "public class Main {\n    static int squareRootFloor(int n) {\n        if (n < 0) throw new IllegalArgumentException(\"Negative input\");\n        return (int) Math.sqrt(n);\n    }\n    public static void main(String[] args) {\n        System.out.println(squareRootFloor(25));\n    }\n}",
+    expectedOutput: "5",
+    gifKeyword: "shield",
+    miniQuizQuestion: {
+      question: "What is a precondition in Java defensive programming?",
+      options: ["A condition that must be true before a method is called", "A comment at the end of a file", "A loop counter", "A garbage collector flag"],
+      correctAnswerIndex: 0
+    },
+    biteSized: {
+      meaning: "Validate method preconditions early with IllegalArgumentException (and use `assert` during testing) so bugs fail loudly right where they happen.",
+      meaningGeneral: "Check preconditions up front with IllegalArgumentException instead of failing mysteriously later.",
+      funnyEgTamil: "Thappana argument vandha starting gate-laye stop pannidradhu dhaan defensive coding!",
+      funnyEgGeneral: "Check inputs at the door so bad data never enters your method."
+    }
+  },
+  {
+    id: 50,
+    chapter: "Chapter 9: Java Collections & Files",
+    tier: "Expert",
+    title: "Generics (<T>) & Type Safety",
+    sticker: "📦",
+    codeExample: "class Box<T> {\n    T value;\n    Box(T v) { value = v; }\n    T get() { return value; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Box<String> b = new Box<>(\"CodeLOL\");\n        System.out.println(b.get());\n    }\n}",
+    expectedOutput: "CodeLOL",
+    gifKeyword: "labeled box",
+    miniQuizQuestion: {
+      question: "Why do Java collections like ArrayList<String> use Generics?",
+      options: ["To skip compilation", "To catch wrong-type insertions at compile time without manual casts", "To make Strings mutable", "To disable loops"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "Generics (<T>) let you write one reusable class or method that works with any object type while guaranteeing compile-time type safety.",
+      meaningGeneral: "Generics give you reusable containers with compile-time type checking.",
+      funnyEgTamil: "Box<String> na adhula String mattum dhaan podanum—Integer potta compiler-eh thittidum!",
+      funnyEgGeneral: "Generics label your boxes so nobody accidentally puts an Integer in a String box."
+    }
   }
 ];

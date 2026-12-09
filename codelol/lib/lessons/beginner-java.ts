@@ -322,5 +322,67 @@ export const javaBeginnerLessons: Lesson[] = [
       funnyEgTamil: "Charge 20% ku keezha irundha 'Low Battery', illana 'Chill pannu'!",
       funnyEgGeneral: "If it's raining, grab an umbrella. Else, wear sunglasses."
     }
+  },
+  {
+    id: 43,
+    chapter: "Chapter 1: Java Syntax & Basics",
+    tier: "Beginner",
+    title: "Increment, Decrement & Shorthand (+=)",
+    sticker: "➕",
+    codeExample: "public class Main {\n    public static void main(String[] args) {\n        int score = 10;\n        score += 5;\n        score++;\n        System.out.println(score);\n    }\n}",
+    expectedOutput: "16",
+    gifKeyword: "score up",
+    miniQuizQuestion: {
+      question: "What does `score += 5;` mean in Java?",
+      options: ["score = 5;", "score = score + 5;", "score == 5;", "score * 5;"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Decrement with --", code: "int lives = 3;\nlives--;\nSystem.out.println(lives);" }
+    ],
+    verificationChecks: [
+      {
+        type: "requires_syntax",
+        pattern: "\\+\\+|--|\\+=",
+        expectedMessage: "Use ++, --, or += shorthand operators."
+      }
+    ],
+    biteSized: {
+      meaning: "Java provides shorthand operators like +=, -=, ++ (add 1), and -- (subtract 1) to update numeric variables cleanly.",
+      meaningGeneral: "Update counters quickly with ++, --, and += instead of repeating variable names.",
+      funnyEgTamil: "score = score + 1 nu neelama ezhudhama score++ potta instant shortcut!",
+      funnyEgGeneral: "score++ is the lazy-genius way to add 1."
+    }
+  },
+  {
+    id: 44,
+    chapter: "Chapter 2: Operators, Strings & Logic",
+    tier: "Beginner",
+    title: "String Equality (.equals() vs ==)",
+    sticker: "🪞",
+    codeExample: "public class Main {\n    public static void main(String[] args) {\n        String a = \"Java\";\n        String b = \"Java\";\n        System.out.println(a.equals(b));\n    }\n}",
+    expectedOutput: "true",
+    gifKeyword: "twins",
+    miniQuizQuestion: {
+      question: "Which is the safest way to compare two String contents in Java?",
+      options: ["s1 == s2", "s1.equals(s2)", "s1 = s2", "s1.same(s2)"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Case-insensitive comparison", code: "String a = \"Hello\";\nSystem.out.println(a.equalsIgnoreCase(\"hello\"));" }
+    ],
+    verificationChecks: [
+      {
+        type: "requires_syntax",
+        pattern: "\\.equals\\(",
+        expectedMessage: "Use .equals() to compare String values."
+      }
+    ],
+    biteSized: {
+      meaning: "In Java, == checks whether two variables point to the exact same object reference in memory, whereas .equals() compares the actual characters inside the Strings.",
+      meaningGeneral: "Always use .equals() to compare String text; == only checks memory addresses.",
+      funnyEgTamil: "== na rendu perum orey veetla irukkangala nu paakum; .equals() na avanga peru onna nu paakum!",
+      funnyEgGeneral: "== checks if they share the same house; .equals() checks if they have the same name."
+    }
   }
 ];
