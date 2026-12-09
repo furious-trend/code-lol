@@ -71,16 +71,15 @@ export default async function Navbar() {
         {/* Language switcher for all users */}
         <LanguageSwitcher />
         {user && <UserProgress />}
-        {user && (
-          <Link 
-            href="/settings" 
-            className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/60 border border-transparent hover:border-zinc-800 transition-all text-sm" 
-            title="Settings"
-            aria-label="Settings"
-          >
-            <span role="img" aria-label="Settings">⚙️</span>
-          </Link>
-        )}
+        <Link 
+          href="/settings" 
+          className="px-2.5 py-1.5 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800/60 border border-transparent hover:border-zinc-800 transition-all text-sm flex items-center gap-1.5" 
+          title="Settings"
+          aria-label="Settings"
+        >
+          <span role="img" aria-hidden="true">⚙️</span>
+          <span className="hidden md:inline text-xs font-semibold">Settings</span>
+        </Link>
 
         {user ? (
           <>
