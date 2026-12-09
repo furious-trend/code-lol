@@ -1,25 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { getRandomJoke } from '@/lib/jokes';
-
 export function AmbientJoke() {
-  const [joke, setJoke] = useState<string | null>(null);
-
-  useEffect(() => {
-    // Only select the joke on the client to avoid hydration mismatch
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setJoke(getRandomJoke());
-  }, []);
-
-  if (!joke) return null;
-
   return (
     <footer className="w-full border-t border-zinc-900 bg-zinc-950/50 py-3 px-4 mt-auto z-10">
-      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center">
-        <p className="text-xs text-zinc-400 font-mono tracking-tight flex items-center justify-center gap-2">
-          <span className="text-amber-500/80">💡</span> {joke}
-        </p>
+      <div className="max-w-6xl mx-auto flex items-center justify-center sm:justify-end gap-2 text-center">
         <a
           href="https://www.instagram.com/code_lol_official?bqrl=d3hzdGYzYW92c3hq"
           target="_blank"
