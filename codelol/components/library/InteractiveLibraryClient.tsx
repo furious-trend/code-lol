@@ -363,7 +363,11 @@ export default function InteractiveLibraryClient({
                             key={idx}
                             className="rounded-xl bg-zinc-950/80 border border-zinc-800/90 p-3.5 space-y-2"
                           >
-                            <p className="text-xs font-medium text-zinc-300">{ex.explanation}</p>
+                            <p className="text-xs font-medium text-zinc-300">
+                              {ex.explanation && ex.explanation.trim() !== activeTopic.explanation.trim()
+                                ? ex.explanation
+                                : `Pattern ${idx + 1}: ${ex.title || activeTopic.title}`}
+                            </p>
                             <pre className="text-xs font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap">
                               {ex.code}
                             </pre>
@@ -398,7 +402,11 @@ export default function InteractiveLibraryClient({
             <section>
               <LiveExampleCard
                 title={`${activeTopic.title} Example`}
-                explanation={`Run this example to see how ${activeTopic.title} executes in ${activeLang.toUpperCase()}.`}
+                explanation={
+                  activeTopic.exampleNote ||
+                  `Walk through this ${activeLang.toUpperCase()} snippet for "${activeTopic.title}" and tweak it live.`
+                }
+                funnyNote={activeTopic.exampleFunnyNote}
                 code={activeTopic.codeExample}
                 language={activeLang}
                 onTryItYourself={handleScrollToCompiler}

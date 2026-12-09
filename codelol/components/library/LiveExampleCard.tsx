@@ -7,6 +7,7 @@ import { Copy, Check, Sparkles } from 'lucide-react';
 interface LiveExampleCardProps {
   title?: string;
   explanation?: string;
+  funnyNote?: string;
   code: string;
   language?: string;
   onTryItYourself: () => void;
@@ -15,6 +16,7 @@ interface LiveExampleCardProps {
 export function LiveExampleCard({
   title = 'Example Program',
   explanation,
+  funnyNote,
   code,
   language = 'python',
   onTryItYourself,
@@ -62,6 +64,17 @@ export function LiveExampleCard({
       <div className="p-4 bg-zinc-950 font-mono text-xs sm:text-sm text-cyan-300 overflow-x-auto whitespace-pre leading-relaxed select-text border-b border-zinc-800/60">
         {code}
       </div>
+
+      {/* Funny Note Callout */}
+      {funnyNote && (
+        <div className="px-5 py-3 bg-pink-950/20 border-b border-zinc-800/60 flex items-start gap-2.5">
+          <Sparkles size={15} className="text-pink-400 flex-shrink-0 mt-0.5" />
+          <p className="text-xs sm:text-sm text-pink-200/90 italic leading-relaxed">
+            <span className="font-bold not-italic text-pink-400 mr-1.5">Example Funny Note:</span>
+            {funnyNote}
+          </p>
+        </div>
+      )}
 
       {/* Footer with "Try It Live »" Button */}
       <div className="px-5 py-3.5 bg-zinc-900/90 flex items-center justify-between">
