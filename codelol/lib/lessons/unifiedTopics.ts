@@ -19,6 +19,8 @@ export interface UnifiedTopic {
   sticker: string;
   explanation: string;
   explanationTamil?: string;
+  extendedExplanation?: string;
+  keyPoints?: string[];
   funnyLineGeneral?: string;
   funnyLineTamil?: string;
   codeExample: string;
@@ -70,6 +72,18 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
           sticker: '🐍',
           explanation: lesson.englishExplanation || lesson.explanation || '',
           explanationTamil: lesson.explanation || '',
+          extendedExplanation: [
+            lesson.englishExplanation && lesson.explanation && lesson.englishExplanation !== lesson.explanation
+              ? lesson.explanation
+              : '',
+            ch.analogyGeneral || '',
+          ]
+            .filter(Boolean)
+            .join('\n\n'),
+          keyPoints: [
+            ...(ch.technicalCore || []).slice(0, 4).map((tc) => `Core concept: ${tc}`),
+            ...(lesson.verificationChecks || []).map((vc) => vc.errorMessage || vc.description).filter(Boolean),
+          ],
           funnyLineGeneral: lesson.funnyLineGeneral || '',
           funnyLineTamil: lesson.funnyLineTamil || lesson.tamilRoast || '',
           codeExample: lesson.codeExample || 'print("Hello from Python!")',
@@ -117,17 +131,43 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
     java: '☕',
   };
 
-  return rawLessons.map((l) => ({
-    id: String(l.id),
-    numericId: l.id,
-    language: lang,
-    chapter: l.chapter || `${l.tier} Essentials`,
-    tier: (tierMap[l.tier] || 'Beginner') as 'Beginner' | 'Intermediate' | 'Expert' | 'Interview',
-    title: l.title,
-    sticker: l.sticker || stickerMap[lang],
-    explanation: l.biteSized?.meaningGeneral || l.biteSized?.meaning || '',
-    explanationTamil: l.biteSized?.meaning || '',
-    funnyLineGeneral: l.biteSized?.funnyEgGeneral || '',
+  return rawLessons.map((l) => {
+    const primary = l.biteSized?.meaningGeneral || l.biteSized?.meaning || '';
+    const secondary =
+      l.biteSized?.meaning && l.biteSized?.meaningGeneral && l.biteSized.meaning !== l.biteSized.meaningGeneral
+        ? l.biteSized.meaning
+        : '';
+
+    const keyPoints: string[] = [];
+    if (l.expectedOutput && typeof l.expectedOutput === 'string') {
+      keyPoints.push(`Expected output when run cleanly: ${l.expectedOutput.split('\n')[0]}`);
+    }
+    if (l.verificationChecks) {
+      for (const vc of l.verificationChecks) {
+        if (vc.expectedMessage) keyPoints.push(vc.expectedMessage);
+      }
+    }
+    if (l.workoutSteps && l.workoutSteps.length > 0) {
+      for (const step of l.workoutSteps.slice(0, 3)) {
+        if (step.lineExplanation) keyPoints.push(`${step.title}: ${step.lineExplanation}`);
+      }
+    }
+
+    return {
+      id: String(l.id),
+      numericId: l.id,
+      language: lang,
+      chapter: l.chapter || `${l.tier} Essentials`,
+      tier: (tierMap[l.tier] || 'Beginner') as 'Beginner' | 'Intermediate' | 'Expert' | 'Interview',
+      title: l.title,
+      sticker: l.sticker || stickerMap[lang],
+      explanation: primary,
+      explanationTamil: l.biteSized?.meaning || '',
+      extendedExplanation:
+        secondary ||
+        `In ${lang.toUpperCase()} (${l.chapter || l.tier}), mastering "${l.title}" helps you write cleaner, bug-free programs. Review the syntax examples below and test variations in the live editor.`,
+      keyPoints,
+      funnyLineGeneral: l.biteSized?.funnyEgGeneral || '',
     funnyLineTamil: l.biteSized?.funnyEgTamil || '',
     codeExample: l.codeExample,
     expectedOutput:
@@ -150,12 +190,13 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
           correctAnswerIndex: l.miniQuizQuestion.correctAnswerIndex,
         }
       : undefined,
-    verificationChecks: l.verificationChecks?.map((vc) => ({
-      type: vc.type,
-      pattern: vc.pattern,
-      expectedMessage: vc.expectedMessage,
-    })),
-  }));
+      verificationChecks: l.verificationChecks?.map((vc) => ({
+        type: vc.type,
+        pattern: vc.pattern,
+        expectedMessage: vc.expectedMessage,
+      })),
+    };
+  });
 }
 
 export function getUnifiedChapters(language: string): UnifiedChapter[] {

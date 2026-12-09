@@ -324,10 +324,54 @@ export default function InteractiveLibraryClient({
 
             {/* Concept Explanation */}
             <section className="space-y-4">
-              <div className="text-base sm:text-lg text-zinc-300 leading-relaxed font-normal bg-zinc-900/40 p-6 rounded-2xl border border-zinc-800/80 shadow-sm">
-                {humorPref === 'tamil' && activeTopic.explanationTamil
-                  ? activeTopic.explanationTamil
-                  : activeTopic.explanation}
+              <div className="bg-zinc-900/40 p-6 rounded-2xl border border-zinc-800/80 shadow-sm space-y-4">
+                <p className="text-base sm:text-lg text-zinc-200 leading-relaxed font-normal">
+                  {humorPref === 'tamil' && activeTopic.explanationTamil
+                    ? activeTopic.explanationTamil
+                    : activeTopic.explanation}
+                </p>
+
+                {activeTopic.extendedExplanation && (
+                  <div className="pt-3 border-t border-zinc-800/70 text-sm sm:text-base text-zinc-300 leading-relaxed whitespace-pre-line">
+                    {activeTopic.extendedExplanation}
+                  </div>
+                )}
+
+                {activeTopic.keyPoints && activeTopic.keyPoints.length > 0 && (
+                  <div className="pt-3 border-t border-zinc-800/70">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 mb-2">
+                      Key Takeaways &amp; Syntax Rules
+                    </h2>
+                    <ul className="space-y-1.5 text-sm text-zinc-300 list-disc list-inside">
+                      {activeTopic.keyPoints.map((pt, idx) => (
+                        <li key={idx} className="leading-relaxed">{pt}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {activeTopic.examples &&
+                  activeTopic.examples.length > 0 &&
+                  activeTopic.examples.some((ex) => ex.code && ex.code !== activeTopic.codeExample) && (
+                    <div className="pt-3 border-t border-zinc-800/70 space-y-2.5">
+                      <h2 className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+                        Quick Syntax Snippets
+                      </h2>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {activeTopic.examples.map((ex, idx) => (
+                          <div
+                            key={idx}
+                            className="rounded-xl bg-zinc-950/80 border border-zinc-800/90 p-3.5 space-y-2"
+                          >
+                            <p className="text-xs font-medium text-zinc-300">{ex.explanation}</p>
+                            <pre className="text-xs font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap">
+                              {ex.code}
+                            </pre>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
               </div>
 
               {/* Bugsy Meme / Humor Card */}
