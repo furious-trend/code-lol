@@ -145,5 +145,65 @@ export const cInterviewLessons: Lesson[] = [
       funnyEgTamil: "Bathroom tap-ah moodaama thoonga pora maari leak vidama free() panni close pannu!",
       funnyEgGeneral: "Never leave heap memory running—always free() and NULL your pointer."
     }
+  },
+  {
+    id: 38,
+    chapter: "Chapter 11: C Files, Memory & Real-Life Examples",
+    tier: "Interview",
+    title: "C Memory Address (%p & &)",
+    sticker: "📍",
+    codeExample: "#include <stdio.h>\n\nint main() {\n    int myAge = 23;\n    printf(\"%p\\n\", (void*)&myAge);\n    return 0;\n}",
+    expectedOutput: "0x7ffd...",
+    gifKeyword: "gps",
+    miniQuizQuestion: {
+      question: "Which format specifier prints a hexadecimal memory address in C?",
+      options: ["%d", "%x", "%p", "%a"],
+      correctAnswerIndex: 2
+    },
+    biteSized: {
+      meaning: "Every C variable lives at a hexadecimal RAM address. Use &var with %p to inspect its exact location in memory.",
+      funnyEgTamil: "GPS location maari un variable RAM-la entha veetla irukku nu %p kaattum!",
+      funnyEgGeneral: "& gives the GPS coordinates of your variable in RAM."
+    }
+  },
+  {
+    id: 39,
+    chapter: "Chapter 11: C Files, Memory & Real-Life Examples",
+    tier: "Interview",
+    title: "C Read & Append Files",
+    sticker: "📖",
+    codeExample: "#include <stdio.h>\n\nint main() {\n    FILE *fptr = fopen(\"log.txt\", \"a\");\n    if (fptr != NULL) {\n        fprintf(fptr, \"New line\\n\");\n        fclose(fptr);\n    }\n    printf(\"Appended safely!\\n\");\n    return 0;\n}",
+    expectedOutput: "Appended safely!",
+    gifKeyword: "reading",
+    miniQuizQuestion: {
+      question: "What does fopen(\"log.txt\", \"r\") return if the file does not exist?",
+      options: ["An empty string", "0", "NULL", "It creates the file"],
+      correctAnswerIndex: 2
+    },
+    biteSized: {
+      meaning: "Always check if fopen() returned NULL before reading with a while(fgets(...)) loop, and use mode \"a\" to append without erasing existing data.",
+      funnyEgTamil: "File illana fopen() NULL tharum—check pannama padicha segmentation fault!",
+      funnyEgGeneral: "Always check `fptr != NULL` before reading or writing a file."
+    }
+  },
+  {
+    id: 40,
+    chapter: "Chapter 11: C Files, Memory & Real-Life Examples",
+    tier: "Interview",
+    title: "C Null Checks & Defensive Allocation",
+    sticker: "🛡️",
+    codeExample: "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n    int *arr = (int*)malloc(5 * sizeof(int));\n    if (arr == NULL) {\n        printf(\"Allocation failed\\n\");\n        return 1;\n    }\n    arr[0] = 7;\n    printf(\"%d\\n\", arr[0]);\n    free(arr);\n    return 0;\n}",
+    expectedOutput: "7",
+    gifKeyword: "shield",
+    miniQuizQuestion: {
+      question: "What should your C program do immediately after calling malloc()?",
+      options: ["Call free() right away", "Check if the returned pointer is NULL", "Print it with %s", "Cast it to char"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "If the OS runs out of RAM, malloc() returns NULL. Checking `if (ptr == NULL)` prevents instant crashes.",
+      funnyEgTamil: "Hotel room kedaikkala na (NULL) ullaye pogaama safe-ah return aagura maari!",
+      funnyEgGeneral: "Never dereference a pointer from malloc without checking for NULL first."
+    }
   }
 ];

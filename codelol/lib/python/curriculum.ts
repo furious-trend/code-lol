@@ -1,7 +1,8 @@
 // agent-notes: { ctx: "Zero-to-Hero 20-chapter master Python curriculum with beginner-friendly Chapters 1 & 2", deps: ["./types"], state: active, last: "sato@2026-10-31" }
 import { Chapter, PythonLesson } from './types';
+import { w3schoolsPythonExtras } from './w3schoolsExtras';
 
-export const pythonCurriculum: Chapter[] = [
+const basePythonCurriculum: Chapter[] = [
   {
     "id": "ch1",
     "title": "Python Basics: Your First Code & Printing",
@@ -2422,6 +2423,11 @@ export const pythonCurriculum: Chapter[] = [
     "proudSuccessTamil": "Bloody sweet... SQL injection block aagi database secure aaiduchu da!"
   }
 ];
+
+export const pythonCurriculum: Chapter[] = basePythonCurriculum.map((ch) => ({
+  ...ch,
+  lessons: [...ch.lessons, ...(w3schoolsPythonExtras[ch.id] || [])],
+}));
 
 export const pythonLessons: PythonLesson[] = pythonCurriculum.flatMap(chapter =>
   chapter.lessons.map(lesson => ({

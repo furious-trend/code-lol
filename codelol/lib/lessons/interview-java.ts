@@ -176,5 +176,85 @@ export const javaInterviewLessons: Lesson[] = [
       funnyEgTamil: "Veetla amma namakku theriyama room-la irukkura kuppaiya clean panra maari JVM automatic-ah swipe pannidum!",
       funnyEgGeneral: "An autonomous robot vacuum cleaning up unreferenced objects."
     }
+  },
+  {
+    id: 39,
+    chapter: "Chapter 14: Java Collections & Files Deep Dive",
+    tier: "Interview",
+    title: "Java LinkedList & List Sorting",
+    sticker: "🔗",
+    codeExample: "import java.util.LinkedList;\nimport java.util.Collections;\n\npublic class Main {\n    public static void main(String[] args) {\n        LinkedList<String> cars = new LinkedList<>();\n        cars.add(\"Volvo\");\n        cars.addFirst(\"BMW\");\n        Collections.sort(cars);\n        System.out.println(cars.getFirst());\n    }\n}",
+    expectedOutput: "BMW",
+    gifKeyword: "sorting",
+    miniQuizQuestion: {
+      question: "Which LinkedList method inserts an item at the very beginning of the list?",
+      options: ["addStart()", "addFirst()", "pushFront()", "prepend()"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "LinkedList offers addFirst(), addLast(), removeFirst(), and getLast() for fast queue/deque operations, and Collections.sort() sorts lists.",
+      funnyEgTamil: "Train engine-ku munnadi pudhu bogie addFirst() pottu fast-ah attach pannalam!",
+      funnyEgGeneral: "LinkedList makes inserting at either end effortless."
+    }
+  },
+  {
+    id: 40,
+    chapter: "Chapter 14: Java Collections & Files Deep Dive",
+    tier: "Interview",
+    title: "Java Read & Delete Files",
+    sticker: "📖",
+    codeExample: "import java.io.File;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        File myObj = new File(\"notes.txt\");\n        if (myObj.exists()) {\n            System.out.println(\"File: \" + myObj.getName());\n        } else {\n            System.out.println(\"File not found.\");\n        }\n    }\n}",
+    expectedOutput: "File not found.",
+    gifKeyword: "reading",
+    miniQuizQuestion: {
+      question: "Which method removes a File from disk in Java?",
+      options: ["file.remove()", "file.erase()", "file.delete()", "file.unlink()"],
+      correctAnswerIndex: 2
+    },
+    biteSized: {
+      meaning: "Use Scanner(myFile) with hasNextLine()/nextLine() to read files line-by-line, and myObj.delete() to delete a file.",
+      funnyEgTamil: "File irundha padikkalam, thevai illana myObj.delete() pottu clean pannalam!",
+      funnyEgGeneral: "Read line-by-line with Scanner, delete cleanly with .delete()."
+    }
+  },
+  {
+    id: 41,
+    chapter: "Chapter 14: Java Collections & Files Deep Dive",
+    tier: "Interview",
+    title: "Java Exceptions (throw & finally)",
+    sticker: "🚨",
+    codeExample: "public class Main {\n    static void checkAge(int age) {\n        if (age < 18) { throw new ArithmeticException(\"Access denied\"); }\n        System.out.println(\"Access granted\");\n    }\n    public static void main(String[] args) {\n        try { checkAge(15); } catch (Exception e) { System.out.println(e.getMessage()); } finally { System.out.println(\"Done\"); }\n    }\n}",
+    expectedOutput: "Access denied\nDone",
+    gifKeyword: "alarm",
+    miniQuizQuestion: {
+      question: "Which keyword manually creates and raises a custom error in Java?",
+      options: ["raise", "throw", "catch", "error"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "Use 'throw' to trigger an exception deliberately when validation fails, and 'finally' for cleanup code that always runs.",
+      funnyEgTamil: "Age < 18 na gatekeeper 'throw' panni veliya anuppuvanga; 'finally' block eppovum run aagum!",
+      funnyEgGeneral: "'throw' raises the red flag; 'finally' always runs at the end."
+    }
+  },
+  {
+    id: 42,
+    chapter: "Chapter 15: Modern Java & Multiple Interfaces",
+    tier: "Interview",
+    title: "Multiple Interfaces & var Keyword",
+    sticker: "🧩",
+    codeExample: "interface First { void myMethod(); }\ninterface Second { void myOtherMethod(); }\nclass Demo implements First, Second {\n    public void myMethod() { System.out.println(\"One\"); }\n    public void myOtherMethod() { System.out.println(\"Two\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        var obj = new Demo();\n        obj.myMethod();\n        obj.myOtherMethod();\n    }\n}",
+    expectedOutput: "One\nTwo",
+    gifKeyword: "puzzle",
+    miniQuizQuestion: {
+      question: "How many interfaces can a single Java class implement at once?",
+      options: ["Only 1", "Up to 2", "Multiple (separated by commas)", "None"],
+      correctAnswerIndex: 2
+    },
+    biteSized: {
+      meaning: "Java classes can only extend one parent class, but can implement multiple interfaces (implements A, B). Java 10+ 'var' infers local variable types.",
+      funnyEgTamil: "Oru class-kku oru appa (extends) dhaan, aana pala skills/contracts (implements A, B) irukkalam!",
+      funnyEgGeneral: "One parent class, unlimited interfaces, plus 'var' for clean local variables."
+    }
   }
 ];

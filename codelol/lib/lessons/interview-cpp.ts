@@ -133,5 +133,65 @@ export const cppInterviewLessons: Lesson[] = [
       funnyEgTamil: "Thaniya function declare pannaama spot-la ezhudhi mudikkura use-and-throw function!",
       funnyEgGeneral: "An inline mini-function right where you need it."
     }
+  },
+  {
+    id: 37,
+    chapter: "Chapter 11: C++ Advanced OOP & STL",
+    tier: "Interview",
+    title: "C++ Multiple & Multilevel Inheritance",
+    sticker: "🧬",
+    codeExample: "#include <iostream>\nusing namespace std;\n\nclass Father { public: void skillA() { cout << \"Code \"; } };\nclass Mother { public: void skillB() { cout << \"Design\"; } };\nclass Child : public Father, public Mother {};\n\nint main() {\n    Child c;\n    c.skillA();\n    c.skillB();\n    return 0;\n}",
+    expectedOutput: "Code Design",
+    gifKeyword: "dna",
+    miniQuizQuestion: {
+      question: "Does C++ allow a single class to inherit from more than one base class?",
+      options: ["No, never", "Yes, using comma-separated base classes", "Only with structs", "Only with templates"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "Unlike Java, C++ supports multiple inheritance (`class Child : public A, public B`) as well as multilevel chains and `protected` access.",
+      funnyEgTamil: "Appa skill + Amma skill rendu-me orey Child class-kulla inherit aagum!",
+      funnyEgGeneral: "C++ lets a class inherit traits from multiple parents at once."
+    }
+  },
+  {
+    id: 38,
+    chapter: "Chapter 11: C++ Advanced OOP & STL",
+    tier: "Interview",
+    title: "C++ List, Deque & Queue (STL)",
+    sticker: "📬",
+    codeExample: "#include <iostream>\n#include <deque>\n#include <queue>\nusing namespace std;\n\nint main() {\n    deque<int> dq = {2, 3};\n    dq.push_front(1);\n    queue<string> q;\n    q.push(\"First\");\n    cout << dq.front() << \" | \" << q.front() << endl;\n    return 0;\n}",
+    expectedOutput: "1 | First",
+    gifKeyword: "queue",
+    miniQuizQuestion: {
+      question: "Which STL container allows fast push and pop at BOTH the front and back?",
+      options: ["stack", "vector", "deque", "set"],
+      correctAnswerIndex: 2
+    },
+    biteSized: {
+      meaning: "deque (double-ended queue) supports fast front and back inserts; list is doubly-linked; queue follows strict FIFO order.",
+      funnyEgTamil: "Bus line-la front-layum back-layum enter aagura VIP pass dhaan deque!",
+      funnyEgGeneral: "Deque opens doors at both ends; queue strictly serves first-come, first-served."
+    }
+  },
+  {
+    id: 39,
+    chapter: "Chapter 11: C++ Advanced OOP & STL",
+    tier: "Interview",
+    title: "C++ Read Files (ifstream & getline)",
+    sticker: "📖",
+    codeExample: "#include <iostream>\n#include <fstream>\n#include <string>\nusing namespace std;\n\nint main() {\n    ifstream MyFile(\"notes.txt\");\n    string line;\n    if (getline(MyFile, line)) { cout << line << endl; }\n    else { cout << \"Ready to read files!\" << endl; }\n    MyFile.close();\n    return 0;\n}",
+    expectedOutput: "Ready to read files!",
+    gifKeyword: "reading",
+    miniQuizQuestion: {
+      question: "Which <fstream> class is used specifically to READ from a file in C++?",
+      options: ["ofstream", "ifstream", "readstream", "iostream"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "Use ifstream with a `while (getline(MyFile, line))` loop to read a file line by line, then call MyFile.close().",
+      funnyEgTamil: "ofstream na write (Output), ifstream na read (Input)—letter 'o' and 'i' nyabagam vachiko!",
+      funnyEgGeneral: "ofstream writes out; ifstream reads in."
+    }
   }
 ];
