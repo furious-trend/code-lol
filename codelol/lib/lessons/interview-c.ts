@@ -205,5 +205,47 @@ export const cInterviewLessons: Lesson[] = [
       funnyEgTamil: "Hotel room kedaikkala na (NULL) ullaye pogaama safe-ah return aagura maari!",
       funnyEgGeneral: "Never dereference a pointer from malloc without checking for NULL first."
     }
+  },
+  {
+    id: 49,
+    chapter: "Chapter 11: C Systems & Interview Prep",
+    tier: "Interview",
+    title: "Variable-Length Arguments (<stdarg.h>)",
+    sticker: "🧺",
+    codeExample: "#include <stdio.h>\n#include <stdarg.h>\n\nint sumAll(int count, ...) {\n    va_list args;\n    va_start(args, count);\n    int total = 0;\n    for (int i = 0; i < count; i++) total += va_arg(args, int);\n    va_end(args);\n    return total;\n}\n\nint main() {\n    printf(\"Sum: %d\\n\", sumAll(3, 10, 20, 30));\n    return 0;\n}",
+    expectedOutput: "Sum: 60",
+    gifKeyword: "shopping basket",
+    miniQuizQuestion: {
+      question: "Which macro initializes a va_list to start reading variadic arguments in C?",
+      options: ["va_begin", "va_start", "va_open", "va_init"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "Functions like printf() accept any number of arguments using <stdarg.h>: declare `...`, initialize with va_start(), read with va_arg(), and clean up with va_end().",
+      meaningGeneral: "Accept flexible argument counts in C functions using va_list, va_start, and va_arg.",
+      funnyEgTamil: "printf() evlo arguments kuduthalum vaangikidhu la? Adhukku pinnadi <stdarg.h> dhaan!",
+      funnyEgGeneral: "Ever wondered how printf accepts 1 or 10 arguments? Meet <stdarg.h>."
+    }
+  },
+  {
+    id: 50,
+    chapter: "Chapter 11: C Systems & Interview Prep",
+    tier: "Interview",
+    title: "Type Limits (<limits.h> & <float.h>)",
+    sticker: "📏",
+    codeExample: "#include <stdio.h>\n#include <limits.h>\n\nint main() {\n    printf(\"INT_MIN=%d INT_MAX=%d\\n\", INT_MIN, INT_MAX);\n    return 0;\n}",
+    expectedOutput: "INT_MIN=-2147483648 INT_MAX=2147483647",
+    gifKeyword: "ruler",
+    miniQuizQuestion: {
+      question: "Which standard header defines INT_MAX and CHAR_BIT in C?",
+      options: ["<stdlib.h>", "<limits.h>", "<stdint.h>", "<math.h>"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "C integer sizes depend on your CPU and compiler. Always check <limits.h> (INT_MAX, INT_MIN) and <float.h> (FLT_MAX) instead of hardcoding magic bounds.",
+      meaningGeneral: "Use INT_MAX and INT_MIN from <limits.h> instead of guessing integer bounds.",
+      funnyEgTamil: "INT_MAX thaandi +1 potta number minus-ku jump aagidum—adhaan integer overflow!",
+      funnyEgGeneral: "Add 1 to INT_MAX and watch your odometer wrap straight into negative land."
+    }
   }
 ];

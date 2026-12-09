@@ -174,5 +174,68 @@ export const cExpertLessons: Lesson[] = [
       funnyEgTamil: "Macro parenthesis podalana 2+3 square 2+3*2+3 aagi Vadivelu comedy aayidum!",
       funnyEgGeneral: "Always parenthesize macros and use function pointers for callbacks."
     }
+  },
+  {
+    id: 46,
+    chapter: "Chapter 8: Structs, Enums & Memory",
+    tier: "Expert",
+    title: "Pointers to Structures (-> Operator)",
+    sticker: "🏹",
+    codeExample: "#include <stdio.h>\n\nstruct Point {\n    int x;\n    int y;\n};\n\nvoid moveRight(struct Point *p) {\n    p->x += 5;\n}\n\nint main() {\n    struct Point pt = {10, 20};\n    moveRight(&pt);\n    printf(\"%d %d\\n\", pt.x, pt.y);\n    return 0;\n}",
+    expectedOutput: "15 20",
+    gifKeyword: "arrow target",
+    miniQuizQuestion: {
+      question: "If ptr is a pointer to a struct, what is ptr->x equivalent to?",
+      options: ["*ptr.x", "(*ptr).x", "&ptr.x", "ptr.x"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "Passing a pointer to a large struct avoids copying all its fields. Use the arrow operator (ptr->field) as clean shorthand for (*ptr).field.",
+      meaningGeneral: "Use ptr->field to access struct members through a pointer cleanly.",
+      funnyEgTamil: "(*ptr).x nu kastama ezhudhama ptr->x arrow potta neat-ah irukkum!",
+      funnyEgGeneral: "The arrow operator -> saves your pinky finger from typing (*ptr).field."
+    }
+  },
+  {
+    id: 47,
+    chapter: "Chapter 8: Structs, Enums & Memory",
+    tier: "Expert",
+    title: "Bit-Fields in Structures",
+    sticker: "🎛️",
+    codeExample: "#include <stdio.h>\n\nstruct Flags {\n    unsigned int isAdmin : 1;\n    unsigned int isActive : 1;\n    unsigned int role : 2;\n};\n\nint main() {\n    struct Flags f = {1, 1, 3};\n    printf(\"Admin=%u Role=%u\\n\", f.isAdmin, f.role);\n    return 0;\n}",
+    expectedOutput: "Admin=1 Role=3",
+    gifKeyword: "switches",
+    miniQuizQuestion: {
+      question: "What does ': 1' mean after a struct member like 'unsigned int isReady : 1;'?",
+      options: ["Initial value is 1", "It uses exactly 1 bit of storage", "It is an array of size 1", "It is private"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "Bit-fields pack multiple small flags into a single integer inside a struct—essential for embedded hardware registers and network packet headers.",
+      meaningGeneral: "Pack tiny 1-bit or 2-bit flags tightly inside a struct using ': width'.",
+      funnyEgTamil: "Oru 1-bit flag-ku full 4-byte int waste pannama bit-field-la tight-ah pack pannalam!",
+      funnyEgGeneral: "Why rent a 4-byte mansion for a 1-bit boolean?"
+    }
+  },
+  {
+    id: 48,
+    chapter: "Chapter 9: Advanced Pointers & Macros",
+    tier: "Expert",
+    title: "Conditional Compilation (#ifdef / #ifndef)",
+    sticker: "🛡️",
+    codeExample: "#include <stdio.h>\n#define DEBUG_MODE 1\n\nint main() {\n#ifdef DEBUG_MODE\n    printf(\"Debug logging enabled\\n\");\n#else\n    printf(\"Production mode\\n\");\n#endif\n    return 0;\n}",
+    expectedOutput: "Debug logging enabled",
+    gifKeyword: "toggle switch",
+    miniQuizQuestion: {
+      question: "Why do C header files commonly wrap their contents in #ifndef HEADER_H ... #define HEADER_H ... #endif?",
+      options: ["To speed up printf", "To prevent double-inclusion errors (include guards)", "To encrypt the file", "To allocate heap memory"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "#ifdef and #ifndef let the preprocessor include or skip code blocks at compile time—used for debug toggles, OS-specific code, and header include guards.",
+      meaningGeneral: "Include or exclude code blocks before compilation using #ifdef and #ifndef.",
+      funnyEgTamil: "#ifndef include guard illana oru header rendu vaati vandhu compiler-a confuse pannidum!",
+      funnyEgGeneral: "Include guards are the bouncer stopping the same header from entering twice."
+    }
   }
 ];

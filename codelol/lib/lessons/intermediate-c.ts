@@ -223,5 +223,77 @@ export const cIntermediateLessons: Lesson[] = [
       funnyEgTamil: "Hostel room inside irukkura snacks local scope; dining hall-la irukkura water global scope!",
       funnyEgGeneral: "Local variables stay in their room; global variables live in the hallway."
     }
+  },
+  {
+    id: 43,
+    chapter: "Chapter 3: Loops, Arrays & Strings",
+    tier: "Intermediate",
+    title: "Continue & Break Control Flow",
+    sticker: "⏭️",
+    codeExample: "#include <stdio.h>\n\nint main() {\n    for (int i = 1; i <= 6; i++) {\n        if (i == 3) continue;\n        if (i == 5) break;\n        printf(\"%d \", i);\n    }\n    return 0;\n}",
+    expectedOutput: "1 2 4",
+    gifKeyword: "skip ahead",
+    miniQuizQuestion: {
+      question: "What does the 'continue' statement do inside a C loop?",
+      options: ["Exits the entire loop", "Skips the rest of the current iteration and starts the next", "Restarts main()", "Pauses for input"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Skip even numbers with continue", code: "for (int i = 0; i < 5; i++) {\n  if (i % 2 == 0) continue;\n  printf(\"%d \", i);\n}" }
+    ],
+    biteSized: {
+      meaning: "break exits the innermost loop immediately, whereas continue skips the remaining statements in the current iteration and jumps to the next step.",
+      meaningGeneral: "break quits the loop; continue skips just this one round.",
+      funnyEgTamil: "continue na boring song-a skip panradhu; break na speaker-aye off panradhu!",
+      funnyEgGeneral: "continue skips one song; break turns off the whole playlist."
+    }
+  },
+  {
+    id: 44,
+    chapter: "Chapter 4: Functions",
+    tier: "Intermediate",
+    title: "Call by Value in C Functions",
+    sticker: "📨",
+    codeExample: "#include <stdio.h>\n\nvoid tryDouble(int x) {\n    x = x * 2;\n}\n\nint main() {\n    int n = 10;\n    tryDouble(n);\n    printf(\"%d\", n);\n    return 0;\n}",
+    expectedOutput: "10",
+    gifKeyword: "photocopy",
+    miniQuizQuestion: {
+      question: "In C, when you pass an int variable to a function by value, what happens to the caller's variable?",
+      options: ["It changes permanently", "It stays unchanged because the function receives a copy", "It becomes 0", "It causes a crash"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Return the new value instead", code: "int doubled(int x) { return x * 2; }\nprintf(\"%d\", doubled(10));" }
+    ],
+    biteSized: {
+      meaning: "C passes function arguments by value—the function gets a private copy of the variable, so modifying the parameter does not affect the caller unless you pass a pointer.",
+      meaningGeneral: "Functions in C receive photocopies of your variables unless you pass an address.",
+      funnyEgTamil: "Xerox copy-la pen-la edit panna original paper maaruma? Adhey dhaan Call by Value!",
+      funnyEgGeneral: "Scribbling on a photocopy never changes the original document."
+    }
+  },
+  {
+    id: 45,
+    chapter: "Chapter 5: Pointers & Scope",
+    tier: "Intermediate",
+    title: "Pointer Arithmetic (*(p + i))",
+    sticker: "🧭",
+    codeExample: "#include <stdio.h>\n\nint main() {\n    int nums[3] = {10, 20, 30};\n    int *p = nums;\n    printf(\"%d %d\", *p, *(p + 2));\n    return 0;\n}",
+    expectedOutput: "10 30",
+    gifKeyword: "stepping stones",
+    miniQuizQuestion: {
+      question: "If int *p points to nums[0], what does *(p + 2) access?",
+      options: ["2 bytes after p", "nums[2]", "The address of nums", "Undefined garbage"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Advance pointer with p++", code: "int a[2] = {7, 9};\nint *p = a;\np++;\nprintf(\"%d\", *p);" }
+    ],
+    biteSized: {
+      meaning: "Adding 1 to a pointer (p + 1) advances it by sizeof(*p) bytes—straight to the next array element, not just 1 byte.",
+      meaningGeneral: "p + 1 automatically steps by one full element size in memory.",
+      funnyEgTamil: "Pointer + 1 na 1 byte illa—oru full int size jump pannum!",
+      funnyEgGeneral: "Pointer math knows your shoe size and steps one element at a time."
+    }
   }
 ];

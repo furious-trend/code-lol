@@ -319,5 +319,69 @@ export const cBeginnerLessons: Lesson[] = [
       funnyEgTamil: "i++ poda marandha infinite loop—browser hang aagum!",
       funnyEgGeneral: "Always update your counter inside a while loop."
     }
+  },
+  {
+    id: 41,
+    chapter: "Chapter 1: C Syntax & Basics",
+    tier: "Beginner",
+    title: "Symbolic Constants (#define)",
+    sticker: "🏷️",
+    codeExample: "#include <stdio.h>\n#define LOWER 0\n#define UPPER 40\n#define STEP 20\n\nint main() {\n    for (int f = LOWER; f <= UPPER; f += STEP) {\n        printf(\"%d \", f);\n    }\n    return 0;\n}",
+    expectedOutput: "0 20 40",
+    gifKeyword: "name tag",
+    miniQuizQuestion: {
+      question: "Does a #define symbolic constant end with a semicolon in C?",
+      options: ["Yes, always", "No, it is a preprocessor replacement", "Only for integers", "Only inside main()"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Define a constant multiplier", code: "#define TAX_RATE 10\nprintf(\"%d\", 100 + TAX_RATE);" },
+      { explanation: "Use uppercase names by convention", code: "#define MAX_USERS 50\nprintf(\"%d\", MAX_USERS);" }
+    ],
+    verificationChecks: [
+      {
+        type: "requires_syntax",
+        pattern: "#define\\s+",
+        expectedMessage: "Use #define to declare a symbolic constant."
+      }
+    ],
+    biteSized: {
+      meaning: "#define creates a symbolic constant before compilation—every matching name is replaced with its value, with no semicolon at the end.",
+      meaningGeneral: "Give magic numbers readable uppercase names with #define (no semicolon!).",
+      funnyEgTamil: "Magic numbers-ku #define name tag potta apram yenga venumnaalum change pannalam!",
+      funnyEgGeneral: "Magic numbers confuse future-you; #define gives them a proper name tag."
+    }
+  },
+  {
+    id: 42,
+    chapter: "Chapter 2: Operators & Conditions",
+    tier: "Beginner",
+    title: "Prefix vs Postfix (++i vs i++)",
+    sticker: "➕",
+    codeExample: "#include <stdio.h>\n\nint main() {\n    int a = 5, b = 5;\n    printf(\"%d %d\", ++a, b++);\n    return 0;\n}",
+    expectedOutput: "6 5",
+    gifKeyword: "level up",
+    miniQuizQuestion: {
+      question: "If x = 5, what does printf(\"%d\", x++) output?",
+      options: ["6", "5", "4", "Compiler error"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Prefix increments before using the value", code: "int i = 3;\nint y = ++i;\nprintf(\"%d %d\", i, y);" },
+      { explanation: "Postfix uses the old value first", code: "int i = 3;\nint y = i++;\nprintf(\"%d %d\", i, y);" }
+    ],
+    verificationChecks: [
+      {
+        type: "requires_syntax",
+        pattern: "\\+\\+|--",
+        expectedMessage: "Use ++ or -- increment/decrement operators."
+      }
+    ],
+    biteSized: {
+      meaning: "++i increments i BEFORE its value is used in an expression, while i++ returns the current value FIRST and increments i afterward.",
+      meaningGeneral: "++i adds first then uses; i++ uses first then adds.",
+      funnyEgTamil: "++i na bill kuduthutu sapdradhu; i++ na sapdutu apram bill kudukkura maari!",
+      funnyEgGeneral: "++i levels up before the fight; i++ collects XP after."
+    }
   }
 ];
