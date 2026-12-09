@@ -392,5 +392,97 @@ export const intermediateLessons: Lesson[] = [
     {"id":121,"chapter":"Chapter 8: Sorting & Searching","tier":"Intermediate","title":"Sorting: Insertion Sort","sticker":"🃏","codeExample":"console.log('Insertion sort implementation');","miniQuizQuestion":{"question":"Insertion sort is good for?","options":["Large data","Nearly sorted data","Reverse sorted data","Random data"],"correctAnswerIndex":1},"examples":[{"explanation":"Insertion","code":"console.log('insert');"}],"verificationChecks":[{"type":"requires_syntax","pattern":"console","expectedMessage":"Use console.log"}],"biteSized":{"meaning":"Building a sorted array one element at a time.","funnyEgTamil":"Rummy vilayadumbodhu card-ah correct aana edathula sorugura maari!"},"gifKeyword":"success meme"},
     {"id":122,"chapter":"Chapter 7: Advanced Data Handling","tier":"Intermediate","title":"String Manipulation: Anagrams","sticker":"🔄","codeExample":"let isAnagram = (a, b) => a.split('').sort().join('') === b.split('').sort().join('');","miniQuizQuestion":{"question":"What is an anagram?","options":["Same length","Same letters rearranged","Same meaning","Same vowels"],"correctAnswerIndex":1},"examples":[{"explanation":"Anagram","code":"isAnagram('rat', 'tar');"}],"verificationChecks":[{"type":"requires_syntax","pattern":"split","expectedMessage":"Use split"}],"biteSized":{"meaning":"Two words with the exact same letters rearranged.","funnyEgTamil":"Vadivelu comedy-la 'Vandhuttaan' nu solradhuku badhila 'Thandhuttaan' nu ularura maari!"},"gifKeyword":"success meme"},
     {"id":123,"chapter":"Chapter 7: Advanced Data Handling","tier":"Intermediate","title":"String Manipulation: Palindromes","sticker":"🪞","codeExample":"let isPal = s => s === s.split('').reverse().join('');","miniQuizQuestion":{"question":"Which is a palindrome?","options":["hello","world","racecar","car"],"correctAnswerIndex":2},"examples":[{"explanation":"Palindrome","code":"isPal('madam');"}],"verificationChecks":[{"type":"requires_syntax","pattern":"reverse","expectedMessage":"Use reverse"}],"biteSized":{"meaning":"A word that reads the same forwards and backward.","funnyEgTamil":"Vikram movie 'Lokesh' intro: 'Arambikalama' reverse-la padichalum adhey thaan!"},"gifKeyword":"success meme"},
-    {"id":124,"chapter":"Chapter 7: Advanced Data Handling","tier":"Intermediate","title":"Matrix (2D Arrays) Traversal","sticker":"🧮","codeExample":"let mat = [[1,2],[3,4]]; console.log(mat[0][1]);","miniQuizQuestion":{"question":"How to access row 1, col 2?","options":["mat[1][2]","mat[0][1]","mat[1,2]","mat.1.2"],"correctAnswerIndex":0},"examples":[{"explanation":"2D Array","code":"console.log(mat);"}],"verificationChecks":[{"type":"requires_syntax","pattern":"\\[\\]","expectedMessage":"Use brackets"}],"biteSized":{"meaning":"An array containing arrays, like a grid.","funnyEgTamil":"Excel sheet-la box box-ah irukke adhey dhaan matrix!"},"gifKeyword":"success meme"}
+    {"id":124,"chapter":"Chapter 7: Advanced Data Handling","tier":"Intermediate","title":"Matrix (2D Arrays) Traversal","sticker":"🧮","codeExample":"let mat = [[1,2],[3,4]]; console.log(mat[0][1]);","miniQuizQuestion":{"question":"How to access row 1, col 2?","options":["mat[1][2]","mat[0][1]","mat[1,2]","mat.1.2"],"correctAnswerIndex":0},"examples":[{"explanation":"2D Array","code":"console.log(mat);"}],"verificationChecks":[{"type":"requires_syntax","pattern":"\\[\\]","expectedMessage":"Use brackets"}],"biteSized":{"meaning":"An array containing arrays, like a grid.","funnyEgTamil":"Excel sheet-la box box-ah irukke adhey dhaan matrix!"},"gifKeyword":"success meme"},
+    {
+      id: 405,
+      chapter: "Chapter 7: Advanced Data Handling",
+      tier: "Intermediate",
+      title: "Dates & Timestamps (Date)",
+      sticker: "📅",
+      codeExample: "const d = new Date('2026-12-09T00:00:00Z');\nconsole.log(d.getUTCFullYear(), d.toISOString().slice(0, 10));",
+      expectedOutput: "2026 2026-12-09",
+      gifKeyword: "calendar",
+      miniQuizQuestion: {
+        question: "What does Date.now() return in JavaScript?",
+        options: ["A formatted string", "Milliseconds elapsed since Jan 1, 1970 (UTC)", "Seconds since midnight", "The current year"],
+        correctAnswerIndex: 1
+      },
+      examples: [{ explanation: "ISO timestamp string", code: "console.log(new Date(0).toISOString());" }],
+      verificationChecks: [{ type: "requires_syntax", pattern: "new\\s+Date|Date\\.now", expectedMessage: "Use Date or Date.now()." }],
+      biteSized: {
+        meaning: "JavaScript's Date object stores timestamps in milliseconds since Jan 1, 1970 UTC. Use toISOString() for clean universal API dates.",
+        meaningGeneral: "Format dates cleanly with toISOString() and measure time with Date.now().",
+        funnyEgTamil: "JS-la January month 0-la start aagum—adhu theriyama bug potta birthday marandhura maari aagidum!",
+        funnyEgGeneral: "Reminder: JavaScript months start at 0 (January), just to keep you humble."
+      }
+    },
+    {
+      id: 406,
+      chapter: "Chapter 7: Advanced Data Handling",
+      tier: "Intermediate",
+      title: "Regular Expressions (RegExp)",
+      sticker: "🔎",
+      codeExample: "const text = 'Order #42 ready';\nconsole.log(/\\d+/.test(text), text.match(/\\d+/)[0]);",
+      expectedOutput: "true 42",
+      gifKeyword: "magnifying glass",
+      miniQuizQuestion: {
+        question: "Which RegExp method returns true or false to check if a pattern matches a string?",
+        options: ["match()", "test()", "split()", "replace()"],
+        correctAnswerIndex: 1
+      },
+      examples: [{ explanation: "Replace all digits", code: "console.log('a1b2'.replace(/\\d/g, '*'));" }],
+      verificationChecks: [{ type: "requires_syntax", pattern: "\\/.+\\/", expectedMessage: "Use a regular expression literal /.../." }],
+      biteSized: {
+        meaning: "Regular expressions (/pattern/flags) validate emails, extract numbers, and replace text patterns cleanly with .test(), .match(), and .replace().",
+        meaningGeneral: "Search, validate, and extract text patterns fast with RegExp.",
+        funnyEgTamil: "Ctrl+F-kku super-power kudutha adhu dhaan RegEx!",
+        funnyEgGeneral: "RegEx looks like cat walked on your keyboard—until it saves you 40 lines of if-statements."
+      }
+    },
+    {
+      id: 407,
+      chapter: "Chapter 7: Advanced Data Handling",
+      tier: "Intermediate",
+      title: "Closures & Lexical Scope",
+      sticker: "🔒",
+      codeExample: "function makeCounter() {\n  let count = 0;\n  return () => ++count;\n}\nconst next = makeCounter();\nconsole.log(next(), next());",
+      expectedOutput: "1 2",
+      gifKeyword: "backpack",
+      miniQuizQuestion: {
+        question: "What is a closure in JavaScript?",
+        options: ["Closing the browser tab", "A function that remembers variables from its outer lexical scope even after the outer function returns", "A syntax error", "A loop that breaks"],
+        correctAnswerIndex: 1
+      },
+      examples: [{ explanation: "Private state via closure", code: "const adder = x => y => x + y;\nconsole.log(adder(5)(3));" }],
+      verificationChecks: [{ type: "requires_syntax", pattern: "return\\s+", expectedMessage: "Return an inner function that captures an outer variable." }],
+      biteSized: {
+        meaning: "When an inner function is returned from an outer function, it carries a private backpack (closure) of the outer variables it referenced.",
+        meaningGeneral: "Closures let inner functions remember outer variables privately.",
+        funnyEgTamil: "Outer function mudinjalum, inner function adhodha school bag-la variables-a pottu vachirukkum!",
+        funnyEgGeneral: "A closure is a function carrying a backpack full of its parent's variables."
+      }
+    },
+    {
+      id: 408,
+      chapter: "Chapter 7: Advanced Data Handling",
+      tier: "Intermediate",
+      title: "Prototypes & bind() / call()",
+      sticker: "🧬",
+      codeExample: "const hero = { name: 'Bugsy' };\nfunction greet(prefix) { return `${prefix} ${this.name}`; }\nconsole.log(greet.call(hero, 'Hi'));",
+      expectedOutput: "Hi Bugsy",
+      gifKeyword: "dna",
+      miniQuizQuestion: {
+        question: "Which method returns a NEW function with `this` permanently bound to a specific object?",
+        options: ["call()", "apply()", "bind()", "assign()"],
+        correctAnswerIndex: 2
+      },
+      examples: [{ explanation: "Bind context permanently", code: "const fn = greet.bind({ name: 'JS' }, 'Yo');\nconsole.log(fn());" }],
+      verificationChecks: [{ type: "requires_syntax", pattern: "\\.(call|apply|bind)\\(", expectedMessage: "Use .call(), .apply(), or .bind()." }],
+      biteSized: {
+        meaning: "JavaScript objects inherit properties via prototype chains, and call(), apply(), and bind() let you explicitly control what `this` points to inside any function.",
+        meaningGeneral: "Control what `this` means using call(), apply(), and bind().",
+        funnyEgTamil: "`this` yaaru nu confuse aagumbodhu .bind() potta exact person-a lock pannidum!",
+        funnyEgGeneral: "call() and apply() borrow `this` right now; bind() locks `this` forever."
+      }
+    }
 ];

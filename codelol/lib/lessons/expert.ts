@@ -204,5 +204,97 @@ export const expertLessons: Lesson[] = [
     {"id":221,"chapter":"Chapter 10: Advanced Algorithms","tier":"Expert","title":"Disjoint Set","sticker":"🧠","codeExample":"console.log('Expert Level ' + 11);","miniQuizQuestion":{"question":"Is this an expert topic?","options":["Yes","No","Maybe","I don't know"],"correctAnswerIndex":0},"examples":[{"explanation":"Example","code":"console.log('Run');"}],"verificationChecks":[{"type":"requires_syntax","pattern":"console","expectedMessage":"Just log it"}],"biteSized":{"meaning":"Advanced algorithm concept.","funnyEgTamil":"Sivaji padathula vara laptop hacker scenes maari puriyadha oru logic!"},"gifKeyword":"success meme"},
     {"id":222,"chapter":"Chapter 10: Advanced Algorithms","tier":"Expert","title":"Minimum Spanning Trees","sticker":"🧠","codeExample":"console.log('Expert Level ' + 12);","miniQuizQuestion":{"question":"Is this an expert topic?","options":["Yes","No","Maybe","I don't know"],"correctAnswerIndex":0},"examples":[{"explanation":"Example","code":"console.log('Run');"}],"verificationChecks":[{"type":"requires_syntax","pattern":"console","expectedMessage":"Just log it"}],"biteSized":{"meaning":"Advanced algorithm concept.","funnyEgTamil":"Sivaji padathula vara laptop hacker scenes maari puriyadha oru logic!"},"gifKeyword":"success meme"},
     {"id":223,"chapter":"Chapter 10: Advanced Algorithms","tier":"Expert","title":"Advanced Sliding Window","sticker":"🧠","codeExample":"console.log('Expert Level ' + 13);","miniQuizQuestion":{"question":"Is this an expert topic?","options":["Yes","No","Maybe","I don't know"],"correctAnswerIndex":0},"examples":[{"explanation":"Example","code":"console.log('Run');"}],"verificationChecks":[{"type":"requires_syntax","pattern":"console","expectedMessage":"Just log it"}],"biteSized":{"meaning":"Advanced algorithm concept.","funnyEgTamil":"Sivaji padathula vara laptop hacker scenes maari puriyadha oru logic!"},"gifKeyword":"success meme"},
-    {"id":224,"chapter":"Chapter 10: Advanced Algorithms","tier":"Expert","title":"Advanced Bit Manipulation","sticker":"🧠","codeExample":"console.log('Expert Level ' + 14);","miniQuizQuestion":{"question":"Is this an expert topic?","options":["Yes","No","Maybe","I don't know"],"correctAnswerIndex":0},"examples":[{"explanation":"Example","code":"console.log('Run');"}],"verificationChecks":[{"type":"requires_syntax","pattern":"console","expectedMessage":"Just log it"}],"biteSized":{"meaning":"Advanced algorithm concept.","funnyEgTamil":"Sivaji padathula vara laptop hacker scenes maari puriyadha oru logic!"},"gifKeyword":"success meme"}
+    {"id":224,"chapter":"Chapter 10: Advanced Algorithms","tier":"Expert","title":"Advanced Bit Manipulation","sticker":"🧠","codeExample":"console.log('Expert Level ' + 14);","miniQuizQuestion":{"question":"Is this an expert topic?","options":["Yes","No","Maybe","I don't know"],"correctAnswerIndex":0},"examples":[{"explanation":"Example","code":"console.log('Run');"}],"verificationChecks":[{"type":"requires_syntax","pattern":"console","expectedMessage":"Just log it"}],"biteSized":{"meaning":"Advanced algorithm concept.","funnyEgTamil":"Sivaji padathula vara laptop hacker scenes maari puriyadha oru logic!"},"gifKeyword":"success meme"},
+    {
+      id: 409,
+      chapter: "Chapter 10: Async & Modern JS",
+      tier: "Expert",
+      title: "Promises (.then & .catch)",
+      sticker: "🤝",
+      codeExample: "const p = Promise.resolve('Data ready!');\np.then(msg => console.log(msg));",
+      expectedOutput: "Data ready!",
+      gifKeyword: "handshake",
+      miniQuizQuestion: {
+        question: "What are the three possible states of a JavaScript Promise?",
+        options: ["start, run, stop", "pending, fulfilled, rejected", "true, false, null", "open, closed, error"],
+        correctAnswerIndex: 1
+      },
+      examples: [{ explanation: "Handle rejection with .catch", code: "Promise.reject('Oops').catch(err => console.log(err));" }],
+      verificationChecks: [{ type: "requires_syntax", pattern: "Promise|\\.then\\(", expectedMessage: "Use Promise or .then()." }],
+      biteSized: {
+        meaning: "A Promise represents a future value that starts pending and settles as either fulfilled (.then) or rejected (.catch).",
+        meaningGeneral: "Promises represent future async results with .then() and .catch().",
+        funnyEgTamil: "Pizza order token maari: 'Pending' -> vandha 'Fulfilled (.then)', cancel aana 'Rejected (.catch)'!",
+        funnyEgGeneral: "A Promise is a restaurant buzzer: either your food arrives (.then) or the kitchen burns down (.catch)."
+      }
+    },
+    {
+      id: 410,
+      chapter: "Chapter 10: Async & Modern JS",
+      tier: "Expert",
+      title: "Async / Await & Error Handling",
+      sticker: "⏳",
+      codeExample: "async function getScore() {\n  return 99;\n}\ngetScore().then(s => console.log('Score:', s));",
+      expectedOutput: "Score: 99",
+      gifKeyword: "waiting",
+      miniQuizQuestion: {
+        question: "What does an `async` function always return?",
+        options: ["undefined", "A Promise", "A number", "A callback"],
+        correctAnswerIndex: 1
+      },
+      examples: [{ explanation: "await inside async with try/catch", code: "async function load() {\n  try { const x = await Promise.resolve('OK'); console.log(x); } catch (e) { console.log(e); }\n}\nload();" }],
+      verificationChecks: [{ type: "requires_syntax", pattern: "\\basync\\b", expectedMessage: "Use an async function." }],
+      biteSized: {
+        meaning: "async/await lets you write asynchronous Promise code that reads top-to-bottom like synchronous code—always wrap `await` in try/catch for errors.",
+        meaningGeneral: "Write clean, readable async code with async/await and try/catch.",
+        funnyEgTamil: ".then().then().then() pyramid podradhukku badhila 'await' potta neat-ah wait panni edukkum!",
+        funnyEgGeneral: "async/await turns ugly .then() chains into calm, readable steps."
+      }
+    },
+    {
+      id: 411,
+      chapter: "Chapter 10: Async & Modern JS",
+      tier: "Expert",
+      title: "The Event Loop (Microtasks vs Macrotasks)",
+      sticker: "🎡",
+      codeExample: "console.log('1: sync');\nPromise.resolve().then(() => console.log('2: microtask'));\nconsole.log('3: sync');",
+      expectedOutput: "1: sync\n3: sync\n2: microtask",
+      gifKeyword: "ferris wheel",
+      miniQuizQuestion: {
+        question: "Which queue runs FIRST after the synchronous call stack empties?",
+        options: ["setTimeout (Macrotask queue)", "Promise callbacks (Microtask queue)", "DOM events", "Random order"],
+        correctAnswerIndex: 1
+      },
+      examples: [{ explanation: "Sync beats microtask beats setTimeout", code: "setTimeout(() => console.log('macro'), 0);\nPromise.resolve().then(() => console.log('micro'));\nconsole.log('sync');" }],
+      verificationChecks: [{ type: "requires_syntax", pattern: "Promise|setTimeout", expectedMessage: "Compare sync code with Promise or setTimeout." }],
+      biteSized: {
+        meaning: "JavaScript runs synchronous code on the Call Stack first, then drains ALL Microtasks (Promises) before picking up the next Macrotask (setTimeout).",
+        meaningGeneral: "Sync code runs first, then Promise microtasks, then setTimeout macrotasks.",
+        funnyEgTamil: "VIP line (Promise microtask) eppovum normal line (setTimeout)-ku munnadi pogum!",
+        funnyEgGeneral: "Promises cut in front of setTimeout in the Event Loop VIP line."
+      }
+    },
+    {
+      id: 412,
+      chapter: "Chapter 10: Async & Modern JS",
+      tier: "Expert",
+      title: "Generators (function* & yield)",
+      sticker: "⚡",
+      codeExample: "function* ids() {\n  yield 1;\n  yield 2;\n}\nconst gen = ids();\nconsole.log(gen.next().value, gen.next().value);",
+      expectedOutput: "1 2",
+      gifKeyword: "pause play",
+      miniQuizQuestion: {
+        question: "Which keyword pauses a JavaScript generator function and emits a value?",
+        options: ["pause", "yield", "await", "return"],
+        correctAnswerIndex: 1
+      },
+      examples: [{ explanation: "Iterate generator with for...of", code: "function* abc() { yield 'A'; yield 'B'; }\nfor (const ch of abc()) console.log(ch);" }],
+      verificationChecks: [{ type: "requires_syntax", pattern: "function\\*|\\byield\\b", expectedMessage: "Use function* and yield." }],
+      biteSized: {
+        meaning: "Generator functions (`function*`) can pause mid-execution at `yield` and resume later on `.next()`, producing values lazily on demand.",
+        meaningGeneral: "Pause and resume functions lazily using `function*` and `yield`.",
+        funnyEgTamil: "Web series pause panni next episode paakura maari `yield` pause panni value tharum!",
+        funnyEgGeneral: "Generators are functions with a pause button."
+      }
+    }
 ];

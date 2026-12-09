@@ -1055,5 +1055,107 @@ export const beginnerLessons: Lesson[] = [
           meaningGeneral: "Using advanced array methods (like map, filter, reduce) to process data in one line.",
           funnyEgGeneral: "The climax action scene where the hero takes out everyone in a single, continuous camera shot!"
     }
+},
+{
+    id: 401,
+    chapter: "Chapter 4: Functions & Scope",
+    tier: "Beginner",
+    title: "Arrow Functions (=>)",
+    sticker: "🏹",
+    codeExample: "const greet = (name) => `Hello, ${name}!`;\nconst add = (a, b) => a + b;\nconsole.log(greet(\"CodeLOL\"), add(4, 6));",
+    expectedOutput: "Hello, CodeLOL! 10",
+    gifKeyword: "arrow",
+    miniQuizQuestion: {
+      question: "What does `const double = x => x * 2;` return when called with `double(7)`?",
+      options: ["undefined", "14", "7", "Error"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Single-expression implicit return", code: "const square = n => n * n;\nconsole.log(square(5));" },
+      { explanation: "Multi-line arrow function with braces", code: "const calc = (a, b) => {\n  const sum = a + b;\n  return sum * 2;\n};\nconsole.log(calc(2, 3));" }
+    ],
+    verificationChecks: [{ type: "requires_syntax", pattern: "=>", expectedMessage: "Use an arrow function (=>)." }],
+    biteSized: {
+      meaning: "Arrow functions (=>) write functions concisely, support implicit single-line returns, and inherit `this` from their surrounding scope.",
+      meaningGeneral: "Shorter, cleaner function syntax with implicit returns.",
+      funnyEgTamil: "function keyword ellam podaama '=>' arrow potta instant short function ready!",
+      funnyEgGeneral: "Arrow functions put regular functions on a minimalism diet."
+    }
+},
+{
+    id: 402,
+    chapter: "Chapter 3: Data Structures",
+    tier: "Beginner",
+    title: "Array map(), filter() & reduce()",
+    sticker: "🔁",
+    codeExample: "const nums = [1, 2, 3, 4];\nconst evensDoubled = nums.filter(n => n % 2 === 0).map(n => n * 2);\nconst sum = evensDoubled.reduce((acc, n) => acc + n, 0);\nconsole.log(evensDoubled, sum);",
+    expectedOutput: "[4,8] 12",
+    gifKeyword: "assembly line",
+    miniQuizQuestion: {
+      question: "Which array method keeps only the elements that pass a true/false test?",
+      options: ["map()", "filter()", "forEach()", "push()"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Transform every item with map()", code: "console.log([1, 2, 3].map(x => x * 10));" },
+      { explanation: "Sum items with reduce()", code: "console.log([5, 10, 15].reduce((a, b) => a + b, 0));" }
+    ],
+    verificationChecks: [{ type: "requires_syntax", pattern: "\\.(map|filter|reduce)\\(", expectedMessage: "Use .map(), .filter(), or .reduce()." }],
+    biteSized: {
+      meaning: "map() transforms every element, filter() keeps matching items, and reduce() combines an array into one summary value—all without mutating the original array.",
+      meaningGeneral: "Transform, filter, and summarize arrays cleanly without manual for loops.",
+      funnyEgTamil: "Tea filter-la kasadu poidum (filter), sugar serndhu taste maarum (map), kadaisiya oru cup tea (reduce)!",
+      funnyEgGeneral: "filter picks the guests, map dresses them up, and reduce counts the bill."
+    }
+},
+{
+    id: 403,
+    chapter: "Chapter 3: Data Structures",
+    tier: "Beginner",
+    title: "Destructuring, Spread & Rest (...)",
+    sticker: "📦",
+    codeExample: "const user = { name: \"Asha\", role: \"Dev\" };\nconst { name, role } = user;\nconst merged = [...[1, 2], 3, 4];\nconsole.log(name, role, merged);",
+    expectedOutput: "Asha Dev [1,2,3,4]",
+    gifKeyword: "unpacking",
+    miniQuizQuestion: {
+      question: "What does `[...arr1, ...arr2]` do in JavaScript?",
+      options: ["Deletes both arrays", "Creates a new combined array with elements from both", "Sorts arr1", "Throws a SyntaxError"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Array destructuring", code: "const [first, second] = [10, 20];\nconsole.log(first, second);" }
+    ],
+    verificationChecks: [{ type: "requires_syntax", pattern: "\\.\\.\\.|\\{.*\\}\\s*=", expectedMessage: "Use destructuring or spread (...)." }],
+    biteSized: {
+      meaning: "Destructuring unpacks object properties or array items into variables in one line. The `...` operator spreads elements out when copying/merging or gathers remaining arguments as rest parameters.",
+      meaningGeneral: "Unpack values cleanly with destructuring and copy/merge with `...`.",
+      funnyEgTamil: "Shopping bag-la irundhu items-a table-la oru second-la unpack panradhu dhaan destructuring!",
+      funnyEgGeneral: "Destructuring unpacks groceries in one move; `...` clones the whole bag."
+    }
+},
+{
+    id: 404,
+    chapter: "Chapter 6: Essential Syntax",
+    tier: "Beginner",
+    title: "JSON (stringify & parse)",
+    sticker: "🧾",
+    codeExample: "const obj = { app: \"CodeLOL\", level: 5 };\nconst text = JSON.stringify(obj);\nconst back = JSON.parse(text);\nconsole.log(text, back.app);",
+    expectedOutput: "{\"app\":\"CodeLOL\",\"level\":5} CodeLOL",
+    gifKeyword: "shipping label",
+    miniQuizQuestion: {
+      question: "Which method converts a JSON string back into a live JavaScript object?",
+      options: ["JSON.stringify()", "JSON.parse()", "JSON.object()", "Object.json()"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Pretty-print JSON with indentation", code: "console.log(JSON.stringify({ ok: true }, null, 2));" }
+    ],
+    verificationChecks: [{ type: "requires_syntax", pattern: "JSON\\.(stringify|parse)", expectedMessage: "Use JSON.stringify() or JSON.parse()." }],
+    biteSized: {
+      meaning: "APIs and localStorage only store text. Use JSON.stringify() to turn objects into JSON text, and JSON.parse() to turn JSON text back into objects.",
+      meaningGeneral: "Pack objects into text with JSON.stringify() and unpack them with JSON.parse().",
+      funnyEgTamil: "Object-a courier anuppa text box-la pack panna JSON.stringify(); thirumba open panna JSON.parse()!",
+      funnyEgGeneral: "JSON.stringify() flat-packs your object like IKEA; JSON.parse() builds it back."
+    }
 }
 ];
