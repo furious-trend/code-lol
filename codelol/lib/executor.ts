@@ -1,5 +1,7 @@
-// agent-notes: { ctx: "Universal code executor running JS and Python 100% in-browser with /api/run fallback for C/C++/Java", deps: ["./browserPython"], state: active, last: "antigravity@2026-12-09" }
+// agent-notes: { ctx: "Universal code executor running JS, Python, C, C++, and Java 100% in-browser", deps: ["./browserPython", "./browserCpp", "./browserJava"], state: active, last: "antigravity@2026-12-09" }
 import { executeBrowserPython } from './browserPython';
+import { executeBrowserCpp } from './browserCpp';
+import { executeBrowserJava } from './browserJava';
 
 export interface VerificationResult {
   id: string;
@@ -100,14 +102,23 @@ export function executeSandboxedJs(
       }
     }
     fullCode += 'return __vr;';
-    var runner = new Function(fullCode);
-    var results = runner();
-    window.parent.postMessage({
-      type: 'CODELOL_RUN_RESULT',
-      nonce: payload.nonce,
-      output: output.trim(),
-      verificationResults: results || []
-    }, '*');
+    var AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
+    var runner = new AsyncFunction(fullCode);
+    Promise.resolve(runner()).then(function(results) {
+      window.parent.postMessage({
+        type: 'CODELOL_RUN_RESULT',
+        nonce: payload.nonce,
+        output: output.trim(),
+        verificationResults: results || []
+      }, '*');
+    }).catch(function(err) {
+      window.parent.postMessage({
+        type: 'CODELOL_RUN_RESULT',
+        nonce: payload.nonce,
+        output: output.trim(),
+        error: err ? (err.message || String(err)) : 'Execution error'
+      }, '*');
+    });
   } catch (err) {
     window.parent.postMessage({
       type: 'CODELOL_RUN_RESULT',
@@ -194,7 +205,20 @@ export async function executeCode(
     return executeBrowserPython(code, assertions);
   }
 
-  // C, C++, and Java route to /api/run for server-side compilation
+  // C and C++ execute 100% in-browser via JSCPP interpreter
+  if (normLang === 'c' || normLang === 'gcc-15') {
+    return executeBrowserCpp('c', code);
+  }
+  if (normLang === 'cpp' || normLang === 'c++' || normLang === 'g++-15') {
+    return executeBrowserCpp('cpp', code);
+  }
+
+  // Java executes 100% in-browser via sandboxed transpiler
+  if (normLang === 'java' || normLang === 'openjdk-25') {
+    return executeBrowserJava(code);
+  }
+
+  // Fallback for any other server-side language
   try {
     const response = await fetch('/api/run', {
       method: 'POST',

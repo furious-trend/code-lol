@@ -59,9 +59,30 @@ describe('executeCode', () => {
     expect(result.error).toContain('SyntaxError');
   });
 
-  it('should return network errors if fetch fails for compiled languages (C/C++/Java)', async () => {
+  it('should execute C and C++ in-browser via JSCPP without calling /api/run', async () => {
+    const cResult = await executeCode('c', '#include <stdio.h>\nint main() { printf("Hello C\\n"); return 0; }');
+    expect(cResult.error).toBeUndefined();
+    expect(cResult.output).toBe('Hello C');
+
+    const cppResult = await executeCode('cpp', '#include <iostream>\nint main() { std::cout << "Hello C++" << std::endl; return 0; }');
+    expect(cppResult.error).toBeUndefined();
+    expect(cppResult.output).toBe('Hello C++');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('should execute Java in-browser without calling /api/run', async () => {
+    const javaResult = await executeCode(
+      'java',
+      'public class Main { public static void main(String[] args) { System.out.println("Hello Java"); } }'
+    );
+    expect(javaResult.error).toBeUndefined();
+    expect(javaResult.output).toBe('Hello Java');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('should return network errors if fetch fails for unknown server languages', async () => {
     (global.fetch as any).mockRejectedValueOnce(new Error('Network error'));
-    const result = await executeCode('c', 'int main() { return 0; }');
+    const result = await executeCode('rust', 'fn main() {}');
     expect(result.error).toContain('Failed to execute code');
   });
 });

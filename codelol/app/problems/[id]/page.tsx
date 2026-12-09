@@ -503,7 +503,7 @@ const _tc = ${JSON.stringify(problem.testCases || [])};
 let _passed = 0;
 let _log = [];
 
-(async () => {
+return (async () => {
   for (let i = 0; i < _tc.length; i++) {
     try {
       let fn;
