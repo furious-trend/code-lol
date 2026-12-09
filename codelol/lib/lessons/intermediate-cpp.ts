@@ -219,5 +219,77 @@ export const cppIntermediateLessons: Lesson[] = [
       funnyEgTamil: "Room-kulla irukkura snacks local scope; dining hall water global scope!",
       funnyEgGeneral: "Local variables stay inside their function."
     }
+  },
+  {
+    id: 42,
+    chapter: "Chapter 4: Functions",
+    tier: "Intermediate",
+    title: "Function Overloading & Default Args",
+    sticker: "🎭",
+    codeExample: "#include <iostream>\nusing namespace std;\n\nint add(int a, int b = 10) {\n    return a + b;\n}\n\ndouble add(double a, double b) {\n    return a + b;\n}\n\nint main() {\n    cout << add(5) << \" \" << add(2.5, 3.5) << endl;\n    return 0;\n}",
+    expectedOutput: "15 6",
+    gifKeyword: "multitask",
+    miniQuizQuestion: {
+      question: "What allows two C++ functions to share the same name?",
+      options: ["Different return types only", "Different parameter types or parameter counts (overloading)", "Different comments", "Different file names"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Default parameter fallback", code: "int power(int base, int exp = 2) {\n  int res = 1;\n  for (int i = 0; i < exp; i++) res *= base;\n  return res;\n}" }
+    ],
+    biteSized: {
+      meaning: "C++ lets multiple functions share the same name as long as their parameter lists differ (overloading), and default arguments fill in omitted trailing parameters.",
+      meaningGeneral: "One function name, multiple parameter signatures—plus optional default values.",
+      funnyEgTamil: "Orey peru 'add' aana int kudutha int add pannum, double kudutha double add pannum!",
+      funnyEgGeneral: "Same function name, smart enough to pick the right version by argument types."
+    }
+  },
+  {
+    id: 43,
+    chapter: "Chapter 5: Memory & Grids",
+    tier: "Intermediate",
+    title: "References (&) vs Pointers (*)",
+    sticker: "🔗",
+    codeExample: "#include <iostream>\nusing namespace std;\n\nvoid addTen(int *val) {\n    *val += 10;\n}\n\nint main() {\n    int score = 40;\n    addTen(&score);\n    cout << score << endl;\n    return 0;\n}",
+    expectedOutput: "50",
+    gifKeyword: "nickname",
+    miniQuizQuestion: {
+      question: "Which statement is true about a C++ reference (int &ref = x;)?",
+      options: ["It can be NULL", "It must be initialized when declared and acts as an alias for x", "It needs * to read the value", "It copies x"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Alias variable with reference", code: "int x = 10;\nint &alias = x;\nalias = 99;\ncout << x;" }
+    ],
+    biteSized: {
+      meaning: "A C++ reference (&) is an alias for an existing variable—it cannot be null and doesn't need * dereferencing, making pass-by-reference cleaner and safer than raw pointers.",
+      meaningGeneral: "References are safe aliases to existing variables—zero pointer syntax needed.",
+      funnyEgTamil: "Pointer address card maari; Reference na direct nickname—alias maathuna original-um maarum!",
+      funnyEgGeneral: "A reference is a nickname for a variable; change the nickname, change the variable."
+    }
+  },
+  {
+    id: 44,
+    chapter: "Chapter 3: Loops & Arrays",
+    tier: "Intermediate",
+    title: "Prefix/Postfix & Loop Continue",
+    sticker: "⏩",
+    codeExample: "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int i = 1; i <= 5; i++) {\n        if (i == 3) continue;\n        cout << i << \" \";\n    }\n    return 0;\n}",
+    expectedOutput: "1 2 4 5",
+    gifKeyword: "skip button",
+    miniQuizQuestion: {
+      question: "In a for loop, what does 'continue' do?",
+      options: ["Stops the loop completely", "Skips the current iteration and jumps to the loop update (++i)", "Restarts main()", "Deletes the counter"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Skip multiples of 2", code: "for (int i = 1; i <= 5; i++) {\n  if (i % 2 == 0) continue;\n  cout << i << \" \";\n}" }
+    ],
+    biteSized: {
+      meaning: "continue skips the rest of the current loop body and jumps straight to the next iteration, while break exits the loop entirely.",
+      meaningGeneral: "Use continue to skip one round and break to exit the loop early.",
+      funnyEgTamil: "continue na oru ad skip panra maari; break na TV-ye off panradhu!",
+      funnyEgGeneral: "continue skips one iteration; break walks out of the loop."
+    }
   }
 ];

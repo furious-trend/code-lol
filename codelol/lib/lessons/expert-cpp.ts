@@ -151,5 +151,68 @@ export const cppExpertLessons: Lesson[] = [
       funnyEgTamil: "Biryani plate stack maari: last-la vacha plate dhaan first edukka mudiyum (LIFO)!",
       funnyEgGeneral: "Vectors grow dynamically; stacks pop from the top; queues serve from the front."
     }
+  },
+  {
+    id: 45,
+    chapter: "Chapter 6: C++ Input & OOP",
+    tier: "Expert",
+    title: "Destructors & RAII Cleanup",
+    sticker: "🧹",
+    codeExample: "#include <iostream>\nusing namespace std;\n\nclass Tracker {\npublic:\n    Tracker() { cout << \"Acquired \" << endl; }\n    ~Tracker() { cout << \"Released\" << endl; }\n};\n\nint main() {\n    Tracker t;\n    return 0;\n}",
+    expectedOutput: "Acquired \nReleased",
+    gifKeyword: "auto cleanup",
+    miniQuizQuestion: {
+      question: "When is a C++ class destructor (~ClassName) automatically called?",
+      options: ["Only when you call delete manually", "Automatically when an object goes out of scope or is deleted", "Before the constructor", "Never"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "RAII (Resource Acquisition Is Initialization) ties resource ownership to object lifetime: the constructor acquires it and the destructor (~ClassName) frees it automatically on scope exit.",
+      meaningGeneral: "Destructors (~Class) run automatically when objects leave scope—preventing memory leaks.",
+      funnyEgTamil: "Room vittu veliya pogumbodhu fan automatic-ah off aagura maari, ~Destructor cleanup pannidum!",
+      funnyEgGeneral: "RAII means your object cleans up its own mess when it leaves the room."
+    }
+  },
+  {
+    id: 46,
+    chapter: "Chapter 6: C++ Input & OOP",
+    tier: "Expert",
+    title: "Copy Constructor & const Methods",
+    sticker: "📋",
+    codeExample: "#include <iostream>\nusing namespace std;\n\nclass Box {\n    int size;\npublic:\n    Box(int s) : size(s) {}\n    Box(const Box& other) : size(other.size) {}\n    int getSize() const { return size; }\n};\n\nint main() {\n    Box a(42);\n    Box b = a;\n    cout << b.getSize() << endl;\n    return 0;\n}",
+    expectedOutput: "42",
+    gifKeyword: "blueprint copy",
+    miniQuizQuestion: {
+      question: "What does adding 'const' at the end of a member function like `int getSize() const` guarantee?",
+      options: ["The return value cannot be printed", "The method will not modify any member variables of the object", "The method is static", "The class cannot be inherited"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "A copy constructor defines how an object is duplicated, and marking read-only methods `const` lets you call them on const references safely.",
+      meaningGeneral: "Mark read-only methods const so the compiler protects your object from accidental edits.",
+      funnyEgTamil: "const method na 'look but don't touch' rule—read mattum pannum, data-va maathadhu!",
+      funnyEgGeneral: "const methods are museum exhibits: look all you want, no touching."
+    }
+  },
+  {
+    id: 47,
+    chapter: "Chapter 7: Files, Exceptions & Memory",
+    tier: "Expert",
+    title: "Custom Exceptions & std::runtime_error",
+    sticker: "🚨",
+    codeExample: "#include <iostream>\n#include <stdexcept>\nusing namespace std;\n\nint divideSafe(int a, int b) {\n    if (b == 0) throw runtime_error(\"Divide by zero\");\n    return a / b;\n}\n\nint main() {\n    try {\n        cout << divideSafe(10, 0) << endl;\n    } catch (const exception& e) {\n        cout << \"Caught: \" << e.what() << endl;\n    }\n    return 0;\n}",
+    expectedOutput: "Caught: Divide by zero",
+    gifKeyword: "safety net",
+    miniQuizQuestion: {
+      question: "How should C++ exceptions normally be caught in a catch block?",
+      options: ["By value (catch (exception e))", "By const reference (catch (const exception& e))", "By raw pointer", "Without a type"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "Throw standard exception types from <stdexcept> (like runtime_error) and catch them by `const exception&` to avoid object slicing and extra copies.",
+      meaningGeneral: "Throw std::runtime_error and always catch by const reference.",
+      funnyEgTamil: "Catch pannumbodhu const reference potta object slice aagama clean message (.what()) kedaikkum!",
+      funnyEgGeneral: "Throw by value, catch by const reference—the golden rule of C++ exceptions."
+    }
   }
 ];

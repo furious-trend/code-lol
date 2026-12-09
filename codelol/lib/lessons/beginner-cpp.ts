@@ -316,5 +316,67 @@ export const cppBeginnerLessons: Lesson[] = [
       funnyEgTamil: "Remote button press panra maari—break podalana ella case-um run aagum!",
       funnyEgGeneral: "Always end each case with break."
     }
+  },
+  {
+    id: 40,
+    chapter: "Chapter 1: C++ Syntax & Basics",
+    tier: "Beginner",
+    title: "C++ Type Casting (static_cast)",
+    sticker: "🔄",
+    codeExample: "#include <iostream>\nusing namespace std;\n\nint main() {\n    int total = 7;\n    int count = 2;\n    double avg = (double)total / count;\n    cout << avg << endl;\n    return 0;\n}",
+    expectedOutput: "3.5",
+    gifKeyword: "transform",
+    miniQuizQuestion: {
+      question: "Why is static_cast<double>(x) preferred over C-style (double)x in modern C++?",
+      options: ["It is shorter to type", "It is checked at compile time and easier to spot in code", "It skips type checking", "It allocates heap memory"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Modern C++ static_cast", code: "int total = 7;\ndouble avg = static_cast<double>(total) / 2;" }
+    ],
+    verificationChecks: [
+      {
+        type: "requires_syntax",
+        pattern: "static_cast<|\\(double\\)",
+        expectedMessage: "Use (double) or static_cast<double>(...) to cast types."
+      }
+    ],
+    biteSized: {
+      meaning: "Dividing two ints in C++ drops the decimal part (7 / 2 == 3). Use static_cast<double>(total) to convert one operand so C++ performs floating-point division.",
+      meaningGeneral: "Convert types safely at compile time with static_cast<new_type>(value).",
+      funnyEgTamil: "7 / 2 panna 3 dhaan varum—static_cast<double> potta dhaan 3.5 kedaikkum!",
+      funnyEgGeneral: "Integer division chops decimals off unless you cast one number first."
+    }
+  },
+  {
+    id: 41,
+    chapter: "Chapter 2: Strings, Math & Logic",
+    tier: "Beginner",
+    title: "C++ Bitwise Operators",
+    sticker: "🔌",
+    codeExample: "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a = 5;\n    int b = 3;\n    cout << (a & b) << \" \" << (a | b) << \" \" << (1 << 3) << endl;\n    return 0;\n}",
+    expectedOutput: "1 7 8",
+    gifKeyword: "binary switches",
+    miniQuizQuestion: {
+      question: "What does 1 << 3 evaluate to in C++?",
+      options: ["3", "4", "8", "16"],
+      correctAnswerIndex: 2
+    },
+    examples: [
+      { explanation: "Check if a number is odd with & 1", code: "int n = 7;\ncout << (n & 1);" }
+    ],
+    verificationChecks: [
+      {
+        type: "requires_syntax",
+        pattern: "<<|>>|&|\\|",
+        expectedMessage: "Use bitwise operators (&, |, <<, or >>)."
+      }
+    ],
+    biteSized: {
+      meaning: "Bitwise operators (&, |, ^, <<, >>) manipulate individual 0s and 1s inside integers—ideal for permission flags, masks, and fast powers of two.",
+      meaningGeneral: "Flip, combine, and shift individual bits directly using &, |, ^, <<, and >>.",
+      funnyEgTamil: "1 << 3 na binary-la 3 step left thalluradhu—instant-ah 2 power 3 = 8 varum!",
+      funnyEgGeneral: "Left-shifting by 1 is just multiplying by 2 at lightning speed."
+    }
   }
 ];

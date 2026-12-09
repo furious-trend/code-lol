@@ -193,5 +193,47 @@ export const cppInterviewLessons: Lesson[] = [
       funnyEgTamil: "ofstream na write (Output), ifstream na read (Input)—letter 'o' and 'i' nyabagam vachiko!",
       funnyEgGeneral: "ofstream writes out; ifstream reads in."
     }
+  },
+  {
+    id: 48,
+    chapter: "Chapter 10: C++ STL & Algorithms",
+    tier: "Interview",
+    title: "Move Semantics (std::move)",
+    sticker: "🚚",
+    codeExample: "#include <iostream>\n#include <string>\n#include <utility>\nusing namespace std;\n\nint main() {\n    string a = \"CodeLOL\";\n    string b = move(a);\n    cout << b << \" (len=\" << a.size() << \")\" << endl;\n    return 0;\n}",
+    expectedOutput: "CodeLOL (len=0)",
+    gifKeyword: "moving truck",
+    miniQuizQuestion: {
+      question: "What does std::move(obj) actually do at runtime?",
+      options: ["Copies the object deeply", "Casts obj to an rvalue reference so its resources can be transferred instead of copied", "Deletes obj immediately", "Sorts a vector"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "Move semantics let C++ transfer ownership of heap buffers (like huge strings or vectors) in O(1) time instead of deep-copying every byte.",
+      meaningGeneral: "std::move transfers ownership instead of making expensive deep copies.",
+      funnyEgTamil: "Veedu shift pannumbodhu xerox edukkama box-a apdiye thookittu poradhu dhaan std::move!",
+      funnyEgGeneral: "Why photocopy an entire library when you can just hand over the keys?"
+    }
+  },
+  {
+    id: 49,
+    chapter: "Chapter 11: C++ Advanced OOP & STL",
+    tier: "Interview",
+    title: "Namespaces & Header Guards",
+    sticker: "🗂️",
+    codeExample: "#include <iostream>\nnamespace Game {\n    int score() { return 100; }\n}\n\nint main() {\n    std::cout << Game::score() << std::endl;\n    return 0;\n}",
+    expectedOutput: "100",
+    gifKeyword: "folders",
+    miniQuizQuestion: {
+      question: "Why should you avoid 'using namespace std;' inside C++ header (.h) files?",
+      options: ["It causes syntax errors in main()", "It pollutes the global namespace of every file that #includes the header", "It disables templates", "It slows down loops"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "Namespaces prevent name collisions across large C++ projects, and header guards (#pragma once or #ifndef) prevent duplicate definitions when headers are included multiple times.",
+      meaningGeneral: "Group symbols cleanly with namespaces and guard headers with #pragma once.",
+      funnyEgTamil: "Header file-la 'using namespace std;' potta ella file-kum name clash spread aagidum!",
+      funnyEgGeneral: "Namespaces keep your functions from fighting over the same name."
+    }
   }
 ];
