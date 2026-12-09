@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { executeCode, createSandboxIframe } from './executor';
+import * as browserPython from './browserPython';
 
 describe('executeCode', () => {
   beforeEach(() => {
@@ -36,31 +37,31 @@ describe('executeCode', () => {
     ]);
   });
 
-  it('should execute python code by calling /api/run', async () => {
-    (global.fetch as any).mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ output: 'hello python\n', error: '' })
+  it('should execute python code in-browser via Pyodide without calling /api/run', async () => {
+    const pySpy = vi.spyOn(browserPython, 'executeBrowserPython').mockResolvedValueOnce({
+      output: 'hello python',
+      verificationResults: [],
     });
+
     const result = await executeCode('python', 'print("hello python")');
-    expect(result.output).toContain('hello python');
-    expect(global.fetch).toHaveBeenCalledWith('/api/run', expect.objectContaining({
-      method: 'POST',
-      body: JSON.stringify({ language: 'python', code: 'print("hello python")' })
-    }));
+    expect(result.output).toBe('hello python');
+    expect(pySpy).toHaveBeenCalledWith('print("hello python")', undefined);
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
-  it('should capture python errors from /api/run', async () => {
-    (global.fetch as any).mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ output: '', error: 'python error' })
+  it('should capture python errors from browser executor', async () => {
+    vi.spyOn(browserPython, 'executeBrowserPython').mockResolvedValueOnce({
+      output: '',
+      error: 'SyntaxError: invalid syntax',
     });
-    const result = await executeCode('python', 'raise Exception("python error")');
-    expect(result.error).toContain('python error');
+
+    const result = await executeCode('python', 'print("broken');
+    expect(result.error).toContain('SyntaxError');
   });
 
-  it('should return network errors if fetch fails for non-JS', async () => {
+  it('should return network errors if fetch fails for compiled languages (C/C++/Java)', async () => {
     (global.fetch as any).mockRejectedValueOnce(new Error('Network error'));
-    const result = await executeCode('python', 'print(1)');
+    const result = await executeCode('c', 'int main() { return 0; }');
     expect(result.error).toContain('Failed to execute code');
   });
 });

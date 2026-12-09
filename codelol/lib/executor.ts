@@ -1,4 +1,5 @@
-// agent-notes: { ctx: "Universal code executor routing JS to sandboxed iframe with postMessage and other languages to /api/run", deps: [], state: active, last: "sato@2026-10-28" }
+// agent-notes: { ctx: "Universal code executor running JS and Python 100% in-browser with /api/run fallback for C/C++/Java", deps: ["./browserPython"], state: active, last: "antigravity@2026-12-09" }
+import { executeBrowserPython } from './browserPython';
 
 export interface VerificationResult {
   id: string;
@@ -188,7 +189,12 @@ export async function executeCode(
     return executeSandboxedJs(code, assertions);
   }
 
-  // Python, C, C++, and Java route to /api/run for server-side compilation
+  // Python executes 100% in-browser via Pyodide WebAssembly (free & works for guests)
+  if (normLang === 'python' || normLang === 'py' || normLang === 'python-3.14') {
+    return executeBrowserPython(code, assertions);
+  }
+
+  // C, C++, and Java route to /api/run for server-side compilation
   try {
     const response = await fetch('/api/run', {
       method: 'POST',
