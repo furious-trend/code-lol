@@ -1,7 +1,8 @@
-// agent-notes: { ctx: "API proxy for OnlineCompiler.io Python, C, C++, and Java execution with client-side JS enforcement", deps: ["next/server", "@/lib/supabase/server", "@/lib/rateLimit"], state: active, last: "sato@2026-10-28" }
+// agent-notes: { ctx: "Self-hosted compiler API route for Python, C, C++, and Java execution with client-side JS enforcement", deps: ["next/server", "@/lib/supabase/server", "@/lib/rateLimit", "@/lib/localCompiler"], state: active, last: "antigravity@2026-12-09" }
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { checkRateLimit } from '@/lib/rateLimit';
+import { runLocalCompiler } from '@/lib/localCompiler';
 
 const COMPILER_MAP: Record<string, string> = {
   // Python
@@ -22,28 +23,6 @@ const COMPILER_MAP: Record<string, string> = {
   'java': 'openjdk-25',
   'openjdk-25': 'openjdk-25',
 };
-
-async function fetchWithTimeout(resource: string, options: RequestInit & { timeout?: number }) {
-  const { timeout = 30000 } = options;
-  
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), timeout);
-  
-  try {
-    const response = await fetch(resource, {
-      ...options,
-      signal: controller.signal
-    });
-    clearTimeout(id);
-    return response;
-  } catch (error: any) {
-    clearTimeout(id);
-    if (error.name === 'AbortError') {
-      throw new Error('Timeout');
-    }
-    throw error;
-  }
-}
 
 export async function POST(request: Request) {
   try {
@@ -133,91 +112,25 @@ export async function POST(request: Request) {
       );
     }
 
-    const apiKey = process.env.ONLINECOMPILER_API_KEY;
-    if (!apiKey) {
+    // 4. Execute locally on this website's server (no external compiler API)
+    const result = await runLocalCompiler(normalizedLang, code, assertions);
+
+    if (result.timedOut) {
       return NextResponse.json(
-        { error: 'Server configuration error. API key missing.' },
-        { status: 500 }
+        { error: result.error || 'Compilation timed out. Try simpler code.' },
+        { status: 504 }
       );
     }
 
-    let finalCode = code;
-    if (compiler === 'python-3.14' && assertions && Array.isArray(assertions) && assertions.length > 0) {
-      finalCode += `\n\nprint("___VERIFICATION_START___")\nimport json\n__vr = []\n`;
-      for (const a of assertions) {
-        finalCode += `try:\n    __vr.append({"id": ${JSON.stringify(a.id)}, "passed": bool(${a.code})})\nexcept Exception as e:\n    __vr.append({"id": ${JSON.stringify(a.id)}, "passed": False, "error": str(e)})\n`;
-      }
-      finalCode += `print(json.dumps(__vr))\nprint("___VERIFICATION_END___")\n`;
-    }
-
-    let retries = 1;
-    let lastStatus = 500;
-    while (retries >= 0) {
-      try {
-        const response = await fetchWithTimeout('https://api.onlinecompiler.io/api/run-code-sync/', {
-          method: 'POST',
-          headers: {
-            'Authorization': apiKey,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ compiler, code: finalCode, input: '' }),
-          timeout: 30000,
-          cache: 'no-store'
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          let output = data.output || '';
-          let verificationResults = [];
-          
-          if (output.includes("___VERIFICATION_START___") && output.includes("___VERIFICATION_END___")) {
-            const parts = output.split("___VERIFICATION_START___");
-            const rawCodeOutput = parts[0];
-            const verifPart = parts[1].split("___VERIFICATION_END___")[0];
-            try {
-               verificationResults = JSON.parse(verifPart.trim());
-            } catch (e) {}
-            // Clean up any trailing newlines from before the verification start
-            output = rawCodeOutput.replace(/\n$/, '');
-          }
-          
-          return NextResponse.json({ output, error: data.error || '', verificationResults }, { status: 200 });
-        }
-
-        if (response.status === 429) {
-          lastStatus = 429;
-          if (retries > 0) {
-            await new Promise(r => setTimeout(r, 1000));
-            retries--;
-            continue;
-          }
-          return NextResponse.json(
-            { error: 'Too many people compiling right now — try again in a few seconds.' },
-            { status: 500 }
-          );
-        }
-        
-        // Other errors
-        return NextResponse.json(
-          { error: `Execution failed with status ${response.status}` },
-          { status: response.status }
-        );
-      } catch (error: any) {
-        if (error.message === 'Timeout') {
-          return NextResponse.json(
-            { error: 'Compilation timed out. Try simpler code.' },
-            { status: 504 }
-          );
-        }
-        throw error; // Let outer catch handle it
-      }
-    }
-
     return NextResponse.json(
-      { error: 'Unexpected error during execution.' },
-      { status: 500 }
+      {
+        output: result.output,
+        error: result.error || '',
+        verificationResults: result.verificationResults ?? [],
+      },
+      { status: 200 }
     );
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to parse request or internal error.' },
       { status: 500 }

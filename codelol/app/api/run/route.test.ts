@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { POST } from './route';
 import { createClient } from '@/lib/supabase/server';
 import { checkRateLimit } from '@/lib/rateLimit';
+import { runLocalCompiler } from '@/lib/localCompiler';
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(),
@@ -11,13 +12,13 @@ vi.mock('@/lib/rateLimit', () => ({
   checkRateLimit: vi.fn(),
 }));
 
-const mockFetch = vi.fn();
-global.fetch = mockFetch;
+vi.mock('@/lib/localCompiler', () => ({
+  runLocalCompiler: vi.fn(),
+}));
 
-describe('POST /api/run', () => {
+describe('POST /api/run (self-hosted local compiler)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.ONLINECOMPILER_API_KEY = 'test_key';
     (createClient as any).mockResolvedValue({
       auth: {
         getUser: vi.fn().mockResolvedValue({
@@ -32,93 +33,65 @@ describe('POST /api/run', () => {
   it('should return 400 for javascript requests indicating client-side execution', async () => {
     const req = new Request('http://localhost/api/run', {
       method: 'POST',
-      body: JSON.stringify({ language: 'javascript', code: 'console.log("hello js")' })
+      body: JSON.stringify({ language: 'javascript', code: 'console.log("hello js")' }),
     });
     const res = await POST(req);
     expect(res.status).toBe(400);
     const data = await res.json();
     expect(data.error).toContain('JavaScript must execute client-side in the browser');
-    expect(mockFetch).not.toHaveBeenCalled();
+    expect(runLocalCompiler).not.toHaveBeenCalled();
   });
 
-  it('should map python to python-3.14 and return output', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ output: 'hello python', error: '' })
+  it('should execute python locally on the website server and return output', async () => {
+    (runLocalCompiler as any).mockResolvedValueOnce({
+      output: 'hello python',
+      error: '',
+      verificationResults: [],
     });
 
     const req = new Request('http://localhost/api/run', {
       method: 'POST',
-      body: JSON.stringify({ language: 'python', code: 'print("hello python")' })
+      body: JSON.stringify({ language: 'python', code: 'print("hello python")' }),
     });
     const res = await POST(req);
     expect(res.status).toBe(200);
     const data = await res.json();
 
-    expect(mockFetch).toHaveBeenCalledTimes(1);
-    const callArgs = mockFetch.mock.calls[0];
-    expect(callArgs[0]).toBe('https://api.onlinecompiler.io/api/run-code-sync/');
-    expect(callArgs[1].headers).toHaveProperty('Authorization');
-    const parsedBody = JSON.parse(callArgs[1].body);
-    expect(parsedBody.compiler).toBe('python-3.14');
-    expect(parsedBody.code).toBe('print("hello python")');
+    expect(runLocalCompiler).toHaveBeenCalledWith('python', 'print("hello python")', undefined);
     expect(data.output).toBe('hello python');
+    expect(data.error).toBe('');
   });
 
-  it('should retry once on 429 and return friendly error if it fails again', async () => {
-    mockFetch.mockResolvedValue({
-      ok: false,
-      status: 429
+  it('should return compiler/runtime errors cleanly with 200', async () => {
+    (runLocalCompiler as any).mockResolvedValueOnce({
+      output: '',
+      error: 'SyntaxError: invalid syntax',
+      verificationResults: [],
     });
 
     const req = new Request('http://localhost/api/run', {
       method: 'POST',
-      body: JSON.stringify({ language: 'c', code: 'test' })
+      body: JSON.stringify({ language: 'c', code: 'int main() { broken }' }),
     });
-
-    // Mock setTimeout to speed up the test
-    vi.useFakeTimers();
-    const promise = POST(req);
-    // Fast-forward wait time
-    await vi.runAllTimersAsync();
-    const res = await promise;
-    vi.useRealTimers();
-
-    expect(mockFetch).toHaveBeenCalledTimes(2);
-    expect(res.status).toBe(500); // Or 429
+    const res = await POST(req);
+    expect(res.status).toBe(200);
     const data = await res.json();
-    expect(data.error).toBe('Too many people compiling right now — try again in a few seconds.');
+    expect(data.error).toContain('SyntaxError');
   });
-  it('should timeout if it takes longer than 30 seconds', async () => {
-    mockFetch.mockImplementation(async (url: any, options: any) => {
-      return new Promise((resolve, reject) => {
-        const timeoutId = setTimeout(() => {
-          resolve({ ok: true, json: async () => ({}) });
-        }, 35000);
 
-        if (options?.signal) {
-          options.signal.addEventListener('abort', () => {
-            clearTimeout(timeoutId);
-            const err = new Error('The operation was aborted');
-            err.name = 'AbortError';
-            reject(err);
-          });
-        }
-      });
+  it('should return 504 if local execution times out', async () => {
+    (runLocalCompiler as any).mockResolvedValueOnce({
+      output: '',
+      error: 'Compilation timed out. Try simpler code.',
+      timedOut: true,
     });
 
     const req = new Request('http://localhost/api/run', {
       method: 'POST',
-      body: JSON.stringify({ language: 'cpp', code: 'test' })
+      body: JSON.stringify({ language: 'cpp', code: 'while(true) {}' }),
     });
-
-    vi.useFakeTimers();
-    const promise = POST(req);
-    await vi.runAllTimersAsync();
-    const res = await promise;
-    vi.useRealTimers();
-
-    expect(res.status).toBe(504); // or 500
+    const res = await POST(req);
+    expect(res.status).toBe(504);
     const data = await res.json();
     expect(data.error).toBe('Compilation timed out. Try simpler code.');
   });

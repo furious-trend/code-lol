@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { POST } from '../app/api/run/route';
 import { createClient } from '@/lib/supabase/server';
 import { checkRateLimit } from '@/lib/rateLimit';
+import { runLocalCompiler } from '@/lib/localCompiler';
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(),
@@ -10,6 +11,10 @@ vi.mock('@/lib/supabase/server', () => ({
 
 vi.mock('@/lib/rateLimit', () => ({
   checkRateLimit: vi.fn(),
+}));
+
+vi.mock('@/lib/localCompiler', () => ({
+  runLocalCompiler: vi.fn(),
 }));
 
 describe('/api/run route', () => {
@@ -113,20 +118,18 @@ describe('/api/run route', () => {
     expect(data.error).toContain('Rate limit exceeded');
   });
 
-  it('calls OnlineCompiler API and returns output when authorized and within bounds', async () => {
+  it('executes locally via runLocalCompiler and returns output when authorized and within bounds', async () => {
     (createClient as any).mockResolvedValue({
       auth: {
         getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'user-123' } }, error: null }),
       },
     });
     (checkRateLimit as any).mockResolvedValue({ allowed: true, success: true });
-
-    const mockFetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: vi.fn().mockResolvedValue({ output: 'Hello World\n', error: '' }),
+    (runLocalCompiler as any).mockResolvedValue({
+      output: 'Hello World\n',
+      error: '',
+      verificationResults: [],
     });
-    global.fetch = mockFetch;
 
     const req = createRequest({ language: 'python', code: 'print("Hello World")' });
     const res = await POST(req);
@@ -134,5 +137,6 @@ describe('/api/run route', () => {
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.output).toBe('Hello World\n');
+    expect(runLocalCompiler).toHaveBeenCalledWith('python', 'print("Hello World")', undefined);
   });
 });
