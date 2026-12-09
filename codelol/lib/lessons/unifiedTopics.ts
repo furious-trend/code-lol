@@ -136,7 +136,7 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
   const lang = (language?.toLowerCase() || 'javascript') as SupportedTutorialLanguage;
 
   if (lang === 'python') {
-    return pythonCurriculum.flatMap((ch, chIdx) =>
+    const pyTopics: UnifiedTopic[] = pythonCurriculum.flatMap((ch, chIdx) =>
       ch.lessons.map((lesson, lIdx) => {
         const correctIdx =
           lesson.miniQuiz?.correctAnswerIndex ??
@@ -196,6 +196,7 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
         };
       })
     );
+    return normalizeAndOrderChapters(pyTopics);
   }
 
   // Standard lessons
@@ -224,7 +225,7 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
     java: 'Java',
   };
 
-  return rawLessons.map((l) => {
+  const standardTopics: UnifiedTopic[] = rawLessons.map((l) => {
     const primary = l.biteSized?.meaningGeneral || l.biteSized?.meaning || '';
     const extraConceptNote =
       l.workoutSteps?.find((s) => s.explanation)?.explanation ||
@@ -297,6 +298,69 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
         expectedMessage: vc.expectedMessage,
       })),
     };
+  });
+
+  return normalizeAndOrderChapters(standardTopics);
+}
+
+const TIER_ORDER: Record<UnifiedTopic['tier'], number> = {
+  Beginner: 0,
+  Intermediate: 1,
+  Expert: 2,
+  Interview: 3,
+};
+
+function parseChapterNumber(chapterTitle: string): number {
+  const match = chapterTitle.match(/^Chapter\s+(\d+)\s*:/i);
+  return match ? parseInt(match[1], 10) : Number.MAX_SAFE_INTEGER;
+}
+
+function stripChapterPrefix(chapterTitle: string): string {
+  return chapterTitle.replace(/^Chapter\s+\d+\s*:\s*/i, '').trim();
+}
+
+function normalizeAndOrderChapters(topics: UnifiedTopic[]): UnifiedTopic[] {
+  const chapterGroups = new Map<
+    string,
+    {
+      rawChapter: string;
+      tier: UnifiedTopic['tier'];
+      tierRank: number;
+      chapterNum: number;
+      originalIndex: number;
+      topics: UnifiedTopic[];
+    }
+  >();
+
+  let indexCounter = 0;
+  for (const topic of topics) {
+    const key = `${topic.tier}::${topic.chapter}`;
+    if (!chapterGroups.has(key)) {
+      chapterGroups.set(key, {
+        rawChapter: topic.chapter,
+        tier: topic.tier,
+        tierRank: TIER_ORDER[topic.tier] ?? 99,
+        chapterNum: parseChapterNumber(topic.chapter),
+        originalIndex: indexCounter++,
+        topics: [],
+      });
+    }
+    chapterGroups.get(key)!.topics.push(topic);
+  }
+
+  const sortedGroups = Array.from(chapterGroups.values()).sort((a, b) => {
+    if (a.tierRank !== b.tierRank) return a.tierRank - b.tierRank;
+    if (a.chapterNum !== b.chapterNum) return a.chapterNum - b.chapterNum;
+    return a.originalIndex - b.originalIndex;
+  });
+
+  return sortedGroups.flatMap((group, idx) => {
+    const cleanTitle = stripChapterPrefix(group.rawChapter);
+    const normalizedChapter = `Chapter ${idx + 1}: ${cleanTitle}`;
+    return group.topics.map((topic) => ({
+      ...topic,
+      chapter: normalizedChapter,
+    }));
   });
 }
 

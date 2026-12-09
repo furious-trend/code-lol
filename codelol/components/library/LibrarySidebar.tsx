@@ -132,10 +132,17 @@ export function LibrarySidebar({
             No topics found matching &quot;{searchQuery}&quot;
           </div>
         ) : (
-          groupedChapters.map((chapter) => {
+          groupedChapters.map((chapter, chIdx) => {
             const isCollapsed = collapsedChapters[chapter.title] && !searchQuery;
+            const prevTier = chIdx > 0 ? groupedChapters[chIdx - 1].tier : null;
+            const showTierHeader = chapter.tier !== prevTier;
             return (
               <div key={chapter.title} className="space-y-1">
+                {showTierHeader && (
+                  <div className="px-3 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-violet-400/90 border-b border-zinc-800/60 mb-1">
+                    {chapter.tier} Track
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={() => toggleChapter(chapter.title)}
