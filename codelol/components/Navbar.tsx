@@ -1,9 +1,9 @@
 // agent-notes: { ctx: "Navbar with localized navigation links, animated mobile drawer, user progress, and auth controls", deps: ["@/lib/supabase/server", "next/link", "@/components/NavbarClientLinks"], state: active, last: "sato@2026-10-31" }
 import Link from 'next/link'
+import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { Bugsy } from './Bugsy'
 import { UserProgress } from './UserProgress'
 import { Notifications } from './Notifications'
 import { LanguageSwitcher } from './LanguageSwitcher'
@@ -52,9 +52,14 @@ export default async function Navbar() {
     <nav className="w-full h-16 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-xl sticky top-0 z-50 flex items-center justify-between px-4 sm:px-6 shadow-sm">
       <div className="flex items-center gap-6">
         <Link href="/" className="font-extrabold text-xl tracking-tight flex items-center gap-2.5 group">
-          <div className="p-1 rounded-xl bg-purple-500/10 border border-purple-500/30 group-hover:border-purple-400 transition-colors shadow-[0_0_15px_rgba(168,85,247,0.2)]">
-            <Bugsy size={26} mood="idle" />
-          </div>
+          <Image
+            src="/logo.png"
+            alt="CodeLOL Logo"
+            width={36}
+            height={36}
+            className="rounded-full shadow-[0_0_15px_rgba(168,85,247,0.35)] group-hover:scale-105 transition-transform"
+            priority
+          />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-amber-300 font-black">
             CodeLOL
           </span>

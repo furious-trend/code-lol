@@ -27,11 +27,13 @@ export const metadata: Metadata = {
     type: "website",
     url: process.env.NEXT_PUBLIC_SITE_URL || "https://code-lol-three.vercel.app",
     siteName: "CodeLOL",
+    images: ["/logo.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "CodeLOL — Learn to Code with Humor & Memes",
     description: "An interactive, gamified platform to learn programming with AI roasts, meme sounds, and multiplayer coding battles.",
+    images: ["/logo.png"],
   },
 };
 

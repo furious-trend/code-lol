@@ -1,5 +1,6 @@
 // agent-notes: { ctx: "Home page with interactive joke shuffle, streak card, and 6-card arcade grid", deps: ["@/lib/supabase/server", "@/lib/jokes", "@/components/Bugsy", "@/components/WelcomeToast", "@/components/DailyJokeCard"], state: "active", last: "sato@2026-10-31" }
 import Link from "next/link";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { getJokeOfTheDay } from "@/lib/jokes";
 import { Bugsy } from "@/components/Bugsy";
@@ -41,6 +42,14 @@ export default async function Home() {
       
       {/* Hero Section */}
       <section className="flex flex-col items-center justify-center text-center mt-6 sm:mt-12 mb-8 gap-6 z-10 max-w-5xl mx-auto">
+        <Image
+          src="/logo.png"
+          alt="CodeLOL Logo"
+          width={112}
+          height={112}
+          className="w-24 h-24 sm:w-28 sm:h-28 rounded-full shadow-[0_0_40px_rgba(168,85,247,0.45)]"
+          priority
+        />
         <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-400">
           CodeLOL
         </h1>
@@ -72,6 +81,31 @@ export default async function Home() {
             Battle Arena ⚔️
           </Link>
         </div>
+
+        <a
+          href="https://www.instagram.com/code_lol_official?bqrl=d3hzdGYzYW92c3hq"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-900/80 border border-pink-500/30 hover:border-pink-400/60 text-xs sm:text-sm font-semibold text-pink-300 hover:text-pink-200 transition-all hover:scale-105"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+          </svg>
+          <span>Follow us on Instagram @code_lol_official</span>
+        </a>
       </section>
 
       {/* Main Content Grid */}
