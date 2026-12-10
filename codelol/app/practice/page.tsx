@@ -1,12 +1,61 @@
-// agent-notes: { ctx: "LeetCode/HackerRank-style DSA & SQL Practice Arena route (/practice)", deps: ["./PracticeArenaClient"], state: "active", last: "antigravity@2026-12-10" }
-import PracticeArenaClient from './PracticeArenaClient';
+// agent-notes: { ctx: "Server Component for Practice from Learn (/practice), prefetching user completions and library progress", deps: ["@/lib/supabase/server", "@/lib/problems", "../problems/ProblemsDashboardClient"], state: "active", last: "antigravity@2026-12-10" }
+import { createClient } from "@/lib/supabase/server";
+import { resolveActiveLanguage } from "@/lib/problems";
+import ProblemsDashboardClient from "../problems/ProblemsDashboardClient";
+import { Suspense } from "react";
+import Loading from "../problems/loading";
+
+interface PageProps {
+  searchParams?: Promise<{ lang?: string; language?: string }>;
+}
 
 export const metadata = {
-  title: 'DSA & SQL Arena | CodeLOL',
+  title: "Practice from Learn | CodeLOL",
   description:
-    'Learn Data Structures, Algorithms, and SQL Database concepts and solve template-based problems with real test cases.',
+    "Practice every concept you learned across Python, JavaScript, C, C++, and Java with starter templates and test cases.",
 };
 
-export default function PracticeArenaPage() {
-  return <PracticeArenaClient />;
+export default async function PracticeFromLearnPage({ searchParams }: PageProps) {
+  const supabase = await createClient();
+
+  const resolvedParams = searchParams ? await searchParams : {};
+  const requestedLang = resolvedParams.lang || resolvedParams.language;
+
+  let completedProblems: string[] = [];
+  let learnedTopics: string[] = [];
+  let userLearningLang: string | null = null;
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (user) {
+    const [profileRes, probRes, progRes] = await Promise.all([
+      supabase.from("profiles").select("learning_language").eq("id", user.id).single(),
+      supabase.from("problem_completions").select("problem_id").eq("user_id", user.id),
+      supabase.from("library_progress").select("item_id").eq("user_id", user.id).eq("learned", true),
+    ]);
+
+    if (profileRes.data?.learning_language) {
+      userLearningLang = profileRes.data.learning_language;
+    }
+    if (probRes.data) {
+      completedProblems = probRes.data.map((row) => row.problem_id);
+    }
+    if (progRes.data) {
+      learnedTopics = progRes.data.map((row) => row.item_id);
+    }
+  }
+
+  const effectiveLang = resolveActiveLanguage(requestedLang, userLearningLang, null);
+
+  return (
+    <Suspense fallback={<Loading />}>
+      <ProblemsDashboardClient
+        initialLanguage={effectiveLang}
+        initialCompletedProblems={completedProblems}
+        initialLearnedTopics={learnedTopics}
+      />
+    </Suspense>
+  );
 }

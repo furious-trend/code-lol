@@ -36,7 +36,7 @@ describe('DSA & SQL Practice Arena (/practice)', () => {
 
   it('renders category filters and opens split-pane workspace without revealing answers', () => {
     render(<PracticeArenaClient />);
-    expect(screen.getByText('DSA & Database Practice Arena')).toBeTruthy();
+    expect(screen.getByText('DSA & Database Problems')).toBeTruthy();
     expect(screen.getByText('Data Structures')).toBeTruthy();
     expect(screen.getByText('Algorithms')).toBeTruthy();
     expect(screen.getByText('Databases')).toBeTruthy();

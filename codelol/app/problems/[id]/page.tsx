@@ -751,8 +751,8 @@ return (async () => {
         <div className={`flex-1 p-6 md:p-8 overflow-y-auto ${mobileTab === 'desc' ? 'block' : 'hidden lg:block'}`}>
           <div className="mb-6 pb-6 border-b border-zinc-800">
             <div className="flex items-center justify-between mb-4">
-              <Link href={`/problems?lang=${activeLang}`} className="text-zinc-400 hover:text-blue-400 inline-block font-medium transition-colors text-sm">
-                ← Back to Problems ({activeLang.toUpperCase()})
+              <Link href={`/practice?lang=${activeLang}`} className="text-zinc-400 hover:text-blue-400 inline-block font-medium transition-colors text-sm">
+                ← Back to Practice ({activeLang.toUpperCase()})
               </Link>
               {moduleId && (
                 <div className="flex items-center gap-2">

@@ -302,7 +302,7 @@ console.log(JSON.stringify(_results));
                 <Cpu size={13} /> LeetCode &amp; HackerRank Style Arena
               </span>
               <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-                DSA &amp; Database Practice Arena
+                DSA &amp; Database Problems
               </h1>
               <p className="text-sm sm:text-base text-zinc-400 mt-2 max-w-2xl">
                 Learn the core concept first, then write your own solution using starter templates and real test cases—without spoilers or revealed answers.
