@@ -86,27 +86,6 @@ export default function LearnPageClient({ initialLevel, highestUnlockedLevel, in
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-4rem)] bg-zinc-950 text-zinc-50 relative">
-      <div className="absolute top-4 right-4 z-50 flex bg-zinc-900 border border-zinc-700 rounded-lg p-1 shadow-lg">
-        <button 
-          onClick={() => setViewMode('tutorial')}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${viewMode === 'tutorial' ? 'bg-emerald-600 text-white shadow-sm' : 'text-zinc-400 hover:text-zinc-200'}`}
-        >
-          <BookOpen size={16} /> Tutorial
-        </button>
-        <button 
-          onClick={() => setViewMode('lesson')}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${viewMode === 'lesson' ? 'bg-[var(--color-discovery-teal)] text-black' : 'text-zinc-400 hover:text-zinc-200'}`}
-        >
-          <LayoutList size={16} /> Challenge
-        </button>
-        <button 
-          onClick={() => setViewMode('map')}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${viewMode === 'map' ? 'bg-[var(--color-discovery-teal)] text-black' : 'text-zinc-400 hover:text-zinc-200'}`}
-        >
-          <MapIcon size={16} /> Map
-        </button>
-      </div>
-
       <AnimatePresence mode="wait">
         {isLoadingLevel ? (
           <motion.div 
