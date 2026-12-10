@@ -20,11 +20,14 @@ export interface UnifiedTopic {
   explanation: string;
   explanationTamil?: string;
   extendedExplanation?: string;
+  extendedExplanationTamil?: string;
   keyPoints?: string[];
   funnyLineGeneral?: string;
   funnyLineTamil?: string;
   exampleNote?: string;
+  exampleNoteTamil?: string;
   exampleFunnyNote?: string;
+  exampleFunnyNoteTamil?: string;
   codeExample: string;
   expectedOutput: string;
   examples?: Array<{ title?: string; explanation: string; code: string }>;
@@ -101,6 +104,85 @@ function buildExampleNote(langLabel: string, title: string, expectedOutput: stri
   return `Experiment with this ${langLabel} snippet for "${title}"—tweak the values or add a print statement and run it live to see how it behaves.`;
 }
 
+function buildTamilExplanation(params: {
+  langLabel: string;
+  title: string;
+  analogyTamil?: string;
+  expectedOutput?: string;
+}): string {
+  const { langLabel, title, analogyTamil, expectedOutput } = params;
+  const t = title.toLowerCase();
+
+  let core = '';
+  if (/(print|output|syntax|hello|cout|println)/.test(t)) {
+    core = `${langLabel}-ல் "${title}" என்பது program-ன் வெளியீட்டை (output) திரையில் காட்டவும், code-ன் அடிப்படை அமைப்பை (structure) சரியாக எழுதவும் பயன்படுகிறது.`;
+  } else if (/comment/.test(t)) {
+    core = `${langLabel}-ல் "${title}" என்பது code-க்குள் நமக்குப் புரியும் குறிப்புகளை (notes) எழுத உதவுகிறது. Compiler/Interpreter இதை run செய்யாது.`;
+  } else if (/(variable|constant|define|final|type|cast|sizeof|limit|int|float|double|boolean|bool)/.test(t)) {
+    core = `${langLabel}-ல் "${title}" என்பது தரவுகளை (data) memory-ல் பெயரிட்டு சேமிக்கவும், சரியான data type-ல் மாற்றவும் பயன்படுகிறது.`;
+  } else if (/(operator|arithmetic|bitwise|precedence|ternary|math|increment|decrement|\+\+)/.test(t)) {
+    core = `${langLabel}-ல் "${title}" என்பது எண்கள் மற்றும் மதிப்புகளை கணக்கிட, ஒப்பிட, அல்லது நிபந்தனைகளுக்கு ஏற்ப மாற்ற உதவும் முக்கிய கருவியாகும்.`;
+  } else if (/(if|else|switch|condition|match)/.test(t)) {
+    core = `${langLabel}-ல் "${title}" என்பது ஒரு நிபந்தனை (condition) உண்மையா பொய்யா எனச் சரிபார்த்து, அதற்கேற்ப code-ஐ இயக்கப் பயன்படுகிறது.`;
+  } else if (/(while|do-while|do\.\.\.while|for|loop|break|continue|nested)/.test(t)) {
+    core = `${langLabel}-ல் "${title}" என்பது ஒரே வேலையை மீண்டும் மீண்டும் செய்யவும் (loop), தேவையான இடத்தில் நிறுத்தவோ (break) அல்லது அடுத்த சுற்றுக்குத் தாவவோ (continue) பயன்படுகிறது.`;
+  } else if (/(function|method|overload|parameter|return|recursion|closure|lambda|scope|arg|vararg)/.test(t)) {
+    core = `${langLabel}-ல் "${title}" என்பது code-ஐ சிறு பகுதிகளாகப் பிரித்து மீண்டும் பயன்படுத்தவும், input கொடுத்து output பெறவும் உதவுகிறது.`;
+  } else if (/(pointer|address|reference|malloc|calloc|realloc|memory|struct|union|enum|bit-field|raii|destructor|move)/.test(t)) {
+    core = `${langLabel}-ல் "${title}" என்பது கணினியின் memory முகவரியை (address) நேரடியாகக் கையாளவும், data-வை வேகமாகவும் பாதுகாப்பாகவும் சேமிக்கவும் உதவுகிறது.`;
+  } else if (/(array|list|tuple|set|dict|map|hash|string|regex|json|date|matrix|2d)/.test(t)) {
+    core = `${langLabel}-ல் "${title}" என்பது பல மதிப்புகள் அல்லது எழுத்துக்களை (text/collections) ஒழுங்காகச் சேமித்து, தேடி, மாற்ற உதவுகிறது.`;
+  } else if (/(class|object|oop|constructor|inheritance|interface|polymorphism|encapsulation|abstract|static|generic|mixin|dunder)/.test(t)) {
+    core = `${langLabel}-ல் "${title}" என்பது Object-Oriented Programming (OOP) முறையில் code-ஐ சுத்தமாகவும், மீண்டும் பயன்படுத்தக்கூடியதாகவும் வடிவமைக்க உதவுகிறது.`;
+  } else if (/(exception|try|catch|except|finally|throw|raise|error|assert|debug)/.test(t)) {
+    core = `${langLabel}-ல் "${title}" என்பது program run ஆகும்போது வரும் பிழைகளை (errors) crash ஆகாமல் பாதுகாப்பாகக் கையாள உதவுகிறது.`;
+  } else if (/(file|csv|fstream|ifstream|stream|async|await|promise|thread|event loop|generator)/.test(t)) {
+    core = `${langLabel}-ல் "${title}" என்பது கோப்புகளைப் படிக்க/எழுத அல்லது பல வேலைகளைத் தடையின்றி (asynchronous/concurrent) இயக்கப் பயன்படுகிறது.`;
+  } else {
+    core = `${langLabel}-ல் "${title}" என்பது சுத்தமான, வேகமான மற்றும் பிழையில்லாத program எழுத உதவும் ஒரு முக்கியமான கருத்தாகும்.`;
+  }
+
+  const outNote = expectedOutput
+    ? ` கீழே உள்ள example-ஐ run செய்தால் "${expectedOutput.split('\n')[0].trim()}" என்ற output வரும்.`
+    : '';
+  const analogy = analogyTamil ? `\n\nஎளிய ஒப்பீடு: ${analogyTamil}` : '';
+
+  return `${core}${outNote}${analogy}`;
+}
+
+function buildTamilDeepDive(params: {
+  langLabel: string;
+  chapter: string;
+  title: string;
+  englishNote?: string;
+}): string {
+  const { langLabel, chapter, title, englishNote } = params;
+  const base = `ஏன் இது முக்கியம் (${langLabel} — ${chapter}): "${title}" படிக்கும்போது syntax-ஐ மனப்பாடம் செய்யாமல், ஒவ்வொரு வரியும் memory-ல் என்ன மாற்றுகிறது அல்லது திரையில் என்ன அச்சிடுகிறது என்பதைக் கவனியுங்கள். கீழே உள்ள Live Compiler-ல் மதிப்புகளை மாற்றி run செய்து பாருங்கள் — தவறு வந்தால் Bugsy-ன் உதவிக்குறிப்பு உடனே வழிகாட்டும்!`;
+  if (englishNote && englishNote.trim()) {
+    return `${base}\n\nசுருக்கமான விளக்கம்: ${englishNote.trim()}`;
+  }
+  return base;
+}
+
+function buildTamilExampleNote(langLabel: string, title: string, expectedOutput: string): string {
+  const firstLine = expectedOutput ? expectedOutput.split('\n')[0].trim() : '';
+  if (firstLine) {
+    return `இந்த ${langLabel} "${title}" example-ஐ run செய்து பாருங்கள் — மதிப்புகளை மாற்றினால் "${firstLine}" என்ற output எப்படி மாறுகிறது என்பதை நேரடியாகப் பார்க்கலாம்.`;
+  }
+  return `இந்த ${langLabel} "${title}" example-ல் உள்ள மதிப்புகளை மாற்றி Live Compiler-ல் run செய்து பாருங்கள்.`;
+}
+
+function buildTamilExampleFunnyNote(lang: SupportedTutorialLanguage, title: string): string {
+  const tamilQuips: Record<SupportedTutorialLanguage, string> = {
+    python: 'டிப்ஸ்: Python-ல் space/indentation ரொம்ப முக்கியம்—ஒரு space மாறினாலும் கோபப்படும்!',
+    javascript: 'டிப்ஸ்: எங்கே தப்பு நடக்குதுன்னு தெரியலையா? console.log() போட்டு டார்ச் அடிச்சு பாருங்க!',
+    c: 'டிப்ஸ்: C-ல் semicolon (;) மறந்தா compiler உடனே சண்டைக்கு வந்துடும்—கவனமா போடுங்க!',
+    cpp: 'டிப்ஸ்: C++ ரொம்ப powerfull—சின்ன சின்ன மாற்றமா பண்ணி test பண்ணுங்க!',
+    java: 'டிப்ஸ்: Java-ல் class பெயரும் curly braces {}-ம் சரியா இருந்தா code சூப்பரா ஓடும்!',
+  };
+  return `"${title}" example-ஐ மாற்றி try பண்ணுங்க! ${tamilQuips[lang]}`;
+}
+
 function buildExampleFunnyNote(lang: SupportedTutorialLanguage, title: string, funnyLine: string): string {
   const langQuips: Record<SupportedTutorialLanguage, string> = {
     python: 'Pro tip: Python cares deeply about indentation—one rogue space and it acts personally offended.',
@@ -155,13 +237,24 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
           title: lesson.title,
           sticker: '🐍',
           explanation: primaryExplanation,
-          explanationTamil: lesson.explanation || '',
+          explanationTamil: buildTamilExplanation({
+            langLabel: 'Python',
+            title: lesson.title,
+            analogyTamil: ch.analogyTamil,
+            expectedOutput: lesson.expectedOutput || '',
+          }),
           extendedExplanation: buildOriginalDeepDive({
             langLabel: 'Python',
             chapter: ch.title,
             title: lesson.title,
             primary: primaryExplanation,
             extraNotes: [ch.analogyGeneral || ''],
+          }),
+          extendedExplanationTamil: buildTamilDeepDive({
+            langLabel: 'Python',
+            chapter: ch.title,
+            title: lesson.title,
+            englishNote: lesson.explanation || primaryExplanation,
           }),
           keyPoints: [
             ...(ch.technicalCore || []).slice(0, 4).map((tc) => `Core concept: ${tc}`),
@@ -170,7 +263,9 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
           funnyLineGeneral: funnyGeneral,
           funnyLineTamil: lesson.funnyLineTamil || lesson.tamilRoast || '',
           exampleNote: buildExampleNote('Python', lesson.title, lesson.expectedOutput || ''),
+          exampleNoteTamil: buildTamilExampleNote('Python', lesson.title, lesson.expectedOutput || ''),
           exampleFunnyNote: buildExampleFunnyNote('python', lesson.title, funnyGeneral),
+          exampleFunnyNoteTamil: buildTamilExampleFunnyNote('python', lesson.title),
           codeExample: lesson.codeExample || 'print("Hello from Python!")',
           expectedOutput: lesson.expectedOutput || '',
           examples: [
@@ -263,7 +358,12 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
       title: l.title,
       sticker: l.sticker || stickerMap[lang],
       explanation: primary,
-      explanationTamil: l.biteSized?.meaning || '',
+      explanationTamil: buildTamilExplanation({
+        langLabel: langLabelMap[lang],
+        title: l.title,
+        analogyTamil: l.biteSized?.funnyEgTamil,
+        expectedOutput: expectedOutStr,
+      }),
       extendedExplanation: buildOriginalDeepDive({
         langLabel: langLabelMap[lang],
         chapter: l.chapter || `${l.tier} Essentials`,
@@ -271,11 +371,19 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
         primary,
         extraNotes: [extraConceptNote],
       }),
+      extendedExplanationTamil: buildTamilDeepDive({
+        langLabel: langLabelMap[lang],
+        chapter: l.chapter || `${l.tier} Essentials`,
+        title: l.title,
+        englishNote: l.biteSized?.meaning || primary,
+      }),
       keyPoints,
       funnyLineGeneral: funnyGeneral,
       funnyLineTamil: l.biteSized?.funnyEgTamil || '',
       exampleNote: buildExampleNote(langLabelMap[lang], l.title, expectedOutStr),
+      exampleNoteTamil: buildTamilExampleNote(langLabelMap[lang], l.title, expectedOutStr),
       exampleFunnyNote: buildExampleFunnyNote(lang, l.title, funnyGeneral),
+      exampleFunnyNoteTamil: buildTamilExampleFunnyNote(lang, l.title),
       codeExample: l.codeExample,
       expectedOutput: expectedOutStr,
     examples: l.examples || [

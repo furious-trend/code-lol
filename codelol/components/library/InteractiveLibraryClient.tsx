@@ -325,22 +325,24 @@ export default function InteractiveLibraryClient({
             {/* Concept Explanation */}
             <section className="space-y-4">
               <div className="bg-zinc-900/40 p-6 rounded-2xl border border-zinc-800/80 shadow-sm space-y-4">
-                <p className="text-base sm:text-lg text-zinc-200 leading-relaxed font-normal">
+                <p className="text-base sm:text-lg text-zinc-200 leading-relaxed font-normal whitespace-pre-line">
                   {humorPref === 'tamil' && activeTopic.explanationTamil
                     ? activeTopic.explanationTamil
                     : activeTopic.explanation}
                 </p>
 
-                {activeTopic.extendedExplanation && (
+                {(humorPref === 'tamil' ? activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation : activeTopic.extendedExplanation) && (
                   <div className="pt-3 border-t border-zinc-800/70 text-sm sm:text-base text-zinc-300 leading-relaxed whitespace-pre-line">
-                    {activeTopic.extendedExplanation}
+                    {humorPref === 'tamil'
+                      ? activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
+                      : activeTopic.extendedExplanation}
                   </div>
                 )}
 
                 {activeTopic.keyPoints && activeTopic.keyPoints.length > 0 && (
                   <div className="pt-3 border-t border-zinc-800/70">
                     <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 mb-2">
-                      Key Takeaways &amp; Syntax Rules
+                      {humorPref === 'tamil' ? 'முக்கிய குறிப்புகள் & Syntax Rules' : 'Key Takeaways & Syntax Rules'}
                     </h2>
                     <ul className="space-y-1.5 text-sm text-zinc-300 list-disc list-inside">
                       {activeTopic.keyPoints.map((pt, idx) => (
@@ -403,10 +405,18 @@ export default function InteractiveLibraryClient({
               <LiveExampleCard
                 title={`${activeTopic.title} Example`}
                 explanation={
-                  activeTopic.exampleNote ||
-                  `Walk through this ${activeLang.toUpperCase()} snippet for "${activeTopic.title}" and tweak it live.`
+                  humorPref === 'tamil'
+                    ? activeTopic.exampleNoteTamil ||
+                      activeTopic.exampleNote ||
+                      `இந்த ${activeLang.toUpperCase()} "${activeTopic.title}" example-ஐ Live Compiler-ல் run செய்து பாருங்கள்.`
+                    : activeTopic.exampleNote ||
+                      `Walk through this ${activeLang.toUpperCase()} snippet for "${activeTopic.title}" and tweak it live.`
                 }
-                funnyNote={activeTopic.exampleFunnyNote}
+                funnyNote={
+                  humorPref === 'tamil'
+                    ? activeTopic.exampleFunnyNoteTamil || activeTopic.exampleFunnyNote
+                    : activeTopic.exampleFunnyNote
+                }
                 code={activeTopic.codeExample}
                 language={activeLang}
                 onTryItYourself={handleScrollToCompiler}
