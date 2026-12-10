@@ -34,13 +34,19 @@ describe('DSA & SQL Practice Arena (/practice)', () => {
     }
   });
 
-  it('renders category filters and opens split-pane workspace without revealing answers', () => {
+  it('renders category filters, locks levels sequentially, and opens unlocked level without revealing answers', () => {
     render(<PracticeArenaClient />);
     expect(screen.getByText('DSA & Database Problems')).toBeTruthy();
     expect(screen.getByText('Data Structures')).toBeTruthy();
     expect(screen.getByText('Algorithms')).toBeTruthy();
     expect(screen.getByText('Databases')).toBeTruthy();
 
+    // Level #2 should be locked initially until Level #1 is solved
+    expect(screen.getByText('Solve #1 to unlock')).toBeTruthy();
+    fireEvent.click(screen.getByText('Valid Parentheses'));
+    expect(screen.queryByText('Learn the Concept First')).toBeNull();
+
+    // Level #1 is unlocked and opens the workspace
     fireEvent.click(screen.getByText('Two Sum Index Pair'));
 
     expect(screen.getByText('Learn the Concept First')).toBeTruthy();

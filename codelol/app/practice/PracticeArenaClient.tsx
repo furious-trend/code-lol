@@ -21,6 +21,7 @@ import {
   Cpu,
   Layers,
   ChevronLeft,
+  Lock,
 } from 'lucide-react';
 
 interface CaseResult {
@@ -340,28 +341,42 @@ console.log(JSON.stringify(_results));
           {/* Problem Table / Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredProblems.map((p) => {
+              const globalIdx = ARENA_PROBLEMS.findIndex((ap) => ap.id === p.id);
               const isSolved = solvedIds.has(p.id);
+              const prevProblem = globalIdx > 0 ? ARENA_PROBLEMS[globalIdx - 1] : null;
+              const isUnlocked = globalIdx === 0 || isSolved || (prevProblem ? solvedIds.has(prevProblem.id) : false);
+
               return (
                 <button
                   key={p.id}
                   type="button"
+                  disabled={!isUnlocked}
                   onClick={() => {
+                    if (!isUnlocked) return;
                     setSelectedId(p.id);
                     setViewMode('workspace');
                   }}
-                  className={`text-left p-5 rounded-2xl border transition-all flex flex-col justify-between gap-4 cursor-pointer ${
-                    isSolved
-                      ? 'bg-emerald-950/20 border-emerald-500/40 hover:border-emerald-400'
-                      : 'bg-zinc-900/60 border-zinc-800 hover:border-violet-500/50 hover:bg-zinc-900'
+                  className={`text-left p-5 rounded-2xl border transition-all flex flex-col justify-between gap-4 ${
+                    !isUnlocked
+                      ? 'bg-zinc-900/30 border-zinc-800/60 opacity-60 cursor-not-allowed'
+                      : isSolved
+                      ? 'bg-emerald-950/20 border-emerald-500/40 hover:border-emerald-400 cursor-pointer'
+                      : 'bg-zinc-900/60 border-zinc-800 hover:border-violet-500/50 hover:bg-zinc-900 cursor-pointer'
                   }`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-mono text-zinc-400">#{p.number} · {p.category}</span>
-                      {isSolved && (
+                      {isSolved ? (
                         <span className="inline-flex items-center gap-1 text-emerald-400 font-bold">
                           <CheckCircle2 size={14} /> Solved
                         </span>
+                      ) : !isUnlocked ? (
+                        <span className="inline-flex items-center gap-1 text-zinc-400 font-bold">
+                          <Lock size={13} /> Locked
+                        </span>
+                      ) : (
+                        <span className="text-cyan-400 font-bold">Unlocked</span>
                       )}
                     </div>
                     <h2 className="text-lg font-bold text-zinc-100">{p.title}</h2>
@@ -370,9 +385,13 @@ console.log(JSON.stringify(_results));
                       {p.conceptLesson.summary}
                     </p>
                   </div>
-                  <div className="pt-3 border-t border-zinc-800/70 flex items-center justify-between text-xs font-bold text-cyan-400">
-                    <span>{p.category === 'Databases' ? 'SQLite Query' : '5 Languages'}</span>
-                    <span>Solve Challenge →</span>
+                  <div className="pt-3 border-t border-zinc-800/70 flex items-center justify-between text-xs font-bold">
+                    <span className="text-zinc-400">{p.category === 'Databases' ? 'SQLite Query' : '5 Languages'}</span>
+                    {isUnlocked ? (
+                      <span className="text-cyan-400">Solve Challenge →</span>
+                    ) : (
+                      <span className="text-zinc-500">Solve #{p.number - 1} to unlock</span>
+                    )}
                   </div>
                 </button>
               );
@@ -510,14 +529,30 @@ console.log(JSON.stringify(_results));
 
         {/* LEFT BOTTOM: Test Cases & Results */}
         <div className="h-[42%] shrink-0 border-t border-zinc-800 bg-zinc-950 p-5 overflow-y-auto space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
               Test Cases {runMode ? `(${runMode === 'submit' ? 'Full Submit' : 'Sample Run'})` : ''}
             </h3>
             {allPassed && (
-              <span className="text-xs font-bold text-emerald-400">
-                {runMode === 'submit' ? 'Accepted ✓ All Tests Passed!' : 'Sample Cases Passed ✓'}
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-bold text-emerald-400">
+                  {runMode === 'submit' ? 'Accepted ✓ Next level unlocked!' : 'Sample Cases Passed ✓'}
+                </span>
+                {runMode === 'submit' && (() => {
+                  const idx = ARENA_PROBLEMS.findIndex((ap) => ap.id === problem.id);
+                  const nextProb = idx >= 0 && idx + 1 < ARENA_PROBLEMS.length ? ARENA_PROBLEMS[idx + 1] : null;
+                  if (!nextProb) return null;
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(nextProb.id)}
+                      className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                    >
+                      Next: #{nextProb.number} →
+                    </button>
+                  );
+                })()}
+              </div>
             )}
           </div>
 
