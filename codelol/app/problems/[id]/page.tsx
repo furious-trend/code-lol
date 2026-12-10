@@ -744,11 +744,11 @@ return (async () => {
     </div>
 
     <div className="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)] bg-zinc-950 text-zinc-50 font-sans">
-      {/* Left Panel: Problem Description & Editor */}
-      <div className={`w-full lg:w-1/2 flex-col h-auto lg:h-[calc(100vh-4rem)] lg:border-r border-zinc-800 ${mobileTab === 'output' ? 'hidden lg:flex' : 'flex'}`}>
+      {/* Left Panel: Problem Description + Test Cases & Roast */}
+      <div className={`w-full lg:w-1/2 flex-col h-auto lg:h-[calc(100vh-4rem)] lg:border-r border-zinc-800 ${mobileTab === 'editor' ? 'hidden lg:flex' : 'flex'}`}>
         
         {/* Problem Description Area (Scrollable) */}
-        <div className={`flex-1 p-6 md:p-10 overflow-y-auto ${mobileTab === 'desc' ? 'block' : 'hidden lg:block'}`}>
+        <div className={`flex-1 p-6 md:p-8 overflow-y-auto ${mobileTab === 'desc' ? 'block' : 'hidden lg:block'}`}>
           <div className="mb-6 pb-6 border-b border-zinc-800">
             <div className="flex items-center justify-between mb-4">
               <Link href={`/problems?lang=${activeLang}`} className="text-zinc-400 hover:text-blue-400 inline-block font-medium transition-colors text-sm">
@@ -1118,85 +1118,21 @@ return (async () => {
           )}
         </div>
         
-        {/* Editor Area (Responsive height) */}
-        <motion.div 
-          data-testid="editor-wrapper"
-          animate={
-            testResults && testResults.passed !== testResults.total 
-              ? { x: [-8, 8, -6, 6, -3, 3, 0] } 
-              : { x: 0 }
-          }
-          transition={{ duration: 0.35 }}
-          className={`flex-col p-6 bg-zinc-900 border-t shrink-0 transition-shadow duration-300 ${
-            mobileTab === 'editor' ? 'flex h-[calc(100vh-10rem)]' : 'hidden lg:flex lg:h-96'
-          } ${
-            testResults && testResults.passed !== testResults.total 
-              ? 'shadow-[0_0_15px_rgba(239,68,68,0.5)] border-red-500/50' 
-              : 'border-zinc-800'
-          }`}
-        >
-          <div className="flex justify-between items-center mb-4">
-            <div className="flex items-center gap-3">
-              <h3 className="font-bold text-zinc-400 font-mono text-xs flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                {activeLang === 'python' ? 'main.py' : activeLang === 'c' ? 'main.c' : activeLang === 'cpp' ? 'main.cpp' : activeLang === 'java' ? 'Main.java' : 'index.js'}
-              </h3>
-              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">
-                <kbd className="text-zinc-400">Ctrl</kbd>+<kbd className="text-zinc-400">Enter</kbd> to Run
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleResetCode}
-                className="px-2.5 py-1.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold transition-colors flex items-center gap-1.5 border border-zinc-700/60 active:scale-95 cursor-pointer"
-                title="Reset code back to original starter template"
-                aria-label="Reset code to default"
-              >
-                <span>↺</span>
-                <span>Reset</span>
-              </button>
-              <motion.button 
-                whileHover={{ scale: 1.025, boxShadow: "0 0 24px rgba(6, 182, 212, 0.35)" }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 420, damping: 18 }}
-                onClick={handleSubmit}
-                disabled={isSubmitting || isRoasting}
-                className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-5 sm:px-6 rounded-xl text-xs sm:text-sm transition-colors shadow-lg shadow-blue-500/20 flex items-center gap-2 disabled:opacity-50"
-                aria-label="Run automated test cases and roast"
-              >
-                {isSubmitting || isRoasting ? '⏳ Compiling... please wait' : 'Submit & Roast (Run Tests) 🚀'}
-              </motion.button>
-            </div>
-          </div>
-          
-          <textarea
-            ref={textareaRef}
-            value={code}
-            onChange={handleCodeChange}
-            onKeyDown={handleKeyDown}
-            spellCheck={false}
-            className="flex-1 w-full bg-zinc-950 text-zinc-300 font-mono p-4 rounded-2xl border border-zinc-800 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 resize-none shadow-inner"
-          />
-        </motion.div>
-      </div>
-
-      {/* Right Panel: Output & Roast */}
-      <div className={`w-full lg:w-1/2 flex-col h-auto lg:h-[calc(100vh-4rem)] ${mobileTab === 'output' ? 'flex' : 'hidden lg:flex'}`}>
-        
-        {/* Output Panel (Takes full height) */}
+        {/* Left Bottom: Execution Output, Test Cases & Roast */}
         <div 
           data-testid="terminal-wrapper"
           role="region"
           aria-live="polite"
           aria-label="Execution output and test results"
-          className={`flex-1 bg-zinc-950 p-6 md:p-10 overflow-y-auto transition-shadow duration-500 ${
+          className={`border-t border-zinc-800 bg-zinc-950 p-5 md:p-6 overflow-y-auto transition-shadow duration-500 ${
+            mobileTab === 'output' ? 'block flex-1' : 'hidden lg:block lg:h-[46%] shrink-0'
+          } ${
             testResults && testResults.passed === testResults.total 
               ? 'shadow-[inset_0_0_20px_rgba(34,197,94,0.3)] border border-green-500/30' 
               : ''
           }`}
         >
-          <h3 className="font-bold text-zinc-400 mb-4 uppercase tracking-wider text-sm border-b border-zinc-800 pb-2">Execution Output & Roast</h3>
+          <h3 className="font-bold text-zinc-400 mb-4 uppercase tracking-wider text-sm border-b border-zinc-800 pb-2">Test Cases, Output &amp; Roast</h3>
           
           <div className="mb-4">
             <AiRoastControls
@@ -1225,8 +1161,6 @@ return (async () => {
               </div>
             </div>
           )}
-          
-
 
           {testResults ? (
             <div className="space-y-4 animate-in fade-in duration-300">
@@ -1290,6 +1224,70 @@ return (async () => {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Right Panel: Write Program (Code Editor) */}
+      <div className={`w-full lg:w-1/2 flex-col h-auto lg:h-[calc(100vh-4rem)] ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
+        <motion.div 
+          data-testid="editor-wrapper"
+          animate={
+            testResults && testResults.passed !== testResults.total 
+              ? { x: [-8, 8, -6, 6, -3, 3, 0] } 
+              : { x: 0 }
+          }
+          transition={{ duration: 0.35 }}
+          className={`flex-1 flex flex-col p-6 bg-zinc-900 transition-shadow duration-300 ${
+            mobileTab === 'editor' ? 'h-[calc(100vh-10rem)]' : 'h-full'
+          } ${
+            testResults && testResults.passed !== testResults.total 
+              ? 'shadow-[0_0_15px_rgba(239,68,68,0.5)] border-l border-red-500/50' 
+              : 'border-l border-zinc-800'
+          }`}
+        >
+          <div className="flex justify-between items-center mb-4">
+            <div className="flex items-center gap-3">
+              <h3 className="font-bold text-zinc-400 font-mono text-xs flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                {activeLang === 'python' ? 'main.py' : activeLang === 'c' ? 'main.c' : activeLang === 'cpp' ? 'main.cpp' : activeLang === 'java' ? 'Main.java' : 'index.js'}
+              </h3>
+              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">
+                <kbd className="text-zinc-400">Ctrl</kbd>+<kbd className="text-zinc-400">Enter</kbd> to Run
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleResetCode}
+                className="px-2.5 py-1.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold transition-colors flex items-center gap-1.5 border border-zinc-700/60 active:scale-95 cursor-pointer"
+                title="Reset code back to original starter template"
+                aria-label="Reset code to default"
+              >
+                <span>↺</span>
+                <span>Reset</span>
+              </button>
+              <motion.button 
+                whileHover={{ scale: 1.025, boxShadow: "0 0 24px rgba(6, 182, 212, 0.35)" }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 420, damping: 18 }}
+                onClick={handleSubmit}
+                disabled={isSubmitting || isRoasting}
+                className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-5 sm:px-6 rounded-xl text-xs sm:text-sm transition-colors shadow-lg shadow-blue-500/20 flex items-center gap-2 disabled:opacity-50"
+                aria-label="Run automated test cases and roast"
+              >
+                {isSubmitting || isRoasting ? '⏳ Compiling... please wait' : 'Submit & Roast (Run Tests) 🚀'}
+              </motion.button>
+            </div>
+          </div>
+          
+          <textarea
+            ref={textareaRef}
+            value={code}
+            onChange={handleCodeChange}
+            onKeyDown={handleKeyDown}
+            spellCheck={false}
+            className="flex-1 w-full bg-zinc-950 text-zinc-300 font-mono p-4 rounded-2xl border border-zinc-800 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 resize-none shadow-inner"
+          />
+        </motion.div>
       </div>
     </div>
     
