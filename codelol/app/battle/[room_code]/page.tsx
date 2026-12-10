@@ -5,11 +5,12 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBattle } from '@/hooks/useBattle';
-import { startBattle, updateParticipantProgress, finishBattle } from '@/lib/battles';
+import { startBattle, updateParticipantProgress, finishBattle, sendBattleInvite, joinBattle } from '@/lib/battles';
+import { getFriends, FriendRequest } from '@/lib/friends';
 import { problems } from '@/lib/problems';
 import { ARENA_PROBLEMS, ArenaDsaLanguage } from '@/lib/practice/arenaProblems';
 import { executeCode } from '@/lib/executor';
-import { MessageSquare, Send } from 'lucide-react';
+import { MessageSquare, Send, UserPlus, Copy, Check } from 'lucide-react';
 import { Bugsy } from '@/components/Bugsy';
 import Link from 'next/link';
 import Confetti from 'react-confetti';
@@ -18,6 +19,14 @@ import { RoastCard } from '@/components/RoastCard';
 import { useMemeSound } from '@/hooks/useMemeSound';
 
 import { createClient } from '@/lib/supabase/client';
+
+interface BattleChatMsg {
+  id: string;
+  senderId: string;
+  senderName: string;
+  text: string;
+  ts: number;
+}
 
 export default function BattleRoomPage() {
   const params = useParams();
@@ -39,11 +48,16 @@ export default function BattleRoomPage() {
   const { playMemeSound } = useMemeSound();
 
   // Ephemeral in-battle chat (disappears automatically when battle finishes)
-  type BattleChatMsg = { id: string; senderId: string; senderName: string; text: string; ts: number };
   const [chatMessages, setChatMessages] = useState<BattleChatMsg[]>([]);
   const [chatInput, setChatInput] = useState('');
   const chatChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const chatSeqRef = useRef(0);
+
+  // Friends invite state for waiting room
+  const [friends, setFriends] = useState<FriendRequest[]>([]);
+  const [invitedFriendIds, setInvitedFriendIds] = useState<Set<string>>(new Set());
+  const [copiedInvite, setCopiedInvite] = useState(false);
 
   useEffect(() => {
     async function loadPref() {
@@ -102,6 +116,36 @@ export default function BattleRoomPage() {
     }
   }, [battle?.language, arenaProblem?.category]);
 
+  // Load friends for waiting room battle invites & auto-join if invited via link
+  useEffect(() => {
+    if (!battle || battle.status !== 'waiting') return;
+    let active = true;
+    getFriends().then((list) => {
+      if (active) setFriends(list);
+    });
+    if (currentUserId && !myParticipantRecord && participants.length < battle.max_players) {
+      void joinBattle(battle.room_code);
+    }
+    return () => {
+      active = false;
+    };
+  }, [battle, currentUserId, myParticipantRecord, participants.length]);
+
+  const handleCallFriendToBattle = async (friendId: string) => {
+    if (!battle) return;
+    setInvitedFriendIds((prev) => new Set(prev).add(friendId));
+    await sendBattleInvite(friendId, battle.room_code, problem?.title || battle.problem_id);
+  };
+
+  const handleCopyInviteLink = async () => {
+    if (!battle || typeof window === 'undefined') return;
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/battle/${battle.room_code}`);
+      setCopiedInvite(true);
+      setTimeout(() => setCopiedInvite(false), 2000);
+    } catch {}
+  };
+
   // Ephemeral Realtime Broadcast chat for this battle room (auto-clears on finish)
   useEffect(() => {
     if (!battle?.room_code || battle.status === 'finished') {
@@ -138,12 +182,13 @@ export default function BattleRoomPage() {
     if (!trimmed || !battle || battle.status === 'finished') return;
 
     const senderName = myParticipantRecord?.profiles?.display_name || 'Player';
+    chatSeqRef.current += 1;
     const msg: BattleChatMsg = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      id: `chat-${chatSeqRef.current}`,
       senderId: currentUserId || 'guest',
       senderName,
       text: trimmed,
-      ts: Date.now(),
+      ts: chatSeqRef.current,
     };
 
     setChatInput('');
@@ -614,6 +659,60 @@ let _log = [];
                 Waiting for host to start...
               </div>
             )}
+
+            {/* Call Friends to Battle (Waiting Room) */}
+            <div className="mt-8 w-full max-w-md bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 text-left">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-300 uppercase tracking-wider">
+                  <UserPlus size={13} className="text-emerald-400" /> Call Friends to Battle
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyInviteLink}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-bold text-zinc-200 cursor-pointer"
+                >
+                  {copiedInvite ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                  <span>{copiedInvite ? 'Copied Link' : 'Copy Link'}</span>
+                </button>
+              </div>
+              {friends.length === 0 ? (
+                <p className="text-xs text-zinc-500">
+                  Add friends on the <Link href="/friends" className="text-indigo-400 underline">Friends</Link> page or share the room code <strong className="text-zinc-300">{battle.room_code}</strong>.
+                </p>
+              ) : (
+                <div className="max-h-32 overflow-y-auto space-y-2 pr-1">
+                  {friends.map((f) => {
+                    const fid = f.profiles?.id;
+                    if (!fid) return null;
+                    const alreadyInRoom = participants.some((p) => p.user_id === fid);
+                    const wasCalled = invitedFriendIds.has(fid);
+                    return (
+                      <div key={f.id} className="flex items-center justify-between bg-zinc-950/70 border border-zinc-800/80 rounded-xl px-3 py-2 text-xs">
+                        <span className="font-bold text-zinc-200 truncate">
+                          {f.profiles?.display_name || 'Friend'}
+                        </span>
+                        {alreadyInRoom ? (
+                          <span className="text-emerald-400 font-bold">In Room ✓</span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={wasCalled}
+                            onClick={() => handleCallFriendToBattle(fid)}
+                            className={`px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+                              wasCalled
+                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                                : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                            }`}
+                          >
+                            {wasCalled ? 'Called ✓' : 'Call ⚔️'}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             {/* Ephemeral Waiting Room Chat (disappears when match finishes) */}
             <div className="mt-8 w-full max-w-md bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 text-left">

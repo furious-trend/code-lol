@@ -222,7 +222,7 @@ export default function FriendsPageClient({
                       <span className="text-xs text-zinc-500">Level {f.profiles?.current_level || 1} • {f.profiles?.current_tier || 'Beginner'}</span>
                     </div>
                     <Link
-                      href="/battle"
+                      href={`/battle?invite=${f.profiles?.id || ''}`}
                       className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-bold transition-colors text-sm"
                     >
                       ⚔️ Battle

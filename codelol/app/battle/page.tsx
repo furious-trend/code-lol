@@ -1,9 +1,9 @@
 // agent-notes: { ctx: "Battle lobby page with cyber-arcade split cards for hosting and joining battles", deps: ["@/lib/battles", "@/lib/problems"], state: "active", last: "sato@2026-10-31" }
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { createBattle, joinBattle } from '@/lib/battles';
+import { createBattle, joinBattle, sendBattleInvite } from '@/lib/battles';
 import { problems } from '@/lib/problems';
 import { ARENA_PROBLEMS, ArenaCategory } from '@/lib/practice/arenaProblems';
 
@@ -45,6 +45,14 @@ export default function BattleLobbyPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
   const [error, setError] = useState('');
+  const [inviteFriendId, setInviteFriendId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const inviteParam = new URLSearchParams(window.location.search).get('invite');
+      if (inviteParam) setInviteFriendId(inviteParam);
+    }
+  }, []);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,6 +61,10 @@ export default function BattleLobbyPage() {
 
     const battle = await createBattle(selectedProblem, maxPlayers, timeLimit, selectedLanguage);
     if (battle) {
+      if (inviteFriendId) {
+        const chosen = trackProblems.find((p) => p.id === selectedProblem);
+        await sendBattleInvite(inviteFriendId, battle.room_code, chosen?.label || selectedProblem);
+      }
       router.push(`/battle/${battle.room_code}`);
     } else {
       setError('Failed to create battle. Make sure you are logged in.');

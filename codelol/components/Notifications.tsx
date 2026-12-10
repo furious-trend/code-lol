@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { acceptFriendRequest } from '@/lib/friends';
+import { joinBattle } from '@/lib/battles';
 import Link from 'next/link';
 
 export interface Notification {
@@ -138,9 +139,19 @@ export function Notifications() {
         )
         .subscribe();
 
+      const battleInviteChannel = supabase
+        .channel(`battle-invites:${userData.user.id}`)
+        .on('broadcast', { event: 'invite' }, ({ payload }) => {
+          if (payload && payload.id) {
+            setNotifications((prev) => [payload as Notification, ...prev.filter((n) => n.id !== payload.id)]);
+          }
+        })
+        .subscribe();
+
       return () => {
         supabase.removeChannel(channel);
         supabase.removeChannel(messagesChannel);
+        supabase.removeChannel(battleInviteChannel);
       };
     };
 
@@ -293,6 +304,36 @@ export function Notifications() {
                               Dismiss
                             </button>
                           )}
+                        </div>
+                      ) : (notif.type === 'battle_invite' || notif.payload?.room_code) && !notif.is_read ? (
+                        <div className="flex flex-col gap-2 mt-2">
+                          {notif.payload?.problem_title && (
+                            <p className="text-[11px] text-indigo-300 font-medium">
+                              Challenge: {notif.payload.problem_title}
+                            </p>
+                          )}
+                          <div className="flex gap-2">
+                            <button
+                              onClick={async () => {
+                                const code = notif.payload?.room_code;
+                                await markAsRead(notif.id);
+                                setIsOpen(false);
+                                if (code) {
+                                  await joinBattle(code);
+                                  window.location.href = `/battle/${code}`;
+                                }
+                              }}
+                              className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold py-1.5 rounded-lg transition-colors cursor-pointer"
+                            >
+                              Accept &amp; Join ⚔️
+                            </button>
+                            <button
+                              onClick={() => markAsRead(notif.id)}
+                              className="flex-1 bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-bold py-1.5 rounded-lg transition-colors cursor-pointer"
+                            >
+                              Dismiss
+                            </button>
+                          </div>
                         </div>
                       ) : notif.type === 'friend_request' && !notif.is_read ? (
                         <div className="flex gap-2 mt-2">

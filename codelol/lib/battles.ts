@@ -213,3 +213,64 @@ export async function finishBattle(battleId: string): Promise<boolean> {
 
   return !error;
 }
+
+export async function sendBattleInvite(
+  friendUserId: string,
+  roomCode: string,
+  problemTitle: string
+): Promise<boolean> {
+  const supabase = createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  const sender = userData?.user;
+  if (!sender || !friendUserId || !roomCode) return false;
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('display_name')
+    .eq('id', sender.id)
+    .single();
+  const senderName = profile?.display_name || 'A friend';
+
+  // Persist notification if permitted by RLS
+  try {
+    await supabase.from('notifications').insert({
+      user_id: friendUserId,
+      type: 'battle_invite',
+      title: `Battle invite from ${senderName}`,
+      payload: {
+        sender_id: sender.id,
+        sender_name: senderName,
+        room_code: roomCode,
+        problem_title: problemTitle,
+      },
+      is_read: false,
+    });
+  } catch {}
+
+  // Also broadcast in real-time so the friend receives an instant battle call
+  try {
+    const channel = supabase.channel(`battle-invites:${friendUserId}`);
+    await channel.subscribe();
+    await channel.send({
+      type: 'broadcast',
+      event: 'invite',
+      payload: {
+        id: `battle-${roomCode}-${Date.now()}`,
+        user_id: friendUserId,
+        type: 'battle_invite',
+        title: `Battle invite from ${senderName}`,
+        payload: {
+          sender_id: sender.id,
+          sender_name: senderName,
+          room_code: roomCode,
+          problem_title: problemTitle,
+        },
+        is_read: false,
+        created_at: new Date().toISOString(),
+      },
+    });
+    await supabase.removeChannel(channel);
+  } catch {}
+
+  return true;
+}
