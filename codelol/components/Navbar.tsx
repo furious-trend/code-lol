@@ -12,6 +12,7 @@ import { NavbarClientLinks } from './NavbarClientLinks'
 export const navLinks = [
   { name: 'Learn', path: '/learn' },
   { name: 'Problems', path: '/problems' },
+  { name: 'DSA & SQL', path: '/practice' },
   { name: 'Battle', path: '/battle' },
   { name: 'Leaderboard', path: '/leaderboard' },
   { name: 'Friends', path: '/friends' },

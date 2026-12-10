@@ -1,0 +1,52 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import React from 'react';
+import { ARENA_PROBLEMS } from '@/lib/practice/arenaProblems';
+import PracticeArenaClient from '@/app/practice/PracticeArenaClient';
+
+vi.mock('@/lib/executor', () => ({
+  executeCode: vi.fn().mockResolvedValue({ output: '[]' }),
+}));
+
+describe('DSA & SQL Practice Arena (/practice)', () => {
+  it('contains Data Structures, Algorithms, and Databases problems with concepts, templates, and test cases', () => {
+    const categories = new Set(ARENA_PROBLEMS.map((p) => p.category));
+    expect(categories.has('Data Structures')).toBe(true);
+    expect(categories.has('Algorithms')).toBe(true);
+    expect(categories.has('Databases')).toBe(true);
+
+    for (const p of ARENA_PROBLEMS) {
+      expect(p.conceptLesson.summary.length).toBeGreaterThan(10);
+      expect(p.conceptLesson.keyIdea.length).toBeGreaterThan(5);
+      expect(p.sampleCases.length).toBeGreaterThan(0);
+      expect(p.hiddenCases.length).toBeGreaterThan(0);
+      expect(p.hints.length).toBeGreaterThan(0);
+      if (p.category === 'Databases') {
+        expect(p.starterSql).toBeTruthy();
+        expect(p.schemaSql).toBeTruthy();
+      } else {
+        expect(p.starterTemplates?.python).toBeTruthy();
+        expect(p.starterTemplates?.javascript).toBeTruthy();
+        expect(p.starterTemplates?.c).toBeTruthy();
+        expect(p.starterTemplates?.cpp).toBeTruthy();
+        expect(p.starterTemplates?.java).toBeTruthy();
+      }
+    }
+  });
+
+  it('renders category filters and opens split-pane workspace without revealing answers', () => {
+    render(<PracticeArenaClient />);
+    expect(screen.getByText('DSA & Database Practice Arena')).toBeTruthy();
+    expect(screen.getByText('Data Structures')).toBeTruthy();
+    expect(screen.getByText('Algorithms')).toBeTruthy();
+    expect(screen.getByText('Databases')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('Two Sum Index Pair'));
+
+    expect(screen.getByText('Learn the Concept First')).toBeTruthy();
+    expect(screen.getByText('Run Sample')).toBeTruthy();
+    expect(screen.getByText('Submit Tests')).toBeTruthy();
+    expect(screen.queryByText(/Show Solution/i)).toBeNull();
+    expect(screen.queryByText(/Reveal Answer/i)).toBeNull();
+  });
+});
