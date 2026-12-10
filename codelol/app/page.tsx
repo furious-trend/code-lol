@@ -6,25 +6,33 @@ import { getJokeOfTheDay } from "@/lib/jokes";
 import { WelcomeToast } from "@/components/WelcomeToast";
 import { DailyJokeCard } from "@/components/DailyJokeCard";
 import { ResumeLearningBanner } from "@/components/ResumeLearningBanner";
+import { HomeProgressHub } from "@/components/HomeProgressHub";
 
 export default async function Home() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  // Try to fetch profile data, default to 0 if it fails or doesn't exist yet
   let currentStreak = 0;
-  let levelsCompleted = 0;
+  let problemsCompleted = 0;
 
   if (user) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('current_streak, levels_completed')
-      .eq('id', user.id)
-      .single();
-      
+    const [{ data: profile }, { count }] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select('current_streak')
+        .eq('id', user.id)
+        .single(),
+      supabase
+        .from('problem_completions')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id),
+    ]);
+
     if (profile) {
       currentStreak = profile.current_streak || 0;
-      levelsCompleted = profile.levels_completed || 0;
+    }
+    if (typeof count === 'number') {
+      problemsCompleted = count;
     }
   }
 
@@ -114,33 +122,10 @@ export default async function Home() {
         <DailyJokeCard initialJoke={joke} />
 
         {/* User Progress Card */}
-        <div className="bg-zinc-900/90 border border-zinc-800/90 rounded-3xl p-6 sm:p-8 shadow-xl col-span-1 md:col-span-2 relative overflow-hidden backdrop-blur-xl group hover:border-zinc-700 transition-all">
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 via-cyan-400 to-emerald-400"></div>
-          <div className="h-full flex flex-col justify-center gap-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-blue-400 font-extrabold uppercase tracking-widest text-xs flex items-center gap-1.5">
-                <span>📊</span> Your Progress Hub
-              </h3>
-              <span className="text-xs text-zinc-500 font-mono">Synced live</span>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-zinc-950/80 rounded-2xl p-6 flex flex-col items-center justify-center border border-zinc-800 relative group overflow-hidden shadow-inner">
-                <span className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br from-orange-400 to-red-500 z-10">
-                  {currentStreak}
-                </span>
-                <span className="text-zinc-400 font-medium mt-2 z-10 flex items-center gap-1">
-                  Day Streak {currentStreak > 0 && <span className="animate-pulse">🔥</span>}
-                </span>
-              </div>
-              <div className="bg-zinc-950/80 rounded-2xl p-6 flex flex-col items-center justify-center border border-zinc-800 shadow-inner">
-                <span className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br from-green-400 to-emerald-500">
-                  {levelsCompleted}
-                </span>
-                <span className="text-zinc-400 font-medium mt-2">Levels Beat 🏆</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <HomeProgressHub
+          initialStreak={currentStreak}
+          initialProblemsCompleted={problemsCompleted}
+        />
 
       </div>
 
