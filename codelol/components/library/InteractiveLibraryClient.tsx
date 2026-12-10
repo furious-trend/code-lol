@@ -444,7 +444,7 @@ export default function InteractiveLibraryClient({
             )}
 
             {/* Bottom Navigation */}
-            <footer className="pt-8 mt-12 border-t border-zinc-800/80 flex items-center justify-between gap-4">
+            <footer className="pt-8 mt-8 flex items-center justify-between gap-4">
               {prevTopic ? (
                 <button
                   type="button"

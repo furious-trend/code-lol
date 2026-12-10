@@ -204,7 +204,7 @@ export function LibrarySidebar({
       </div>
 
       {/* Footer Stats */}
-      <div className="p-3 border-t border-zinc-900 bg-zinc-950/80 text-xs text-zinc-400 flex items-center justify-between">
+      <div className="p-3 bg-zinc-950/80 text-xs text-zinc-400 flex items-center justify-between">
         <span className="flex items-center gap-1.5">
           <BookOpen size={14} className="text-violet-400" />
           <span>{topics.length} topics</span>
