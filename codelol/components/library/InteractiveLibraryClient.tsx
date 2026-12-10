@@ -287,9 +287,9 @@ export default function InteractiveLibraryClient({
           <article className="space-y-8">
             <header className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-violet-500/10 text-violet-300 border border-violet-500/30">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wider bg-violet-500/10 text-violet-300 border border-violet-500/30">
                   <span>{activeTopic.sticker}</span>
-                  <span>{activeTopic.tier} Tier</span>
+                  <span>{activeTopic.chapter}</span>
                 </span>
 
                 <button
