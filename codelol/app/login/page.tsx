@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bugsy, BugsyMood } from '@/components/Bugsy';
+import Image from 'next/image';
 
 function getAuthErrorMessage(error: unknown): string {
   if (!error) return 'An unexpected error occurred.';
@@ -213,16 +213,6 @@ function LoginForm() {
     setInfoMessage('');
   };
 
-  const bugsyMood: BugsyMood = success
-    ? 'laughing'
-    : error
-    ? 'dizzy'
-    : loading
-    ? 'thinking'
-    : otpSent
-    ? 'happy'
-    : 'idle';
-
   const containerVariants = {
     hidden: { opacity: 0, y: 30 },
     visible: {
@@ -256,9 +246,14 @@ function LoginForm() {
         className="relative z-10 w-full max-w-md p-8 rounded-3xl bg-zinc-900/70 backdrop-blur-2xl border border-zinc-800/60 shadow-2xl"
       >
         <motion.div variants={itemVariants} className="flex flex-col items-center mb-6 relative">
-          <div className="absolute -top-14 -left-8 z-20">
-            <Bugsy mood={bugsyMood} size={64} />
-          </div>
+          <Image
+            src="/logo.png"
+            alt="CodeLOL Logo"
+            width={64}
+            height={64}
+            className="w-16 h-16 rounded-full shadow-[0_0_25px_rgba(168,85,247,0.45)] mb-3"
+            priority
+          />
           <h1 className="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-blue-400 via-teal-300 to-emerald-400 text-center relative z-10">
             CodeLOL
           </h1>

@@ -3,7 +3,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { getJokeOfTheDay } from "@/lib/jokes";
-import { Bugsy } from "@/components/Bugsy";
 import { WelcomeToast } from "@/components/WelcomeToast";
 import { DailyJokeCard } from "@/components/DailyJokeCard";
 import { ResumeLearningBanner } from "@/components/ResumeLearningBanner";
@@ -126,9 +125,6 @@ export default async function Home() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-zinc-950/80 rounded-2xl p-6 flex flex-col items-center justify-center border border-zinc-800 relative group overflow-hidden shadow-inner">
-                <div className={`absolute -bottom-4 -right-4 transition-transform duration-500 ${currentStreak >= 7 ? 'scale-125' : 'scale-100 group-hover:scale-110'}`}>
-                  <Bugsy size={80} mood={currentStreak >= 7 ? 'happy' : (currentStreak > 0 ? 'laughing' : 'thinking')} />
-                </div>
                 <span className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br from-orange-400 to-red-500 z-10">
                   {currentStreak}
                 </span>
