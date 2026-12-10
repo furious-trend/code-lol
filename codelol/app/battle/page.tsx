@@ -1,18 +1,46 @@
 // agent-notes: { ctx: "Battle lobby page with cyber-arcade split cards for hosting and joining battles", deps: ["@/lib/battles", "@/lib/problems"], state: "active", last: "sato@2026-10-31" }
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { createBattle, joinBattle } from '@/lib/battles';
 import { problems } from '@/lib/problems';
+import { ARENA_PROBLEMS, ArenaCategory } from '@/lib/practice/arenaProblems';
+
+type BattleTrackFilter = 'Classic' | ArenaCategory;
+
+const BATTLE_TRACKS: BattleTrackFilter[] = [
+  'Classic',
+  'Data Structures',
+  'Algorithms',
+  'Debugging',
+  'Interview Prep',
+  'Math & Number Theory',
+  'Logic & Puzzles',
+  'Databases',
+];
 
 export default function BattleLobbyPage() {
   const router = useRouter();
   const [roomCode, setRoomCode] = useState('');
+  const [selectedTrack, setSelectedTrack] = useState<BattleTrackFilter>('Classic');
   const [selectedProblem, setSelectedProblem] = useState(problems[0].id);
   const [maxPlayers, setMaxPlayers] = useState(2);
   const [timeLimit, setTimeLimit] = useState(300); // 5 mins
   const [selectedLanguage, setSelectedLanguage] = useState('javascript');
+
+  const trackProblems = useMemo(() => {
+    if (selectedTrack === 'Classic') {
+      return problems.map((p) => ({
+        id: p.id,
+        label: `${p.title} (${p.difficulty})`,
+      }));
+    }
+    return ARENA_PROBLEMS.filter((p) => p.category === selectedTrack).map((p) => ({
+      id: p.id,
+      label: `#${p.number} ${p.title} (${p.difficulty || 'Easy'})`,
+    }));
+  }, [selectedTrack]);
   
   const [isCreating, setIsCreating] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
@@ -87,14 +115,39 @@ export default function BattleLobbyPage() {
           
           <form onSubmit={handleCreate} className="relative flex flex-col gap-5 flex-1">
             <div>
+              <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Problem Track</label>
+              <select
+                value={selectedTrack}
+                onChange={(e) => {
+                  const nextTrack = e.target.value as BattleTrackFilter;
+                  setSelectedTrack(nextTrack);
+                  if (nextTrack === 'Classic') {
+                    setSelectedProblem(problems[0].id);
+                  } else {
+                    const first = ARENA_PROBLEMS.find((p) => p.category === nextTrack);
+                    if (first) setSelectedProblem(first.id);
+                    if (nextTrack === 'Databases') setSelectedLanguage('sql');
+                  }
+                }}
+                className="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-4 py-2.5 text-white font-medium text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+              >
+                {BATTLE_TRACKS.map((t) => (
+                  <option key={t} value={t}>
+                    {t === 'Classic' ? 'Classic Battle Sums' : t === 'Databases' ? 'Databases (SQL)' : t}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
               <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Problem Challenge</label>
               <select 
                 value={selectedProblem}
                 onChange={(e) => setSelectedProblem(e.target.value)}
                 className="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-4 py-3 text-white font-medium text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
               >
-                {problems.map(p => (
-                  <option key={p.id} value={p.id}>{p.title} ({p.difficulty})</option>
+                {trackProblems.map(p => (
+                  <option key={p.id} value={p.id}>{p.label}</option>
                 ))}
               </select>
             </div>
@@ -112,6 +165,7 @@ export default function BattleLobbyPage() {
                   <option value="c">C (GCC)</option>
                   <option value="cpp">C++ (G++)</option>
                   <option value="java">Java 17</option>
+                  <option value="sql">SQL (SQLite)</option>
                 </select>
               </div>
 

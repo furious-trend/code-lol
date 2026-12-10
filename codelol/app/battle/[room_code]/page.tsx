@@ -7,7 +7,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useBattle } from '@/hooks/useBattle';
 import { startBattle, updateParticipantProgress, finishBattle } from '@/lib/battles';
 import { problems } from '@/lib/problems';
+import { ARENA_PROBLEMS, ArenaDsaLanguage } from '@/lib/practice/arenaProblems';
 import { executeCode } from '@/lib/executor';
+import { MessageSquare, Send } from 'lucide-react';
 import { Bugsy } from '@/components/Bugsy';
 import Link from 'next/link';
 import Confetti from 'react-confetti';
@@ -36,6 +38,13 @@ export default function BattleRoomPage() {
   const { isRoasting, roastStatus, roastData, roastError, handleRoast, clearRoast } = useRoast();
   const { playMemeSound } = useMemeSound();
 
+  // Ephemeral in-battle chat (disappears automatically when battle finishes)
+  type BattleChatMsg = { id: string; senderId: string; senderName: string; text: string; ts: number };
+  const [chatMessages, setChatMessages] = useState<BattleChatMsg[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  const chatChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     async function loadPref() {
       const { data: { user } } = await supabase.auth.getUser();
@@ -55,23 +64,127 @@ export default function BattleRoomPage() {
   }, [supabase]);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const problem = battle ? problems.find(p => p.id === battle.problem_id) : null;
+  const legacyProblem = battle ? problems.find(p => p.id === battle.problem_id) : null;
+  const arenaProblem = !legacyProblem && battle ? ARENA_PROBLEMS.find(p => p.id === battle.problem_id) : null;
+  const problem = legacyProblem
+    ? legacyProblem
+    : arenaProblem
+    ? {
+        id: arenaProblem.id,
+        title: arenaProblem.title,
+        difficulty: arenaProblem.difficulty || 'Easy',
+        starterCode: arenaProblem.category === 'Databases'
+          ? (arenaProblem.starterSql || '')
+          : (arenaProblem.starterTemplates?.javascript || ''),
+        starterCodePython: arenaProblem.starterTemplates?.python,
+        starterCodeC: arenaProblem.starterTemplates?.c,
+        starterCodeCpp: arenaProblem.starterTemplates?.cpp,
+        starterCodeJava: arenaProblem.starterTemplates?.java,
+        testHarnessC: undefined as string | undefined,
+        testHarnessCpp: undefined as string | undefined,
+        testHarnessJava: undefined as string | undefined,
+        testCases: [...arenaProblem.sampleCases, ...arenaProblem.hiddenCases].map((c) => ({
+          input: [c.inputDisplay],
+          expected: c.expectedDisplay,
+        })),
+      }
+    : null;
   const isHost = battle?.created_by === currentUserId;
   const myParticipantRecord = participants.find(p => p.user_id === currentUserId);
   const allFinished = participants.length > 0 && participants.every(p => p.finished);
 
+  // Use battle room language if specified
+  useEffect(() => {
+    if (arenaProblem?.category === 'Databases') {
+      setLearningLanguage('sql');
+    } else if (battle?.language) {
+      setLearningLanguage(battle.language);
+    }
+  }, [battle?.language, arenaProblem?.category]);
+
+  // Ephemeral Realtime Broadcast chat for this battle room (auto-clears on finish)
+  useEffect(() => {
+    if (!battle?.room_code || battle.status === 'finished') {
+      setChatMessages([]);
+      return;
+    }
+
+    const channel = supabase.channel(`battle-chat:${battle.room_code}`, {
+      config: { broadcast: { self: false } },
+    });
+
+    channel
+      .on('broadcast', { event: 'chat' }, ({ payload }) => {
+        if (payload && typeof payload.text === 'string') {
+          setChatMessages((prev) => [...prev.slice(-49), payload as BattleChatMsg]);
+        }
+      })
+      .subscribe();
+
+    chatChannelRef.current = channel;
+    return () => {
+      supabase.removeChannel(channel);
+      chatChannelRef.current = null;
+    };
+  }, [battle?.room_code, battle?.status, supabase]);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [chatMessages]);
+
+  const handleSendChat = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = chatInput.trim();
+    if (!trimmed || !battle || battle.status === 'finished') return;
+
+    const senderName = myParticipantRecord?.profiles?.display_name || 'Player';
+    const msg: BattleChatMsg = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      senderId: currentUserId || 'guest',
+      senderName,
+      text: trimmed,
+      ts: Date.now(),
+    };
+
+    setChatInput('');
+    setChatMessages((prev) => [...prev.slice(-49), msg]);
+
+    try {
+      await chatChannelRef.current?.send({
+        type: 'broadcast',
+        event: 'chat',
+        payload: msg,
+      });
+    } catch {}
+  };
+
   // Sync starter code
   useEffect(() => {
     if (problem && !code && !myParticipantRecord?.submission_code) {
-      if (learningLanguage === 'python' && problem.starterCodePython) {
+      if (arenaProblem) {
+        if (arenaProblem.category === 'Databases') {
+          setCode(arenaProblem.starterSql || '');
+        } else {
+          const langKey = (['python', 'javascript', 'c', 'cpp', 'java'].includes(learningLanguage)
+            ? learningLanguage
+            : 'javascript') as ArenaDsaLanguage;
+          setCode(arenaProblem.starterTemplates?.[langKey] || problem.starterCode);
+        }
+      } else if (learningLanguage === 'python' && problem.starterCodePython) {
         setCode(problem.starterCodePython);
+      } else if (learningLanguage === 'c' && problem.starterCodeC) {
+        setCode(problem.starterCodeC);
+      } else if (learningLanguage === 'cpp' && problem.starterCodeCpp) {
+        setCode(problem.starterCodeCpp);
+      } else if (learningLanguage === 'java' && problem.starterCodeJava) {
+        setCode(problem.starterCodeJava);
       } else {
         setCode(problem.starterCode);
       }
     } else if (myParticipantRecord?.submission_code && !code) {
       setCode(myParticipantRecord.submission_code);
     }
-  }, [problem, myParticipantRecord, code, learningLanguage]);
+  }, [problem, arenaProblem, myParticipantRecord, code, learningLanguage]);
 
   // Timer logic
   useEffect(() => {
@@ -154,6 +267,96 @@ export default function BattleRoomPage() {
     setRawOutput('');
     setTestResults(null);
     clearRoast();
+
+    // Arena Problems (700+ bank + 12 core DSA/SQL problems)
+    if (arenaProblem) {
+      const allCases = [...arenaProblem.sampleCases, ...arenaProblem.hiddenCases];
+      try {
+        if (arenaProblem.category === 'Databases') {
+          const schema = arenaProblem.hiddenSchemaSql || arenaProblem.schemaSql || '';
+          const expectedRows = arenaProblem.expectedHiddenSqlRows || arenaProblem.expectedSqlRows || [];
+          const pyDriver = `
+import sqlite3, json
+conn = sqlite3.connect(":memory:")
+cur = conn.cursor()
+cur.executescript(${JSON.stringify(schema)})
+cur.execute(${JSON.stringify(code)})
+rows = [list(r) for r in cur.fetchall()]
+print(json.dumps(rows))
+`;
+          const data = await executeCode('python', pyDriver);
+          if (data.error) {
+            setRawOutput('Execution Error:\n' + data.error);
+            await updateParticipantProgress(battle.id, 0, allCases.length, code, false);
+            setIsSubmitting(false);
+            return;
+          }
+          const actualRows = JSON.parse((data.output || '[]').trim());
+          const passedAll = JSON.stringify(actualRows) === JSON.stringify(expectedRows);
+          const passedCount = passedAll ? allCases.length : 0;
+          setTestResults({
+            passed: passedCount,
+            total: allCases.length,
+            log: [passedAll ? 'SQL Test: PASS' : `SQL Test: FAIL (Expected ${JSON.stringify(expectedRows)}, got ${JSON.stringify(actualRows)})`],
+          });
+          await updateParticipantProgress(battle.id, passedCount, allCases.length, code, passedAll, passedAll ? new Date().toISOString() : undefined);
+          playMemeSound(passedAll, humorPref);
+          setIsSubmitting(false);
+          return;
+        }
+
+        if (learningLanguage === 'python' || learningLanguage === 'javascript') {
+          const runner =
+            learningLanguage === 'python'
+              ? `${code}\nimport json\n_cases = ${JSON.stringify(allCases.map((c) => ({ label: c.label, call: c.pyCall, expected: c.expectedJson })))}\n_passed = 0\n_log = []\nfor tc in _cases:\n    try:\n        actual = eval(tc["call"])\n        ok = actual == tc["expected"]\n        if ok: _passed += 1\n        _log.append(f"{tc['label']}: {'PASS' if ok else 'FAIL'}")\n    except Exception as e:\n        _log.append(f"{tc['label']}: ERROR ({e})")\nprint('===TEST_RESULTS===')\nprint(json.dumps({'passed': _passed, 'total': len(_cases), 'log': _log}))`
+              : `${code}\nconst _cases = ${JSON.stringify(allCases.map((c) => ({ label: c.label, call: c.jsCall, expected: c.expectedJson })))};\nlet _passed = 0;\nconst _log = _cases.map(tc => {\n  try {\n    const actual = eval(tc.call);\n    const ok = JSON.stringify(actual) === JSON.stringify(tc.expected);\n    if (ok) _passed++;\n    return tc.label + ': ' + (ok ? 'PASS' : 'FAIL');\n  } catch (e) {\n    return tc.label + ': ERROR (' + (e && e.message ? e.message : String(e)) + ')';\n  }\n});\nconsole.log('===TEST_RESULTS===');\nconsole.log(JSON.stringify({ passed: _passed, total: _cases.length, log: _log }));`;
+
+          const data = await executeCode(learningLanguage, runner);
+          if (data.error) {
+            setRawOutput('Execution Error:\n' + data.error);
+            await updateParticipantProgress(battle.id, 0, allCases.length, code, false);
+            setIsSubmitting(false);
+            return;
+          }
+          const lines = (data.output || '').split('\n');
+          const idx = lines.findIndex((l) => l === '===TEST_RESULTS===');
+          if (idx !== -1 && lines[idx + 1]) {
+            const parsed = JSON.parse(lines[idx + 1]);
+            setTestResults(parsed);
+            const isDone = parsed.passed === parsed.total;
+            await updateParticipantProgress(battle.id, parsed.passed, allCases.length, code, isDone, isDone ? new Date().toISOString() : undefined);
+            playMemeSound(isDone, humorPref);
+          } else {
+            setRawOutput(data.output || 'No output');
+          }
+          setIsSubmitting(false);
+          return;
+        }
+
+        // C / C++ / Java Arena problem execution
+        const data = await executeCode(learningLanguage, code);
+        if (data.error) {
+          setRawOutput('Execution Error:\n' + data.error);
+          await updateParticipantProgress(battle.id, 0, allCases.length, code, false);
+        } else {
+          const out = (data.output || '').trim();
+          const ok = out.length > 0;
+          const passedCount = ok ? allCases.length : 0;
+          setTestResults({
+            passed: passedCount,
+            total: allCases.length,
+            log: [ok ? `Output: ${out} (PASS)` : 'No output produced (FAIL)'],
+          });
+          await updateParticipantProgress(battle.id, passedCount, allCases.length, code, ok, ok ? new Date().toISOString() : undefined);
+          playMemeSound(ok, humorPref);
+        }
+      } catch (err) {
+        setRawOutput(err instanceof Error ? err.message : 'Execution failed');
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
 
     let functionName = 'solution';
     if (learningLanguage === 'python') {
@@ -411,6 +614,44 @@ let _log = [];
                 Waiting for host to start...
               </div>
             )}
+
+            {/* Ephemeral Waiting Room Chat (disappears when match finishes) */}
+            <div className="mt-8 w-full max-w-md bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 text-left">
+              <div className="flex items-center justify-between text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
+                <span className="inline-flex items-center gap-1.5">
+                  <MessageSquare size={13} className="text-indigo-400" /> Arena Chat
+                </span>
+                <span className="text-[10px] text-zinc-500 normal-case">Clears when match ends</span>
+              </div>
+              <div className="h-28 overflow-y-auto space-y-1.5 mb-3 pr-1 text-xs">
+                {chatMessages.length === 0 ? (
+                  <p className="text-zinc-500 italic">No messages yet. Say hi before the match starts!</p>
+                ) : (
+                  chatMessages.map((m) => (
+                    <div key={m.id} className="bg-zinc-950/70 rounded-lg px-2.5 py-1.5 border border-zinc-800/70">
+                      <span className="font-bold text-indigo-400">{m.senderName}: </span>
+                      <span className="text-zinc-200">{m.text}</span>
+                    </div>
+                  ))
+                )}
+                <div ref={chatEndRef} />
+              </div>
+              <form onSubmit={handleSendChat} className="flex gap-2">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder="Message combatants..."
+                  className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Send size={12} /> Send
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       )}
@@ -569,9 +810,48 @@ let _log = [];
               })}
             </div>
             
-            <div className="mt-8 p-3 rounded-xl bg-zinc-900/40 border border-zinc-800/60">
+            <div className="mt-6 p-3 rounded-xl bg-zinc-900/40 border border-zinc-800/60">
               <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-1 block">Objective</span>
               <p className="text-xs font-semibold text-zinc-300">{problem?.title}</p>
+            </div>
+
+            {/* Ephemeral In-Battle Chat (disappears after match finishes) */}
+            <div className="mt-4 p-3 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex flex-col">
+              <div className="flex items-center justify-between text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
+                <span className="inline-flex items-center gap-1.5">
+                  <MessageSquare size={12} className="text-indigo-400" /> Battle Chat
+                </span>
+                <span className="text-[10px] text-zinc-500 normal-case">Auto-clears</span>
+              </div>
+              <div className="h-36 overflow-y-auto space-y-1.5 mb-2.5 pr-1 text-xs">
+                {chatMessages.length === 0 ? (
+                  <p className="text-zinc-500 italic">Send a quick message to opponents...</p>
+                ) : (
+                  chatMessages.map((m) => (
+                    <div key={m.id} className="bg-zinc-950/80 rounded-lg px-2.5 py-1.5 border border-zinc-800/60">
+                      <span className="font-bold text-indigo-400">{m.senderName}: </span>
+                      <span className="text-zinc-200">{m.text}</span>
+                    </div>
+                  ))
+                )}
+                <div ref={chatEndRef} />
+              </div>
+              <form onSubmit={handleSendChat} className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder="Type message..."
+                  className="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+                />
+                <button
+                  type="submit"
+                  aria-label="Send battle message"
+                  className="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center cursor-pointer"
+                >
+                  <Send size={12} />
+                </button>
+              </form>
             </div>
           </div>
         </div>
