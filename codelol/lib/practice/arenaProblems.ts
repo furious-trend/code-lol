@@ -1,6 +1,16 @@
 // agent-notes: { ctx: "LeetCode/HackerRank-style Arena problems for Data Structures, Algorithms, and Databases (SQL) with concept teaching, templates, and test cases (no answer reveal)", deps: [], state: "active", last: "antigravity@2026-12-10" }
 
-export type ArenaCategory = 'Data Structures' | 'Algorithms' | 'Databases';
+import { QUESTION_BANK_700 } from './questionBank';
+import { buildArenaProblemFromBank } from './bankBuilder';
+
+export type ArenaCategory =
+  | 'Data Structures'
+  | 'Algorithms'
+  | 'Debugging'
+  | 'Interview Prep'
+  | 'Math & Number Theory'
+  | 'Logic & Puzzles'
+  | 'Databases';
 export type ArenaDsaLanguage = 'python' | 'javascript' | 'c' | 'cpp' | 'java';
 
 export interface ArenaTestCase {
@@ -19,6 +29,7 @@ export interface ArenaProblem {
   number: number;
   title: string;
   category: ArenaCategory;
+  difficulty?: 'Easy' | 'Medium' | 'Hard';
   topic: string;
   conceptLesson: {
     summary: string;
@@ -42,7 +53,7 @@ export interface ArenaProblem {
   hiddenSchemaSql?: string;
 }
 
-export const ARENA_PROBLEMS: ArenaProblem[] = [
+export const CORE_ARENA_PROBLEMS: ArenaProblem[] = [
   // ─── DATA STRUCTURES ─────────────────────────────────────────────────────────
   {
     id: 'ds-two-sum',
@@ -564,4 +575,9 @@ export const ARENA_PROBLEMS: ArenaProblem[] = [
     sampleCases: [{ label: 'Sample Leaderboard', inputDisplay: '3 Players', expectedDisplay: '[["amy", 250], ["leo", 200]]' }],
     hiddenCases: [{ label: 'Tie-Breaker', inputDisplay: '4 Players (250 tie)', expectedDisplay: '[["amy", 250], ["leo", 250]]' }],
   },
+];
+
+export const ARENA_PROBLEMS: ArenaProblem[] = [
+  ...CORE_ARENA_PROBLEMS,
+  ...QUESTION_BANK_700.map(buildArenaProblemFromBank),
 ];

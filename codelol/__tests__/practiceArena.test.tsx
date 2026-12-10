@@ -13,7 +13,12 @@ describe('DSA & SQL Practice Arena (/practice)', () => {
     const categories = new Set(ARENA_PROBLEMS.map((p) => p.category));
     expect(categories.has('Data Structures')).toBe(true);
     expect(categories.has('Algorithms')).toBe(true);
+    expect(categories.has('Debugging')).toBe(true);
+    expect(categories.has('Interview Prep')).toBe(true);
+    expect(categories.has('Math & Number Theory')).toBe(true);
+    expect(categories.has('Logic & Puzzles')).toBe(true);
     expect(categories.has('Databases')).toBe(true);
+    expect(ARENA_PROBLEMS.length).toBeGreaterThanOrEqual(700);
 
     for (const p of ARENA_PROBLEMS) {
       expect(p.conceptLesson.summary.length).toBeGreaterThan(10);
@@ -42,7 +47,7 @@ describe('DSA & SQL Practice Arena (/practice)', () => {
     expect(screen.getByText('Databases')).toBeTruthy();
 
     // Level #2 should be locked initially until Level #1 is solved
-    expect(screen.getByText('Solve #1 to unlock')).toBeTruthy();
+    expect(screen.getAllByText('Solve #1 to unlock').length).toBeGreaterThan(0);
     fireEvent.click(screen.getByText('Valid Parentheses'));
     expect(screen.queryByText('Learn the Concept First')).toBeNull();
 

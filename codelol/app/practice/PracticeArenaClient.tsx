@@ -22,6 +22,11 @@ import {
   Layers,
   ChevronLeft,
   Lock,
+  Bug,
+  Briefcase,
+  Calculator,
+  Puzzle,
+  Search,
 } from 'lucide-react';
 
 interface CaseResult {
@@ -32,7 +37,18 @@ interface CaseResult {
   actual: string;
 }
 
-const CATEGORIES: Array<'All' | ArenaCategory> = ['All', 'Data Structures', 'Algorithms', 'Databases'];
+const CATEGORIES: Array<'All' | ArenaCategory> = [
+  'All',
+  'Data Structures',
+  'Algorithms',
+  'Debugging',
+  'Interview Prep',
+  'Math & Number Theory',
+  'Logic & Puzzles',
+  'Databases',
+];
+const DIFFICULTIES: Array<'All' | 'Easy' | 'Medium' | 'Hard'> = ['All', 'Easy', 'Medium', 'Hard'];
+const PAGE_SIZE = 24;
 const DSA_LANGUAGES: Array<{ id: ArenaDsaLanguage; label: string }> = [
   { id: 'python', label: 'Python' },
   { id: 'javascript', label: 'JavaScript' },
@@ -43,6 +59,9 @@ const DSA_LANGUAGES: Array<{ id: ArenaDsaLanguage; label: string }> = [
 
 export default function PracticeArenaClient() {
   const [activeCategory, setActiveCategory] = useState<'All' | ArenaCategory>('All');
+  const [difficultyFilter, setDifficultyFilter] = useState<'All' | 'Easy' | 'Medium' | 'Hard'>('All');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [page, setPage] = useState<number>(1);
   const [selectedId, setSelectedId] = useState<string>(ARENA_PROBLEMS[0].id);
   const [viewMode, setViewMode] = useState<'list' | 'workspace'>('list');
   const [lang, setLang] = useState<ArenaDsaLanguage>('python');
@@ -70,9 +89,37 @@ export default function PracticeArenaClient() {
   );
 
   const filteredProblems = useMemo(() => {
-    if (activeCategory === 'All') return ARENA_PROBLEMS;
-    return ARENA_PROBLEMS.filter((p) => p.category === activeCategory);
-  }, [activeCategory]);
+    const q = searchQuery.trim().toLowerCase();
+    return ARENA_PROBLEMS.filter((p) => {
+      if (activeCategory !== 'All' && p.category !== activeCategory) return false;
+      if (difficultyFilter !== 'All' && (p.difficulty || 'Easy') !== difficultyFilter) return false;
+      if (q && !p.title.toLowerCase().includes(q) && !p.topic.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [activeCategory, difficultyFilter, searchQuery]);
+
+  const trackIndexMap = useMemo(() => {
+    const map = new Map<string, { trackIdx: number; prevId: string | null; prevNumber: number | null }>();
+    const lastByTrack = new Map<string, { idx: number; id: string; number: number }>();
+    for (const p of ARENA_PROBLEMS) {
+      const prev = lastByTrack.get(p.category);
+      const trackIdx = prev ? prev.idx + 1 : 0;
+      map.set(p.id, {
+        trackIdx,
+        prevId: prev ? prev.id : null,
+        prevNumber: prev ? prev.number : null,
+      });
+      lastByTrack.set(p.category, { idx: trackIdx, id: p.id, number: p.number });
+    }
+    return map;
+  }, []);
+
+  const totalPages = Math.max(1, Math.ceil(filteredProblems.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedProblems = useMemo(
+    () => filteredProblems.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filteredProblems, safePage]
+  );
 
   // Load template when problem or language changes
   useEffect(() => {
@@ -323,8 +370,11 @@ console.log(JSON.stringify(_results));
               <button
                 key={cat}
                 type="button"
-                onClick={() => setActiveCategory(cat)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                onClick={() => {
+                  setActiveCategory(cat);
+                  setPage(1);
+                }}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                   activeCategory === cat
                     ? 'bg-violet-600 text-white shadow-lg shadow-violet-900/30'
                     : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
@@ -332,19 +382,73 @@ console.log(JSON.stringify(_results));
               >
                 {cat === 'Data Structures' && <Layers size={14} />}
                 {cat === 'Algorithms' && <Cpu size={14} />}
+                {cat === 'Debugging' && <Bug size={14} />}
+                {cat === 'Interview Prep' && <Briefcase size={14} />}
+                {cat === 'Math & Number Theory' && <Calculator size={14} />}
+                {cat === 'Logic & Puzzles' && <Puzzle size={14} />}
                 {cat === 'Databases' && <Database size={14} />}
                 <span>{cat}</span>
               </button>
             ))}
           </div>
 
+          {/* Search & Difficulty Filter Bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-md">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" size={15} />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Search 700+ problems by title or topic..."
+                className="w-full pl-9 pr-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500"
+              />
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              {DIFFICULTIES.map((diff) => (
+                <button
+                  key={diff}
+                  type="button"
+                  onClick={() => {
+                    setDifficultyFilter(diff);
+                    setPage(1);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                    difficultyFilter === diff
+                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                      : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-zinc-200'
+                  }`}
+                >
+                  {diff}
+                </button>
+              ))}
+              <span className="text-xs text-zinc-500 font-mono pl-2">
+                {filteredProblems.length} problems
+              </span>
+            </div>
+          </div>
+
           {/* Problem Table / Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredProblems.map((p) => {
-              const globalIdx = ARENA_PROBLEMS.findIndex((ap) => ap.id === p.id);
+            {pagedProblems.map((p) => {
+              const trackInfo = trackIndexMap.get(p.id);
               const isSolved = solvedIds.has(p.id);
-              const prevProblem = globalIdx > 0 ? ARENA_PROBLEMS[globalIdx - 1] : null;
-              const isUnlocked = globalIdx === 0 || isSolved || (prevProblem ? solvedIds.has(prevProblem.id) : false);
+              const isUnlocked =
+                !trackInfo ||
+                trackInfo.trackIdx === 0 ||
+                isSolved ||
+                (trackInfo.prevId ? solvedIds.has(trackInfo.prevId) : false);
+              const diff = p.difficulty || 'Easy';
+              const diffBadge =
+                diff === 'Hard'
+                  ? 'text-rose-400 bg-rose-500/10 border-rose-500/30'
+                  : diff === 'Medium'
+                  ? 'text-amber-300 bg-amber-500/10 border-amber-500/30'
+                  : 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30';
 
               return (
                 <button
@@ -367,17 +471,22 @@ console.log(JSON.stringify(_results));
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-mono text-zinc-400">#{p.number} · {p.category}</span>
-                      {isSolved ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-400 font-bold">
-                          <CheckCircle2 size={14} /> Solved
+                      <div className="flex items-center gap-2">
+                        <span className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${diffBadge}`}>
+                          {diff}
                         </span>
-                      ) : !isUnlocked ? (
-                        <span className="inline-flex items-center gap-1 text-zinc-400 font-bold">
-                          <Lock size={13} /> Locked
-                        </span>
-                      ) : (
-                        <span className="text-cyan-400 font-bold">Unlocked</span>
-                      )}
+                        {isSolved ? (
+                          <span className="inline-flex items-center gap-1 text-emerald-400 font-bold">
+                            <CheckCircle2 size={14} /> Solved
+                          </span>
+                        ) : !isUnlocked ? (
+                          <span className="inline-flex items-center gap-1 text-zinc-400 font-bold">
+                            <Lock size={13} /> Locked
+                          </span>
+                        ) : (
+                          <span className="text-cyan-400 font-bold">Unlocked</span>
+                        )}
+                      </div>
                     </div>
                     <h2 className="text-lg font-bold text-zinc-100">{p.title}</h2>
                     <p className="text-xs font-semibold text-violet-400">{p.topic}</p>
@@ -390,13 +499,40 @@ console.log(JSON.stringify(_results));
                     {isUnlocked ? (
                       <span className="text-cyan-400">Solve Challenge →</span>
                     ) : (
-                      <span className="text-zinc-500">Solve #{p.number - 1} to unlock</span>
+                      <span className="text-zinc-500">Solve #{trackInfo?.prevNumber ?? p.number - 1} to unlock</span>
                     )}
                   </div>
                 </button>
               );
             })}
           </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between pt-4 border-t border-zinc-800/80 text-xs">
+              <span className="text-zinc-400">
+                Page {safePage} of {totalPages}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 disabled:opacity-40 cursor-pointer"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 disabled:opacity-40 cursor-pointer"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
