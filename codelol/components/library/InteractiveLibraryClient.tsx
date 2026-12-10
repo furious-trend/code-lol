@@ -44,6 +44,7 @@ export default function InteractiveLibraryClient({
   });
 
   const [humorPref, setHumorPref] = useState<'general' | 'tamil'>(initialHumorPref);
+  const [tamilStyle, setTamilStyle] = useState<'tamil' | 'tanglish'>('tamil');
   const [learnedTopicIds, setLearnedTopicIds] = useState<Set<string>>(new Set());
   const [userId, setUserId] = useState<string | null>(null);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -325,16 +326,56 @@ export default function InteractiveLibraryClient({
             {/* Concept Explanation */}
             <section className="space-y-4">
               <div className="bg-zinc-900/40 p-6 rounded-2xl border border-zinc-800/80 shadow-sm space-y-4">
+                {humorPref === 'tamil' && (
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/70">
+                    <span className="text-xs font-semibold text-pink-300">
+                      Explanation Style
+                    </span>
+                    <div className="inline-flex rounded-xl bg-zinc-950 p-1 border border-zinc-800">
+                      <button
+                        type="button"
+                        onClick={() => setTamilStyle('tamil')}
+                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                          tamilStyle === 'tamil'
+                            ? 'bg-violet-600 text-white'
+                            : 'text-zinc-400 hover:text-zinc-200'
+                        }`}
+                      >
+                        தமிழ் (Tamil)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTamilStyle('tanglish')}
+                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                          tamilStyle === 'tanglish'
+                            ? 'bg-violet-600 text-white'
+                            : 'text-zinc-400 hover:text-zinc-200'
+                        }`}
+                      >
+                        Tanglish
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <p className="text-base sm:text-lg text-zinc-200 leading-relaxed font-normal whitespace-pre-line">
-                  {humorPref === 'tamil' && activeTopic.explanationTamil
-                    ? activeTopic.explanationTamil
+                  {humorPref === 'tamil'
+                    ? tamilStyle === 'tanglish'
+                      ? activeTopic.explanationTanglish || activeTopic.explanationTamil || activeTopic.explanation
+                      : activeTopic.explanationTamil || activeTopic.explanation
                     : activeTopic.explanation}
                 </p>
 
-                {(humorPref === 'tamil' ? activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation : activeTopic.extendedExplanation) && (
+                {(humorPref === 'tamil'
+                  ? tamilStyle === 'tanglish'
+                    ? activeTopic.extendedExplanationTanglish || activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
+                    : activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
+                  : activeTopic.extendedExplanation) && (
                   <div className="pt-3 border-t border-zinc-800/70 text-sm sm:text-base text-zinc-300 leading-relaxed whitespace-pre-line">
                     {humorPref === 'tamil'
-                      ? activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
+                      ? tamilStyle === 'tanglish'
+                        ? activeTopic.extendedExplanationTanglish || activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
+                        : activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
                       : activeTopic.extendedExplanation}
                   </div>
                 )}
@@ -342,7 +383,11 @@ export default function InteractiveLibraryClient({
                 {activeTopic.keyPoints && activeTopic.keyPoints.length > 0 && (
                   <div className="pt-3 border-t border-zinc-800/70">
                     <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 mb-2">
-                      {humorPref === 'tamil' ? 'முக்கிய குறிப்புகள் & Syntax Rules' : 'Key Takeaways & Syntax Rules'}
+                      {humorPref === 'tamil'
+                        ? tamilStyle === 'tanglish'
+                          ? 'Mukkiya Kurippugal & Syntax Rules'
+                          : 'முக்கிய குறிப்புகள் & Syntax Rules'
+                        : 'Key Takeaways & Syntax Rules'}
                     </h2>
                     <ul className="space-y-1.5 text-sm text-zinc-300 list-disc list-inside">
                       {activeTopic.keyPoints.map((pt, idx) => (
@@ -406,15 +451,17 @@ export default function InteractiveLibraryClient({
                 title={`${activeTopic.title} Example`}
                 explanation={
                   humorPref === 'tamil'
-                    ? activeTopic.exampleNoteTamil ||
-                      activeTopic.exampleNote ||
-                      `இந்த ${activeLang.toUpperCase()} "${activeTopic.title}" example-ஐ Live Compiler-ல் run செய்து பாருங்கள்.`
+                    ? tamilStyle === 'tanglish'
+                      ? activeTopic.exampleNoteTanglish || activeTopic.exampleNoteTamil || activeTopic.exampleNote
+                      : activeTopic.exampleNoteTamil || activeTopic.exampleNote
                     : activeTopic.exampleNote ||
                       `Walk through this ${activeLang.toUpperCase()} snippet for "${activeTopic.title}" and tweak it live.`
                 }
                 funnyNote={
                   humorPref === 'tamil'
-                    ? activeTopic.exampleFunnyNoteTamil || activeTopic.exampleFunnyNote
+                    ? tamilStyle === 'tanglish'
+                      ? activeTopic.exampleFunnyNoteTanglish || activeTopic.exampleFunnyNoteTamil || activeTopic.exampleFunnyNote
+                      : activeTopic.exampleFunnyNoteTamil || activeTopic.exampleFunnyNote
                     : activeTopic.exampleFunnyNote
                 }
                 code={activeTopic.codeExample}

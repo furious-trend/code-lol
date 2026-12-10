@@ -19,15 +19,19 @@ export interface UnifiedTopic {
   sticker: string;
   explanation: string;
   explanationTamil?: string;
+  explanationTanglish?: string;
   extendedExplanation?: string;
   extendedExplanationTamil?: string;
+  extendedExplanationTanglish?: string;
   keyPoints?: string[];
   funnyLineGeneral?: string;
   funnyLineTamil?: string;
   exampleNote?: string;
   exampleNoteTamil?: string;
+  exampleNoteTanglish?: string;
   exampleFunnyNote?: string;
   exampleFunnyNoteTamil?: string;
+  exampleFunnyNoteTanglish?: string;
   codeExample: string;
   expectedOutput: string;
   examples?: Array<{ title?: string; explanation: string; code: string }>;
@@ -183,6 +187,85 @@ function buildTamilExampleFunnyNote(lang: SupportedTutorialLanguage, title: stri
   return `"${title}" example-ஐ மாற்றி try பண்ணுங்க! ${tamilQuips[lang]}`;
 }
 
+function buildTanglishExplanation(params: {
+  langLabel: string;
+  title: string;
+  analogyTamil?: string;
+  expectedOutput?: string;
+}): string {
+  const { langLabel, title, analogyTamil, expectedOutput } = params;
+  const t = title.toLowerCase();
+
+  let core = '';
+  if (/(print|output|syntax|hello|cout|println)/.test(t)) {
+    core = `${langLabel}-la "${title}" na program-oda output-a screen-la kaattavum, code-oda basic structure-a correct-ah ezhudhavum use aagum.`;
+  } else if (/comment/.test(t)) {
+    core = `${langLabel}-la "${title}" na code-kulla namakku puriyira notes ezhudha use aagum. Compiler/Interpreter idha run pannadhu.`;
+  } else if (/(variable|constant|define|final|type|cast|sizeof|limit|int|float|double|boolean|bool)/.test(t)) {
+    core = `${langLabel}-la "${title}" na data-va memory-la oru name pottu store pannavum, correct-ana data type-la maathavum use aagum.`;
+  } else if (/(operator|arithmetic|bitwise|precedence|ternary|math|increment|decrement|\+\+)/.test(t)) {
+    core = `${langLabel}-la "${title}" na numbers and values-a calculate panna, compare panna, illa condition padi maatha use aagura mukkiyamana tool.`;
+  } else if (/(if|else|switch|condition|match)/.test(t)) {
+    core = `${langLabel}-la "${title}" na oru condition true-ah false-ah nu check panni, adhu padi code-a run panna use aagum.`;
+  } else if (/(while|do-while|do\.\.\.while|for|loop|break|continue|nested)/.test(t)) {
+    core = `${langLabel}-la "${title}" na orey velaiya thirumba thirumba panna (loop), thevaiyana edathula stop panna (break), illa next round-ku jump panna (continue) use aagum.`;
+  } else if (/(function|method|overload|parameter|return|recursion|closure|lambda|scope|arg|vararg)/.test(t)) {
+    core = `${langLabel}-la "${title}" na code-a chinna pieces-ah pirichu thirumba reuse pannavum, input kuduthu output edukavum help pannum.`;
+  } else if (/(pointer|address|reference|malloc|calloc|realloc|memory|struct|union|enum|bit-field|raii|destructor|move)/.test(t)) {
+    core = `${langLabel}-la "${title}" na computer memory address-a direct-ah handle pannavum, data-va fast-ah and safe-ah store pannavum use aagum.`;
+  } else if (/(array|list|tuple|set|dict|map|hash|string|regex|json|date|matrix|2d)/.test(t)) {
+    core = `${langLabel}-la "${title}" na neraya values illa text-a neat-ah store panni, search panni, update panna use aagum.`;
+  } else if (/(class|object|oop|constructor|inheritance|interface|polymorphism|encapsulation|abstract|static|generic|mixin|dunder)/.test(t)) {
+    core = `${langLabel}-la "${title}" na Object-Oriented Programming (OOP) style-la code-a clean-ah and reusable-ah design panna use aagum.`;
+  } else if (/(exception|try|catch|except|finally|throw|raise|error|assert|debug)/.test(t)) {
+    core = `${langLabel}-la "${title}" na program run aagumbodhu vara errors-a app crash aagama safe-ah handle panna use aagum.`;
+  } else if (/(file|csv|fstream|ifstream|stream|async|await|promise|thread|event loop|generator)/.test(t)) {
+    core = `${langLabel}-la "${title}" na files-a read/write panna illa pala tasks-a block aagama (async/concurrent) run panna use aagum.`;
+  } else {
+    core = `${langLabel}-la "${title}" na clean-ah, fast-ah, error illama program ezhudha help panra mukkiyamana concept.`;
+  }
+
+  const outNote = expectedOutput
+    ? ` Keezha irukkura example-a run panna "${expectedOutput.split('\n')[0].trim()}" nu output varum.`
+    : '';
+  const analogy = analogyTamil ? `\n\nSimple Analogy: ${analogyTamil}` : '';
+
+  return `${core}${outNote}${analogy}`;
+}
+
+function buildTanglishDeepDive(params: {
+  langLabel: string;
+  chapter: string;
+  title: string;
+  englishNote?: string;
+}): string {
+  const { langLabel, chapter, title, englishNote } = params;
+  const base = `Idhu yen mukkiyam (${langLabel} — ${chapter}): "${title}" padikkumbodhu syntax-a appadiye manappadam pannama, ovvoru line-um memory-la enna mathudhu illa screen-la enna print pannudhu nu paaru. Keezha irukkura Live Compiler-la values-a maathi run panni paaru—error vandha Bugsy tip udane guide pannum!`;
+  if (englishNote && englishNote.trim()) {
+    return `${base}\n\nQuick Summary: ${englishNote.trim()}`;
+  }
+  return base;
+}
+
+function buildTanglishExampleNote(langLabel: string, title: string, expectedOutput: string): string {
+  const firstLine = expectedOutput ? expectedOutput.split('\n')[0].trim() : '';
+  if (firstLine) {
+    return `Indha ${langLabel} "${title}" example-a run panni paaru—values-a maathuna "${firstLine}" output eppadi maarudhu nu live-ah paakkalam.`;
+  }
+  return `Indha ${langLabel} "${title}" example-la irukkura values-a maathi Live Compiler-la run panni paaru.`;
+}
+
+function buildTanglishExampleFunnyNote(lang: SupportedTutorialLanguage, title: string): string {
+  const quips: Record<SupportedTutorialLanguage, string> = {
+    python: 'Pro tip: Python-la space/indentation romba strict—oru space maariyadhum kovam aagidum!',
+    javascript: 'Pro tip: Enge bug irukku nu theriyala na console.log() pottu torch adichu paaru!',
+    c: 'Pro tip: C-la semicolon (;) marandha compiler udane sandaikku vandhudum—careful!',
+    cpp: 'Pro tip: C++ romba powerful—chinna chinna changes panni test panni paaru!',
+    java: 'Pro tip: Java-la class name-um curly braces {}-um sariya irundha code super-ah odum!',
+  };
+  return `"${title}" example-a edit panni try pannu! ${quips[lang]}`;
+}
+
 function buildExampleFunnyNote(lang: SupportedTutorialLanguage, title: string, funnyLine: string): string {
   const langQuips: Record<SupportedTutorialLanguage, string> = {
     python: 'Pro tip: Python cares deeply about indentation—one rogue space and it acts personally offended.',
@@ -243,6 +326,12 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
             analogyTamil: ch.analogyTamil,
             expectedOutput: lesson.expectedOutput || '',
           }),
+          explanationTanglish: buildTanglishExplanation({
+            langLabel: 'Python',
+            title: lesson.title,
+            analogyTamil: ch.analogyTamil,
+            expectedOutput: lesson.expectedOutput || '',
+          }),
           extendedExplanation: buildOriginalDeepDive({
             langLabel: 'Python',
             chapter: ch.title,
@@ -256,6 +345,12 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
             title: lesson.title,
             englishNote: lesson.explanation || primaryExplanation,
           }),
+          extendedExplanationTanglish: buildTanglishDeepDive({
+            langLabel: 'Python',
+            chapter: ch.title,
+            title: lesson.title,
+            englishNote: lesson.explanation || primaryExplanation,
+          }),
           keyPoints: [
             ...(ch.technicalCore || []).slice(0, 4).map((tc) => `Core concept: ${tc}`),
             ...(lesson.verificationChecks || []).map((vc) => vc.errorMessage || vc.description).filter(Boolean),
@@ -264,8 +359,10 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
           funnyLineTamil: lesson.funnyLineTamil || lesson.tamilRoast || '',
           exampleNote: buildExampleNote('Python', lesson.title, lesson.expectedOutput || ''),
           exampleNoteTamil: buildTamilExampleNote('Python', lesson.title, lesson.expectedOutput || ''),
+          exampleNoteTanglish: buildTanglishExampleNote('Python', lesson.title, lesson.expectedOutput || ''),
           exampleFunnyNote: buildExampleFunnyNote('python', lesson.title, funnyGeneral),
           exampleFunnyNoteTamil: buildTamilExampleFunnyNote('python', lesson.title),
+          exampleFunnyNoteTanglish: buildTanglishExampleFunnyNote('python', lesson.title),
           codeExample: lesson.codeExample || 'print("Hello from Python!")',
           expectedOutput: lesson.expectedOutput || '',
           examples: [
@@ -364,6 +461,12 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
         analogyTamil: l.biteSized?.funnyEgTamil,
         expectedOutput: expectedOutStr,
       }),
+      explanationTanglish: buildTanglishExplanation({
+        langLabel: langLabelMap[lang],
+        title: l.title,
+        analogyTamil: l.biteSized?.funnyEgTamil,
+        expectedOutput: expectedOutStr,
+      }),
       extendedExplanation: buildOriginalDeepDive({
         langLabel: langLabelMap[lang],
         chapter: l.chapter || `${l.tier} Essentials`,
@@ -377,13 +480,21 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
         title: l.title,
         englishNote: l.biteSized?.meaning || primary,
       }),
+      extendedExplanationTanglish: buildTanglishDeepDive({
+        langLabel: langLabelMap[lang],
+        chapter: l.chapter || `${l.tier} Essentials`,
+        title: l.title,
+        englishNote: l.biteSized?.meaning || primary,
+      }),
       keyPoints,
       funnyLineGeneral: funnyGeneral,
       funnyLineTamil: l.biteSized?.funnyEgTamil || '',
       exampleNote: buildExampleNote(langLabelMap[lang], l.title, expectedOutStr),
       exampleNoteTamil: buildTamilExampleNote(langLabelMap[lang], l.title, expectedOutStr),
+      exampleNoteTanglish: buildTanglishExampleNote(langLabelMap[lang], l.title, expectedOutStr),
       exampleFunnyNote: buildExampleFunnyNote(lang, l.title, funnyGeneral),
       exampleFunnyNoteTamil: buildTamilExampleFunnyNote(lang, l.title),
+      exampleFunnyNoteTanglish: buildTanglishExampleFunnyNote(lang, l.title),
       codeExample: l.codeExample,
       expectedOutput: expectedOutStr,
     examples: l.examples || [
