@@ -16,9 +16,10 @@ export interface AiRoastControlsProps {
   humorPref: 'general' | 'tamil';
   onHumorPrefChange: (pref: 'general' | 'tamil') => void;
   language?: string;
+  showAiMode?: boolean;
 }
 
-export function AiRoastControls({ humorPref, onHumorPrefChange, language: _language }: AiRoastControlsProps) {
+export function AiRoastControls({ humorPref, onHumorPrefChange, language: _language, showAiMode = true }: AiRoastControlsProps) {
   const [snapshot, setSnapshot] = useState<AiStatusSnapshot>(() => getAiStatusSnapshot());
   const [isCached, setIsCached] = useState(() => getAiStatusSnapshot().cached);
 
@@ -87,6 +88,7 @@ export function AiRoastControls({ humorPref, onHumorPrefChange, language: _langu
         Critical fix #2 (Dani): aria-live="polite" so screen readers announce
         status transitions (idle→loading→ready→error) without manual focus moves.
       */}
+      {showAiMode && (
       <div aria-live="polite" aria-atomic="true" className="flex flex-col gap-1.5">
         {status === 'idle' && (
           <button
@@ -149,6 +151,7 @@ export function AiRoastControls({ humorPref, onHumorPrefChange, language: _langu
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

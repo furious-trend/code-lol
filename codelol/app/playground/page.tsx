@@ -339,6 +339,7 @@ function PlaygroundContent() {
               }
             }}
             language={language}
+            showAiMode={false}
           />
           {/* Beginner Friendly Guidance Tip */}
           {beginnerTip && (

@@ -1211,6 +1211,7 @@ return (async () => {
                 }
               }}
               language={activeLang}
+              showAiMode={false}
             />
           </div>
 

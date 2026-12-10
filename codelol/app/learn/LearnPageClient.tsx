@@ -538,6 +538,7 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
             humorPref={humorPref}
             onHumorPrefChange={onHumorPrefChange}
             language={learningLanguage}
+            showAiMode={false}
           />
 
           {(isRoasting || roastError || roastData) && (

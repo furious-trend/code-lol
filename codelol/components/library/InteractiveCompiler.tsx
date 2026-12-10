@@ -271,6 +271,7 @@ export function InteractiveCompiler({
           humorPref={activeHumorPref}
           onHumorPrefChange={setActiveHumorPref}
           language={language}
+          showAiMode={false}
         />
       </div>
       {(isRoasting || roastError || roastData) && (
