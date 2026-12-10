@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
-import { problems } from '@/lib/problems';
+import { ARENA_PROBLEMS } from '@/lib/practice/arenaProblems';
 
 interface GlobalUserScore {
   id: string;
@@ -24,7 +24,7 @@ interface ProblemCompletion {
 
 export default function Leaderboard() {
   const [activeTab, setActiveTab] = useState<'global' | 'problem'>('global');
-  const [selectedProblemId, setSelectedProblemId] = useState<string>(problems[0]?.id || '');
+  const [selectedProblemId, setSelectedProblemId] = useState<string>(ARENA_PROBLEMS[0]?.id || '');
   
   const [globalUsers, setGlobalUsers] = useState<GlobalUserScore[]>([]);
   const [problemCompletions, setProblemCompletions] = useState<ProblemCompletion[]>([]);
@@ -310,8 +310,8 @@ export default function Leaderboard() {
                 onChange={(e) => setSelectedProblemId(e.target.value)}
                 className="bg-zinc-900/90 border border-zinc-700 text-white font-bold py-3 px-8 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 appearance-none shadow-xl text-center pr-10 cursor-pointer"
               >
-                {problems.map(p => (
-                  <option key={p.id} value={p.id}>{p.title} ({p.difficulty})</option>
+                {ARENA_PROBLEMS.map(p => (
+                  <option key={p.id} value={p.id}>#{p.number} [{p.category}] {p.title} ({p.difficulty || 'Easy'})</option>
                 ))}
               </select>
               <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-400 text-xs">▼</span>

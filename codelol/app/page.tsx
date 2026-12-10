@@ -182,10 +182,10 @@ export default async function Home() {
             <div className="absolute -right-4 -top-4 w-24 h-24 bg-red-500/10 rounded-full blur-2xl group-hover:bg-red-500/20 transition-all"></div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-3xl">⚔️</span>
-              <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-400">1v1</span>
+              <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-400">2-4P</span>
             </div>
             <h3 className="text-lg font-bold mb-1 group-hover:text-red-400 transition-colors">Battle</h3>
-            <p className="text-xs text-zinc-400 leading-relaxed">1v1 multiplayer live coding showdowns.</p>
+            <p className="text-xs text-zinc-400 leading-relaxed">2–4 player live coding showdowns.</p>
           </Link>
 
           <Link href="/leaderboard" className="group relative bg-zinc-900/80 border border-zinc-800/80 rounded-3xl p-5 overflow-hidden transition-all hover:border-amber-500/60 hover:shadow-xl hover:shadow-amber-500/10 hover:-translate-y-1 backdrop-blur-xl">
