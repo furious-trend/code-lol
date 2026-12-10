@@ -103,6 +103,18 @@ export function executeSandboxedJs(
       }
     }
     fullCode += 'return __vr;';
+    var formatErr = function(err) {
+      if (!err) return 'Execution error';
+      var base = (err.name ? err.name + ': ' : '') + (err.message || String(err));
+      var line = err.lineNumber || null;
+      if (!line && err.stack) {
+        var m = String(err.stack).match(/<anonymous>:(\d+):\d+/) || String(err.stack).match(/Function:(\d+):\d+/);
+        if (m && m[1]) {
+          line = Math.max(1, parseInt(m[1], 10) - 2);
+        }
+      }
+      return line ? ('Line ' + line + ': ' + base) : base;
+    };
     var AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
     var runner = new AsyncFunction(fullCode);
     Promise.resolve(runner()).then(function(results) {
@@ -117,7 +129,7 @@ export function executeSandboxedJs(
         type: 'CODELOL_RUN_RESULT',
         nonce: payload.nonce,
         output: output.trim(),
-        error: err ? (err.message || String(err)) : 'Execution error'
+        error: formatErr(err)
       }, '*');
     });
   } catch (err) {
@@ -125,7 +137,7 @@ export function executeSandboxedJs(
       type: 'CODELOL_RUN_RESULT',
       nonce: payload.nonce,
       output: output.trim(),
-      error: err ? (err.message || String(err)) : 'Execution error'
+      error: formatErr(err)
     }, '*');
   }
 })();

@@ -114,7 +114,13 @@ except BaseException as __e:
         if __e.lineno:
             __runtime_error = f"Line {__e.lineno}: {__runtime_error}"
     else:
-        __runtime_error = traceback.format_exc().strip()
+        __tb = traceback.extract_tb(__e.__traceback__)
+        __user_frames = [f for f in __tb if f.filename == "<string>"]
+        __short = "".join(traceback.format_exception_only(type(__e), __e)).strip()
+        if __user_frames:
+            __runtime_error = f"Line {__user_frames[-1].lineno}: {__short}"
+        else:
+            __runtime_error = traceback.format_exc().strip()
 finally:
     sys.stdout = __old_stdout
     sys.stderr = __old_stderr

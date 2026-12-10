@@ -53,10 +53,15 @@ export async function executeBrowserCpp(
       verificationResults: [],
     };
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    const lineMatch = rawMsg.match(/\bline\s+(\d+)/i);
+    const formatted =
+      lineMatch && !/^Line\s+\d+:/i.test(rawMsg)
+        ? `Line ${lineMatch[1]}: ${rawMsg}`
+        : rawMsg;
     return {
       output: '',
-      error: msg || `${language.toUpperCase()} execution error`,
+      error: formatted || `${language.toUpperCase()} execution error`,
     };
   }
 }

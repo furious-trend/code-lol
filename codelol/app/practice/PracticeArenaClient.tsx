@@ -203,8 +203,7 @@ print(json.dumps(rows))
       mode === 'sample' ? problem.sampleCases : [...problem.sampleCases, ...problem.hiddenCases];
 
     if (lang === 'python') {
-      const runner = `
-${code}
+      const runner = `${code}
 
 import json
 _results = []
@@ -252,8 +251,7 @@ print(json.dumps(_results))
     }
 
     if (lang === 'javascript') {
-      const runner = `
-${code}
+      const runner = `${code}
 
 const _cases = ${JSON.stringify(
         cases.map((c) => ({
@@ -694,11 +692,31 @@ console.log(JSON.stringify(_results));
             )}
           </div>
 
-          {runtimeError ? (
-            <pre className="p-3.5 rounded-xl bg-rose-950/30 border border-rose-500/30 text-xs font-mono text-rose-300 whitespace-pre-wrap">
-              {runtimeError}
-            </pre>
-          ) : caseResults ? (
+          {runtimeError ? (() => {
+            const lineMatch = runtimeError.match(/Line\s+(\d+)/i);
+            const errorLineNum = lineMatch ? parseInt(lineMatch[1], 10) : null;
+            const codeLines = code.split('\n');
+            const offendingLine =
+              errorLineNum && errorLineNum >= 1 && errorLineNum <= codeLines.length
+                ? codeLines[errorLineNum - 1]
+                : null;
+            return (
+              <div className="p-3.5 rounded-xl bg-rose-950/30 border border-rose-500/30 text-xs font-mono text-rose-300 space-y-2">
+                {errorLineNum && (
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-200 font-bold">
+                    <span>📍 Error on Line {errorLineNum}</span>
+                  </div>
+                )}
+                <pre className="whitespace-pre-wrap">{runtimeError}</pre>
+                {offendingLine !== null && (
+                  <div className="p-2 rounded-lg bg-zinc-950/80 border border-rose-500/20 text-zinc-200">
+                    <span className="text-rose-400 mr-2">Line {errorLineNum} |</span>
+                    <span>{offendingLine || '(empty line)'}</span>
+                  </div>
+                )}
+              </div>
+            );
+          })() : caseResults ? (
             <div className="space-y-2.5">
               {caseResults.map((r, i) => (
                 <div
