@@ -24,7 +24,7 @@ export function LanguageSwitcher() {
     async function loadLang() {
       const searchParams = new URLSearchParams(window.location.search);
       const queryLang = searchParams.get('lang') || searchParams.get('language');
-      if (queryLang && ['javascript', 'python', 'c', 'cpp', 'java'].includes(queryLang)) {
+      if (queryLang && ['javascript', 'python', 'c', 'cpp', 'java', 'sql'].includes(queryLang)) {
         setActiveLang(queryLang);
         return;
       }
@@ -101,6 +101,7 @@ export function LanguageSwitcher() {
         <option value="c">C</option>
         <option value="cpp">C++</option>
         <option value="java">Java</option>
+        <option value="sql">SQL</option>
       </select>
     </div>
   );
