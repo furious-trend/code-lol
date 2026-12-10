@@ -83,10 +83,13 @@ def split_sql_statements(script):
         elif ch == '"' and not in_single:
             in_double = not in_double
         if ch == ";" and not in_single and not in_double:
-            stmt = "".join(buf).strip()
-            if stmt:
-                statements.append(stmt)
-            buf = []
+            buf.append(ch)
+            candidate = "".join(buf)
+            if sqlite3.complete_statement(candidate):
+                stmt = candidate.strip()
+                if stmt:
+                    statements.append(stmt)
+                buf = []
         else:
             buf.append(ch)
         i += 1

@@ -6,6 +6,7 @@ const PYODIDE_SCRIPT_URL = `${PYODIDE_INDEX_URL}pyodide.js`;
 
 interface PyodideInterface {
   runPythonAsync: (code: string, options?: { globals?: unknown }) => Promise<unknown>;
+  loadPackage?: (packages: string | string[]) => Promise<void>;
   globals: {
     get: (name: string) => unknown;
   };
@@ -19,9 +20,11 @@ declare global {
 }
 
 let pyodideInstancePromise: Promise<PyodideInterface> | null = null;
+let sqliteLoaded = false;
 
 export function __resetPyodideForTests(): void {
   pyodideInstancePromise = null;
+  sqliteLoaded = false;
 }
 
 function loadScriptOnce(src: string): Promise<void> {
@@ -78,6 +81,10 @@ export async function executeBrowserPython(
 
   try {
     const pyodide = await getPyodide();
+    if (!sqliteLoaded && code.includes('sqlite3') && pyodide.loadPackage) {
+      await pyodide.loadPackage('sqlite3');
+      sqliteLoaded = true;
+    }
 
     const runnerScript = `
 import io, sys, json, traceback
