@@ -28,8 +28,8 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
     : 'general';
     
   const [humorPref, setHumorPref] = useState<HumorPref>(initialHumorPref);
-  const [langPref, setLangPref] = useState<'javascript' | 'python' | 'c' | 'cpp' | 'java'>(
-    (initialProfile.learning_language as 'javascript' | 'python' | 'c' | 'cpp' | 'java') || 'javascript'
+  const [langPref, setLangPref] = useState<'javascript' | 'python' | 'c' | 'cpp' | 'java' | 'sql'>(
+    (initialProfile.learning_language as 'javascript' | 'python' | 'c' | 'cpp' | 'java' | 'sql') || 'javascript'
   );
   
   const [soundMuted, setSoundMuted] = useState(false);
@@ -53,7 +53,7 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
       if (storedHumor === 'tamil' || storedHumor === 'general') setHumorPref(storedHumor);
       
       const storedLang = localStorage.getItem('guest_lang');
-      if (storedLang === 'python' || storedLang === 'javascript' || storedLang === 'c' || storedLang === 'cpp' || storedLang === 'java') {
+      if (storedLang === 'python' || storedLang === 'javascript' || storedLang === 'c' || storedLang === 'cpp' || storedLang === 'java' || storedLang === 'sql') {
         setLangPref(storedLang as any);
       }
 
@@ -313,6 +313,17 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
               >
                 <div className="font-semibold mb-1">Java</div>
                 <div className="text-sm text-zinc-500">Enterprise & Android</div>
+              </button>
+              <button
+                onClick={() => setLangPref('sql')}
+                className={`p-4 rounded-xl border text-left transition-all ${
+                  langPref === 'sql'
+                    ? 'border-emerald-500 bg-emerald-500/10'
+                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
+                }`}
+              >
+                <div className="font-semibold mb-1">SQL</div>
+                <div className="text-sm text-zinc-500">Databases & Queries</div>
               </button>
             </div>
           </section>

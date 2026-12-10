@@ -129,7 +129,7 @@ export default function ProblemSolverPage() {
           const storedHumor = localStorage.getItem('guest_humor');
           if (storedHumor === 'tamil' || storedHumor === 'general') setHumorPref(storedHumor);
           const storedLang = localStorage.getItem('guest_lang');
-          if (storedLang && ['python', 'javascript', 'c', 'cpp', 'java'].includes(storedLang) && !queryLang) {
+          if (storedLang && ['python', 'javascript', 'c', 'cpp', 'java', 'sql'].includes(storedLang) && !queryLang) {
             setLearningLanguage(storedLang);
             setActiveLang(storedLang);
           }
@@ -792,7 +792,8 @@ return (async () => {
                     const starters: Record<string, string> = {
                       c: '#include <stdio.h>\n\nint main() {\n    // Write your code here\n    return 0;\n}',
                       cpp: '#include <iostream>\n\nint main() {\n    // Write your code here\n    return 0;\n}',
-                      java: 'public class Main {\n    public static void main(String[] args) {\n        // Write your code here\n    }\n}'
+                      java: 'public class Main {\n    public static void main(String[] args) {\n        // Write your code here\n    }\n}',
+                      sql: "-- Write your SQLite query here\nSELECT 'Hello SQL!' AS result;"
                     };
                     setCode(starters[newLang] || '');
                   }
@@ -814,6 +815,7 @@ return (async () => {
                 <option value="c">C</option>
                 <option value="cpp">C++</option>
                 <option value="java">Java</option>
+                <option value="sql">SQL</option>
               </select>
             </div>
 
@@ -1245,7 +1247,7 @@ return (async () => {
             <div className="flex items-center gap-3">
               <h3 className="font-bold text-zinc-400 font-mono text-xs flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                {activeLang === 'python' ? 'main.py' : activeLang === 'c' ? 'main.c' : activeLang === 'cpp' ? 'main.cpp' : activeLang === 'java' ? 'Main.java' : 'index.js'}
+                {activeLang === 'python' ? 'main.py' : activeLang === 'c' ? 'main.c' : activeLang === 'cpp' ? 'main.cpp' : activeLang === 'java' ? 'Main.java' : activeLang === 'sql' ? 'query.sql' : 'index.js'}
               </h3>
               <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">
                 <kbd className="text-zinc-400">Ctrl</kbd>+<kbd className="text-zinc-400">Enter</kbd> to Run
