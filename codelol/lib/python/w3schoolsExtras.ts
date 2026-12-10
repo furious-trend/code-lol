@@ -94,9 +94,9 @@ export const w3schoolsPythonExtras: Record<string, Lesson[]> = {
   ch4: [
     {
       id: "ch4-l4",
-      title: "While Loops & Break/Continue",
-      explanation: "A while loop runs as long as a condition is True. Use break to exit immediately or continue to skip the current turn.",
-      englishExplanation: "Repeat code with while, exit early with break, and skip an iteration with continue.",
+      title: "While, Do-While Pattern, Break & Continue",
+      explanation: "A while loop repeats while a condition is True. Python has no 'do-while' keyword, so emulate do-while with 'while True:' + 'if stop_cond: break'. Use break to exit immediately and continue to skip just the current iteration.",
+      englishExplanation: "Repeat with while, emulate do-while using 'while True: ... break', exit early with break, and skip a turn with continue.",
       codeExample: "i = 1\nwhile i <= 5:\n    if i == 3:\n        break\n    print(i)\n    i += 1",
       expectedOutput: "1\n2",
       verificationChecks: [{ description: "Must use while loop", pattern: "while\\s+", errorMessage: "Write a while loop." }],

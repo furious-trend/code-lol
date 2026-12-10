@@ -1157,5 +1157,60 @@ export const beginnerLessons: Lesson[] = [
       funnyEgTamil: "Object-a courier anuppa text box-la pack panna JSON.stringify(); thirumba open panna JSON.parse()!",
       funnyEgGeneral: "JSON.stringify() flat-packs your object like IKEA; JSON.parse() builds it back."
     }
+},
+{
+    id: 405,
+    chapter: "Chapter 2: Logic & Control Flow",
+    tier: "Beginner",
+    title: "Do...While Loops",
+    sticker: "🔄",
+    codeExample: "let count = 5;\ndo {\n  console.log('Ran once with:', count);\n  count++;\n} while (count < 3);",
+    expectedOutput: "Ran once with: 5",
+    gifKeyword: "repeat once",
+    miniQuizQuestion: {
+      question: "What is the key difference between a while loop and a do...while loop in JavaScript?",
+      options: [
+        "do...while never stops",
+        "do...while always runs its body at least once before checking the condition",
+        "while is faster than do...while",
+        "do...while only works with numbers"
+      ],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Run at least once even when false", code: "let x = 10;\ndo { console.log(x); x++; } while (x < 5);" }
+    ],
+    verificationChecks: [{ type: "requires_syntax", pattern: "\\bdo\\s*\\{[\\s\\S]*\\}\\s*while\\s*\\(", expectedMessage: "Use a do { ... } while (...) loop." }],
+    biteSized: {
+      meaning: "A do...while loop executes the code block once BEFORE checking the condition, so it is guaranteed to run at least one time even if the condition starts false.",
+      meaningGeneral: "Run first, check the condition second—guaranteed at least one execution.",
+      funnyEgTamil: "First biryani saaptutu apram price ketkura maari—minimum oru vaati kandippa run aagum!",
+      funnyEgGeneral: "Shoot first, ask questions later—do...while always runs at least once."
+    }
+},
+{
+    id: 406,
+    chapter: "Chapter 2: Logic & Control Flow",
+    tier: "Beginner",
+    title: "Break & Continue in Loops",
+    sticker: "⏭️",
+    codeExample: "for (let i = 1; i <= 6; i++) {\n  if (i === 3) continue;\n  if (i === 5) break;\n  console.log(i);\n}",
+    expectedOutput: "1\n2\n4",
+    gifKeyword: "skip button",
+    miniQuizQuestion: {
+      question: "Which statement skips only the current iteration and jumps to the next step of a loop?",
+      options: ["break", "continue", "return", "stop"],
+      correctAnswerIndex: 1
+    },
+    examples: [
+      { explanation: "Skip even numbers with continue", code: "for (let i = 1; i <= 5; i++) {\n  if (i % 2 === 0) continue;\n  console.log(i);\n}" }
+    ],
+    verificationChecks: [{ type: "requires_syntax", pattern: "\\b(break|continue)\\b", expectedMessage: "Use break or continue inside a loop." }],
+    biteSized: {
+      meaning: "break exits the loop completely, whereas continue skips the rest of the current iteration and moves straight to the next iteration.",
+      meaningGeneral: "break stops the whole loop; continue skips just this one round.",
+      funnyEgTamil: "continue na boring ad skip panradhu; break na TV remote-la power off amukkura maari!",
+      funnyEgGeneral: "continue skips one song; break walks out of the concert."
+    }
 }
 ];

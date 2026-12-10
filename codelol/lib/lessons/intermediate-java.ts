@@ -356,5 +356,26 @@ export const javaIntermediateLessons: Lesson[] = [
       funnyEgTamil: "Abstract class na paadhi kattiya veedu (subclass dhaan complete pannanum); Interface na pure agreement!",
       funnyEgGeneral: "An abstract class is a half-built house; an interface is just the rulebook."
     }
+  },
+  {
+    id: 53,
+    chapter: "Chapter 3: Loops & Arrays",
+    tier: "Intermediate",
+    title: "Java Continue & Break Control Flow",
+    sticker: "⏭️",
+    codeExample: "public class Main {\n    public static void main(String[] args) {\n        for (int i = 1; i <= 6; i++) {\n            if (i == 3) continue;\n            if (i == 5) break;\n            System.out.println(i);\n        }\n    }\n}",
+    expectedOutput: "1\n2\n4",
+    gifKeyword: "skip ahead",
+    miniQuizQuestion: {
+      question: "What does `continue;` do inside a Java for or while loop?",
+      options: ["Exits the entire loop", "Skips the rest of the current iteration and continues with the next", "Exits main()", "Throws an exception"],
+      correctAnswerIndex: 1
+    },
+    biteSized: {
+      meaning: "In Java loops, `break` terminates the loop immediately, while `continue` skips the remaining statements in the current iteration and jumps to the next step.",
+      meaningGeneral: "break exits the loop early; continue skips only the current iteration.",
+      funnyEgTamil: "continue na oru station skip panra express train; break na final stop-la nikkuradhu!",
+      funnyEgGeneral: "continue skips one turn; break pulls the emergency brake."
+    }
   }
 ];
