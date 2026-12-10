@@ -156,19 +156,26 @@ export default async function Home() {
           </h2>
           <span className="text-xs font-mono text-zinc-500">Select an arcade mode</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-4">
           <Link href="/learn" className="group relative bg-zinc-900/80 border border-zinc-800/80 rounded-3xl p-5 overflow-hidden transition-all hover:border-yellow-500/60 hover:shadow-xl hover:shadow-yellow-500/10 hover:-translate-y-1 backdrop-blur-xl">
             <div className="absolute -right-4 -top-4 w-24 h-24 bg-yellow-500/10 rounded-full blur-2xl group-hover:bg-yellow-500/20 transition-all"></div>
             <div className="text-3xl mb-3">🧠</div>
             <h3 className="text-lg font-bold mb-1 group-hover:text-yellow-400 transition-colors">Learn</h3>
             <p className="text-xs text-zinc-400 leading-relaxed">Guides to master coding.</p>
           </Link>
+
+          <Link href="/practice" className="group relative bg-zinc-900/80 border border-zinc-800/80 rounded-3xl p-5 overflow-hidden transition-all hover:border-cyan-500/60 hover:shadow-xl hover:shadow-cyan-500/10 hover:-translate-y-1 backdrop-blur-xl">
+            <div className="absolute -right-4 -top-4 w-24 h-24 bg-cyan-500/10 rounded-full blur-2xl group-hover:bg-cyan-500/20 transition-all"></div>
+            <div className="text-3xl mb-3">📝</div>
+            <h3 className="text-lg font-bold mb-1 group-hover:text-cyan-400 transition-colors">Practice</h3>
+            <p className="text-xs text-zinc-400 leading-relaxed">Practice every concept from Learn with templates.</p>
+          </Link>
           
           <Link href="/problems" className="group relative bg-zinc-900/80 border border-zinc-800/80 rounded-3xl p-5 overflow-hidden transition-all hover:border-blue-500/60 hover:shadow-xl hover:shadow-blue-500/10 hover:-translate-y-1 backdrop-blur-xl">
             <div className="absolute -right-4 -top-4 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-500/20 transition-all"></div>
             <div className="text-3xl mb-3">💻</div>
-            <h3 className="text-lg font-bold mb-1 group-hover:text-blue-400 transition-colors">Practice Problems</h3>
-            <p className="text-xs text-zinc-400 leading-relaxed">Hands-on coding challenges with test cases &amp; roasts.</p>
+            <h3 className="text-lg font-bold mb-1 group-hover:text-blue-400 transition-colors">DSA &amp; SQL Problems</h3>
+            <p className="text-xs text-zinc-400 leading-relaxed">Data structures, algorithms &amp; SQL test cases.</p>
           </Link>
 
           <Link href="/battle" className="group relative bg-zinc-900/80 border border-zinc-800/80 rounded-3xl p-5 overflow-hidden transition-all hover:border-red-500/60 hover:shadow-xl hover:shadow-red-500/10 hover:-translate-y-1 backdrop-blur-xl">
