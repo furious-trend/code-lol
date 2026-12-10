@@ -197,16 +197,6 @@ export default async function Home() {
             <h3 className="text-lg font-bold mb-1 group-hover:text-amber-400 transition-colors">Ranks</h3>
             <p className="text-xs text-zinc-400 leading-relaxed">Global and per-problem competitive leaderboards.</p>
           </Link>
-          
-          <Link href="/quiz" className="group relative bg-zinc-900/80 border border-zinc-800/80 rounded-3xl p-5 overflow-hidden transition-all hover:border-purple-500/60 hover:shadow-xl hover:shadow-purple-500/10 hover:-translate-y-1 backdrop-blur-xl">
-            <div className="absolute -right-4 -top-4 w-24 h-24 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition-all"></div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-3xl">🎯</span>
-              <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-400">+XP</span>
-            </div>
-            <h3 className="text-lg font-bold mb-1 group-hover:text-purple-400 transition-colors">Quiz Zone</h3>
-            <p className="text-xs text-zinc-400 leading-relaxed">Test your knowledge and earn XP.</p>
-          </Link>
 
           <Link href="/playground" className="group relative bg-zinc-900/80 border border-zinc-800/80 rounded-3xl p-5 overflow-hidden transition-all hover:border-green-500/60 hover:shadow-xl hover:shadow-green-500/10 hover:-translate-y-1 backdrop-blur-xl">
             <div className="absolute -right-4 -top-4 w-24 h-24 bg-green-500/10 rounded-full blur-2xl group-hover:bg-green-500/20 transition-all"></div>
