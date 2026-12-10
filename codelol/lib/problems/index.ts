@@ -9,6 +9,7 @@ import { javaModuleProblems } from './java';
 import { problems as legacyProblems } from './legacy';
 import { pythonCurriculum } from '../python/curriculum';
 import { getUnifiedChapters } from '../lessons/unifiedTopics';
+import { mergeWithLearnConceptProblems } from './learnAlignedGenerator';
 
 export * from './types';
 export * from './solutions';
@@ -18,11 +19,11 @@ export { pythonModuleProblems, javascriptModuleProblems, cModuleProblems, cppMod
 export const problems: Problem[] = legacyProblems;
 
 const languageProblemMap: Record<SupportedProblemLanguage, ModuleProblem[]> = {
-  python: pythonModuleProblems,
-  javascript: javascriptModuleProblems,
-  c: cModuleProblems,
-  cpp: cppModuleProblems,
-  java: javaModuleProblems,
+  python: mergeWithLearnConceptProblems('python', pythonModuleProblems),
+  javascript: mergeWithLearnConceptProblems('javascript', javascriptModuleProblems),
+  c: mergeWithLearnConceptProblems('c', cModuleProblems),
+  cpp: mergeWithLearnConceptProblems('cpp', cppModuleProblems),
+  java: mergeWithLearnConceptProblems('java', javaModuleProblems),
 };
 
 export function getModuleProblems(language: string = 'python'): ModuleProblem[] {
