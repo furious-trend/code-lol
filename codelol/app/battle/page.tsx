@@ -188,8 +188,8 @@ export default function BattleLobbyPage() {
                   onChange={(e) => setMaxPlayers(Number(e.target.value))}
                   className="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2.5 text-white font-medium text-sm focus:outline-none focus:border-indigo-500 transition-colors"
                 >
-                  <option value={2}>Duel (1v1)</option>
-                  <option value={4}>Rumble (4 Players)</option>
+                  <option value={2}>Duel (2 Players)</option>
+                  <option value={3}>Trio (3 Players)</option>
                 </select>
               </div>
             </div>
