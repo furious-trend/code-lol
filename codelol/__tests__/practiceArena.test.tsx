@@ -18,7 +18,7 @@ describe('DSA & SQL Practice Arena (/practice)', () => {
     expect(categories.has('Math & Number Theory')).toBe(true);
     expect(categories.has('Logic & Puzzles')).toBe(true);
     expect(categories.has('Databases')).toBe(true);
-    expect(ARENA_PROBLEMS.length).toBeGreaterThanOrEqual(700);
+    expect(ARENA_PROBLEMS.length).toBe(700);
 
     for (const p of ARENA_PROBLEMS) {
       expect(p.conceptLesson.summary.length).toBeGreaterThan(10);
@@ -48,11 +48,11 @@ describe('DSA & SQL Practice Arena (/practice)', () => {
 
     // Level #2 should be locked initially until Level #1 is solved
     expect(screen.getAllByText('Solve #1 to unlock').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByText('Valid Parentheses'));
+    fireEvent.click(screen.getByText('Reverse an array in-place without using extra space'));
     expect(screen.queryByText('Learn the Concept First')).toBeNull();
 
     // Level #1 is unlocked and opens the workspace
-    fireEvent.click(screen.getByText('Two Sum Index Pair'));
+    fireEvent.click(screen.getByText('Find the maximum and minimum element in an array'));
 
     expect(screen.getByText('Learn the Concept First')).toBeTruthy();
     expect(screen.getByText('Run Sample')).toBeTruthy();

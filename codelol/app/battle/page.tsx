@@ -4,13 +4,9 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createBattle, joinBattle, sendBattleInvite } from '@/lib/battles';
-import { problems } from '@/lib/problems';
 import { ARENA_PROBLEMS, ArenaCategory } from '@/lib/practice/arenaProblems';
 
-type BattleTrackFilter = 'Classic' | ArenaCategory;
-
-const BATTLE_TRACKS: BattleTrackFilter[] = [
-  'Classic',
+const BATTLE_TRACKS: ArenaCategory[] = [
   'Data Structures',
   'Algorithms',
   'Debugging',
@@ -23,19 +19,13 @@ const BATTLE_TRACKS: BattleTrackFilter[] = [
 export default function BattleLobbyPage() {
   const router = useRouter();
   const [roomCode, setRoomCode] = useState('');
-  const [selectedTrack, setSelectedTrack] = useState<BattleTrackFilter>('Classic');
-  const [selectedProblem, setSelectedProblem] = useState(problems[0].id);
+  const [selectedTrack, setSelectedTrack] = useState<ArenaCategory>('Data Structures');
+  const [selectedProblem, setSelectedProblem] = useState(ARENA_PROBLEMS[0].id);
   const [maxPlayers, setMaxPlayers] = useState(2);
   const [timeLimit, setTimeLimit] = useState(300); // 5 mins
   const [selectedLanguage, setSelectedLanguage] = useState('javascript');
 
   const trackProblems = useMemo(() => {
-    if (selectedTrack === 'Classic') {
-      return problems.map((p) => ({
-        id: p.id,
-        label: `${p.title} (${p.difficulty})`,
-      }));
-    }
     return ARENA_PROBLEMS.filter((p) => p.category === selectedTrack).map((p) => ({
       id: p.id,
       label: `#${p.number} ${p.title} (${p.difficulty || 'Easy'})`,
@@ -127,25 +117,21 @@ export default function BattleLobbyPage() {
           
           <form onSubmit={handleCreate} className="relative flex flex-col gap-5 flex-1">
             <div>
-              <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Problem Track</label>
+              <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Problem Track (700 Problems)</label>
               <select
                 value={selectedTrack}
                 onChange={(e) => {
-                  const nextTrack = e.target.value as BattleTrackFilter;
+                  const nextTrack = e.target.value as ArenaCategory;
                   setSelectedTrack(nextTrack);
-                  if (nextTrack === 'Classic') {
-                    setSelectedProblem(problems[0].id);
-                  } else {
-                    const first = ARENA_PROBLEMS.find((p) => p.category === nextTrack);
-                    if (first) setSelectedProblem(first.id);
-                    if (nextTrack === 'Databases') setSelectedLanguage('sql');
-                  }
+                  const first = ARENA_PROBLEMS.find((p) => p.category === nextTrack);
+                  if (first) setSelectedProblem(first.id);
+                  if (nextTrack === 'Databases') setSelectedLanguage('sql');
                 }}
                 className="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-4 py-2.5 text-white font-medium text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
               >
                 {BATTLE_TRACKS.map((t) => (
                   <option key={t} value={t}>
-                    {t === 'Classic' ? 'Classic Battle Sums' : t === 'Databases' ? 'Databases (SQL)' : t}
+                    {t === 'Databases' ? 'Databases (SQL) — 100' : `${t} — 100`}
                   </option>
                 ))}
               </select>
@@ -190,6 +176,7 @@ export default function BattleLobbyPage() {
                 >
                   <option value={2}>Duel (2 Players)</option>
                   <option value={3}>Trio (3 Players)</option>
+                  <option value={4}>Squad (4 Players)</option>
                 </select>
               </div>
             </div>

@@ -577,7 +577,5 @@ export const CORE_ARENA_PROBLEMS: ArenaProblem[] = [
   },
 ];
 
-export const ARENA_PROBLEMS: ArenaProblem[] = [
-  ...CORE_ARENA_PROBLEMS,
-  ...QUESTION_BANK_700.map(buildArenaProblemFromBank),
-];
+export const ARENA_PROBLEMS: ArenaProblem[] =
+  QUESTION_BANK_700.map(buildArenaProblemFromBank);
