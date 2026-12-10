@@ -772,9 +772,6 @@ return (async () => {
             
             <div className="flex items-center gap-4 mt-2">
               <h1 className="text-3xl font-bold">{problem.title}</h1>
-              <span className={`px-3 py-1 rounded-full text-xs font-bold border ${badgeColor}`}>
-                {(problem as any).difficulty || (problem as any).tier}
-              </span>
               <select 
                 value={activeLang}
                 onChange={async (e) => {

@@ -59,7 +59,6 @@ export default function ProblemsDashboardClient({
     return resolveActiveLanguage(urlLang, initialLanguage, localGuest);
   });
 
-  const [activeDifficulty, setActiveDifficulty] = useState<'All' | 'Beginner' | 'Intermediate' | 'Expert'>('Beginner');
   const [completedProblems, setCompletedProblems] = useState<Set<string>>(new Set(initialCompletedProblems));
   const [learnedTopics, setLearnedTopics] = useState<Set<string>>(new Set(initialLearnedTopics));
 
@@ -132,19 +131,10 @@ export default function ProblemsDashboardClient({
     } catch {}
   };
 
-  // Chapter hierarchy grouped for active language
+  // Chapter hierarchy grouped in sequential order for active language
   const chapterGroups = useMemo<ChapterProblemGroup[]>(() => {
     return getProblemsByChapter(activeLanguage);
   }, [activeLanguage]);
-
-  // Filtered by selected difficulty
-  const filteredGroups = useMemo(() => {
-    if (activeDifficulty === 'All') return chapterGroups;
-    const diffLower = activeDifficulty.toLowerCase();
-    return chapterGroups.filter(
-      (g) => g.tier === diffLower || (diffLower === 'expert' && g.tier === 'advanced')
-    );
-  }, [chapterGroups, activeDifficulty]);
 
   // Overall Stats
   const stats = useMemo(() => {
@@ -258,42 +248,25 @@ export default function ProblemsDashboardClient({
           </div>
         </div>
 
-        {/* Tier / Difficulty Filters */}
-        <div className="flex flex-wrap justify-center gap-2 sm:gap-4">
-          {(['All', 'Beginner', 'Intermediate', 'Expert'] as const).map((diff) => (
-            <button
-              key={diff}
-              onClick={() => setActiveDifficulty(diff)}
-              className={`px-6 py-2.5 rounded-full font-bold text-xs sm:text-sm md:text-base transition-all duration-300 cursor-pointer ${
-                activeDifficulty === diff
-                  ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/25 scale-105'
-                  : 'bg-zinc-900 text-zinc-400 hover:bg-zinc-800 hover:text-white border border-zinc-800'
-              }`}
-            >
-              {diff}
-            </button>
-          ))}
-        </div>
-
         {/* Curriculum Hierarchy Chapter Grid */}
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
           <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
             <h2 className="text-xl md:text-2xl font-bold text-blue-400 flex items-center gap-2">
               <Trophy size={24} className="text-yellow-400" />
-              <span>{activeDifficulty} Map</span>
+              <span>Curriculum Problems</span>
               <span className="text-sm font-normal text-zinc-400">
-                ({filteredGroups.length} Chapters in {activeLanguage.toUpperCase()})
+                ({chapterGroups.length} Chapters in {activeLanguage.toUpperCase()})
               </span>
             </h2>
           </div>
 
-          {filteredGroups.length === 0 ? (
+          {chapterGroups.length === 0 ? (
             <div className="text-center p-12 bg-zinc-900/50 rounded-3xl border border-zinc-800 text-zinc-400">
-              No challenges match this tier filter for {activeLanguage.toUpperCase()}.
+              No challenges available for {activeLanguage.toUpperCase()}.
             </div>
           ) : (
             <div className="space-y-6">
-              {filteredGroups.map((group) => {
+              {chapterGroups.map((group) => {
                 const chapterTotal = group.problems.length;
                 const chapterCompleted = group.problems.filter((p: ModuleProblem) =>
                   isModuleComplete(p.moduleId, p.id, activeLanguage, learnedTopics, completedProblems)
@@ -312,19 +285,8 @@ export default function ProblemsDashboardClient({
                     {/* Chapter Header */}
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-800/60">
                       <div className="flex items-center gap-3">
-                        <span className="text-lg">
-                          {group.tier === 'beginner'
-                            ? '🟢'
-                            : group.tier === 'intermediate'
-                            ? '🟡'
-                            : '🔴'}
-                        </span>
-                        <div>
-                          <h3 className="font-bold text-base sm:text-lg text-zinc-100">{group.chapterTitle}</h3>
-                          <span className="text-xs uppercase tracking-wider text-zinc-400 font-bold">
-                            {group.tier} Tier
-                          </span>
-                        </div>
+                        <Code2 size={18} className="text-blue-400 shrink-0" />
+                        <h3 className="font-bold text-base sm:text-lg text-zinc-100">{group.chapterTitle}</h3>
                       </div>
 
                       <div className="flex items-center gap-2 text-xs font-semibold">

@@ -67,15 +67,14 @@ vi.mock('@/lib/problems', () => ({
 }));
 
 describe('ProblemsDashboardClient', () => {
-  it('renders with initial completed problems and handles difficulty toggle', () => {
+  it('renders all chapters in order without tier classification filters', () => {
     const completedProblems = ['two-sum'];
     render(<ProblemsDashboardClient initialCompletedProblems={completedProblems} />);
     
     expect(screen.getByText('Solve & Conquer.')).toBeTruthy();
-    
-    const intBtn = screen.getByText('Intermediate');
-    fireEvent.click(intBtn);
-    
-    expect(screen.getByText(/Intermediate Map/)).toBeTruthy();
+    expect(screen.getByText(/Curriculum Problems/)).toBeTruthy();
+    expect(screen.getByText('Syntax Basics')).toBeTruthy();
+    expect(screen.getByText('Intermediate Topics')).toBeTruthy();
+    expect(screen.queryByText(/Tier/i)).toBeNull();
   });
 });

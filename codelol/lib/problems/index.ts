@@ -66,11 +66,14 @@ export function getProblemsByChapter(language: string = 'python'): ChapterProble
       Specialized: 'expert',
     };
 
-    return pythonCurriculum.map(ch => {
+    return pythonCurriculum.map((ch, idx) => {
       const chapterProblems = problemsList.filter(p => p.chapterId === ch.id);
+      const chapterTitle = /^Chapter\s+\d+\s*:/i.test(ch.title)
+        ? ch.title
+        : `Chapter ${idx + 1}: ${ch.title}`;
       return {
         chapterId: ch.id,
-        chapterTitle: ch.title,
+        chapterTitle,
         tier: tierMap[ch.tier] || 'beginner',
         problems: chapterProblems,
       };
