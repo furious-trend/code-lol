@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { saveProblemCompletion } from '../lib/progress';
+import { saveProblemCompletion, recordDailyWorkoutStreak, getDailyWorkoutState } from '../lib/progress';
 import { createClient } from '../lib/supabase/client';
 
 vi.mock('../lib/supabase/client', () => {
@@ -14,6 +14,9 @@ vi.mock('../lib/supabase/client', () => {
       },
       from: vi.fn(() => ({
         upsert: upsertMock,
+        update: vi.fn(() => ({
+          eq: vi.fn().mockResolvedValue({ error: null })
+        })),
         select: vi.fn(() => ({
           eq: eqMock
         }))
@@ -51,5 +54,24 @@ describe('saveProblemCompletion', () => {
       }),
       { onConflict: 'user_id, problem_id' }
     );
+  });
+
+  it('maintains daily streak on program and learning workouts instead of XP', async () => {
+    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    localStorage.setItem(
+      'codelol_daily_streak',
+      JSON.stringify({ streak: 3, lastDate: yesterday, todayPrograms: 1, todayLearning: 1 })
+    );
+
+    const afterProgram = await recordDailyWorkoutStreak('program');
+    expect(afterProgram.streak).toBe(4);
+    expect(afterProgram.todayPrograms).toBe(1);
+    expect(afterProgram.todayLearning).toBe(0);
+
+    const afterLearning = await recordDailyWorkoutStreak('learning');
+    expect(afterLearning.streak).toBe(4);
+    expect(afterLearning.todayPrograms).toBe(1);
+    expect(afterLearning.todayLearning).toBe(1);
+    expect(getDailyWorkoutState().streak).toBe(4);
   });
 });

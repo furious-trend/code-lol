@@ -57,6 +57,108 @@ export function isModuleComplete(
   );
 }
 
+export interface DailyWorkoutState {
+  streak: number;
+  lastDate: string;
+  todayPrograms: number;
+  todayLearning: number;
+}
+
+const DAILY_STREAK_KEY = 'codelol_daily_streak';
+
+function getLocalDateStr(offsetDays: number = 0): string {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  return d.toISOString().split('T')[0];
+}
+
+export function getDailyWorkoutState(): DailyWorkoutState {
+  if (typeof window === 'undefined') {
+    return { streak: 0, lastDate: '', todayPrograms: 0, todayLearning: 0 };
+  }
+  const today = getLocalDateStr(0);
+  const yesterday = getLocalDateStr(-1);
+  try {
+    const raw = localStorage.getItem(DAILY_STREAK_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<DailyWorkoutState>;
+      const lastDate = parsed.lastDate || '';
+      const isActiveToday = lastDate === today;
+      const isAlive = isActiveToday || lastDate === yesterday;
+      return {
+        streak: isAlive ? Math.max(0, Number(parsed.streak) || 0) : 0,
+        lastDate,
+        todayPrograms: isActiveToday ? Math.max(0, Number(parsed.todayPrograms) || 0) : 0,
+        todayLearning: isActiveToday ? Math.max(0, Number(parsed.todayLearning) || 0) : 0,
+      };
+    }
+    const legacyRaw = localStorage.getItem('userProfile');
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw);
+      const lastDate = legacy.last_activity_date || '';
+      const isAlive = lastDate === today || lastDate === yesterday;
+      return {
+        streak: isAlive ? Math.max(0, Number(legacy.current_streak) || 0) : 0,
+        lastDate,
+        todayPrograms: 0,
+        todayLearning: 0,
+      };
+    }
+  } catch {}
+  return { streak: 0, lastDate: '', todayPrograms: 0, todayLearning: 0 };
+}
+
+/**
+ * Maintains daily streaks purely from daily workouts in programs and learning (not XP).
+ */
+export async function recordDailyWorkoutStreak(kind: 'program' | 'learning'): Promise<DailyWorkoutState> {
+  const today = getLocalDateStr(0);
+  const yesterday = getLocalDateStr(-1);
+  const prev = getDailyWorkoutState();
+
+  let newStreak = prev.streak;
+  if (prev.lastDate === today) {
+    newStreak = Math.max(1, prev.streak);
+  } else if (prev.lastDate === yesterday) {
+    newStreak = prev.streak + 1;
+  } else {
+    newStreak = 1;
+  }
+
+  const nextState: DailyWorkoutState = {
+    streak: newStreak,
+    lastDate: today,
+    todayPrograms: (prev.lastDate === today ? prev.todayPrograms : 0) + (kind === 'program' ? 1 : 0),
+    todayLearning: (prev.lastDate === today ? prev.todayLearning : 0) + (kind === 'learning' ? 1 : 0),
+  };
+
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(DAILY_STREAK_KEY, JSON.stringify(nextState));
+      const legacyRaw = localStorage.getItem('userProfile');
+      const legacy = legacyRaw ? JSON.parse(legacyRaw) : { levels_completed: 0 };
+      localStorage.setItem(
+        'userProfile',
+        JSON.stringify({
+          ...legacy,
+          current_streak: newStreak,
+          last_activity_date: today,
+        })
+      );
+      window.dispatchEvent(new Event('codelol-progress-update'));
+    } catch {}
+  }
+
+  try {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user && user.id !== 'local-guest') {
+      await supabase.from('profiles').update({ current_streak: newStreak }).eq('id', user.id);
+    }
+  } catch {}
+
+  return nextState;
+}
+
 /**
  * Marks a problem as completed for the current user.
  * Falls back to localStorage if the user is not logged in.
@@ -87,10 +189,8 @@ export async function saveProblemCompletion(problemId: string, options?: Complet
       completed.push(problemId);
       localStorage.setItem(localKey, JSON.stringify(completed));
     }
-    
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('codelol-progress-update'));
-    }
+
+    await recordDailyWorkoutStreak('program');
   } catch (err) {
     console.error('Error saving problem completion:', err);
   }
@@ -124,6 +224,8 @@ export async function saveLessonProgress(currentLevel: number, language: string 
         await supabase.from('profiles').update({ [completedCol]: currentLevel }).eq('id', user.id);
       }
     }
+
+    await recordDailyWorkoutStreak('learning');
   } catch (err) {
     console.error('Error saving lesson progress:', err);
   }
@@ -190,10 +292,8 @@ export async function saveQuizProgress(language: string = 'javascript') {
       current_streak: currentStreak,
       last_activity_date: today,
     }));
-    
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('codelol-progress-update'));
-    }
+
+    await recordDailyWorkoutStreak('learning');
   } catch (err) {
     console.error('Error saving quiz progress:', err);
   }

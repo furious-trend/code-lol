@@ -10,6 +10,7 @@ import {
   ArenaTestCase,
 } from '@/lib/practice/arenaProblems';
 import { executeCode } from '@/lib/executor';
+import { recordDailyWorkoutStreak } from '@/lib/progress';
 import {
   CheckCircle2,
   Play,
@@ -144,6 +145,7 @@ export default function PracticeArenaClient() {
       } catch {}
       return next;
     });
+    void recordDailyWorkoutStreak('program');
   };
 
   const handleReset = () => {

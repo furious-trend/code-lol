@@ -10,6 +10,7 @@ import { InteractiveCompiler } from './InteractiveCompiler';
 import { PracticeExercise } from './PracticeExercise';
 import { Bugsy } from '@/components/Bugsy';
 import { createClient } from '@/lib/supabase/client';
+import { recordDailyWorkoutStreak } from '@/lib/progress';
 import confetti from 'canvas-confetti';
 import { ChevronLeft, ChevronRight, CheckCircle2, Circle, Flame } from 'lucide-react';
 
@@ -194,6 +195,10 @@ export default function InteractiveLibraryClient({
       });
     } else {
       localStorage.setItem(`learned_topics_${activeLang}`, JSON.stringify(Array.from(nextSet)));
+    }
+
+    if (isLearned) {
+      await recordDailyWorkoutStreak('learning');
     }
   };
 
