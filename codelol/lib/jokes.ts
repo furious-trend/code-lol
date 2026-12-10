@@ -22,10 +22,12 @@ export const jokes = [
 ];
 
 export function getJokeOfTheDay(): string {
-  // Use the current date to select a joke consistently for the whole day
+  // Use the current local calendar date to select a fresh joke every day
   const today = new Date();
-  const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / 1000 / 60 / 60 / 24);
-  return jokes[dayOfYear % jokes.length];
+  const utcToday = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const utcYearStart = Date.UTC(today.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((utcToday - utcYearStart) / 86400000);
+  return jokes[(today.getFullYear() * 366 + dayOfYear) % jokes.length];
 }
 
 export function getRandomJoke(): string {

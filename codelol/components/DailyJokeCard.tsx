@@ -1,9 +1,9 @@
 // agent-notes: { ctx: "Daily joke card with client-side shuffle and copy to clipboard", deps: ["@/lib/jokes", "framer-motion"], state: "active", last: "sato@2026-10-31" }
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getRandomJoke } from '@/lib/jokes';
+import { getRandomJoke, getJokeOfTheDay } from '@/lib/jokes';
 
 interface DailyJokeCardProps {
   initialJoke: string;
@@ -13,6 +13,11 @@ export function DailyJokeCard({ initialJoke }: DailyJokeCardProps) {
   const [currentJoke, setCurrentJoke] = useState(initialJoke);
   const [copied, setCopied] = useState(false);
   const [isShuffling, setIsShuffling] = useState(false);
+
+  // Ensure the joke updates automatically whenever the user's local calendar day changes
+  useEffect(() => {
+    setCurrentJoke(getJokeOfTheDay());
+  }, []);
 
   const handleShuffle = () => {
     setIsShuffling(true);
@@ -84,8 +89,7 @@ export function DailyJokeCard({ initialJoke }: DailyJokeCardProps) {
         </AnimatePresence>
       </div>
 
-      <div className="flex items-center justify-between mt-6 pt-4 border-t border-zinc-800/60">
-        <span className="text-xs text-zinc-400 font-mono font-medium">dev_humor.exe</span>
+      <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-800/60">
         <span className="text-2xl group-hover:scale-125 transition-transform duration-300 cursor-default">😂</span>
       </div>
     </div>
