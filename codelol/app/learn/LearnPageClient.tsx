@@ -56,7 +56,7 @@ export default function LearnPageClient({ initialLevel, highestUnlockedLevel, in
     }
     
     const storedLang = localStorage.getItem('guest_lang');
-    if (storedLang && ['javascript', 'python', 'c', 'cpp', 'java'].includes(storedLang) && storedLang !== learningLanguage) {
+    if (storedLang && ['javascript', 'python', 'c', 'cpp', 'java', 'sql'].includes(storedLang) && storedLang !== learningLanguage) {
       setActiveLang(storedLang);
     }
   }, [learningLanguage]);
@@ -135,6 +135,7 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
   // Editor & Run State
   const getDefaultCode = () => {
     if (learningLanguage === 'python') return '# Write your code here based on the examples!\\n';
+    if (learningLanguage === 'sql') return '-- Write your SQL query here based on the examples!\\n';
     if (learningLanguage === 'c' || learningLanguage === 'cpp' || learningLanguage === 'java') return '// Write your code here based on the examples!\\n';
     return '// Write your code here based on the examples!\\n';
   };

@@ -35,6 +35,8 @@ function buildStarterTemplate(lang: SupportedProblemLanguage, topic: UnifiedTopi
       return `#include <iostream>\nusing namespace std;\n\nint main() {\n    // Challenge: ${topic.title}\n    // Expected Output: ${firstLine}\n    // TODO: Write your C++ code here\n\n    return 0;\n}\n`;
     case 'java':
       return `public class Main {\n    public static void main(String[] args) {\n        // Challenge: ${topic.title}\n        // Expected Output: ${firstLine}\n        // TODO: Write your Java code here\n\n    }\n}\n`;
+    case 'sql':
+      return `-- Challenge: ${topic.title}\n-- Expected Output: ${firstLine}\n-- TODO: Write your SQLite query here\n\nSELECT '';\n`;
   }
 }
 
@@ -71,6 +73,8 @@ export function mergeWithLearnConceptProblems(
       ? `#include <stdio.h>\nint main() {\n    printf("${targetOutput}\\n");\n    return 0;\n}`
       : lang === 'cpp'
       ? `#include <iostream>\nusing namespace std;\nint main() {\n    cout << "${targetOutput}" << endl;\n    return 0;\n}`
+      : lang === 'sql'
+      ? `SELECT '${targetOutput.replace(/'/g, "''")}' AS result;`
       : `public class Main {\n    public static void main(String[] args) {\n        System.out.println("${targetOutput}");\n    }\n}`;
 
     const chapterId =

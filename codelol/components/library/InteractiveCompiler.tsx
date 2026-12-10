@@ -28,6 +28,7 @@ const monacoLangMap: Record<string, string> = {
   c: 'c',
   cpp: 'cpp',
   java: 'java',
+  sql: 'sql',
 };
 
 export function InteractiveCompiler({

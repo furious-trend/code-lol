@@ -5,9 +5,10 @@ import {
   cAllLessons,
   cppAllLessons,
   javaAllLessons,
+  sqlAllLessons,
 } from './index';
 
-export type SupportedTutorialLanguage = 'python' | 'javascript' | 'c' | 'cpp' | 'java';
+export type SupportedTutorialLanguage = 'python' | 'javascript' | 'c' | 'cpp' | 'java' | 'sql';
 
 export interface UnifiedTopic {
   id: string;
@@ -183,6 +184,7 @@ function buildTamilExampleFunnyNote(lang: SupportedTutorialLanguage, title: stri
     c: 'டிப்ஸ்: C-ல் semicolon (;) மறந்தா compiler உடனே சண்டைக்கு வந்துடும்—கவனமா போடுங்க!',
     cpp: 'டிப்ஸ்: C++ ரொம்ப powerfull—சின்ன சின்ன மாற்றமா பண்ணி test பண்ணுங்க!',
     java: 'டிப்ஸ்: Java-ல் class பெயரும் curly braces {}-ம் சரியா இருந்தா code சூப்பரா ஓடும்!',
+    sql: 'டிப்ஸ்: SQL-ல் UPDATE/DELETE போடும்போது WHERE clause மறக்காதீங்க—இல்லேன்னா மொத்த table-ம் மாறிடும்!',
   };
   return `"${title}" example-ஐ மாற்றி try பண்ணுங்க! ${tamilQuips[lang]}`;
 }
@@ -262,6 +264,7 @@ function buildTanglishExampleFunnyNote(lang: SupportedTutorialLanguage, title: s
     c: 'Pro tip: C-la semicolon (;) marandha compiler udane sandaikku vandhudum—careful!',
     cpp: 'Pro tip: C++ romba powerful—chinna chinna changes panni test panni paaru!',
     java: 'Pro tip: Java-la class name-um curly braces {}-um sariya irundha code super-ah odum!',
+    sql: 'Pro tip: SQL-la UPDATE/DELETE podumbodhu WHERE clause marakkadha—illana full table-um gaali!',
   };
   return `"${title}" example-a edit panni try pannu! ${quips[lang]}`;
 }
@@ -273,6 +276,7 @@ function buildExampleFunnyNote(lang: SupportedTutorialLanguage, title: string, f
     c: 'Pro tip: In C, forgetting a semicolon is like forgetting to breathe—the compiler notices immediately.',
     cpp: 'Pro tip: C++ gives you superpowers and lets you shoot your own foot if you skip the basics—test small changes first!',
     java: 'Pro tip: Java loves clear types and matching curly braces—keep both happy and your code flies.',
+    sql: 'Pro tip: Always test your WHERE clause with SELECT before running UPDATE or DELETE—your future self will thank you.',
   };
 
   if (funnyLine) {
@@ -399,6 +403,8 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
       ? cppAllLessons
       : lang === 'java'
       ? javaAllLessons
+      : lang === 'sql'
+      ? sqlAllLessons
       : jsLessons;
 
   const stickerMap: Record<SupportedTutorialLanguage, string> = {
@@ -407,6 +413,7 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
     c: '⚡',
     cpp: '🔷',
     java: '☕',
+    sql: '🗄️',
   };
 
   const langLabelMap: Record<SupportedTutorialLanguage, string> = {
@@ -415,6 +422,7 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
     c: 'C',
     cpp: 'C++',
     java: 'Java',
+    sql: 'SQL',
   };
 
   const standardTopics: UnifiedTopic[] = rawLessons.map((l) => {

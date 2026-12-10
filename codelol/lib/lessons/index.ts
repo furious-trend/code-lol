@@ -28,6 +28,11 @@ import { javaIntermediateLessons } from "./intermediate-java";
 import { javaExpertLessons } from "./expert-java";
 import { javaInterviewLessons } from "./interview-java";
 
+import { sqlBeginnerLessons } from "./beginner-sql";
+import { sqlIntermediateLessons } from "./intermediate-sql";
+import { sqlExpertLessons } from "./expert-sql";
+import { sqlInterviewLessons } from "./interview-sql";
+
 // Default export (JS)
 export const allLessons: Lesson[] = [
   ...beginnerLessons,
@@ -110,6 +115,13 @@ export const javaAllLessons: Lesson[] = [
   ...javaInterviewLessons
 ];
 
+export const sqlAllLessons: Lesson[] = [
+  ...sqlBeginnerLessons,
+  ...sqlIntermediateLessons,
+  ...sqlExpertLessons,
+  ...sqlInterviewLessons
+];
+
 export {
   beginnerLessons,
   intermediateLessons,
@@ -130,7 +142,11 @@ export {
   javaBeginnerLessons,
   javaIntermediateLessons,
   javaExpertLessons,
-  javaInterviewLessons
+  javaInterviewLessons,
+  sqlBeginnerLessons,
+  sqlIntermediateLessons,
+  sqlExpertLessons,
+  sqlInterviewLessons
 };
 
 export const getLessonCategories = (lang: string = 'javascript') => {
@@ -167,6 +183,7 @@ export const getLessonCategories = (lang: string = 'javascript') => {
     if (lang === 'c') return cBeginnerLessons;
     if (lang === 'cpp') return cppBeginnerLessons;
     if (lang === 'java') return javaBeginnerLessons;
+    if (lang === 'sql') return sqlBeginnerLessons;
     return beginnerLessons;
   };
 
@@ -181,19 +198,19 @@ export const getLessonCategories = (lang: string = 'javascript') => {
       id: 'intermediate',
       name: 'Intermediate',
       sticker: '🟡',
-      lessons: lang === 'c' ? cIntermediateLessons : lang === 'cpp' ? cppIntermediateLessons : lang === 'java' ? javaIntermediateLessons : intermediateLessons
+      lessons: lang === 'c' ? cIntermediateLessons : lang === 'cpp' ? cppIntermediateLessons : lang === 'java' ? javaIntermediateLessons : lang === 'sql' ? sqlIntermediateLessons : intermediateLessons
     },
     {
       id: 'expert',
       name: 'Expert',
       sticker: '🔴',
-      lessons: lang === 'c' ? cExpertLessons : lang === 'cpp' ? cppExpertLessons : lang === 'java' ? javaExpertLessons : expertLessons
+      lessons: lang === 'c' ? cExpertLessons : lang === 'cpp' ? cppExpertLessons : lang === 'java' ? javaExpertLessons : lang === 'sql' ? sqlExpertLessons : expertLessons
     },
     {
       id: 'interview',
       name: 'Interview Prep',
       sticker: '👔',
-      lessons: lang === 'c' ? cInterviewLessons : lang === 'cpp' ? cppInterviewLessons : lang === 'java' ? javaInterviewLessons : interviewLessons
+      lessons: lang === 'c' ? cInterviewLessons : lang === 'cpp' ? cppInterviewLessons : lang === 'java' ? javaInterviewLessons : lang === 'sql' ? sqlInterviewLessons : interviewLessons
     }
   ];
 };
@@ -203,6 +220,7 @@ export const getAllLessons = (lang: string = "javascript") => {
   if (lang === "c") return cAllLessons;
   if (lang === "cpp") return cppAllLessons;
   if (lang === "java") return javaAllLessons;
+  if (lang === "sql") return sqlAllLessons;
   return allLessons;
 };
 

@@ -1,7 +1,8 @@
-// agent-notes: { ctx: "Universal code executor running JS, Python, C, C++, and Java 100% in-browser", deps: ["./browserPython", "./browserCpp", "./browserJava"], state: active, last: "antigravity@2026-12-09" }
+// agent-notes: { ctx: "Universal code executor running JS, Python, C, C++, Java, and SQL 100% in-browser", deps: ["./browserPython", "./browserCpp", "./browserJava", "./browserSql"], state: active, last: "antigravity@2026-12-10" }
 import { executeBrowserPython } from './browserPython';
 import { executeBrowserCpp } from './browserCpp';
 import { executeBrowserJava } from './browserJava';
+import { executeBrowserSql } from './browserSql';
 
 export interface VerificationResult {
   id: string;
@@ -216,6 +217,11 @@ export async function executeCode(
   // Java executes 100% in-browser via sandboxed transpiler
   if (normLang === 'java' || normLang === 'openjdk-25') {
     return executeBrowserJava(code);
+  }
+
+  // SQL executes 100% in-browser via Pyodide sqlite3
+  if (normLang === 'sql' || normLang === 'sqlite') {
+    return executeBrowserSql(code);
   }
 
   // Fallback for any other server-side language

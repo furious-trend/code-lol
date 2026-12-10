@@ -1,6 +1,6 @@
 // agent-notes: { ctx: "TypeScript types and interfaces for module-aligned multi-language problems with reference solutions and hints", deps: [], state: active, last: "sato@2026-10-29" }
 
-export type SupportedProblemLanguage = 'javascript' | 'python' | 'c' | 'cpp' | 'java';
+export type SupportedProblemLanguage = 'javascript' | 'python' | 'c' | 'cpp' | 'java' | 'sql';
 
 export type ProblemTier = 'beginner' | 'intermediate' | 'advanced' | 'expert';
 

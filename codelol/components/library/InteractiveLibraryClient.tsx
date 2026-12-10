@@ -40,7 +40,7 @@ export default function InteractiveLibraryClient({
 
   const [activeLang, setActiveLang] = useState<SupportedTutorialLanguage>(() => {
     const p = getSearchParam('lang') || initialLanguage;
-    return (['python', 'javascript', 'c', 'cpp', 'java'].includes(p) ? p : 'python') as SupportedTutorialLanguage;
+    return (['python', 'javascript', 'c', 'cpp', 'java', 'sql'].includes(p) ? p : 'python') as SupportedTutorialLanguage;
   });
 
   const [humorPref, setHumorPref] = useState<'general' | 'tamil'>(initialHumorPref);

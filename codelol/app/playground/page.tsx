@@ -23,7 +23,8 @@ const STARTER_CODE: Record<string, string> = {
   python: '# Write your code here\nprint("Hello, World!")',
   c: '#include <stdio.h>\n\nint main() {\n    printf("Hello, World!\\n");\n    return 0;\n}',
   cpp: '#include <iostream>\n\nint main() {\n    std::cout << "Hello, World!" << std::endl;\n    return 0;\n}',
-  java: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, World!");\n    }\n}'
+  java: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, World!");\n    }\n}',
+  sql: "-- Write your SQLite query here\nSELECT 'Hello, SQL!' AS message;"
 };
 
 const FILE_EXT: Record<string, string> = {
@@ -31,7 +32,8 @@ const FILE_EXT: Record<string, string> = {
   python: 'main.py',
   c: 'main.c',
   cpp: 'main.cpp',
-  java: 'Main.java'
+  java: 'Main.java',
+  sql: 'query.sql'
 };
 
 /** Returns saved localStorage draft for the given language or falls back to its starter template. */
@@ -206,6 +208,7 @@ function PlaygroundContent() {
             <option value="c">C</option>
             <option value="cpp">C++</option>
             <option value="java">Java</option>
+            <option value="sql">SQL</option>
           </select>
           
           <select 

@@ -10,6 +10,7 @@ export const LIBRARY_LANGUAGES = [
   { id: 'c', label: 'C', icon: '⚡' },
   { id: 'cpp', label: 'C++', icon: '🔷' },
   { id: 'java', label: 'Java', icon: '☕' },
+  { id: 'sql', label: 'SQL', icon: '🗄️' },
 ] as const;
 
 interface LibraryHeaderProps {

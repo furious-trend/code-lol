@@ -22,6 +22,7 @@ const languageTitles: Record<string, { title: string; icon: string }> = {
   c: { title: 'C Library', icon: '⚡' },
   cpp: { title: 'C++ Library', icon: '🔷' },
   java: { title: 'Java Library', icon: '☕' },
+  sql: { title: 'SQL Library', icon: '🗄️' },
 };
 
 export function LibrarySidebar({
