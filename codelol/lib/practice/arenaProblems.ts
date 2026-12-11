@@ -33,9 +33,15 @@ export interface ArenaProblem {
   topic: string;
   conceptLesson: {
     summary: string;
+    summaryTamil?: string;
+    summaryTanglish?: string;
     keyIdea: string;
+    keyIdeaTamil?: string;
+    keyIdeaTanglish?: string;
     complexity: string;
     pitfall: string;
+    pitfallTamil?: string;
+    pitfallTanglish?: string;
   };
   statement: string;
   examples: Array<{ input: string; output: string; explanation?: string }>;

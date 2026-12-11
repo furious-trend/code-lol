@@ -58,29 +58,51 @@ function buildConceptLesson(entry: BankEntry, topic: string): ArenaProblem['conc
       ? 'Target: O(n) or O(n log n) Time | O(n) Space'
       : 'Target: Optimal O(n log n) / O(n) Time';
 
+  const cleanTitle = entry.title.replace(/\.$/, '');
+  const diffTa =
+    entry.difficulty === 'Easy' ? 'எளிய (Easy)' : entry.difficulty === 'Medium' ? 'நடுத்தர (Medium)' : 'கடின (Hard)';
+
   if (entry.track === 'Databases') {
     return {
       summary: `This ${entry.difficulty} SQL challenge focuses on **${topic}**. Break the query into clear clauses: identify the source table(s), filter rows early with WHERE, group or join cleanly, and order the final projection.`,
-      keyIdea: `Solve "${entry.title.replace(/\.$/, '')}" by writing a clean SQLite query against the provided database tables.`,
+      summaryTamil: `இந்த ${diffTa} SQL சவால் **${topic}** கருத்தை அடிப்படையாகக் கொண்டது. வினவலைத் தெளிவான பகுதிகளாகப் பிரிக்கவும்: மூல அட்டவணைகளை (tables) கண்டறிந்து, WHERE மூலம் வரிசைகளை வடிகட்டி, GROUP BY அல்லது JOIN செய்து இறுதி முடிவுகளை வரிசைப்படுத்தவும்.`,
+      summaryTanglish: `Indha ${entry.difficulty} SQL challenge **${topic}** concept-ah focus pannudhu. Query-ah step-by-step-ah pirichukonga: source table(s)-ah identify pannunga, WHERE vachu rows-ah early-ah filter pannunga, clean-ah GROUP BY illa JOIN panni final columns-ah ORDER pannunga.`,
+      keyIdea: `Solve "${cleanTitle}" by writing a clean SQLite query against the provided database tables.`,
+      keyIdeaTamil: `கொடுக்கப்பட்ட தரவுத்தள அட்டவணைகளுக்கு எதிராகச் சரியான SQLite வினவலை எழுதி "${cleanTitle}" சிக்கலைத் தீர்க்கவும்.`,
+      keyIdeaTanglish: `Koduthurukka database tables-ku correct-ana SQLite query ezhudhi "${cleanTitle}" problem-ah solve pannunga.`,
       complexity: 'Set-based SQL execution (avoid N+1 queries)',
       pitfall: 'Watch out for NULL comparisons (use IS NULL, not = NULL) and missing GROUP BY columns.',
+      pitfallTamil: 'NULL ஒப்பீடுகளில் கவனமாக இருங்கள் (= NULL அல்ல, IS NULL பயன்படுத்தவும்) மற்றும் GROUP BY நெடுவரிசைகளைத் தவறவிடாதீர்கள்.',
+      pitfallTanglish: 'NULL comparisons-la careful-ah irunga (= NULL podama IS NULL use pannunga) apram GROUP BY columns miss aagama paathukonga.',
     };
   }
 
   if (entry.track === 'Debugging') {
     return {
       summary: `Debugging requires reading code like a compiler: trace boundary values (empty input, single element, negative numbers, duplicates) to isolate why the starter code fails.`,
-      keyIdea: `Inspect the buggy starter code for "${entry.title.replace(/\.$/, '')}"—find the logic/syntax bug and repair it so all sample and hidden test cases pass.`,
+      summaryTamil: `பிழைதிருத்தம் (Debugging) என்பது ஒரு கம்பைலர் போலக் குறியீட்டைப் படிப்பதாகும்: தொடக்கக் குறியீடு ஏன் தோல்வியடைகிறது என்பதைக் கண்டறிய எல்லை மதிப்புகளை (காலி உள்ளீடு, ஒற்றை உறுப்பு, எதிர்மறை எண்கள், நகல்கள்) சோதிக்கவும்.`,
+      summaryTanglish: `Debugging-na code-ah oru compiler maari line-by-line padikkanum: starter code yen fail aagudhu-nu kandupudikka edge cases (empty input, single element, negative numbers, duplicates) ellaam trace panni paarunga.`,
+      keyIdea: `Inspect the buggy starter code for "${cleanTitle}"—find the logic/syntax bug and repair it so all sample and hidden test cases pass.`,
+      keyIdeaTamil: `"${cleanTitle}" என்பதற்கான பிழையான தொடக்கக் குறியீட்டை ஆய்வு செய்து, தர்க்க/தொடரியல் பிழையைத் திருத்தி அனைத்து சோதனைகளும் வெற்றி பெறச் செய்யவும்.`,
+      keyIdeaTanglish: `"${cleanTitle}"-oda buggy starter code-ah inspect panni logic illa syntax bug-ah fix pannunga, appodhaan ellaa sample & hidden test cases-um pass aagum.`,
       complexity: complexityByDiff,
       pitfall: 'Do not just hardcode one sample case; verify edge cases like 0, negatives, or empty inputs.',
+      pitfallTamil: 'ஒரு மாதிரி சோதனைக்கு மட்டும் விடையைக் கடினமாக்காதீர்கள் (hardcode); 0, எதிர்மறை எண்கள் மற்றும் காலி உள்ளீடுகளையும் சரிபார்க்கவும்.',
+      pitfallTanglish: 'Oru sample case-ku mattum hardcode pannaadheenga; 0, negative numbers, empty inputs maari edge cases-ayum verify pannunga.',
     };
   }
 
   return {
     summary: `This ${entry.difficulty} **${entry.track}** problem practices **${topic}**. Start by clarifying the input parameters, walking through Sample Case 1 by hand, and choosing the right data structure before coding.`,
-    keyIdea: `Implement \`solve(...)\` for "${entry.title.replace(/\.$/, '')}" so it returns the exact expected output for every test case.`,
+    summaryTamil: `இந்த ${diffTa} **${entry.track}** சிக்கல் **${topic}** கருத்தைப் பயிற்சி செய்கிறது. குறியீடு எழுதுவதற்கு முன் உள்ளீட்டு அளவுருக்களைப் புரிந்துகொண்டு, முதல் மாதிரியைக் கையால் கணக்கிட்டு, சரியான தரவு அமைப்பைத் (data structure) தேர்ந்தெடுக்கவும்.`,
+    summaryTanglish: `Indha ${entry.difficulty} **${entry.track}** problem **${topic}**-ah practice panna help pannum. Code ezhudha munnadi input parameters-ah clarify pannitu, Sample Case 1-ah kaiyala dry-run panni, right data structure-ah choose pannunga.`,
+    keyIdea: `Implement \`solve(...)\` for "${cleanTitle}" so it returns the exact expected output for every test case.`,
+    keyIdeaTamil: `ஒவ்வொரு சோதனைக்கும் எதிர்பார்க்கப்படும் சரியான வெளியீட்டைத் தருமாறு "${cleanTitle}" என்பதற்கான \`solve(...)\` செயல்பாட்டை உருவாக்கவும்.`,
+    keyIdeaTanglish: `Ella test case-kum exact expected output varra maari "${cleanTitle}"-kaga \`solve(...)\` function-ah implement pannunga.`,
     complexity: complexityByDiff,
     pitfall: 'Always guard against empty inputs, off-by-one loop bounds, and duplicate/negative values.',
+    pitfallTamil: 'காலி உள்ளீடுகள், லூப் எல்லைப் பிழைகள் (off-by-one), மற்றும் நகல்/எதிர்மறை மதிப்புகளுக்கு எப்போதும் பாதுகாப்பு சரிபார்ப்பு செய்யவும்.',
+    pitfallTanglish: 'Empty inputs, off-by-one loop bounds, apram duplicate/negative values-ku eppovume edge-case check podunga.',
   };
 }
 

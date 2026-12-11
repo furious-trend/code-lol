@@ -74,12 +74,18 @@ export default function PracticeArenaClient() {
   const [caseResults, setCaseResults] = useState<CaseResult[] | null>(null);
   const [runtimeError, setRuntimeError] = useState<string | null>(null);
   const [solvedIds, setSolvedIds] = useState<Set<string>>(new Set());
+  const [explanationLang, setExplanationLang] = useState<'english' | 'tamil'>('english');
+  const [tamilStyle, setTamilStyle] = useState<'tamil' | 'tanglish'>('tamil');
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem('codelol_arena_solved');
       if (saved) {
         setSolvedIds(new Set(JSON.parse(saved)));
+      }
+      const storedHumor = localStorage.getItem('guest_humor');
+      if (storedHumor === 'tamil') {
+        setExplanationLang('tamil');
       }
     } catch {}
   }, []);
@@ -657,21 +663,87 @@ console.log(JSON.stringify(_results));
             <h1 className="text-2xl font-black text-white">{problem.title}</h1>
           </div>
 
-          {leftTab === 'concept' ? (
+          {leftTab === 'concept' ? (() => {
+            const activeSummary =
+              explanationLang === 'tamil'
+                ? tamilStyle === 'tanglish'
+                  ? problem.conceptLesson.summaryTanglish || problem.conceptLesson.summary
+                  : problem.conceptLesson.summaryTamil || problem.conceptLesson.summary
+                : problem.conceptLesson.summary;
+            const activeKeyIdea =
+              explanationLang === 'tamil'
+                ? tamilStyle === 'tanglish'
+                  ? problem.conceptLesson.keyIdeaTanglish || problem.conceptLesson.keyIdea
+                  : problem.conceptLesson.keyIdeaTamil || problem.conceptLesson.keyIdea
+                : problem.conceptLesson.keyIdea;
+            const activePitfall =
+              explanationLang === 'tamil'
+                ? tamilStyle === 'tanglish'
+                  ? problem.conceptLesson.pitfallTanglish || problem.conceptLesson.pitfall
+                  : problem.conceptLesson.pitfallTamil || problem.conceptLesson.pitfall
+                : problem.conceptLesson.pitfall;
+
+            return (
             <>
               {/* Concept Teaching Card (NO Answer Revealed) */}
               <div className="p-4 rounded-2xl bg-violet-950/30 border border-violet-500/30 space-y-2.5">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-300">
-                  <BookOpen size={14} /> Learn the Concept First
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-300">
+                    <BookOpen size={14} /> Learn the Concept First
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-0.5 flex items-center text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => setExplanationLang('english')}
+                        className={`px-2 py-0.5 rounded-md font-bold cursor-pointer ${
+                          explanationLang === 'english' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                        }`}
+                      >
+                        English
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setExplanationLang('tamil')}
+                        className={`px-2 py-0.5 rounded-md font-bold cursor-pointer ${
+                          explanationLang === 'tamil' ? 'bg-pink-600 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                        }`}
+                      >
+                        Tamil 🌶️
+                      </button>
+                    </div>
+                    {explanationLang === 'tamil' && (
+                      <div className="bg-zinc-900 border border-pink-500/40 rounded-lg p-0.5 flex items-center text-[11px]">
+                        <button
+                          type="button"
+                          onClick={() => setTamilStyle('tamil')}
+                          className={`px-2 py-0.5 rounded-md font-bold cursor-pointer ${
+                            tamilStyle === 'tamil' ? 'bg-pink-600 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                          }`}
+                        >
+                          தமிழ்
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTamilStyle('tanglish')}
+                          className={`px-2 py-0.5 rounded-md font-bold cursor-pointer ${
+                            tamilStyle === 'tanglish' ? 'bg-pink-600 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                          }`}
+                        >
+                          Tanglish
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <p className="text-sm text-zinc-200 leading-relaxed">{problem.conceptLesson.summary}</p>
+                <p className="text-sm text-zinc-200 leading-relaxed">{activeSummary}</p>
                 <p className="text-xs text-cyan-300 leading-relaxed">
-                  <strong>Key Idea:</strong> {problem.conceptLesson.keyIdea}
+                  <strong>{explanationLang === 'tamil' ? (tamilStyle === 'tanglish' ? 'Key Idea:' : 'முக்கிய யோசனை:') : 'Key Idea:'}</strong> {activeKeyIdea}
                 </p>
                 <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-mono text-zinc-400">
                   <span>{problem.conceptLesson.complexity}</span>
                   <span>·</span>
-                  <span className="text-amber-300">Watch out: {problem.conceptLesson.pitfall}</span>
+                  <span className="text-amber-300">{explanationLang === 'tamil' ? (tamilStyle === 'tanglish' ? 'Watch out:' : 'கவனம்:') : 'Watch out:'} {activePitfall}</span>
                 </div>
               </div>
 
@@ -703,7 +775,8 @@ console.log(JSON.stringify(_results));
                 </ul>
               </div>
             </>
-          ) : (
+            );
+          })() : (
             <div className="space-y-4">
               <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
                 No solution code is revealed here—use these step-by-step conceptual hints to guide your own solution.
