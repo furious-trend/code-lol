@@ -12,11 +12,11 @@ This document contains every chapter, lesson topic, explanation, code example, a
 | C | 16 | 52 |
 | C++ | 14 | 49 |
 | Java | 19 | 56 |
-| Go | 4 | 12 |
+| Go | 7 | 24 |
 | Rust | 4 | 12 |
 | Lua | 4 | 12 |
 | SQL | 12 | 47 |
-| **Total** | — | **479** |
+| **Total** | — | **491** |
 
 ---
 
@@ -9030,7 +9030,7 @@ Two
 
 ---
 
-# Go (4 Chapters, 12 Lessons)
+# Go (7 Chapters, 24 Lessons)
 
 ## Chapter 1: Go Syntax & Variables
 
@@ -9107,7 +9107,148 @@ func main() {
 Hot
 ```
 
-## Chapter 2: Loops, Slices & Maps
+## Chapter 2: Go Basics & Control Flow
+
+### 🔢 Constants & iota Enumerations
+
+**Explanation:** Use `const` for fixed values and `iota` for clean auto-incrementing enum constants.
+
+**Key Points:**
+- Expected output when run cleanly: Days: 0 1 2
+- Use iota inside a const block.
+
+```go
+package main
+import "fmt"
+
+const (
+    Sunday = iota
+    Monday
+    Tuesday
+)
+
+func main() {
+    fmt.Println("Days:", Sunday, Monday, Tuesday)
+}
+```
+
+**Expected Output:**
+```text
+Days: 0 1 2
+```
+
+### 0️⃣ Zero Values & nil
+
+**Explanation:** Uninitialized Go variables always receive a predictable zero value (`0`, `false`, `""`, or `nil`).
+
+**Key Points:**
+- Expected output when run cleanly: Zero: 0 false 0
+- Declare variables using explicit types without initializers.
+
+```go
+package main
+import "fmt"
+
+func main() {
+    var count int
+    var flag bool
+    var label string
+    fmt.Println("Zero:", count, flag, len(label))
+}
+```
+
+**Expected Output:**
+```text
+Zero: 0 false 0
+```
+
+### 🔤 Strings, Runes & Raw Literals
+
+**Explanation:** Use double quotes for interpreted strings, backticks for raw strings, and `rune` for Unicode characters.
+
+**Key Points:**
+- Expected output when run cleanly: hello "Go" 6
+- Use a backtick raw string literal.
+
+```go
+package main
+import "fmt"
+
+func main() {
+    raw := `hello "Go"`
+    word := "Gopher"
+    fmt.Println(raw, len(word))
+}
+```
+
+**Expected Output:**
+```text
+hello "Go" 6
+```
+
+### 🔀 Switch Statements & Multi-Case
+
+**Explanation:** Go `switch` statements do not need `break` after each case; they stop automatically.
+
+**Key Points:**
+- Expected output when run cleanly: Weekend!
+- Use a switch statement.
+
+```go
+package main
+import "fmt"
+
+func main() {
+    day := "Sat"
+    switch day {
+    case "Mon":
+        fmt.Println("Workday")
+    case "Sat":
+        fmt.Println("Weekend!")
+    default:
+        fmt.Println("Midweek")
+    }
+}
+```
+
+**Expected Output:**
+```text
+Weekend!
+```
+
+### 🔁 Break, Continue & Loop Forms
+
+**Explanation:** Control loop execution in Go using `continue` (skip iteration) and `break` (exit loop).
+
+**Key Points:**
+- Expected output when run cleanly: Total: 8
+- Use continue to skip an iteration.
+
+```go
+package main
+import "fmt"
+
+func main() {
+    total := 0
+    for i := 1; i <= 6; i++ {
+        if i == 2 {
+            continue
+        }
+        if i == 5 {
+            break
+        }
+        total = total + i
+    }
+    fmt.Println("Total:", total)
+}
+```
+
+**Expected Output:**
+```text
+Total: 8
+```
+
+## Chapter 3: Loops, Slices & Maps
 
 ### 🔁 The Only Loop: for
 
@@ -9185,7 +9326,214 @@ func main() {
 1 Fast
 ```
 
-## Chapter 3: Functions & Structs
+## Chapter 4: Data Structures & Functions
+
+### 🧱 Fixed Arrays & 2D Matrices
+
+**Explanation:** Arrays (`[N]T`) have a fixed compile-time size; slices (`[]T`) grow dynamically.
+
+**Key Points:**
+- Expected output when run cleanly: First: 10 Len: 3
+- Declare a fixed-size array like [3]int.
+
+```go
+package main
+import "fmt"
+
+func main() {
+    scores := [3]int{10, 20, 30}
+    fmt.Println("First:", scores[0], "Len:", len(scores))
+}
+```
+
+**Expected Output:**
+```text
+First: 10 Len: 3
+```
+
+### 🗺️ Maps: Comma-Ok Lookup & Delete
+
+**Explanation:** Use `val, ok := m[k]` to check key existence and `delete(m, k)` to remove keys from a map.
+
+**Key Points:**
+- Expected output when run cleanly: Asha: 22 Exists: true
+- Use delete(map, key) to remove an entry.
+
+```go
+package main
+import "fmt"
+
+func main() {
+    ages := map[string]int{"Asha": 22, "Vikram": 25}
+    delete(ages, "Vikram")
+    val, ok := ages["Asha"]
+    fmt.Println("Asha:", val, "Exists:", ok)
+}
+```
+
+**Expected Output:**
+```text
+Asha: 22 Exists: true
+```
+
+### 📦 Multiple Return Values
+
+**Explanation:** Return multiple values from a Go function by listing return types in parentheses like `(int, int)`.
+
+**Key Points:**
+- Expected output when run cleanly: Quotient: 3 Rem: 0
+- Return two int values from divide.
+
+```go
+package main
+import "fmt"
+
+func divide(a int, b int) (int, int) {
+    return a / b, a % b
+}
+
+func main() {
+    q, r := divide(12, 4)
+    fmt.Println("Quotient:", q, "Rem:", r)
+}
+```
+
+**Expected Output:**
+```text
+Quotient: 3 Rem: 0
+```
+
+### ♾️ Variadic Functions & Closures
+
+**Explanation:** Variadic functions (`...T`) accept zero or more arguments of type `T` as a slice.
+
+**Key Points:**
+- Expected output when run cleanly: Sum: 20
+- Use ...int for a variadic parameter.
+
+```go
+package main
+import "fmt"
+
+func sumAll(nums ...int) int {
+    total := 0
+    for _, n := range nums {
+        total = total + n
+    }
+    return total
+}
+
+func main() {
+    fmt.Println("Sum:", sumAll(2, 4, 6, 8))
+}
+```
+
+**Expected Output:**
+```text
+Sum: 20
+```
+
+## Chapter 5: Structs, Error Handling & Idioms
+
+### 🎯 Pointers (& and *) & Value Semantics
+
+**Explanation:** Use `&` to get a pointer to a value and `*` to declare a pointer type or dereference it.
+
+**Key Points:**
+- Expected output when run cleanly: Updated: 11
+- Define the Counter struct.
+
+```go
+package main
+import "fmt"
+
+type Counter struct {
+    Count int
+}
+
+func increment(c Counter) int {
+    c.Count = c.Count + 1
+    return c.Count
+}
+
+func main() {
+    c := Counter{Count: 10}
+    fmt.Println("Updated:", increment(c))
+}
+```
+
+**Expected Output:**
+```text
+Updated: 11
+```
+
+### 🧩 Methods & Interfaces
+
+**Explanation:** Define methods with a receiver `(r Type)` and satisfy interfaces implicitly without `implements`.
+
+**Key Points:**
+- Expected output when run cleanly: Area: 20
+- Attach the Area() method to Rect.
+
+```go
+package main
+import "fmt"
+
+type Rect struct {
+    Width int
+    Height int
+}
+
+func (r Rect) Area() int {
+    return r.Width * r.Height
+}
+
+func main() {
+    box := Rect{Width: 5, Height: 4}
+    fmt.Println("Area:", box.Area())
+}
+```
+
+**Expected Output:**
+```text
+Area: 20
+```
+
+### 🛡️ Error Handling & Defer
+
+**Explanation:** Return explicit errors instead of throwing exceptions, and use `defer` for guaranteed cleanup.
+
+**Key Points:**
+- Expected output when run cleanly: Error: cannot divide by zero
+- Implement and call safeDivide.
+
+```go
+package main
+import "fmt"
+
+func safeDivide(a int, b int) (int, string) {
+    if b == 0 {
+        return 0, "cannot divide by zero"
+    }
+    return a / b, ""
+}
+
+func main() {
+    res, err := safeDivide(20, 0)
+    if err != "" {
+        fmt.Println("Error:", err)
+    } else {
+        fmt.Println("Result:", res)
+    }
+}
+```
+
+**Expected Output:**
+```text
+Error: cannot divide by zero
+```
+
+## Chapter 6: Functions & Structs
 
 ### 🔧 Functions & Return Types
 
@@ -9265,7 +9613,7 @@ func main() {
 Go v1 ready
 ```
 
-## Chapter 4: Go Algorithms & Interview Prep
+## Chapter 7: Go Algorithms & Interview Prep
 
 ### 🎯 Two-Sum / Linear Search in Go
 
