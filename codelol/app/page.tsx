@@ -7,6 +7,9 @@ import { WelcomeToast } from "@/components/WelcomeToast";
 import { DailyJokeCard } from "@/components/DailyJokeCard";
 import { ResumeLearningBanner } from "@/components/ResumeLearningBanner";
 import { HomeProgressHub } from "@/components/HomeProgressHub";
+import { ARENA_PROBLEMS } from "@/lib/practice/arenaProblems";
+
+const ARENA_PROBLEM_IDS = new Set(ARENA_PROBLEMS.map((p) => p.id));
 
 export default async function Home() {
   const supabase = await createClient();
@@ -16,7 +19,7 @@ export default async function Home() {
   let problemsCompleted = 0;
 
   if (user) {
-    const [{ data: profile }, { count }] = await Promise.all([
+    const [{ data: profile }, { data: completionRows }] = await Promise.all([
       supabase
         .from('profiles')
         .select('current_streak')
@@ -24,15 +27,17 @@ export default async function Home() {
         .single(),
       supabase
         .from('problem_completions')
-        .select('*', { count: 'exact', head: true })
+        .select('problem_id')
         .eq('user_id', user.id),
     ]);
 
     if (profile) {
       currentStreak = profile.current_streak || 0;
     }
-    if (typeof count === 'number') {
-      problemsCompleted = count;
+    if (Array.isArray(completionRows)) {
+      problemsCompleted = completionRows.filter((r: { problem_id?: string }) =>
+        r.problem_id ? ARENA_PROBLEM_IDS.has(r.problem_id) : false
+      ).length;
     }
   }
 

@@ -12,18 +12,15 @@ interface HomeProgressHubProps {
 function getLocalSolvedCount(): number {
   if (typeof window === 'undefined') return 0;
   const solved = new Set<string>();
-  const keys = ['codelol_arena_solved', 'completedProblems', 'completedProblems_python'];
-  for (const key of keys) {
-    try {
-      const raw = localStorage.getItem(key);
-      if (raw) {
-        const arr = JSON.parse(raw);
-        if (Array.isArray(arr)) {
-          for (const id of arr) solved.add(String(id));
-        }
+  try {
+    const raw = localStorage.getItem('codelol_arena_solved');
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        for (const id of arr) solved.add(String(id));
       }
-    } catch {}
-  }
+    }
+  } catch {}
   return solved.size;
 }
 
