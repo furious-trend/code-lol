@@ -36,11 +36,17 @@ function runTranspiled(jsCode: string): string {
 }
 
 describe('TypeScript, Go, Rust, and Lua Curricula & Transpilers', () => {
-  it('registers all 4 new languages in SUPPORTED_PROBLEM_LANGUAGES and generates 12 problems each', () => {
+  it('registers all 4 new languages in SUPPORTED_PROBLEM_LANGUAGES and generates learn-aligned problems', () => {
+    const expectedCounts: Record<'typescript' | 'go' | 'rust' | 'lua', number> = {
+      typescript: 24,
+      go: 12,
+      rust: 12,
+      lua: 12,
+    };
     for (const lang of ['typescript', 'go', 'rust', 'lua'] as const) {
       expect(SUPPORTED_PROBLEM_LANGUAGES).toContain(lang);
       const probs = getModuleProblems(lang);
-      expect(probs.length).toBe(12);
+      expect(probs.length).toBe(expectedCounts[lang]);
     }
   });
 

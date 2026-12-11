@@ -8,7 +8,7 @@ This document contains every chapter, lesson topic, explanation, code example, a
 | --- | ---: | ---: |
 | Python | 22 | 95 |
 | JavaScript | 29 | 120 |
-| TypeScript | 4 | 12 |
+| TypeScript | 5 | 24 |
 | C | 16 | 52 |
 | C++ | 14 | 49 |
 | Java | 19 | 56 |
@@ -16,7 +16,7 @@ This document contains every chapter, lesson topic, explanation, code example, a
 | Rust | 4 | 12 |
 | Lua | 4 | 12 |
 | SQL | 12 | 47 |
-| **Total** | — | **467** |
+| **Total** | — | **479** |
 
 ---
 
@@ -4237,7 +4237,7 @@ console.log('Interview Prep ' + 14);
 
 ---
 
-# TypeScript (4 Chapters, 12 Lessons)
+# TypeScript (5 Chapters, 24 Lessons)
 
 ## Chapter 1: TypeScript Basics & Types
 
@@ -4298,6 +4298,54 @@ console.log(greet('Vikram'));
 **Expected Output:**
 ```text
 Hi Vikram
+```
+
+### 🎭 Type Assertions (as) & Special Types (any, void, never)
+
+**Explanation:** Use `as` for type assertions, `void` for no return, and `never` for unreachable paths.
+
+**Key Points:**
+- Expected output when run cleanly: Length: 7
+- Use `as string` type assertion.
+
+```typescript
+let raw: unknown = 'CodeLOL';
+let len: number = (raw as string).length;
+function logInfo(msg: string): void {
+  console.log(msg, len);
+}
+logInfo('Length:');
+```
+
+**Expected Output:**
+```text
+Length: 7
+```
+
+### 🍒 Finding Objects in Typed Arrays (.find())
+
+**Explanation:** Search typed object arrays safely with `.find()` and handle `undefined`.
+
+**Key Points:**
+- Expected output when run cleanly: 5
+- Use .find() on the typed array.
+
+```typescript
+interface Fruit {
+  name: string;
+  qty: number;
+}
+const basket: Fruit[] = [
+  { name: 'apples', qty: 2 },
+  { name: 'cherries', qty: 5 }
+];
+const found = basket.find((f) => f.name === 'cherries');
+console.log(found ? found.qty : 0);
+```
+
+**Expected Output:**
+```text
+5
 ```
 
 ## Chapter 2: Interfaces, Unions & Narrowing
@@ -4365,6 +4413,75 @@ console.log(current);
 **Expected Output:**
 ```text
 ADMIN
+```
+
+### 🛡️ Strict Null Checks & Non-Null Assertion (!)
+
+**Explanation:** Eliminate null-reference crashes with `strictNullChecks` and explicit guards.
+
+**Key Points:**
+- Expected output when run cleanly: GUEST ASHA
+- Handle a nullable union type.
+
+```typescript
+function getUpper(name: string | null): string {
+  if (name === null) return 'GUEST';
+  return name.toUpperCase();
+}
+console.log(getUpper(null), getUpper('asha'));
+```
+
+**Expected Output:**
+```text
+GUEST ASHA
+```
+
+### 🔧 Intersection Types (&) & Literal Unions
+
+**Explanation:** Compose capabilities together cleanly using `A & B` intersection types.
+
+**Key Points:**
+- Expected output when run cleanly: Cut Open
+- Combine interfaces with an intersection type &.
+
+```typescript
+interface Cutter { cut(): string; }
+interface Opener { open(): string; }
+type MultiTool = Cutter & Opener;
+const tool: MultiTool = {
+  cut: () => 'Cut',
+  open: () => 'Open'
+};
+console.log(tool.cut(), tool.open());
+```
+
+**Expected Output:**
+```text
+Cut Open
+```
+
+### 🕵️ User-Defined Type Guards (is, instanceof, typeof)
+
+**Explanation:** Write custom type-narrowing helpers using `param is Type` predicates.
+
+**Key Points:**
+- Expected output when run cleanly: Text: TYPESCRIPT
+- Write a type guard predicate `val is string`.
+
+```typescript
+function isString(val: unknown): val is string {
+  return typeof val === 'string';
+}
+function inspect(x: unknown): void {
+  if (isString(x)) console.log('Text:', x.toUpperCase());
+  else console.log('Not text');
+}
+inspect('typescript');
+```
+
+**Expected Output:**
+```text
+Text: TYPESCRIPT
 ```
 
 ## Chapter 3: Generics & Classes
@@ -4439,7 +4556,184 @@ console.log(patch.done);
 true
 ```
 
-## Chapter 4: Async TypeScript & Algorithms
+### 🚗 Class Inheritance (extends), Accessors & Abstract Classes
+
+**Explanation:** Combine `abstract` classes, `extends`/`super`, and `get`/`set` accessors cleanly.
+
+**Key Points:**
+- Expected output when run cleanly: Konda @ 60mph
+- Define an abstract class and subclass it.
+
+```typescript
+abstract class Machine {
+  constructor(public brand: string) {}
+  abstract info(): string;
+}
+class Car extends Machine {
+  private _speed: number = 60;
+  get speed(): number { return this._speed; }
+  info(): string { return `${this.brand} @ ${this.speed}mph`; }
+}
+const c = new Car('Konda');
+console.log(c.info());
+```
+
+**Expected Output:**
+```text
+Konda @ 60mph
+```
+
+### 🔢 Static Class Members & Instance Counters
+
+**Explanation:** Share class-level state and helpers using `static` members.
+
+**Key Points:**
+- Expected output when run cleanly: 2
+- Use a static class property.
+
+```typescript
+class Counter {
+  static count: number = 0;
+  constructor() {
+    Counter.count++;
+  }
+}
+new Counter();
+new Counter();
+console.log(Counter.count);
+```
+
+**Expected Output:**
+```text
+2
+```
+
+### 🦆 Extending Interfaces & Structural Duck Typing
+
+**Explanation:** If it walks like a duck and has `.kick()`, TypeScript accepts it.
+
+**Key Points:**
+- Expected output when run cleanly: Kicked 40 m
+- Assign a structurally compatible object to an interface.
+
+```typescript
+interface Kickable {
+  kick(dist: number): void;
+}
+class Ball {
+  kick(dist: number): void {
+    console.log('Kicked', dist, 'm');
+  }
+}
+const item: Kickable = new Ball();
+item.kick(40);
+```
+
+**Expected Output:**
+```text
+Kicked 40 m
+```
+
+### ⛓️ Generic Interfaces & Constraints (<T extends ...>)
+
+**Explanation:** Constrain generics with `<T extends Interface>` to guarantee required properties.
+
+**Key Points:**
+- Expected output when run cleanly: Len: 10
+- Constrain T using `extends`.
+
+```typescript
+interface HasLength { length: number; }
+function printLen<T extends HasLength>(item: T): void {
+  console.log('Len:', item.length);
+}
+printLen('TypeScript');
+printLen([1, 2, 3]);
+```
+
+**Expected Output:**
+```text
+Len: 10
+Len: 3
+```
+
+## Chapter 4: Advanced Patterns & Tooling
+
+### 🧪 Mixins & Class Composition
+
+**Explanation:** Compose multiple reusable behaviors into one class using mixins.
+
+**Key Points:**
+- Expected output when run cleanly: Climbing!
+- Compose class behavior with applyMixin.
+
+```typescript
+class Climbs {
+  climb() { return 'Climbing!'; }
+}
+function applyMixin(target: any, base: any) {
+  Object.getOwnPropertyNames(base.prototype).forEach((name) => {
+    if (name !== 'constructor') target.prototype[name] = base.prototype[name];
+  });
+}
+class Hero {}
+applyMixin(Hero, Climbs);
+console.log((new Hero() as any).climb());
+```
+
+**Expected Output:**
+```text
+Climbing!
+```
+
+### 🎀 Class Decorators & Metadata
+
+**Explanation:** Decorators attach metadata or modify classes at definition time.
+
+**Key Points:**
+- Expected output when run cleanly: verified
+- Attach metadata to a class constructor.
+
+```typescript
+function addTag(target: any) {
+  target.tag = 'verified';
+}
+class Service {}
+addTag(Service);
+console.log((Service as any).tag);
+```
+
+**Expected Output:**
+```text
+verified
+```
+
+### ⚙️ tsconfig.json & Strict Compiler Options
+
+**Explanation:** Enable `strict: true` in `tsconfig.json` to catch the most bugs early.
+
+**Key Points:**
+- Expected output when run cleanly: true true
+- Include strict compiler options in tsconfig.
+
+```typescript
+const tsconfig = {
+  compilerOptions: {
+    strict: true,
+    noImplicitAny: true,
+    strictNullChecks: true,
+    sourceMap: true
+  }
+};
+console.log(tsconfig.compilerOptions.strict, tsconfig.compilerOptions.strictNullChecks);
+```
+
+**Expected Output:**
+```text
+true true
+```
+
+## Chapter 5: Async TypeScript & Algorithms
 
 ### ⚡ Typed Promises & async/await
 

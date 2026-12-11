@@ -39,6 +39,27 @@ export function transpileSimpleTsToJs(tsCode: string): string {
     }
   );
 
+  // Strip `abstract` class/method declarations
+  js = js
+    .replace(/\babstract\s+[A-Za-z_][A-Za-z0-9_]*\s*\([^)]*\)\s*:\s*[^;]+;/g, '')
+    .replace(/\b(?:export\s+)?abstract\s+class\b/g, 'class');
+
+  // Convert constructor parameter properties: `constructor(public name: string)` -> `constructor(name) { this.name = name;`
+  js = js.replace(/\bconstructor\s*\(([^)]*)\)\s*\{/g, (_m, params: string) => {
+    const propAssigns: string[] = [];
+    const cleaned = params
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .map((p) => {
+        const modMatch = p.match(/^(?:public|private|protected|readonly)\s+([A-Za-z_][A-Za-z0-9_]*)/);
+        if (modMatch) propAssigns.push(`this.${modMatch[1]} = ${modMatch[1]};`);
+        return p.replace(/^(?:public|private|protected|readonly)\s+/, '').replace(/\??\s*:\s*[^,)=]+$/, '');
+      })
+      .join(', ');
+    return `constructor(${cleaned}) { ${propAssigns.join(' ')}`;
+  });
+
   // Strip access modifiers & readonly in classes/constructors
   js = js.replace(/\b(?:public|private|protected|readonly)\s+/g, '');
 
@@ -61,8 +82,12 @@ export function transpileSimpleTsToJs(tsCode: string): string {
   // Strip variable type annotations: `let x: number = 5` -> `let x = 5`
   js = js.replace(/\b(let|const|var)\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*[^=;]+(?==|;)/g, '$1 $2 ');
 
-  // Strip `as Type` assertions and non-null `!` on identifiers before `.` or `;`
+  // Strip class field type annotations with initializers: `static count: number = 0;` -> `static count = 0;`
+  js = js.replace(/^(\s*(?:static\s+)?[A-Za-z_][A-Za-z0-9_]*)\s*:\s*[^=;]+(?==(?!=|>))/gm, '$1 ');
+
+  // Strip `as Type` assertions and non-null `!` on identifiers/properties before `.` or `;`
   js = js.replace(/\s+as\s+[A-Za-z_][A-Za-z0-9_<>\[\]|&\s]*/g, '');
+  js = js.replace(/([A-Za-z_][A-Za-z0-9_]*)!\./g, '$1.');
 
   return js;
 }
