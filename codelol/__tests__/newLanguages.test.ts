@@ -38,7 +38,7 @@ function runTranspiled(jsCode: string): string {
 describe('TypeScript, Go, Rust, and Lua Curricula & Transpilers', () => {
   it('registers all 4 new languages in SUPPORTED_PROBLEM_LANGUAGES and generates learn-aligned problems', () => {
     const expectedCounts: Record<'typescript' | 'go' | 'rust' | 'lua', number> = {
-      typescript: 24,
+      typescript: 72,
       go: 24,
       rust: 12,
       lua: 12,

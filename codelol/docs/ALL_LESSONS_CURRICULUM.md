@@ -8,7 +8,7 @@ This document contains every chapter, lesson topic, explanation, code example, a
 | --- | ---: | ---: |
 | Python | 22 | 95 |
 | JavaScript | 29 | 120 |
-| TypeScript | 5 | 24 |
+| TypeScript | 14 | 72 |
 | C | 16 | 52 |
 | C++ | 14 | 49 |
 | Java | 19 | 56 |
@@ -16,7 +16,7 @@ This document contains every chapter, lesson topic, explanation, code example, a
 | Rust | 4 | 12 |
 | Lua | 4 | 12 |
 | SQL | 12 | 47 |
-| **Total** | — | **491** |
+| **Total** | — | **539** |
 
 ---
 
@@ -4237,17 +4237,36 @@ console.log('Interview Prep ' + 14);
 
 ---
 
-# TypeScript (5 Chapters, 24 Lessons)
+# TypeScript (14 Chapters, 72 Lessons)
 
-## Chapter 1: TypeScript Basics & Types
+## Chapter 1: Getting Started & Basic Types
 
-### 🟦 Type Annotations (string, number, boolean)
+### ⚙️ What is TypeScript & How Compilation Works (tsc)
 
-**Explanation:** Catch type mistakes at compile time instead of in production.
+**Explanation:** TypeScript checks types at compile time and compiles down to plain JavaScript.
+
+**Key Points:**
+- Expected output when run cleanly: TypeScript compiles to JavaScript
+- Use a `: string` type annotation.
+
+```typescript
+const language: string = 'TypeScript';
+const compiledTo: string = 'JavaScript';
+console.log(`${language} compiles to ${compiledTo}`);
+```
+
+**Expected Output:**
+```text
+TypeScript compiles to JavaScript
+```
+
+### 🟦 Primitive Type Annotations (string, number, boolean)
+
+**Explanation:** Annotate primitives with lowercase `string`, `number`, and `boolean`.
 
 **Key Points:**
 - Expected output when run cleanly: Asha 7 true
-- Use explicit TypeScript type annotations.
+- Use string, number, or boolean type annotations.
 
 ```typescript
 let hero: string = 'Asha';
@@ -4261,346 +4280,1449 @@ console.log(hero, level, isPro);
 Asha 7 true
 ```
 
-### 📦 Arrays & Tuples
+### 🧠 Type Inference (Letting TypeScript Guess)
 
-**Explanation:** Use `T[]` for homogeneous lists and `[A, B]` for fixed-position pairs.
+**Explanation:** TypeScript infers types from initializers, reducing boilerplate while keeping full safety.
 
 **Key Points:**
-- Expected output when run cleanly: 20 Rank 1
-- Define a typed array or tuple.
+- Expected output when run cleanly: string number 100
+- Initialize variables without explicit annotations to use inference.
 
 ```typescript
-let scores: number[] = [10, 20, 30];
-let pair: [string, number] = ['Rank', 1];
-console.log(scores[1], pair[0], pair[1]);
+let city = 'Chennai';
+let score = 95;
+console.log(typeof city, typeof score, score + 5);
 ```
 
 **Expected Output:**
 ```text
-20 Rank 1
+string number 100
 ```
 
-### ⚙️ Typed Functions & Optional Parameters
+### 🔒 let vs const & Type Widening
 
-**Explanation:** Lock down function inputs and outputs with parameter and return types.
+**Explanation:** `let` widens to general types (`string`), while `const` narrows to exact literal types (`"CodeLOL"`).
 
 **Key Points:**
-- Expected output when run cleanly: Hi Vikram
-- Write a typed function.
+- Expected output when run cleanly: light CodeLOL
+- Use const to get a narrow literal type.
 
 ```typescript
-function greet(name: string, title?: string): string {
-  return title ? `${title} ${name}` : `Hi ${name}`;
+let mode = 'dark';
+mode = 'light';
+const appName = 'CodeLOL';
+console.log(mode, appName);
+```
+
+**Expected Output:**
+```text
+light CodeLOL
+```
+
+### 💬 Comments, Template Strings & Console Output
+
+**Explanation:** Use `//` or `/* */` for comments and `` `${expr}` `` for readable formatted output.
+
+**Key Points:**
+- Expected output when run cleanly: Player Kavya has 120 pts
+- Use a backtick template literal with ${...}.
+
+```typescript
+// Single-line comment
+/* Multi-line comment */
+const user: string = 'Kavya';
+const points: number = 120;
+console.log(`Player ${user} has ${points} pts`);
+```
+
+**Expected Output:**
+```text
+Player Kavya has 120 pts
+```
+
+## Chapter 2: Special Types & Type Safety
+
+### 🚨 any — The Escape Hatch (and Why to Avoid It)
+
+**Explanation:** `any` disables type checking; prefer `unknown` or proper types whenever possible.
+
+**Key Points:**
+- Expected output when run cleanly: 42
+- Declare a variable with `: any` to see how it bypasses checks.
+
+```typescript
+let legacy: any = 'hello';
+legacy = 42;
+console.log(legacy);
+```
+
+**Expected Output:**
+```text
+42
+```
+
+### 🕵️ unknown — The Safe Alternative to any
+
+**Explanation:** `unknown` is type-safe: you can assign anything to it, but must narrow it before using it.
+
+**Key Points:**
+- Expected output when run cleanly: CODELOL 99
+- Use the `unknown` type and narrow with typeof.
+
+```typescript
+function formatInput(val: unknown): string {
+  if (typeof val === 'string') {
+    return val.toUpperCase();
+  }
+  return String(val);
 }
-console.log(greet('Vikram'));
+console.log(formatInput('codelol'), formatInput(99));
 ```
 
 **Expected Output:**
 ```text
-Hi Vikram
+CODELOL 99
 ```
 
-### 🎭 Type Assertions (as) & Special Types (any, void, never)
+### 🕳️ void — Functions That Return Nothing
 
-**Explanation:** Use `as` for type assertions, `void` for no return, and `never` for unreachable paths.
+**Explanation:** Use `: void` for functions that do not return a usable value.
 
 **Key Points:**
-- Expected output when run cleanly: Length: 7
-- Use `as string` type assertion.
+- Expected output when run cleanly: >>> Ready
+- Annotate the function return type as `: void`.
 
 ```typescript
-let raw: unknown = 'CodeLOL';
-let len: number = (raw as string).length;
-function logInfo(msg: string): void {
-  console.log(msg, len);
+function logBanner(msg: string): void {
+  console.log('>>>', msg);
 }
-logInfo('Length:');
+logBanner('Ready');
 ```
 
 **Expected Output:**
 ```text
-Length: 7
+>>> Ready
 ```
 
-### 🍒 Finding Objects in Typed Arrays (.find())
+### ⛔ never — Functions That Never Finish (Throws & Infinite Loops)
 
-**Explanation:** Search typed object arrays safely with `.find()` and handle `undefined`.
+**Explanation:** `: never` indicates a function never returns normally (it always throws or loops forever).
 
 **Key Points:**
-- Expected output when run cleanly: 5
-- Use .find() on the typed array.
+- Expected output when run cleanly: Caught: Invalid token
+- Annotate the throwing function with `: never`.
 
 ```typescript
-interface Fruit {
+function fail(reason: string): never {
+  throw new Error(reason);
+}
+try {
+  fail('Invalid token');
+} catch (err: unknown) {
+  console.log('Caught:', (err as Error).message);
+}
+```
+
+**Expected Output:**
+```text
+Caught: Invalid token
+```
+
+### 🪄 Type Assertions (as) & Non-Null Assertion (!)
+
+**Explanation:** `as` and `!` override TypeScript’s inferred type at compile time with zero runtime cost.
+
+**Key Points:**
+- Expected output when run cleanly: 7 ts
+- Use `as string` for a type assertion.
+
+```typescript
+let rawName: unknown = 'CodeLOL';
+let len: number = (rawName as string).length;
+let maybeWord: string | null = 'TS';
+console.log(len, maybeWord!.toLowerCase());
+```
+
+**Expected Output:**
+```text
+7 ts
+```
+
+## Chapter 3: Arrays, Tuples & Enums
+
+### 📚 Typed Arrays (number[] vs Array<number>)
+
+**Explanation:** Both `T[]` and `Array<T>` enforce homogeneous element types in arrays.
+
+**Key Points:**
+- Expected output when run cleanly: 4 ts
+- Declare a typed array using `number[]` or `Array<T>`.
+
+```typescript
+let nums: number[] = [10, 20, 30];
+let tags: Array<string> = ['ts', 'js'];
+nums.push(40);
+console.log(nums.length, tags[0]);
+```
+
+**Expected Output:**
+```text
+4 ts
+```
+
+### 🔐 Readonly Arrays (readonly string[])
+
+**Explanation:** `readonly T[]` protects arrays from accidental in-place mutation.
+
+**Key Points:**
+- Expected output when run cleanly: admin 2
+- Use `readonly string[]`.
+
+```typescript
+const roles: readonly string[] = ['admin', 'editor'];
+console.log(roles[0], roles.length);
+```
+
+**Expected Output:**
+```text
+admin 2
+```
+
+### 📦 Tuples (Fixed-Length & Named Tuples)
+
+**Explanation:** Tuples enforce exact length and per-index types; named labels improve readability.
+
+**Key Points:**
+- Expected output when run cleanly: 10 25 active
+- Define a tuple type like `[string, boolean]` or named `[x: number, y: number]`.
+
+```typescript
+let point: [x: number, y: number] = [10, 25];
+let pair: [string, boolean] = ['active', true];
+console.log(point[0], point[1], pair[0]);
+```
+
+**Expected Output:**
+```text
+10 25 active
+```
+
+### 🏷️ Numeric & String Enums
+
+**Explanation:** Enums create named numeric or string constant sets for clearer intent.
+
+**Key Points:**
+- Expected output when run cleanly: 2 OK
+- Declare an enum.
+
+```typescript
+enum Direction { Up = 1, Down, Left }
+enum Status { Ok = 'OK', Fail = 'FAIL' }
+console.log(Direction.Down, Status.Ok);
+```
+
+**Expected Output:**
+```text
+2 OK
+```
+
+### ⚡ const enum vs Literal Unions
+
+**Explanation:** Literal unions provide enum-like autocomplete with zero runtime overhead.
+
+**Key Points:**
+- Expected output when run cleanly: PRO dark
+- Define a string literal union type.
+
+```typescript
+const enum Tier { Free = 'FREE', Pro = 'PRO' }
+type Theme = 'light' | 'dark';
+const myTheme: Theme = 'dark';
+console.log(Tier.Pro, myTheme);
+```
+
+**Expected Output:**
+```text
+PRO dark
+```
+
+## Chapter 4: Functions in TypeScript
+
+### 🔧 Parameter & Return Type Annotations
+
+**Explanation:** Function annotations validate both incoming arguments and outgoing return values.
+
+**Key Points:**
+- Expected output when run cleanly: 42 Hi, Dev
+- Annotate both parameters and return type.
+
+```typescript
+function multiply(a: number, b: number): number {
+  return a * b;
+}
+const greet = (name: string): string => `Hi, ${name}`;
+console.log(multiply(6, 7), greet('Dev'));
+```
+
+**Expected Output:**
+```text
+42 Hi, Dev
+```
+
+### ❓ Optional (?) & Default Parameters
+
+**Explanation:** Use `param?: Type` for optional arguments and `param = default` for fallback values.
+
+**Key Points:**
+- Expected output when run cleanly: Anu (Member)
+- Use `?` for an optional parameter.
+
+```typescript
+function welcome(name: string, role: string = 'Member', badge?: string): string {
+  return badge ? `${name} (${role}) [${badge}]` : `${name} (${role})`;
+}
+console.log(welcome('Anu'));
+console.log(welcome('Ravi', 'Admin', 'VIP'));
+```
+
+**Expected Output:**
+```text
+Anu (Member)
+Ravi (Admin) [VIP]
+```
+
+### ♾️ Rest Parameters (...args: number[])
+
+**Explanation:** Rest parameters must be typed as an array (`...args: T[]`) and placed last.
+
+**Key Points:**
+- Expected output when run cleanly: Total: 30
+- Type the rest parameter as `...nums: number[]`.
+
+```typescript
+function sumAll(label: string, ...nums: number[]): string {
+  const total = nums.reduce((acc, n) => acc + n, 0);
+  return `${label}: ${total}`;
+}
+console.log(sumAll('Total', 5, 10, 15));
+```
+
+**Expected Output:**
+```text
+Total: 30
+```
+
+### 📞 Function Type Expressions & Callbacks
+
+**Explanation:** Use `(a: T) => R` to type higher-order functions and callbacks cleanly.
+
+**Key Points:**
+- Expected output when run cleanly: 6
+- Define a function type alias with `(params) => ReturnType`.
+
+```typescript
+type MathOp = (x: number, y: number) => number;
+function applyOp(a: number, b: number, op: MathOp): number {
+  return op(a, b);
+}
+console.log(applyOp(10, 4, (x, y) => x - y));
+```
+
+**Expected Output:**
+```text
+6
+```
+
+### 🔀 Function Overloading (Multiple Signatures)
+
+**Explanation:** List specific overload signatures first, then one compatible implementation body.
+
+**Key Points:**
+- Expected output when run cleanly: 30 CodeLOL
+- Write multiple overload signatures followed by the implementation.
+
+```typescript
+function combine(a: number, b: number): number;
+function combine(a: string, b: string): string;
+function combine(a: any, b: any): any {
+  return a + b;
+}
+console.log(combine(10, 20), combine('Code', 'LOL'));
+```
+
+**Expected Output:**
+```text
+30 CodeLOL
+```
+
+## Chapter 5: Objects, Interfaces & Type Aliases
+
+### 🧱 Inline Object Types & Optional Properties
+
+**Explanation:** Describe object shapes inline with `{ prop: Type, opt?: Type }`.
+
+**Key Points:**
+- Expected output when run cleanly: Meera No bio
+- Mark `bio` as an optional property with `?:`.
+
+```typescript
+function printUser(user: { name: string, bio?: string }): void {
+  console.log(user.name, user.bio ?? 'No bio');
+}
+printUser({ name: 'Meera' });
+```
+
+**Expected Output:**
+```text
+Meera No bio
+```
+
+### 🧊 readonly Properties & as const Assertions
+
+**Explanation:** Use `readonly` for single fields and `as const` to lock entire config literals.
+
+**Key Points:**
+- Expected output when run cleanly: localhost /problems
+- Use `as const` on an array or object literal.
+
+```typescript
+type Config = { readonly host: string, port: number };
+const cfg: Config = { host: 'localhost', port: 3000 };
+const routes = ['/learn', '/problems'] as const;
+console.log(cfg.host, routes[1]);
+```
+
+**Expected Output:**
+```text
+localhost /problems
+```
+
+### 📜 interface Basics & Extending Interfaces
+
+**Explanation:** Interfaces define reusable object contracts and support inheritance via `extends`.
+
+**Key Points:**
+- Expected output when run cleanly: Karthik TS
+- Extend an interface using `extends`.
+
+```typescript
+interface Person {
   name: string;
-  qty: number;
 }
-const basket: Fruit[] = [
-  { name: 'apples', qty: 2 },
-  { name: 'cherries', qty: 5 }
-];
-const found = basket.find((f) => f.name === 'cherries');
-console.log(found ? found.qty : 0);
+interface Coder extends Person {
+  lang: string;
+}
+const dev: Coder = { name: 'Karthik', lang: 'TS' };
+console.log(dev.name, dev.lang);
 ```
 
 **Expected Output:**
 ```text
-5
+Karthik TS
 ```
 
-## Chapter 2: Interfaces, Unions & Narrowing
+### ⚖️ type Aliases vs interface (When to Use Which)
 
-### 📐 Interfaces & Object Shapes
-
-**Explanation:** Interfaces define clean contracts for your objects and API payloads.
+**Explanation:** `interface` shines for extendable objects; `type` is required for unions, tuples, and primitives.
 
 **Key Points:**
-- Expected output when run cleanly: 1 Sara
-- Declare an interface.
+- Expected output when run cleanly: USR-1 true
+- Use a `type` alias for a union type.
 
 ```typescript
-interface User {
-  id: number;
-  name: string;
+type ID = string | number;
+interface Account {
+  id: ID;
+  active: boolean;
 }
-const u: User = { id: 1, name: 'Sara' };
+const acc: Account = { id: 'USR-1', active: true };
+console.log(acc.id, acc.active);
+```
+
+**Expected Output:**
+```text
+USR-1 true
+```
+
+### 🗂️ Index Signatures ([key: string]: number) & Record<K, V>
+
+**Explanation:** Index signatures and `Record<K, V>` type dynamic key-value dictionary objects.
+
+**Key Points:**
+- Expected output when run cleanly: 90 92
+- Use `Record<string, number>` for a typed dictionary.
+
+```typescript
+const scores: Record<string, number> = { Alice: 90, Bob: 85 };
+scores['Charlie'] = 92;
+console.log(scores['Alice'], scores['Charlie']);
+```
+
+**Expected Output:**
+```text
+90 92
+```
+
+## Chapter 6: Unions, Intersections & Narrowing
+
+### 🚦 Union Types (|) & Literal Types
+
+**Explanation:** Union types (`A | B`) allow a value to hold any one of the listed types.
+
+**Key Points:**
+- Expected output when run cleanly: center 200
+- Use the `|` union operator.
+
+```typescript
+type Alignment = 'left' | 'center' | 'right';
+let align: Alignment = 'center';
+let code: string | number = 200;
+console.log(align, code);
+```
+
+**Expected Output:**
+```text
+center 200
+```
+
+### 🤝 Intersection Types (&)
+
+**Explanation:** Intersection types (`&`) combine multiple types into a single type with all members.
+
+**Key Points:**
+- Expected output when run cleanly: 1 Widget
+- Combine types using `&`.
+
+```typescript
+type HasId = { id: number };
+type HasName = { name: string };
+type Entity = HasId & HasName;
+const item: Entity = { id: 1, name: 'Widget' };
+console.log(item.id, item.name);
+```
+
+**Expected Output:**
+```text
+1 Widget
+```
+
+### 🚫 Strict Null Checks (null & undefined)
+
+**Explanation:** Strict null checks force you to handle `null` and `undefined` explicitly.
+
+**Key Points:**
+- Expected output when run cleanly: Hello, Guest | Hello, Sita
+- Explicitly include `| null` in the parameter type.
+
+```typescript
+function greetUser(name: string | null): string {
+  return name ? `Hello, ${name}` : 'Hello, Guest';
+}
+console.log(greetUser(null), '|', greetUser('Sita'));
+```
+
+**Expected Output:**
+```text
+Hello, Guest | Hello, Sita
+```
+
+### 🔍 Type Narrowing with typeof, in, and instanceof
+
+**Explanation:** Use `typeof`, `in`, and `instanceof` checks so TypeScript knows the exact branch type.
+
+**Key Points:**
+- Expected output when run cleanly: TS Count: 5
+- Use `typeof` (or `in` / `instanceof`) to narrow the union.
+
+```typescript
+function describe(val: string | { count: number } | Date): string {
+  if (typeof val === 'string') return val.toUpperCase();
+  if (val instanceof Date) return String(val.getUTCFullYear());
+  return `Count: ${val.count}`;
+}
+console.log(describe('ts'), describe({ count: 5 }));
+```
+
+**Expected Output:**
+```text
+TS Count: 5
+```
+
+### ✅ Truthiness & Equality Narrowing
+
+**Explanation:** Guard clauses (`if (!val) return;`) and `===` checks narrow types cleanly.
+
+**Key Points:**
+- Expected output when run cleanly: Empty
+- Use truthiness narrowing (`if (!items)`).
+
+```typescript
+function printAll(items: string[] | string | null): void {
+  if (!items) {
+    console.log('Empty');
+    return;
+  }
+  if (typeof items === 'string') {
+    console.log(items);
+  } else {
+    console.log(items.join(', '));
+  }
+}
+printAll(null);
+printAll(['A', 'B']);
+```
+
+**Expected Output:**
+```text
+Empty
+A, B
+```
+
+## Chapter 7: Discriminated Unions & Type Guards
+
+### 🏷️ Discriminated (Tagged) Unions for App States
+
+**Explanation:** Tag union variants with a shared literal property for rock-solid state modeling.
+
+**Key Points:**
+- Expected output when run cleanly: Loaded: 42 users
+- Use a shared literal tag property like `status`.
+
+```typescript
+type LoadState = { status: 'loading' } | { status: 'done', data: string };
+function render(state: LoadState): string {
+  if (state.status === 'loading') return 'Loading...';
+  return `Loaded: ${state.data}`;
+}
+console.log(render({ status: 'done', data: '42 users' }));
+```
+
+**Expected Output:**
+```text
+Loaded: 42 users
+```
+
+### 🛡️ Exhaustiveness Checking with never
+
+**Explanation:** Use a `never` assignment in `default:` so missing switch cases become compile errors.
+
+**Key Points:**
+- Expected output when run cleanly: 25
+- Assign the default branch value to `never` for exhaustiveness checking.
+
+```typescript
+type Shape = { kind: 'circle', r: number } | { kind: 'square', s: number };
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case 'circle': return 3 * shape.r * shape.r;
+    case 'square': return shape.s * shape.s;
+    default:
+      const _exhaustive: never = shape;
+      return _exhaustive;
+  }
+}
+console.log(area({ kind: 'square', s: 5 }));
+```
+
+**Expected Output:**
+```text
+25
+```
+
+### 🛂 User-Defined Type Guards (value is Type)
+
+**Explanation:** Type predicates (`x is T`) teach TypeScript how your custom validation functions narrow types.
+
+**Key Points:**
+- Expected output when run cleanly: Splash!
+- Write a type predicate `pet is Fish`.
+
+```typescript
+type Fish = { swim: () => string };
+type Bird = { fly: () => string };
+function isFish(pet: Fish | Bird): pet is Fish {
+  return (pet as Fish).swim !== undefined;
+}
+const nemo: Fish = { swim: () => 'Splash!' };
+console.log(isFish(nemo) ? nemo.swim() : 'Fly');
+```
+
+**Expected Output:**
+```text
+Splash!
+```
+
+### 📢 Assertion Functions (asserts value is Type)
+
+**Explanation:** `asserts x is T` narrows types after a guard call that throws on invalid input.
+
+**Key Points:**
+- Expected output when run cleanly: HELLO
+- Use `asserts val is string`.
+
+```typescript
+function assertString(val: unknown): asserts val is string {
+  if (typeof val !== 'string') throw new Error('Expected string');
+}
+let input: unknown = 'hello';
+assertString(input);
+console.log(input.toUpperCase());
+```
+
+**Expected Output:**
+```text
+HELLO
+```
+
+### 🎯 The satisfies Operator
+
+**Explanation:** `satisfies` checks compatibility with a type without losing narrow literal/property inference.
+
+**Key Points:**
+- Expected output when run cleanly: #3B82F6 59
+- Use the `satisfies` operator.
+
+```typescript
+type Palette = Record<string, string | number[]>;
+const theme = {
+  primary: '#3b82f6',
+  rgb: [59, 130, 246]
+} satisfies Palette;
+console.log(theme.primary.toUpperCase(), theme.rgb[0]);
+```
+
+**Expected Output:**
+```text
+#3B82F6 59
+```
+
+## Chapter 8: Working with Typed Collections & Methods
+
+### 🔎 Finding & Filtering Typed Arrays (.find(), .filter())
+
+**Explanation:** `.filter()` always returns `T[]`; `.find()` returns `T | undefined`.
+
+**Key Points:**
+- Expected output when run cleanly: 1 1
+- Use `.filter()` or `.find()` on the typed array.
+
+```typescript
+type Task = { id: number, done: boolean };
+const tasks: Task[] = [{ id: 1, done: true }, { id: 2, done: false }];
+const pending = tasks.filter((t) => !t.done);
+const firstDone = tasks.find((t) => t.done);
+console.log(pending.length, firstDone?.id);
+```
+
+**Expected Output:**
+```text
+1 1
+```
+
+### 🔄 Transforming Data with .map() & .reduce()
+
+**Explanation:** Use `.map()` to transform elements and `.reduce()` to aggregate them with a typed accumulator.
+
+**Key Points:**
+- Expected output when run cleanly: 660
+- Chain `.map()` and `.reduce()`.
+
+```typescript
+const prices: number[] = [100, 200, 300];
+const taxed = prices.map((p) => p * 1.1);
+const total = taxed.reduce((sum: number, p: number) => sum + p, 0);
+console.log(Math.round(total));
+```
+
+**Expected Output:**
+```text
+660
+```
+
+### 🗺️ Typed Map<K, V> & Set<T>
+
+**Explanation:** Use `Map<K, V>` for typed key-value pairs and `Set<T>` for typed unique collections.
+
+**Key Points:**
+- Expected output when run cleanly: 95 2
+- Instantiate a typed `Map<K, V>` or `Set<T>`.
+
+```typescript
+const scores = new Map<string, number>();
+scores.set('Asha', 95);
+const tags = new Set<string>(['ts', 'js', 'ts']);
+console.log(scores.get('Asha'), tags.size);
+```
+
+**Expected Output:**
+```text
+95 2
+```
+
+### 🧩 Destructuring & Spread with Types
+
+**Explanation:** Destructure and spread objects/arrays with full type preservation.
+
+**Key Points:**
+- Expected output when run cleanly: Leo 1
+- Use the object spread operator `...`.
+
+```typescript
+type Profile = { name: string, rank: number };
+const base: Profile = { name: 'Leo', rank: 3 };
+const updated: Profile = { ...base, rank: 1 };
+const { name, rank } = updated;
+console.log(name, rank);
+```
+
+**Expected Output:**
+```text
+Leo 1
+```
+
+### 🛡️ JSON Parsing Safely (JSON.parse Returning unknown)
+
+**Explanation:** Treat `JSON.parse()` output as `unknown` and validate it before use.
+
+**Key Points:**
+- Expected output when run cleanly: Zara
+- Assign `JSON.parse(...)` to `unknown` before validating.
+
+```typescript
+function safeParseName(raw: string): string {
+  const parsed: unknown = JSON.parse(raw);
+  if (typeof parsed === 'object' && parsed !== null && 'name' in parsed) {
+    return String((parsed as { name: unknown }).name);
+  }
+  return 'Unknown';
+}
+console.log(safeParseName('{"name":"Zara"}'));
+```
+
+**Expected Output:**
+```text
+Zara
+```
+
+## Chapter 9: Classes & Object-Oriented TypeScript
+
+### 🏗️ Classes, Constructors & Parameter Properties
+
+**Explanation:** Parameter properties eliminate boilerplate `this.x = x` assignments in constructors.
+
+**Key Points:**
+- Expected output when run cleanly: Arjun: 100HP
+- Use a constructor parameter property (`public name: string`).
+
+```typescript
+class Player {
+  constructor(public name: string, public hp: number) {}
+  status(): string {
+    return `${this.name}: ${this.hp}HP`;
+  }
+}
+const p = new Player('Arjun', 100);
+console.log(p.status());
+```
+
+**Expected Output:**
+```text
+Arjun: 100HP
+```
+
+### 🔑 Access Modifiers (public, private, protected, #private)
+
+**Explanation:** Control encapsulation with `public`, `protected`, `private`, and runtime `#private` fields.
+
+**Key Points:**
+- Expected output when run cleanly: Key:42-KEY
+- Use `private` (or `#private`) to encapsulate class state.
+
+```typescript
+class Vault {
+  private secret: string = '42-KEY';
+  reveal(): string {
+    return `Key:${this.secret}`;
+  }
+}
+const v = new Vault();
+console.log(v.reveal());
+```
+
+**Expected Output:**
+```text
+Key:42-KEY
+```
+
+### 🎛️ Getters, Setters & readonly Fields
+
+**Explanation:** Combine `readonly` fields with `get`/`set` accessors for controlled, clean property access.
+
+**Key Points:**
+- Expected output when run cleanly: 1 500
+- Define a `get` accessor.
+
+```typescript
+class Account {
+  readonly id: number;
+  private _balance: number = 0;
+  constructor(id: number) { this.id = id; }
+  get balance(): number { return this._balance; }
+  set balance(val: number) { if (val >= 0) this._balance = val; }
+}
+const acc = new Account(1);
+acc.balance = 500;
+console.log(acc.id, acc.balance);
+```
+
+**Expected Output:**
+```text
+1 500
+```
+
+### 🧬 Inheritance (extends), super & Method Overriding
+
+**Explanation:** Use `extends` for class inheritance and `super()` to invoke the parent constructor/methods.
+
+**Key Points:**
+- Expected output when run cleanly: Rex barks!
+- Extend `Animal` using `extends`.
+
+```typescript
+class Animal {
+  constructor(public name: string) {}
+  speak(): string { return '...'; }
+}
+class Dog extends Animal {
+  speak(): string { return `${this.name} barks!`; }
+}
+console.log(new Dog('Rex').speak());
+```
+
+**Expected Output:**
+```text
+Rex barks!
+```
+
+### 📐 Abstract Classes vs Interfaces (implements)
+
+**Explanation:** Interfaces define contracts; abstract classes share partial implementation with subclasses.
+
+**Key Points:**
+- Expected output when run cleanly: INV-101
+- Define an `abstract class` and implement it in a subclass.
+
+```typescript
+interface Printable {
+  format(): string;
+}
+abstract class Doc implements Printable {
+  abstract format(): string;
+}
+class Invoice extends Doc {
+  format(): string { return 'INV-101'; }
+}
+console.log(new Invoice().format());
+```
+
+**Expected Output:**
+```text
+INV-101
+```
+
+### 🦆 Static Members, Instance Counters & Structural Duck Typing
+
+**Explanation:** `static` properties live on the class constructor; TypeScript checks compatibility structurally.
+
+**Key Points:**
+- Expected output when run cleanly: Bots: 2
+- Use a `static` class property.
+
+```typescript
+class Bot {
+  static count: number = 0;
+  constructor(public id: number) { Bot.count++; }
+}
+new Bot(1);
+new Bot(2);
+console.log('Bots:', Bot.count);
+```
+
+**Expected Output:**
+```text
+Bots: 2
+```
+
+## Chapter 10: Generics (Reusable Type-Safe Code)
+
+### 🧬 Generic Functions (<T>) & Multiple Type Parameters (<T, U>)
+
+**Explanation:** Generics parameterize types so reusable functions stay 100% type-safe.
+
+**Key Points:**
+- Expected output when run cleanly: Level 9
+- Define a generic function with `<T, U>`.
+
+```typescript
+function makePair<T, U>(first: T, second: U): [T, U] {
+  return [first, second];
+}
+const p = makePair('Level', 9);
+console.log(p[0], p[1]);
+```
+
+**Expected Output:**
+```text
+Level 9
+```
+
+### 📦 Generic Interfaces & Generic Type Aliases
+
+**Explanation:** Parameterize interfaces and type aliases with `<T>` for reusable data wrappers.
+
+**Key Points:**
+- Expected output when run cleanly: true Saved
+- Declare a generic interface `ApiBox<T>`.
+
+```typescript
+interface ApiBox<T> {
+  ok: boolean;
+  data: T;
+}
+const res: ApiBox<string> = { ok: true, data: 'Saved' };
+console.log(res.ok, res.data);
+```
+
+**Expected Output:**
+```text
+true Saved
+```
+
+### 🥞 Generic Classes (e.g., Stack<T>, Queue<T>)
+
+**Explanation:** Generic classes enforce consistent item types across every method of an instance.
+
+**Key Points:**
+- Expected output when run cleanly: 42
+- Define a generic class `Box<T>`.
+
+```typescript
+class Box<T> {
+  constructor(public value: T) {}
+  getValue(): T { return this.value; }
+}
+const numBox = new Box<number>(42);
+console.log(numBox.getValue());
+```
+
+**Expected Output:**
+```text
+42
+```
+
+### ⛓️ Generic Constraints (<T ... extends>)
+
+**Explanation:** `extends` constrains generics to types that guarantee required properties.
+
+**Key Points:**
+- Expected output when run cleanly: 7 3
+- Constrain the generic type with `extends`.
+
+```typescript
+function logLength<T extends { length: number }>(item: T): number {
+  return item.length;
+}
+console.log(logLength('CodeLOL'), logLength([1, 2, 3]));
+```
+
+**Expected Output:**
+```text
+7 3
+```
+
+### 🎛️ Default Generic Type Parameters (<T = string>)
+
+**Explanation:** Default generic parameters (`<T = Default>`) make generic types ergonomic to use.
+
+**Key Points:**
+- Expected output when run cleanly: ping 200
+- Provide a default generic type `<T = string>`.
+
+```typescript
+type Packet<T = string> = { payload: T };
+const textPkt: Packet = { payload: 'ping' };
+const numPkt: Packet<number> = { payload: 200 };
+console.log(textPkt.payload, numPkt.payload);
+```
+
+**Expected Output:**
+```text
+ping 200
+```
+
+## Chapter 11: Type Manipulation & Utility Types
+
+### 🗝️ keyof & typeof Type Operators
+
+**Explanation:** Combine `typeof` and `keyof` to derive types directly from existing values.
+
+**Key Points:**
+- Expected output when run cleanly: theme dark
+- Use both `typeof` and `keyof`.
+
+```typescript
+const settings = { theme: 'dark', fontSize: 14 };
+type Settings = typeof settings;
+type SettingKey = keyof Settings;
+const k: SettingKey = 'theme';
+console.log(k, settings[k]);
+```
+
+**Expected Output:**
+```text
+theme dark
+```
+
+### 🔍 Indexed Access Types (User["role"])
+
+**Explanation:** Look up nested property types with `Type["prop"]` instead of duplicating unions.
+
+**Key Points:**
+- Expected output when run cleanly: admin
+- Look up a property type using `User['role']`.
+
+```typescript
+type User = { id: number, role: 'admin' | 'user' };
+type UserRole = User['role'];
+const r: UserRole = 'admin';
+console.log(r);
+```
+
+**Expected Output:**
+```text
+admin
+```
+
+### 🧰 Everyday Utility Types (Partial, Required, Readonly)
+
+**Explanation:** Built-in utility types transform object properties in one step.
+
+**Key Points:**
+- Expected output when run cleanly: true Ship
+- Use `Partial<Task>` (and/or `Readonly<Task>`).
+
+```typescript
+type Task = { title: string, done: boolean };
+const patch: Partial<Task> = { done: true };
+const frozen: Readonly<Task> = { title: 'Ship', done: false };
+console.log(patch.done, frozen.title);
+```
+
+**Expected Output:**
+```text
+true Ship
+```
+
+### ✂️ Picking & Omitting (Pick, Omit, Exclude, Extract)
+
+**Explanation:** Slice object types with `Pick`/`Omit` and filter unions with `Extract`/`Exclude`.
+
+**Key Points:**
+- Expected output when run cleanly: 1 Neha
+- Use `Omit<User, ...>` or `Pick<User, ...>`.
+
+```typescript
+type User = { id: number, name: string, password: string };
+type PublicUser = Omit<User, 'password'>;
+const u: PublicUser = { id: 1, name: 'Neha' };
 console.log(u.id, u.name);
 ```
 
 **Expected Output:**
 ```text
-1 Sara
+1 Neha
 ```
 
-### 🔀 Union Types & Type Narrowing
+### ⚙️ Function Utility Types (ReturnType, Parameters, Awaited)
 
-**Explanation:** Combine types with `|` and narrow them with `typeof` checks.
+**Explanation:** Derive types from functions and Promises without duplicating definitions.
 
 **Key Points:**
-- Expected output when run cleanly: TS #42
-- Use typeof to narrow a union type.
+- Expected output when run cleanly: Dev 50
+- Extract a function return type with `ReturnType<typeof fn>`.
 
 ```typescript
-function formatId(id: string | number): string {
-  if (typeof id === 'string') return id.toUpperCase();
-  return `#${id}`;
+function createScore(name: string, pts: number) {
+  return { name, pts };
 }
-console.log(formatId('ts'), formatId(42));
+type ScoreResult = ReturnType<typeof createScore>;
+const s: ScoreResult = { name: 'Dev', pts: 50 };
+console.log(s.name, s.pts);
 ```
 
 **Expected Output:**
 ```text
-TS #42
+Dev 50
 ```
 
-### 🏷️ Enums & Literal Types
+## Chapter 12: Async TypeScript, Modules & Tooling
 
-**Explanation:** Replace fragile magic strings with named `enum` constants.
+### ⏳ Typed Promises (Promise<T>) & async / await
+
+**Explanation:** Annotate async functions with `Promise<T>`; `await` unwraps `T`.
 
 **Key Points:**
-- Expected output when run cleanly: ADMIN
-- Define an enum.
+- Expected output when run cleanly: function Promise<number> ready
+- Annotate the `async` function with `Promise<T>`.
 
 ```typescript
-enum Role {
-  Guest = 'GUEST',
-  Admin = 'ADMIN'
+async function fetchVersion(): Promise<number> {
+  return 5;
 }
-const current: Role = Role.Admin;
-console.log(current);
+const label: string = 'Promise<number> ready';
+console.log(typeof fetchVersion, label);
 ```
 
 **Expected Output:**
 ```text
-ADMIN
+function Promise<number> ready
 ```
 
-### 🛡️ Strict Null Checks & Non-Null Assertion (!)
+### 🌐 Typing fetch() & External API Responses
 
-**Explanation:** Eliminate null-reference crashes with `strictNullChecks` and explicit guards.
+**Explanation:** Model external API payloads with explicit types instead of letting `res.json()` leak `any`.
 
 **Key Points:**
-- Expected output when run cleanly: GUEST ASHA
-- Handle a nullable union type.
+- Expected output when run cleanly: #7 codelol
+- Define an `ApiUser` response type.
 
 ```typescript
-function getUpper(name: string | null): string {
-  if (name === null) return 'GUEST';
-  return name.toUpperCase();
+type ApiUser = { id: number, username: string };
+function parseUserResponse(payload: ApiUser): string {
+  return `#${payload.id} ${payload.username}`;
 }
-console.log(getUpper(null), getUpper('asha'));
+console.log(parseUserResponse({ id: 7, username: 'codelol' }));
 ```
 
 **Expected Output:**
 ```text
-GUEST ASHA
+#7 codelol
 ```
 
-### 🔧 Intersection Types (&) & Literal Unions
+### 🧯 Safe Error Handling in try / catch (err: unknown)
 
-**Explanation:** Compose capabilities together cleanly using `A & B` intersection types.
+**Explanation:** Always narrow `catch (err: unknown)` with `instanceof Error` before reading `err.message`.
 
 **Key Points:**
-- Expected output when run cleanly: Cut Open
-- Combine interfaces with an intersection type &.
+- Expected output when run cleanly: Timeout
+- Check `err instanceof Error` before reading `.message`.
 
 ```typescript
-interface Cutter { cut(): string; }
-interface Opener { open(): string; }
-type MultiTool = Cutter & Opener;
-const tool: MultiTool = {
-  cut: () => 'Cut',
-  open: () => 'Open'
-};
-console.log(tool.cut(), tool.open());
+function getErrorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  return String(err);
+}
+try {
+  throw new Error('Timeout');
+} catch (err: unknown) {
+  console.log(getErrorMessage(err));
+}
 ```
 
 **Expected Output:**
 ```text
-Cut Open
+Timeout
 ```
 
-### 🕵️ User-Defined Type Guards (is, instanceof, typeof)
+### 📄 ES Modules, import type & Declaration Files (.d.ts)
 
-**Explanation:** Write custom type-narrowing helpers using `param is Type` predicates.
+**Explanation:** Use `import type` for type-only imports and `.d.ts` files to type JavaScript packages.
 
 **Key Points:**
-- Expected output when run cleanly: Text: TYPESCRIPT
-- Write a type guard predicate `val is string`.
+- Expected output when run cleanly: import type is erased at compile time
+- Use `import type { ... }`.
 
 ```typescript
-function isString(val: unknown): val is string {
-  return typeof val === 'string';
-}
-function inspect(x: unknown): void {
-  if (isString(x)) console.log('Text:', x.toUpperCase());
-  else console.log('Not text');
-}
-inspect('typescript');
+import type { Lesson } from './types';
+const summary: string = 'import type is erased at compile time';
+console.log(summary);
 ```
 
 **Expected Output:**
 ```text
-Text: TYPESCRIPT
+import type is erased at compile time
 ```
 
-## Chapter 3: Generics & Classes
+### ⚙️ tsconfig.json & Strict Mode Flags (strict, noUncheckedIndexedAccess)
 
-### 🧬 Generic Functions (<T>)
-
-**Explanation:** Generics are type-safe templates that adapt to any input type.
+**Explanation:** Enable `strict` and `noUncheckedIndexedAccess` in `tsconfig.json` for maximum safety.
 
 **Key Points:**
-- Expected output when run cleanly: ["hello"] [99]
-- Use a generic type parameter <T>.
+- Expected output when run cleanly: Missing index
+- Handle `string | undefined` from an indexed lookup.
 
 ```typescript
-function wrapValue<T>(val: T): T[] {
-  return [val];
-}
-console.log(wrapValue('hello'), wrapValue(99));
+const items: string[] = ['first'];
+const maybeSecond: string | undefined = items[1];
+console.log(maybeSecond ?? 'Missing index');
 ```
 
 **Expected Output:**
 ```text
-["hello"] [99]
+Missing index
 ```
 
-### 🏛️ Classes & Access Modifiers
+### 🎨 Mixins & Standard Class Decorators
 
-**Explanation:** Protect internal class state using `private` and `readonly`.
+**Explanation:** Mixins compose reusable class behaviors; decorators annotate or wrap classes and methods.
 
 **Key Points:**
-- Expected output when run cleanly: Arjun 120
-- Define a TypeScript class.
+- Expected output when run cleanly: Auth v1
+- Constrain the mixin base class with `extends Constructor`.
 
 ```typescript
-class Player {
-  public name: string;
-  private score: number;
-  constructor(name: string, score: number) {
-    this.name = name;
-    this.score = score;
-  }
-  getScore(): number { return this.score; }
+type Constructor<T = {}> = new (...args: any[]) => T;
+function Tagged<TBase extends Constructor>(Base: TBase) {
+  return class extends Base {
+    tag: string = 'v1';
+  };
 }
-const p = new Player('Arjun', 120);
-console.log(p.name, p.getScore());
+class Service { name: string = 'Auth'; }
+const TaggedService = Tagged(Service);
+const s = new TaggedService();
+console.log(s.name, s.tag);
 ```
 
 **Expected Output:**
 ```text
-Arjun 120
+Auth v1
 ```
 
-### 🧰 Utility Types (Partial & Pick)
+## Chapter 13: Advanced Type-Level Programming
 
-**Explanation:** Derive update payloads and subsets cleanly with `Partial` and `Pick`.
+### 🗺️ Mapped Types ([K in keyof T]) & Key Remapping
+
+**Explanation:** Mapped types act like `.map()` for TypeScript object types.
 
 **Key Points:**
-- Expected output when run cleanly: true
-- Use Partial<T>.
+- Expected output when run cleanly: true false
+- Write a mapped type `[K in keyof T]`.
 
 ```typescript
-interface Task {
-  id: number;
-  title: string;
-  done: boolean;
-}
-const patch: Partial<Task> = { done: true };
-console.log(patch.done);
+type Flags<T> = { [K in keyof T]: boolean };
+type FeatureConfig = { darkMode: string, beta: number };
+const enabled: Flags<FeatureConfig> = { darkMode: true, beta: false };
+console.log(enabled.darkMode, enabled.beta);
 ```
 
 **Expected Output:**
 ```text
-true
+true false
 ```
 
-### 🚗 Class Inheritance (extends), Accessors & Abstract Classes
+### ❓ Conditional Types (T extends U ? X : Y)
 
-**Explanation:** Combine `abstract` classes, `extends`/`super`, and `get`/`set` accessors cleanly.
+**Explanation:** Use `T extends U ? X : Y` for type-level branching.
 
 **Key Points:**
-- Expected output when run cleanly: Konda @ 60mph
-- Define an abstract class and subclass it.
+- Expected output when run cleanly: yes no
+- Write a conditional type `T extends U ? X : Y`.
 
 ```typescript
-abstract class Machine {
-  constructor(public brand: string) {}
-  abstract info(): string;
-}
-class Car extends Machine {
-  private _speed: number = 60;
-  get speed(): number { return this._speed; }
-  info(): string { return `${this.brand} @ ${this.speed}mph`; }
-}
-const c = new Car('Konda');
-console.log(c.info());
+type IsString<T> = T extends string ? 'yes' : 'no';
+const a: IsString<string> = 'yes';
+const b: IsString<number> = 'no';
+console.log(a, b);
 ```
 
 **Expected Output:**
 ```text
-Konda @ 60mph
+yes no
 ```
 
-### 🔢 Static Class Members & Instance Counters
+### 🧪 Extracting Types with infer
 
-**Explanation:** Share class-level state and helpers using `static` members.
+**Explanation:** `infer` captures and unwraps inner types inside conditional types.
+
+**Key Points:**
+- Expected output when run cleanly: 99 ok
+- Use `infer` inside a conditional type.
+
+```typescript
+type UnwrapArray<T> = T extends (infer Item)[] ? Item : T;
+const x: UnwrapArray<number[]> = 99;
+const y: UnwrapArray<string> = 'ok';
+console.log(x, y);
+```
+
+**Expected Output:**
+```text
+99 ok
+```
+
+### 🔤 Template Literal Types (`on${Capitalize<Event>}`)
+
+**Explanation:** Build strongly typed event names, CSS keys, and route strings with template literal types.
+
+**Key Points:**
+- Expected output when run cleanly: onClick
+- Use a template literal type with `Capitalize<...>`.
+
+```typescript
+type EventName = 'click' | 'hover';
+type HandlerName = `on${Capitalize<EventName>}`;
+const h: HandlerName = 'onClick';
+console.log(h);
+```
+
+**Expected Output:**
+```text
+onClick
+```
+
+### 🌳 Recursive Types (Nested JSON & Tree Structures)
+
+**Explanation:** Recursive type aliases model trees, nested menus, and arbitrary JSON safely.
+
+**Key Points:**
+- Expected output when run cleanly: root leaf
+- Reference `TreeNode` recursively inside its own definition.
+
+```typescript
+type TreeNode = { value: string, children?: TreeNode[] };
+const tree: TreeNode = { value: 'root', children: [{ value: 'leaf' }] };
+console.log(tree.value, tree.children?.[0].value);
+```
+
+**Expected Output:**
+```text
+root leaf
+```
+
+## Chapter 14: Type-Safe Data Structures & Algorithms
+
+### ⚡ Type-Safe Binary Search (<T>)
+
+**Explanation:** Combine `<T>`, `readonly T[]`, and a typed comparator for a universal O(log N) binary search.
 
 **Key Points:**
 - Expected output when run cleanly: 2
-- Use a static class property.
+- Implement generic `binarySearch<T>`.
 
 ```typescript
-class Counter {
-  static count: number = 0;
-  constructor() {
-    Counter.count++;
+function binarySearch<T>(arr: readonly T[], target: T, cmp: (a: T, b: T) => number): number {
+  let lo = 0;
+  let hi = arr.length - 1;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    const diff = cmp(arr[mid], target);
+    if (diff === 0) return mid;
+    if (diff < 0) lo = mid + 1;
+    else hi = mid - 1;
   }
+  return -1;
 }
-new Counter();
-new Counter();
-console.log(Counter.count);
+console.log(binarySearch([10, 20, 30, 40], 30, (a, b) => a - b));
 ```
 
 **Expected Output:**
@@ -4608,202 +5730,106 @@ console.log(Counter.count);
 2
 ```
 
-### 🦆 Extending Interfaces & Structural Duck Typing
+### 📊 Typed Frequency Map (Map<T, number>)
 
-**Explanation:** If it walks like a duck and has `.kick()`, TypeScript accepts it.
-
-**Key Points:**
-- Expected output when run cleanly: Kicked 40 m
-- Assign a structurally compatible object to an interface.
-
-```typescript
-interface Kickable {
-  kick(dist: number): void;
-}
-class Ball {
-  kick(dist: number): void {
-    console.log('Kicked', dist, 'm');
-  }
-}
-const item: Kickable = new Ball();
-item.kick(40);
-```
-
-**Expected Output:**
-```text
-Kicked 40 m
-```
-
-### ⛓️ Generic Interfaces & Constraints (<T extends ...>)
-
-**Explanation:** Constrain generics with `<T extends Interface>` to guarantee required properties.
+**Explanation:** Build O(N) frequency counters for any type `T` with `Map<T, number>`.
 
 **Key Points:**
-- Expected output when run cleanly: Len: 10
-- Constrain T using `extends`.
+- Expected output when run cleanly: 2 1
+- Use `Map<T, number>` for the frequency table.
 
 ```typescript
-interface HasLength { length: number; }
-function printLen<T extends HasLength>(item: T): void {
-  console.log('Len:', item.length);
-}
-printLen('TypeScript');
-printLen([1, 2, 3]);
-```
-
-**Expected Output:**
-```text
-Len: 10
-Len: 3
-```
-
-## Chapter 4: Advanced Patterns & Tooling
-
-### 🧪 Mixins & Class Composition
-
-**Explanation:** Compose multiple reusable behaviors into one class using mixins.
-
-**Key Points:**
-- Expected output when run cleanly: Climbing!
-- Compose class behavior with applyMixin.
-
-```typescript
-class Climbs {
-  climb() { return 'Climbing!'; }
-}
-function applyMixin(target: any, base: any) {
-  Object.getOwnPropertyNames(base.prototype).forEach((name) => {
-    if (name !== 'constructor') target.prototype[name] = base.prototype[name];
-  });
-}
-class Hero {}
-applyMixin(Hero, Climbs);
-console.log((new Hero() as any).climb());
-```
-
-**Expected Output:**
-```text
-Climbing!
-```
-
-### 🎀 Class Decorators & Metadata
-
-**Explanation:** Decorators attach metadata or modify classes at definition time.
-
-**Key Points:**
-- Expected output when run cleanly: verified
-- Attach metadata to a class constructor.
-
-```typescript
-function addTag(target: any) {
-  target.tag = 'verified';
-}
-class Service {}
-addTag(Service);
-console.log((Service as any).tag);
-```
-
-**Expected Output:**
-```text
-verified
-```
-
-### ⚙️ tsconfig.json & Strict Compiler Options
-
-**Explanation:** Enable `strict: true` in `tsconfig.json` to catch the most bugs early.
-
-**Key Points:**
-- Expected output when run cleanly: true true
-- Include strict compiler options in tsconfig.
-
-```typescript
-const tsconfig = {
-  compilerOptions: {
-    strict: true,
-    noImplicitAny: true,
-    strictNullChecks: true,
-    sourceMap: true
-  }
-};
-console.log(tsconfig.compilerOptions.strict, tsconfig.compilerOptions.strictNullChecks);
-```
-
-**Expected Output:**
-```text
-true true
-```
-
-## Chapter 5: Async TypeScript & Algorithms
-
-### ⚡ Typed Promises & async/await
-
-**Explanation:** Annotate async functions with `Promise<T>` for end-to-end async type safety.
-
-**Key Points:**
-- Expected output when run cleanly: Points: 250
-- Annotate async return type with Promise<T>.
-
-```typescript
-async function fetchPoints(): Promise<number> {
-  return 250;
-}
-fetchPoints().then((pts) => console.log('Points:', pts));
-```
-
-**Expected Output:**
-```text
-Points: 250
-```
-
-### 🔍 Type-Safe Binary Search
-
-**Explanation:** Write bug-free `O(log n)` Binary Search with typed arrays and indices.
-
-**Key Points:**
-- Expected output when run cleanly: 3
-- Implement binary search with a while loop.
-
-```typescript
-function binarySearch(nums: number[], target: number): number {
-  let low = 0, high = nums.length - 1;
-  while (low <= high) {
-    const mid = Math.floor((low + high) / 2);
-    if (nums[mid] === target) return mid;
-    if (nums[mid] < target) low = mid + 1;
-    else high = mid - 1;
-  }
-  return -1;
-}
-console.log(binarySearch([2, 5, 8, 12, 16], 12));
-```
-
-**Expected Output:**
-```text
-3
-```
-
-### 🗺️ Typed Frequency Map
-
-**Explanation:** Model hash-map counters cleanly using `Record<string, number>`.
-
-**Key Points:**
-- Expected output when run cleanly: {"a":2,"b":1}
-- Use Record<string, number>.
-
-```typescript
-function countChars(word: string): Record<string, number> {
-  const freq: Record<string, number> = {};
-  for (const ch of word) {
-    freq[ch] = (freq[ch] || 0) + 1;
+function countFreq<T>(items: readonly T[]): Map<T, number> {
+  const freq = new Map<T, number>();
+  for (const item of items) {
+    freq.set(item, (freq.get(item) ?? 0) + 1);
   }
   return freq;
 }
-console.log(countChars('aab'));
+const counts = countFreq(['ts', 'go', 'ts']);
+console.log(counts.get('ts'), counts.get('go'));
 ```
 
 **Expected Output:**
 ```text
-{"a":2,"b":1}
+2 1
+```
+
+### 🔗 Generic Linked List (Node<T>)
+
+**Explanation:** Type linked list pointers as `ListNode<T> | null` for null-safe traversal.
+
+**Key Points:**
+- Expected output when run cleanly: Start -> End
+- Type `next` as `ListNode<T> | null`.
+
+```typescript
+class ListNode<T> {
+  next: ListNode<T> | null = null;
+  constructor(public value: T) {}
+}
+const head = new ListNode<string>('Start');
+head.next = new ListNode<string>('End');
+console.log(head.value, '->', head.next.value);
+```
+
+**Expected Output:**
+```text
+Start -> End
+```
+
+### 📚 Generic Stack & Queue Implementation
+
+**Explanation:** Hide internal arrays with `private items: T[]` and return `T | undefined` when empty.
+
+**Key Points:**
+- Expected output when run cleanly: 20 10
+- Implement a generic `Stack<T>` class.
+
+```typescript
+class Stack<T> {
+  private items: T[] = [];
+  push(item: T): void { this.items.push(item); }
+  pop(): T | undefined { return this.items.pop(); }
+}
+const s = new Stack<number>();
+s.push(10);
+s.push(20);
+console.log(s.pop(), s.pop());
+```
+
+**Expected Output:**
+```text
+20 10
+```
+
+### 📡 Type-Safe Event Emitter (Pub/Sub Pattern)
+
+**Explanation:** Combine generics, `keyof`, and indexed access for a 100% type-safe Pub/Sub event bus.
+
+**Key Points:**
+- Expected output when run cleanly: Logged in: Asha
+- Constrain event keys with `<K extends keyof E>`.
+
+```typescript
+type Events = { login: string, score: number };
+class Emitter<E extends Record<string, unknown>> {
+  private handlers: { [K in keyof E]?: Array<(p: E[K]) => void> } = {};
+  on<K extends keyof E>(ev: K, fn: (p: E[K]) => void): void {
+    (this.handlers[ev] ??= []).push(fn);
+  }
+  emit<K extends keyof E>(ev: K, payload: E[K]): void {
+    this.handlers[ev]?.forEach((fn) => fn(payload));
+  }
+}
+const bus = new Emitter<Events>();
+bus.on('login', (user) => console.log('Logged in:', user));
+bus.emit('login', 'Asha');
+```
+
+**Expected Output:**
+```text
+Logged in: Asha
 ```
 
 ---
