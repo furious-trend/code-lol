@@ -18,7 +18,7 @@ export const interviewLessons: Lesson[] = [
       { explanation: "Always ask about edge cases (empty arrays, negative numbers, nulls).", code: "function findMax(arr) {\n  // What if arr is empty?\n  if (!arr.length) return null;\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Structured problem solving follows five steps: clarify constraints, trace examples, design a brute-force baseline, optimize bottlenecks, and test edge cases. Skipping straight to code leads to missed requirements.",
                     funnyEgTamil: "The 5-Step Process is like a phone notification—you think you've cleared all the steps, but another one pops up"
                   }
 },
@@ -39,7 +39,7 @@ export const interviewLessons: Lesson[] = [
       { explanation: "Finding the only non-duplicate number in an array.", code: "let arr = [2, 3, 2, 4, 4];\nlet single = 0;\nfor (let n of arr) single ^= n;\nconsole.log(single); // 3!" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Bitwise operators (`&`, `|`, `^`) manipulate individual binary bits inside integers in a single CPU cycle. XOR (`^`) is especially handy for finding unique elements or swapping values without a temp variable.",
                     funnyEgTamil: "AND needs coffee and sleep, OR needs pizza or a burger, XOR forces you to choose iPhone or Android."
                   }
 },
@@ -60,7 +60,7 @@ export const interviewLessons: Lesson[] = [
       { explanation: "Multiplying by 8 quickly.", code: "let x = 5;\nconsole.log(x << 3); // 5 * 2^3 = 40" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Left shift (`<<`) multiplies an integer by powers of 2, while right shift (`>>`) divides by powers of 2 at the bit level. Bit shifting is fast and commonly used in flags, masks, and binary protocols.",
                     funnyEgTamil: "Bit shifting is like skipping songs on a playlist—you rapidly click next until you hit the right spot."
                   }
 },
@@ -81,7 +81,7 @@ export const interviewLessons: Lesson[] = [
       { explanation: "A simple load balancer concept.", code: "function loadBalance(requests, servers) {\n  return requests.map((req, i) => servers[i % servers.length]);\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Scalability is a system's ability to handle growing traffic by adding machines (horizontal scaling) or upgrading hardware (vertical scaling). Load balancers and stateless services are key building blocks.",
                     funnyEgTamil: "Scalability is like adding lanes to a highway—you think it'll reduce traffic, but it just invites more cars"
                   }
 },
@@ -102,7 +102,7 @@ export const interviewLessons: Lesson[] = [
       { explanation: "Basic Memoization (caching function results).", code: "const memo = {};\nfunction expensive(n) {\n  if(memo[n]) return memo[n];\n  // ...do math...\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Caching stores frequently read results in fast in-memory storage like Redis so requests avoid slow database queries. Cache invalidation and TTLs keep stale data under control.",
                     funnyEgTamil: "Caching is like having snacks nearby—but they're stale after a while and you still have to go grocery shopping"
                   }
 },
@@ -123,7 +123,7 @@ export const interviewLessons: Lesson[] = [
       { explanation: "Always break the big problem into smaller, logical formulas.", code: "const busVol = 2000000; // cubic inches\nconst ballVol = 2.5;\nconst balls = (busVol / ballVol) * 0.8;" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Coding brain teasers test whether you can spot invariants, parity, or mathematical patterns before writing loops. Simplifying small cases by hand often reveals an O(1) insight.",
                     funnyEgTamil: "Brain teasers are like trying to merge lanes in heavy traffic—you think you've figured it out, but then everything changes"
                   }
 },

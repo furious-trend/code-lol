@@ -2085,8 +2085,8 @@ const basePythonCurriculum: Chapter[] = [
         "id": "ch18-l1",
         "title": "Train/Test Split",
         "explanation": "You must divide your data to train the model on one chunk and test it on unseen data to prevent overfitting.",
-        "codeExample": "print('Training Data: 80% | Testing Data: 20%')",
-        "expectedOutput": "Training Data: 80% | Testing Data: 20%",
+        "codeExample": "data = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]\nsplit_idx = int(len(data) * 0.8)\ntrain, test = data[:split_idx], data[split_idx:]\nprint(f'Train: {len(train)} | Test: {len(test)}')",
+        "expectedOutput": "Train: 8 | Test: 2",
         "verificationChecks": [
           {
             "description": "Check if the code executed successfully.",
@@ -2118,8 +2118,8 @@ const basePythonCurriculum: Chapter[] = [
         "id": "ch18-l2",
         "title": "Regression vs Classification",
         "explanation": "Regression predicts a continuous number. Classification predicts a category.",
-        "codeExample": "print('Regression: 100.5 | Classification: Cat')",
-        "expectedOutput": "Regression: 100.5 | Classification: Cat",
+        "codeExample": "xs = [1, 2, 3, 4]\nys = [2, 4, 6, 8]\nmean_x = sum(xs) / len(xs)\nmean_y = sum(ys) / len(ys)\nslope = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys)) / sum((x - mean_x) ** 2 for x in xs)\nintercept = mean_y - slope * mean_x\npred = slope * 6 + intercept\nlabel = 'High' if pred >= 10 else 'Low'\nprint(f'Predicted: {pred:.1f} | Class: {label}')",
+        "expectedOutput": "Predicted: 12.0 | Class: High",
         "verificationChecks": [
           {
             "description": "Check if the code executed successfully.",
@@ -2151,8 +2151,8 @@ const basePythonCurriculum: Chapter[] = [
         "id": "ch18-l3",
         "title": "Confusion Matrix",
         "explanation": "A confusion matrix shows True Positives, False Positives, True Negatives, and False Negatives.",
-        "codeExample": "print('True Positive: 10 | False Positive: 2')",
-        "expectedOutput": "True Positive: 10 | False Positive: 2",
+        "codeExample": "y_true = [1, 0, 1, 1, 0]\ny_pred = [1, 1, 1, 0, 0]\ntp = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 1)\nfp = sum(1 for t, p in zip(y_true, y_pred) if t == 0 and p == 1)\ntn = sum(1 for t, p in zip(y_true, y_pred) if t == 0 and p == 0)\nfn = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 0)\nprint(f'TP: {tp} | FP: {fp} | TN: {tn} | FN: {fn}')",
+        "expectedOutput": "TP: 2 | FP: 1 | TN: 1 | FN: 1",
         "verificationChecks": [
           {
             "description": "Check if the code executed successfully.",
@@ -2271,8 +2271,8 @@ const basePythonCurriculum: Chapter[] = [
         "id": "ch19-l3",
         "title": "Binary Search",
         "explanation": "Finds an item in a sorted array in O(log N) time by repeatedly dividing the search interval in half.",
-        "codeExample": "def bin_search(arr, val):\n    return 'Found' if val in arr else 'Not Found'\nprint(bin_search([1,2,3,4,5], 3))",
-        "expectedOutput": "Found",
+        "codeExample": "def bin_search(arr, target):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return f'Found at index {mid}'\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return 'Not Found'\nprint(bin_search([1, 2, 3, 4, 5], 3))",
+        "expectedOutput": "Found at index 2",
         "verificationChecks": [
           {
             "description": "Check if the code executed successfully.",
@@ -2324,8 +2324,8 @@ const basePythonCurriculum: Chapter[] = [
         "id": "ch20-l1",
         "title": "Relational vs NoSQL",
         "explanation": "SQL databases use tables and strict schemas. NoSQL databases use flexible JSON-like documents.",
-        "codeExample": "print('SQL: Tables | NoSQL: Documents')",
-        "expectedOutput": "SQL: Tables | NoSQL: Documents",
+        "codeExample": "import sqlite3\nconn = sqlite3.connect(':memory:')\ncur = conn.cursor()\ncur.execute('CREATE TABLE users (id INTEGER, name TEXT)')\ncur.execute('INSERT INTO users VALUES (1, ?)', ('Asha',))\nsql_row = cur.execute('SELECT * FROM users').fetchone()\nnosql_doc = {'id': 1, 'name': 'Asha'}\nprint(f'SQL: {sql_row} | NoSQL: {nosql_doc}')",
+        "expectedOutput": "SQL: (1, 'Asha') | NoSQL: {'id': 1, 'name': 'Asha'}",
         "verificationChecks": [
           {
             "description": "Check if the code executed successfully.",
@@ -2357,8 +2357,8 @@ const basePythonCurriculum: Chapter[] = [
         "id": "ch20-l2",
         "title": "CRUD Operations",
         "explanation": "CRUD stands for Create, Read, Update, Delete. These are the four basic functions of persistent storage.",
-        "codeExample": "print('Create, Read, Update, Delete')",
-        "expectedOutput": "Create, Read, Update, Delete",
+        "codeExample": "import sqlite3\nconn = sqlite3.connect(':memory:')\ncur = conn.cursor()\ncur.execute('CREATE TABLE scores (name TEXT, pts INTEGER)')\ncur.execute('INSERT INTO scores VALUES (?, ?)', ('Asha', 80))\ncur.execute('UPDATE scores SET pts = ? WHERE name = ?', (95, 'Asha'))\nafter_update = cur.execute('SELECT * FROM scores').fetchall()\ncur.execute('DELETE FROM scores WHERE name = ?', ('Asha',))\nremaining = len(cur.execute('SELECT * FROM scores').fetchall())\nprint(f'Updated: {after_update} | Remaining: {remaining}')",
+        "expectedOutput": "Updated: [('Asha', 95)] | Remaining: 0",
         "verificationChecks": [
           {
             "description": "Check if the code executed successfully.",
@@ -2390,8 +2390,8 @@ const basePythonCurriculum: Chapter[] = [
         "id": "ch20-l3",
         "title": "SQL Injections (Security)",
         "explanation": "Never concatenate user input directly into a SQL query. Always use parameterized queries.",
-        "codeExample": "print('Always sanitize user inputs!')",
-        "expectedOutput": "Always sanitize user inputs!",
+        "codeExample": "import sqlite3\nconn = sqlite3.connect(':memory:')\ncur = conn.cursor()\ncur.execute('CREATE TABLE users (name TEXT)')\ncur.execute('INSERT INTO users VALUES (?)', ('admin',))\nattacker_input = \"' OR '1'='1\"\nrows = cur.execute('SELECT name FROM users WHERE name = ?', (attacker_input,)).fetchall()\nprint(f'Blocked injection, rows: {len(rows)}')",
+        "expectedOutput": "Blocked injection, rows: 0",
         "verificationChecks": [
           {
             "description": "Check if the code executed successfully.",

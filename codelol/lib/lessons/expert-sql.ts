@@ -10,7 +10,7 @@ export const sqlExpertLessons: Lesson[] = [
     title: "UNION & UNION ALL",
     sticker: "➕",
     codeExample: "CREATE TABLE web_users (email TEXT);\nCREATE TABLE app_users (email TEXT);\nINSERT INTO web_users VALUES ('a@lol.dev'), ('b@lol.dev');\nINSERT INTO app_users VALUES ('b@lol.dev'), ('c@lol.dev');\n\nSELECT email FROM web_users\nUNION\nSELECT email FROM app_users;",
-    expectedOutput: "c@lol.dev",
+    expectedOutput: "email    \n---------\na@lol.dev\nb@lol.dev\nc@lol.dev",
     gifKeyword: "merging lanes",
     miniQuizQuestion: {
       question: "Why is UNION ALL faster than UNION when you don't need deduplication?",
@@ -38,7 +38,7 @@ export const sqlExpertLessons: Lesson[] = [
     title: "EXCEPT & INTERSECT",
     sticker: "➖",
     codeExample: "CREATE TABLE enrolled (name TEXT);\nCREATE TABLE submitted (name TEXT);\nINSERT INTO enrolled VALUES ('Ananya'), ('Vikram'), ('Kiran');\nINSERT INTO submitted VALUES ('Ananya'), ('Kiran');\n\nSELECT name FROM enrolled\nEXCEPT\nSELECT name FROM submitted;",
-    expectedOutput: "Vikram",
+    expectedOutput: "name  \n------\nVikram",
     gifKeyword: "set difference",
     miniQuizQuestion: {
       question: "What does Query A EXCEPT Query B return?",
@@ -66,7 +66,7 @@ export const sqlExpertLessons: Lesson[] = [
     title: "Subqueries in WHERE & FROM",
     sticker: "🪆",
     codeExample: "CREATE TABLE salaries (name TEXT, pay INTEGER);\nINSERT INTO salaries VALUES ('Ira', 60000), ('Kabir', 95000), ('Meera', 85000);\n\nSELECT name, pay FROM salaries\nWHERE pay > (SELECT AVG(pay) FROM salaries);",
-    expectedOutput: "Kabir",
+    expectedOutput: "name  | pay  \n------+------\nKabir | 95000\nMeera | 85000",
     gifKeyword: "nesting dolls",
     miniQuizQuestion: {
       question: "What is a subquery (nested query)?",
@@ -94,7 +94,7 @@ export const sqlExpertLessons: Lesson[] = [
     title: "EXISTS & NOT EXISTS",
     sticker: "✅",
     codeExample: "CREATE TABLE users (id INTEGER, name TEXT);\nCREATE TABLE orders (id INTEGER, user_id INTEGER);\nINSERT INTO users VALUES (1, 'Asha'), (2, 'Bala');\nINSERT INTO orders VALUES (10, 1);\n\nSELECT u.name FROM users u\nWHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id);",
-    expectedOutput: "Asha",
+    expectedOutput: "name\n----\nAsha",
     gifKeyword: "check mark",
     miniQuizQuestion: {
       question: "Why is EXISTS often faster than IN for large subqueries?",
@@ -122,7 +122,7 @@ export const sqlExpertLessons: Lesson[] = [
     title: "Common Table Expressions (WITH CTEs)",
     sticker: "🧩",
     codeExample: "CREATE TABLE txns (user_id INTEGER, amt INTEGER);\nINSERT INTO txns VALUES (1, 300), (1, 400), (2, 100);\n\nWITH user_totals AS (\n  SELECT user_id, SUM(amt) AS total_amt\n  FROM txns\n  GROUP BY user_id\n)\nSELECT user_id, total_amt FROM user_totals WHERE total_amt >= 500;",
-    expectedOutput: "700",
+    expectedOutput: "user_id | total_amt\n--------+----------\n1       | 700      ",
     gifKeyword: "puzzle pieces",
     miniQuizQuestion: {
       question: "Which keyword starts a Common Table Expression (CTE)?",
@@ -150,7 +150,7 @@ export const sqlExpertLessons: Lesson[] = [
     title: "Recursive CTEs (WITH RECURSIVE)",
     sticker: "🌳",
     codeExample: "WITH RECURSIVE nums(n) AS (\n  SELECT 1\n  UNION ALL\n  SELECT n + 1 FROM nums WHERE n < 5\n)\nSELECT n FROM nums;",
-    expectedOutput: "5",
+    expectedOutput: "n\n-\n1\n2\n3\n4\n5",
     gifKeyword: "tree branches",
     miniQuizQuestion: {
       question: "What are the two mandatory parts of a Recursive CTE?",
@@ -178,7 +178,7 @@ export const sqlExpertLessons: Lesson[] = [
     title: "Window Functions: ROW_NUMBER, RANK, DENSE_RANK",
     sticker: "🏆",
     codeExample: "CREATE TABLE scores (player TEXT, dept TEXT, pts INTEGER);\nINSERT INTO scores VALUES ('A', 'Red', 100), ('B', 'Red', 100), ('C', 'Red', 80);\n\nSELECT player, pts,\n  ROW_NUMBER() OVER (ORDER BY pts DESC) AS row_num,\n  RANK() OVER (ORDER BY pts DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY pts DESC) AS dense_rnk\nFROM scores;",
-    expectedOutput: "dense_rnk",
+    expectedOutput: "player | pts | row_num | rnk | dense_rnk\n-------+-----+---------+-----+----------\nA      | 100 | 1       | 1   | 1        \nB      | 100 | 2       | 1   | 1        \nC      | 80  | 3       | 3   | 2        ",
     gifKeyword: "podium trophy",
     miniQuizQuestion: {
       question: "If two players tie for 1st place (pts = 100), what rank does DENSE_RANK() give the next player?",
@@ -206,7 +206,7 @@ export const sqlExpertLessons: Lesson[] = [
     title: "Analytic Functions: LAG() & LEAD()",
     sticker: "⏮️",
     codeExample: "CREATE TABLE daily_rev (day INTEGER, rev INTEGER);\nINSERT INTO daily_rev VALUES (1, 100), (2, 150), (3, 130);\n\nSELECT day, rev,\n  LAG(rev, 1, 0) OVER (ORDER BY day) AS prev_rev,\n  rev - LAG(rev, 1, 0) OVER (ORDER BY day) AS daily_diff\nFROM daily_rev;",
-    expectedOutput: "daily_diff",
+    expectedOutput: "day | rev | prev_rev | daily_diff\n----+-----+----------+-----------\n1   | 100 | 0        | 100       \n2   | 150 | 100      | 50        \n3   | 130 | 150      | -20       ",
     gifKeyword: "time travel",
     miniQuizQuestion: {
       question: "What does LEAD(col, 1) OVER (ORDER BY id) return?",
@@ -234,7 +234,7 @@ export const sqlExpertLessons: Lesson[] = [
     title: "Running Totals & FIRST_VALUE()",
     sticker: "📈",
     codeExample: "CREATE TABLE ledger (day INTEGER, amount INTEGER);\nINSERT INTO ledger VALUES (1, 100), (2, 200), (3, 50);\n\nSELECT day, amount,\n  SUM(amount) OVER (ORDER BY day) AS running_total,\n  FIRST_VALUE(amount) OVER (ORDER BY day) AS opening_amount\nFROM ledger;",
-    expectedOutput: "350",
+    expectedOutput: "day | amount | running_total | opening_amount\n----+--------+---------------+---------------\n1   | 100    | 100           | 100           \n2   | 200    | 300           | 100           \n3   | 50     | 350           | 100           ",
     gifKeyword: "rising chart",
     miniQuizQuestion: {
       question: "What does SUM(amount) OVER (ORDER BY day) calculate?",
@@ -262,7 +262,7 @@ export const sqlExpertLessons: Lesson[] = [
     title: "Views (CREATE VIEW)",
     sticker: "🪟",
     codeExample: "CREATE TABLE employees (id INTEGER, name TEXT, salary INTEGER, dept TEXT);\nINSERT INTO employees VALUES (1, 'Riya', 90000, 'Eng'), (2, 'Tom', 50000, 'Sales');\n\nCREATE VIEW public_directory AS\nSELECT id, name, dept FROM employees;\n\nSELECT * FROM public_directory;",
-    expectedOutput: "Riya",
+    expectedOutput: "id | name | dept \n---+------+------\n1  | Riya | Eng  \n2  | Tom  | Sales",
     gifKeyword: "window view",
     miniQuizQuestion: {
       question: "Does a standard SQL VIEW store its own copy of the data?",
@@ -290,7 +290,7 @@ export const sqlExpertLessons: Lesson[] = [
     title: "Indexes & EXPLAIN QUERY PLAN",
     sticker: "⚡",
     codeExample: "CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT);\nCREATE INDEX idx_users_email ON users(email);\nINSERT INTO users VALUES (1, 'a@b.com'), (2, 'c@d.com');\n\nEXPLAIN QUERY PLAN\nSELECT * FROM users WHERE email = 'c@d.com';",
-    expectedOutput: "idx_users_email",
+    expectedOutput: "id | parent | notused | detail                                                     \n---+--------+---------+------------------------------------------------------------\n2  | 0      | 0       | SEARCH users USING COVERING INDEX idx_users_email (email=?)",
     gifKeyword: "lightning speed",
     miniQuizQuestion: {
       question: "What is the main trade-off of adding many indexes to a table?",

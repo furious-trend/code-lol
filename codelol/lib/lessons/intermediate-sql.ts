@@ -10,7 +10,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "Updating Rows with UPDATE",
     sticker: "✏️",
     codeExample: "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, plan TEXT);\nINSERT INTO users VALUES (1, 'Riya', 'free'), (2, 'Dev', 'free');\n\nUPDATE users SET plan = 'pro' WHERE id = 1;\nSELECT id, name, plan FROM users ORDER BY id;",
-    expectedOutput: "pro",
+    expectedOutput: "id | name | plan\n---+------+-----\n1  | Riya | pro \n2  | Dev  | free",
     gifKeyword: "editing text",
     miniQuizQuestion: {
       question: "What happens if you run UPDATE users SET plan = 'pro' WITHOUT a WHERE clause?",
@@ -38,7 +38,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "DELETE vs TRUNCATE",
     sticker: "🗑️",
     codeExample: "CREATE TABLE logs (id INTEGER, level TEXT);\nINSERT INTO logs VALUES (1, 'INFO'), (2, 'DEBUG'), (3, 'ERROR');\n\nDELETE FROM logs WHERE level = 'DEBUG';\nSELECT id, level FROM logs ORDER BY id;",
-    expectedOutput: "ERROR",
+    expectedOutput: "id | level\n---+------\n1  | INFO \n3  | ERROR",
     gifKeyword: "trash bin",
     miniQuizQuestion: {
       question: "How does TRUNCATE TABLE differ from DELETE FROM table WHERE ...?",
@@ -66,7 +66,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "ALTER TABLE & DROP TABLE",
     sticker: "🔧",
     codeExample: "CREATE TABLE members (id INTEGER PRIMARY KEY, name TEXT);\nINSERT INTO members VALUES (1, 'Priya');\n\nALTER TABLE members ADD COLUMN role TEXT DEFAULT 'member';\nSELECT id, name, role FROM members;",
-    expectedOutput: "member",
+    expectedOutput: "id | name  | role  \n---+-------+-------\n1  | Priya | member",
     gifKeyword: "wrench repair",
     miniQuizQuestion: {
       question: "Which statement permanently removes both a table's rows AND its structure?",
@@ -94,7 +94,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "Aggregates: COUNT, SUM, AVG, MIN, MAX",
     sticker: "📊",
     codeExample: "CREATE TABLE sales (amount INTEGER);\nINSERT INTO sales VALUES (100), (250), (150), (NULL);\n\nSELECT\n  COUNT(*) AS total_rows,\n  COUNT(amount) AS non_null_sales,\n  SUM(amount) AS revenue,\n  ROUND(AVG(amount), 2) AS avg_sale,\n  MIN(amount) AS lowest,\n  MAX(amount) AS highest\nFROM sales;",
-    expectedOutput: "500",
+    expectedOutput: "total_rows | non_null_sales | revenue | avg_sale | lowest | highest\n-----------+----------------+---------+----------+--------+--------\n4          | 3              | 500     | 166.67   | 100    | 250    ",
     gifKeyword: "calculator stats",
     miniQuizQuestion: {
       question: "What is the key difference between COUNT(*) and COUNT(column_name)?",
@@ -122,7 +122,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "Grouping Data with GROUP BY",
     sticker: "🗂️",
     codeExample: "CREATE TABLE orders (city TEXT, total INTEGER);\nINSERT INTO orders VALUES ('Chennai', 200), ('Madurai', 150), ('Chennai', 300), ('Madurai', 50);\n\nSELECT city, COUNT(*) AS order_count, SUM(total) AS city_revenue\nFROM orders\nGROUP BY city\nORDER BY city_revenue DESC;",
-    expectedOutput: "500",
+    expectedOutput: "city    | order_count | city_revenue\n--------+-------------+-------------\nChennai | 2           | 500         \nMadurai | 2           | 200         ",
     gifKeyword: "grouping buckets",
     miniQuizQuestion: {
       question: "When using GROUP BY, which non-aggregated columns can appear in SELECT?",
@@ -150,7 +150,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "Filtering Groups with HAVING",
     sticker: "🚦",
     codeExample: "CREATE TABLE purchases (user_name TEXT, amount INTEGER);\nINSERT INTO purchases VALUES ('Arun', 400), ('Arun', 300), ('Bala', 150);\n\nSELECT user_name, SUM(amount) AS total_spent\nFROM purchases\nGROUP BY user_name\nHAVING SUM(amount) >= 500;",
-    expectedOutput: "Arun",
+    expectedOutput: "user_name | total_spent\n----------+------------\nArun      | 700        ",
     gifKeyword: "filter funnel",
     miniQuizQuestion: {
       question: "Why do we use HAVING instead of WHERE to filter SUM(amount) >= 500?",
@@ -178,7 +178,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "GROUP BY vs DISTINCT",
     sticker: "⚖️",
     codeExample: "CREATE TABLE tags (tag TEXT);\nINSERT INTO tags VALUES ('sql'), ('python'), ('sql'), ('js');\n\nSELECT DISTINCT tag FROM tags ORDER BY tag;",
-    expectedOutput: "python",
+    expectedOutput: "tag   \n------\njs    \npython\nsql   ",
     gifKeyword: "balance scale",
     miniQuizQuestion: {
       question: "When should you prefer GROUP BY over DISTINCT?",
@@ -206,7 +206,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "Conditional Logic with CASE",
     sticker: "🔀",
     codeExample: "CREATE TABLE scores (name TEXT, pts INTEGER);\nINSERT INTO scores VALUES ('Maya', 92), ('Leo', 68), ('Sam', 40);\n\nSELECT name, pts,\n  CASE\n    WHEN pts >= 85 THEN 'Gold'\n    WHEN pts >= 60 THEN 'Silver'\n    ELSE 'Keep Practicing'\n  END AS badge\nFROM scores;",
-    expectedOutput: "Gold",
+    expectedOutput: "name | pts | badge          \n-----+-----+----------------\nMaya | 92  | Gold           \nLeo  | 68  | Silver         \nSam  | 40  | Keep Practicing",
     gifKeyword: "decision fork",
     miniQuizQuestion: {
       question: "Which keyword ends a CASE expression in SQL?",
@@ -234,7 +234,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "String Functions (UPPER, LENGTH, SUBSTR, TRIM)",
     sticker: "🔤",
     codeExample: "SELECT\n  UPPER(TRIM('  codelol  ')) AS clean_upper,\n  LOWER('SQL') AS lower_text,\n  LENGTH('Database') AS char_count,\n  SUBSTR('HelloWorld', 1, 5) AS first_five;",
-    expectedOutput: "CODELOL",
+    expectedOutput: "clean_upper | lower_text | char_count | first_five\n------------+------------+------------+-----------\nCODELOL     | sql        | 8          | Hello     ",
     gifKeyword: "typing text",
     miniQuizQuestion: {
       question: "In SQLite/standard SQL, is the first character index of SUBSTR() 0 or 1?",
@@ -262,7 +262,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "Math & Scalar Functions (ROUND, ABS)",
     sticker: "🧮",
     codeExample: "SELECT\n  ROUND(3.14159, 2) AS pi_rounded,\n  ABS(-42) AS positive_val,\n  MAX(10, 25, 7) AS largest_arg;",
-    expectedOutput: "3.14",
+    expectedOutput: "pi_rounded | positive_val | largest_arg\n-----------+--------------+------------\n3.14       | 42           | 25         ",
     gifKeyword: "math chalkboard",
     miniQuizQuestion: {
       question: "What does ABS(-15) return?",
@@ -290,7 +290,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "Date & Time Functions",
     sticker: "📅",
     codeExample: "SELECT\n  DATE('2026-12-10', '+7 days') AS next_week,\n  STRFTIME('%Y', '2026-12-10') AS year_only,\n  STRFTIME('%m', '2026-12-10') AS month_only;",
-    expectedOutput: "2026-12-17",
+    expectedOutput: "next_week  | year_only | month_only\n-----------+-----------+-----------\n2026-12-17 | 2026      | 12        ",
     gifKeyword: "calendar flip",
     miniQuizQuestion: {
       question: "What does DATE('2026-01-01', '+1 month') return in SQLite?",
@@ -318,7 +318,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "Foreign Keys & ON DELETE CASCADE",
     sticker: "🔑",
     codeExample: "PRAGMA foreign_keys = ON;\nCREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE books (\n  id INTEGER PRIMARY KEY,\n  title TEXT,\n  author_id INTEGER,\n  FOREIGN KEY (author_id) REFERENCES authors(id) ON DELETE CASCADE\n);\nINSERT INTO authors VALUES (1, 'Kalam');\nINSERT INTO books VALUES (10, 'Wings of Fire', 1);\nSELECT books.title, authors.name FROM books JOIN authors ON books.author_id = authors.id;",
-    expectedOutput: "Wings of Fire",
+    expectedOutput: "title         | name \n--------------+------\nWings of Fire | Kalam",
     gifKeyword: "chain link",
     miniQuizQuestion: {
       question: "What does ON DELETE CASCADE do when a parent row is deleted?",
@@ -346,7 +346,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "INNER JOIN",
     sticker: "🤝",
     codeExample: "CREATE TABLE departments (id INTEGER, dept_name TEXT);\nCREATE TABLE employees (name TEXT, dept_id INTEGER);\nINSERT INTO departments VALUES (1, 'Engineering'), (2, 'Design');\nINSERT INTO employees VALUES ('Aarav', 1), ('Diya', 2), ('Guest', 99);\n\nSELECT e.name, d.dept_name\nFROM employees e\nINNER JOIN departments d ON e.dept_id = d.id;",
-    expectedOutput: "Engineering",
+    expectedOutput: "name  | dept_name  \n------+------------\nAarav | Engineering\nDiya  | Design     ",
     gifKeyword: "venn diagram intersection",
     miniQuizQuestion: {
       question: "Which rows does an INNER JOIN return?",
@@ -374,7 +374,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "LEFT JOIN (Left Outer Join)",
     sticker: "⬅️",
     codeExample: "CREATE TABLE customers (id INTEGER, name TEXT);\nCREATE TABLE orders (id INTEGER, cust_id INTEGER);\nINSERT INTO customers VALUES (1, 'Neha'), (2, 'Rohan');\nINSERT INTO orders VALUES (101, 1);\n\nSELECT c.name, o.id AS order_id\nFROM customers c\nLEFT JOIN orders o ON c.id = o.cust_id;",
-    expectedOutput: "Rohan",
+    expectedOutput: "name  | order_id\n------+---------\nNeha  | 101     \nRohan | NULL    ",
     gifKeyword: "left arrow",
     miniQuizQuestion: {
       question: "In a LEFT JOIN, what appears in the right table's columns when a left row has no match?",
@@ -402,7 +402,7 @@ export const sqlIntermediateLessons: Lesson[] = [
     title: "CROSS JOIN & SELF JOIN",
     sticker: "✖️",
     codeExample: "CREATE TABLE sizes (sz TEXT);\nCREATE TABLE colors (col TEXT);\nINSERT INTO sizes VALUES ('S'), ('M');\nINSERT INTO colors VALUES ('Red'), ('Blue');\n\nSELECT s.sz, c.col FROM sizes s CROSS JOIN colors c;",
-    expectedOutput: "Red",
+    expectedOutput: "sz | col \n---+-----\nS  | Red \nS  | Blue\nM  | Red \nM  | Blue",
     gifKeyword: "grid matrix",
     miniQuizQuestion: {
       question: "If table A has 3 rows and table B has 4 rows, how many rows does A CROSS JOIN B produce?",

@@ -12,6 +12,10 @@ export interface PythonLesson {
   englishExplanation: string;
   tamilRoast: string;
   codeExample: string;
+  starterCode?: string;
+  solutionCode?: string;
+  hints?: [string, string, string] | string[];
+  expectedErrorRoast?: string;
   expectedOutput: string;
   verificationChecks: string[];
   miniQuiz: { question: string; options: string[]; answerIndex: number };
@@ -37,6 +41,10 @@ export interface Lesson {
   explanation: string;
   englishExplanation?: string;
   codeExample: string;
+  starterCode?: string;
+  solutionCode?: string;
+  hints?: [string, string, string] | string[];
+  expectedErrorRoast?: string;
   expectedOutput: string;
   verificationChecks: VerificationCheck[];
   miniQuiz: MiniQuiz;

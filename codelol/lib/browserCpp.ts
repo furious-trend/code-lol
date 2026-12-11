@@ -23,6 +23,22 @@ function normalizeCppForJscpp(code: string, isCpp: boolean): string {
         '#include <iostream>\nusing namespace std;'
       );
     }
+    // Lower simple C++ pass-by-reference parameters (e.g. `void addTen(int &val)`) for JSCPP
+    const refFns: Array<{ fn: string; param: string }> = [];
+    normalized = normalized.replace(
+      /\b([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*(int|long|double|float|char|bool)\s*&\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)\s*\{([\s\S]*?)\n\}/g,
+      (_m, fn: string, type: string, param: string, body: string) => {
+        refFns.push({ fn, param });
+        const ptrBody = body.replace(new RegExp(`\\b${param}\\b`, 'g'), `(*${param})`);
+        return `${fn}(${type} *${param}) {${ptrBody}\n}`;
+      }
+    );
+    for (const { fn } of refFns) {
+      normalized = normalized.replace(
+        new RegExp(`(?<!\\w)${fn}\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*\\)`, 'g'),
+        `${fn}(&$1)`
+      );
+    }
   }
   return normalized;
 }

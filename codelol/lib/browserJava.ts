@@ -14,8 +14,12 @@ function transpileSimpleJavaToJs(javaCode: string): string {
     .replace(/^\s*package\s+[^;]+;\s*$/gm, '')
     .replace(/^\s*import\s+[^;]+;\s*$/gm, '');
 
-  // Strip Java interface blocks (not needed at runtime in JS)
-  js = js.replace(/\b(?:public\s+)?interface\s+[A-Za-z_][A-Za-z0-9_]*\s*\{[^}]*\}/g, '');
+  // Strip Java interface blocks, @Override annotations, and abstract method/class modifiers
+  js = js
+    .replace(/\b(?:public\s+)?interface\s+[A-Za-z_][A-Za-z0-9_]*\s*\{[^}]*\}/g, '')
+    .replace(/@Override\s*/g, '')
+    .replace(/\babstract\s+(?:int|long|double|float|boolean|char|void|String)\s+[A-Za-z_][A-Za-z0-9_]*\s*\([^)]*\)\s*;/g, '')
+    .replace(/\b(?:public\s+)?abstract\s+class\b/g, 'class');
 
   js = js
     .replace(/System\.out\.println\s*\(/g, 'console.log(')
@@ -89,6 +93,12 @@ function transpileSimpleJavaToJs(javaCode: string): string {
     'let $1 = [$2];'
   );
 
+  // Track local double variables so integer-valued doubles print with ".0" like real Java
+  const doubleVars = new Set<string>();
+  for (const m of js.matchAll(/\bdouble\s+([A-Za-z_][A-Za-z0-9_]*)\s*=/g)) {
+    doubleVars.add(m[1]);
+  }
+
   // Convert Java primitive/String and object variable declarations, avoiding `let` at class field depth
   const lines = js.split('\n');
   let braceDepth = 0;
@@ -139,6 +149,17 @@ function transpileSimpleJavaToJs(javaCode: string): string {
   // Convert .length() -> .length and .equals(x) -> === x
   js = js.replace(/\.length\(\)/g, '.length');
   js = js.replace(/\.equals\(([^)]+)\)/g, ' === ($1)');
+
+  // Format Math.sqrt(...) and double variables inside console.log(...) to match Java's ".0" stdout
+  js = js.replace(/\bMath\.sqrt\s*\(/g, '__javaSqrt(');
+  for (const dv of doubleVars) {
+    js = js.replace(
+      new RegExp(`console\\.log\\(([^)]*?)\\b${dv}\\b([^)]*?)\\)`, 'g'),
+      `console.log($1__javaDbl(${dv})$2)`
+    );
+  }
+  const javaHelpers = `const __javaDbl = (v) => (typeof v === 'number' && Number.isInteger(v) ? v.toFixed(1) : v);\nconst __javaSqrt = (x) => __javaDbl(Math.sqrt(x));\n`;
+  js = javaHelpers + js;
 
   // Invoke main([]) on Main or any class that defines static main
   if (classNames.includes('Main')) {

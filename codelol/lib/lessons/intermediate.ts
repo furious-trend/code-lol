@@ -19,7 +19,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "O(n) Linear Time. You have to check every single item.", code: "const items = ['A', 'B', 'C'];\nfor(let i=0; i<items.length; i++) {\n  console.log(items[i]);\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Time complexity measures how the number of operations grows as the input size n increases. Big-O notation helps you compare algorithms before your code ever hits production.",
                     funnyEgTamil: "Time complexity is like rush hour traffic—you think you're making progress, but you're actually just moving in slow motion"
                   }
 },
@@ -41,7 +41,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "O(n) Space. You're building a massive new data structure in memory.", code: "let copies = [];\nfor (let i = 0; i < nums.length; i++) {\n  copies.push(nums[i]);\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Space complexity tracks how much extra memory an algorithm allocates relative to its input size. Writing memory-efficient code keeps apps fast and prevents out-of-memory crashes.",
                     funnyEgTamil: "Space complexity is like your phone storage—you think you have enough until you download one more app"
                   }
 },
@@ -63,7 +63,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Finding a pair that sums to a target (in a sorted array).", code: "while(l < r) {\n  let sum = arr[l] + arr[r];\n  if (sum === target) return true;\n  if (sum < target) l++; else r--;\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "The Two Pointers pattern uses two indices moving through an array or string—often from opposite ends or at different speeds. It turns many O(n^2) nested-loop problems into clean O(n) passes.",
                     funnyEgTamil: "Two Pointers is like trying to get two WiFi signals to connect at the same time—you think it's a good idea until it gets complicated"
                   }
 },
@@ -84,7 +84,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Finding the maximum sum of a subarray of size K.", code: "let max = sum;\nfor (let i = k; i < arr.length; i++) {\n  sum = sum - arr[i-k] + arr[i];\n  max = Math.max(max, sum);\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Sliding Window maintains a dynamic subarray or substring range that expands and shrinks as you scan once. It is ideal for finding longest substrings, max-sum subarrays, and fixed-size averages.",
                     funnyEgTamil: "Sliding Window is like your phone's WiFi range—you move a bit too far and everything just drops"
                   }
 },
@@ -128,7 +128,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Checking for existence (O(1) time).", code: "let s = new Set(['apple', 'banana']);\nconsole.log(s.has('apple')); // true" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Hash Maps (JavaScript Objects or Map) store key-value pairs for O(1) average-time lookups. They let you trade a little extra memory to eliminate slow nested searches.",
                     funnyEgTamil: "Sets are like your phone contacts – they automatically remove duplicates, so you don't have to deal with multiple versions of your mom"
                   }
 },
@@ -150,7 +150,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Traversing a linked list.", code: "let curr = head;\nwhile(curr !== null) {\n  console.log(curr.val);\n  curr = curr.next;\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "A Singly Linked List stores elements in nodes where each node holds a value and a `next` pointer. Unlike arrays, inserting or removing at the head takes O(1) time without shifting elements.",
                     funnyEgTamil: "Singly Linked Lists are like phone notifications—you can only delete them one by one, but they just keep coming"
                   }
 },
@@ -171,7 +171,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Finding the middle of a linked list (when fast reaches the end, slow is exactly in the middle).", code: "while (fast && fast.next) {\n  slow = slow.next;\n  fast = fast.next.next;\n}\nreturn slow; // Middle node!" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Fast & Slow Pointers advance two references at different speeds (1 step vs 2 steps) through a sequence. When there is a cycle, the fast pointer eventually laps and meets the slow pointer.",
                     funnyEgTamil: "Fast and slow pointers are like a tortoise and hare, where the fast one leaves the slow one in the dust, only to realize it's been going in circles"
                   }
 },
@@ -192,7 +192,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Validating parentheses (classic stack problem).", code: "for (let char of str) {\n  if (char === '(') stack.push(char);\n  else if (char === ')') stack.pop();\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "A Stack follows Last-In, First-Out (LIFO): the most recently pushed item is the first one popped. Stacks power undo history, bracket matching, and function call frames.",
                     funnyEgTamil: "Stacks are like phone notifications—you think you're done with the last one, but another pops up demanding attention"
                   }
 },
@@ -213,7 +213,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Enqueue (add) and Dequeue (remove).", code: "queue.push(1); // Enqueue\nlet first = queue.shift(); // Dequeue" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "A Queue follows First-In, First-Out (FIFO): items are added at the back and removed from the front. Queues are essential for task scheduling, print jobs, and Breadth-First Search.",
                     funnyEgTamil: "Queues are like lines at the grocery store—you wait forever and then someone cuts in front of you"
                   }
 },
@@ -234,7 +234,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Factorial function using recursion.", code: "function factorial(n) {\n  if (n === 1) return 1;\n  return n * factorial(n - 1);\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Recursion is when a function solves a problem by calling itself on a smaller subproblem until it reaches a base case. Every recursive function needs a clear stopping condition to avoid infinite loops.",
                     funnyEgTamil: "Recursion is like your phone autocorrect—it keeps calling itself to fix the same mistake, but makes it worse"
                   }
 },
@@ -255,7 +255,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Understanding execution order.", code: "function count(n) {\n  if (n===0) return;\n  console.log(n); // Prints going down\n  count(n-1);\n  console.log(n); // Prints coming back up the stack!\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "The Call Stack is the runtime stack that tracks active function calls and where execution should return next. Each function call pushes a frame onto the stack, and returning pops it off.",
                     funnyEgTamil: "The call stack is like a traffic jam—you think you're making progress, but really you're just waiting for something to unwind"
                   }
 },
@@ -277,7 +277,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Instantiating (creating) an object from the class.", code: "const fido = new Dog();\nfido.bark();" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "A class is a blueprint defining properties and methods, while an instance is a concrete object created with `new`. Classes help organize related state and behavior into reusable units.",
                     funnyEgTamil: "Classes are like restaurant menus, instances are meals—each meal is a unique version of the same menu item"
                   }
 },
@@ -298,7 +298,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Using constructor arguments.", code: "class Phone {\n  constructor(brand) {\n    this.brand = brand;\n  }\n}\nconst p = new Phone('Apple');" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "The `constructor` method runs automatically when you create a new class instance to initialize its fields. Inside methods, `this` refers to the specific object instance being operated on.",
                     funnyEgTamil: "The constructor is like setting up your profile, and 'this' ensures the food gets delivered specifically to you."
                   }
 },
@@ -320,7 +320,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Using super() to call the parent's constructor.", code: "class Cat extends Animal {\n  constructor(name) {\n    super(); // Must call this first!\n    this.name = name;\n  }\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Inheritance lets a child class reuse and extend properties and methods from a parent class using `extends`. Use `super()` inside the child constructor to invoke the parent constructor first.",
                     funnyEgTamil: "Inheritance is like copying homework from a friend who barely passed the class"
                   }
 },
@@ -341,7 +341,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Private properties cannot be accessed outside the class.", code: "class Secret {\n  #code = 1234;\n  checkCode(c) { return c === this.#code; }\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Encapsulation hides internal object state using `#private` fields so external code cannot mutate it directly. Exposing controlled getter/setter methods keeps your object invariants safe.",
                     funnyEgTamil: "Encapsulation is like a cluttered room—you hide the mess from outsiders but still know it's a disaster inside"
                   }
 },
@@ -362,7 +362,7 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Overriding a method.", code: "class Shape {\n  area() { return 0; }\n}\nclass Square extends Shape {\n  area() { return 100; }\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Polymorphism lets subclasses override a parent method with their own specialized implementation. Calling the same method name on different objects produces behavior tailored to each type.",
                     funnyEgTamil: "Polymorphism is like having multiple browser tabs open – they all look similar but behave differently"
                   }
 },
@@ -383,13 +383,13 @@ export const intermediateLessons: Lesson[] = [
       { explanation: "Static utility methods.", code: "class Utils {\n  static capitalize(str) { return str.toUpperCase(); }\n}\nconsole.log(Utils.capitalize('hi'));" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Static methods belong to the class itself rather than individual instances, and are called directly on the class name. They are great for utility functions and factory helpers.",
                     funnyEgTamil: "Static methods are like highway rest stops - they're shared by everyone and always in the same place"
                   }
 },
     {"id":119,"chapter":"Chapter 7: Advanced Data Handling","tier":"Intermediate","title":"Error Handling (Try/Catch)","sticker":"⚠️","codeExample":"try { throw new Error('Oops'); } catch(e) { console.log(e.message); }","miniQuizQuestion":{"question":"Which block runs regardless of an error?","options":["try","catch","finally","else"],"correctAnswerIndex":2},"examples":[{"explanation":"Basic try-catch","code":"try { bad(); } catch(e) { console.log('caught'); }"}],"verificationChecks":[{"type":"requires_syntax","pattern":"try\\s*\\{","expectedMessage":"Use try/catch"}],"biteSized":{"meaning":"Handling unexpected crashes gracefully without stopping the app.","funnyEgTamil":"Bike-la pogumbodhu police maattina 'Try' escape aaga, illa 'Catch' panni fine kattu!"},"gifKeyword":"success meme"},
-    {"id":120,"chapter":"Chapter 8: Sorting & Searching","tier":"Intermediate","title":"Sorting: Bubble Sort","sticker":"🫧","codeExample":"let arr = [3,1,2]; arr.sort((a,b)=>a-b);","miniQuizQuestion":{"question":"What is the worst-case time complexity of Bubble Sort?","options":["O(n)","O(n log n)","O(n^2)","O(1)"],"correctAnswerIndex":2},"examples":[{"explanation":"Sorting arrays","code":"console.log([2,1].sort());"}],"verificationChecks":[{"type":"requires_syntax","pattern":"sort","expectedMessage":"Use sort()"}],"biteSized":{"meaning":"Comparing adjacent elements and swapping them.","funnyEgTamil":"Assembly line-la height wise nika vekkira PT master vela."},"gifKeyword":"success meme"},
-    {"id":121,"chapter":"Chapter 8: Sorting & Searching","tier":"Intermediate","title":"Sorting: Insertion Sort","sticker":"🃏","codeExample":"console.log('Insertion sort implementation');","miniQuizQuestion":{"question":"Insertion sort is good for?","options":["Large data","Nearly sorted data","Reverse sorted data","Random data"],"correctAnswerIndex":1},"examples":[{"explanation":"Insertion","code":"console.log('insert');"}],"verificationChecks":[{"type":"requires_syntax","pattern":"console","expectedMessage":"Use console.log"}],"biteSized":{"meaning":"Building a sorted array one element at a time.","funnyEgTamil":"Rummy vilayadumbodhu card-ah correct aana edathula sorugura maari!"},"gifKeyword":"success meme"},
+    {"id":120,"chapter":"Chapter 8: Sorting & Searching","tier":"Intermediate","title":"Sorting: Bubble Sort","sticker":"🫧","codeExample":"function bubbleSort(arr) {\n  for (let i = 0; i < arr.length; i++) {\n    for (let j = 0; j < arr.length - i - 1; j++) {\n      if (arr[j] > arr[j + 1]) {\n        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];\n      }\n    }\n  }\n  return arr;\n}\nconsole.log(bubbleSort([5, 1, 4, 2]));","expectedOutput":"[1, 2, 4, 5]","miniQuizQuestion":{"question":"What is the worst-case time complexity of Bubble Sort?","options":["O(n)","O(n log n)","O(n^2)","O(1)"],"correctAnswerIndex":2},"examples":[{"explanation":"Swap adjacent elements if out of order","code":"let a = [3, 1];\nif (a[0] > a[1]) [a[0], a[1]] = [a[1], a[0]];\nconsole.log(a);"}],"verificationChecks":[{"type":"requires_syntax","pattern":"for\\s*\\(","expectedMessage":"Use nested for loops to bubble elements"}],"biteSized":{"meaning":"Comparing adjacent elements and swapping them until the largest values bubble to the end.","funnyEgTamil":"Assembly line-la height wise nika vekkira PT master vela."},"gifKeyword":"success meme"},
+    {"id":121,"chapter":"Chapter 8: Sorting & Searching","tier":"Intermediate","title":"Sorting: Insertion Sort","sticker":"🃏","codeExample":"function insertionSort(arr) {\n  for (let i = 1; i < arr.length; i++) {\n    let key = arr[i], j = i - 1;\n    while (j >= 0 && arr[j] > key) {\n      arr[j + 1] = arr[j];\n      j--;\n    }\n    arr[j + 1] = key;\n  }\n  return arr;\n}\nconsole.log(insertionSort([4, 3, 2, 1]));","expectedOutput":"[1, 2, 3, 4]","miniQuizQuestion":{"question":"Insertion sort is good for?","options":["Large data","Nearly sorted data","Reverse sorted data","Random data"],"correctAnswerIndex":1},"examples":[{"explanation":"Shift larger elements right","code":"let arr = [2, 5, 3];\n// Insert 3 before 5\nconsole.log([2, 3, 5]);"}],"verificationChecks":[{"type":"requires_syntax","pattern":"while\\s*\\(","expectedMessage":"Use a while loop to shift elements"}],"biteSized":{"meaning":"Building a sorted array one element at a time by inserting each item into its proper position.","funnyEgTamil":"Rummy vilayadumbodhu card-ah correct aana edathula sorugura maari!"},"gifKeyword":"success meme"},
     {"id":122,"chapter":"Chapter 7: Advanced Data Handling","tier":"Intermediate","title":"String Manipulation: Anagrams","sticker":"🔄","codeExample":"let isAnagram = (a, b) => a.split('').sort().join('') === b.split('').sort().join('');","miniQuizQuestion":{"question":"What is an anagram?","options":["Same length","Same letters rearranged","Same meaning","Same vowels"],"correctAnswerIndex":1},"examples":[{"explanation":"Anagram","code":"isAnagram('rat', 'tar');"}],"verificationChecks":[{"type":"requires_syntax","pattern":"split","expectedMessage":"Use split"}],"biteSized":{"meaning":"Two words with the exact same letters rearranged.","funnyEgTamil":"Vadivelu comedy-la 'Vandhuttaan' nu solradhuku badhila 'Thandhuttaan' nu ularura maari!"},"gifKeyword":"success meme"},
     {"id":123,"chapter":"Chapter 7: Advanced Data Handling","tier":"Intermediate","title":"String Manipulation: Palindromes","sticker":"🪞","codeExample":"let isPal = s => s === s.split('').reverse().join('');","miniQuizQuestion":{"question":"Which is a palindrome?","options":["hello","world","racecar","car"],"correctAnswerIndex":2},"examples":[{"explanation":"Palindrome","code":"isPal('madam');"}],"verificationChecks":[{"type":"requires_syntax","pattern":"reverse","expectedMessage":"Use reverse"}],"biteSized":{"meaning":"A word that reads the same forwards and backward.","funnyEgTamil":"Vikram movie 'Lokesh' intro: 'Arambikalama' reverse-la padichalum adhey thaan!"},"gifKeyword":"success meme"},
     {"id":124,"chapter":"Chapter 7: Advanced Data Handling","tier":"Intermediate","title":"Matrix (2D Arrays) Traversal","sticker":"🧮","codeExample":"let mat = [[1,2],[3,4]]; console.log(mat[0][1]);","miniQuizQuestion":{"question":"How to access row 1, col 2?","options":["mat[1][2]","mat[0][1]","mat[1,2]","mat.1.2"],"correctAnswerIndex":0},"examples":[{"explanation":"2D Array","code":"console.log(mat);"}],"verificationChecks":[{"type":"requires_syntax","pattern":"\\[\\]","expectedMessage":"Use brackets"}],"biteSized":{"meaning":"An array containing arrays, like a grid.","funnyEgTamil":"Excel sheet-la box box-ah irukke adhey dhaan matrix!"},"gifKeyword":"success meme"},
@@ -483,6 +483,111 @@ export const intermediateLessons: Lesson[] = [
         meaningGeneral: "Control what `this` means using call(), apply(), and bind().",
         funnyEgTamil: "`this` yaaru nu confuse aagumbodhu .bind() potta exact person-a lock pannidum!",
         funnyEgGeneral: "call() and apply() borrow `this` right now; bind() locks `this` forever."
+      }
+    },
+    {
+      id: 125,
+      chapter: "Chapter 9: Async JavaScript",
+      tier: "Intermediate",
+      title: "Callbacks & setTimeout",
+      sticker: "⏳",
+      codeExample: "console.log('Start');\nsetTimeout(() => {\n  console.log('Async callback ran!');\n}, 0);\nconsole.log('End');",
+      expectedOutput: "Start\nEnd\nAsync callback ran!",
+      gifKeyword: "waiting timer",
+      miniQuizQuestion: {
+        question: "Why does `console.log('End')` print before a `setTimeout(..., 0)` callback?",
+        options: [
+          "setTimeout(0) has a syntax error",
+          "Callbacks are queued until the synchronous call stack finishes",
+          "JavaScript runs code from bottom to top",
+          "console.log('End') has higher priority than variables"
+        ],
+        correctAnswerIndex: 1
+      },
+      examples: [
+        { explanation: "Pass a callback function into another function", code: "function greet(name, cb) {\n  cb('Hi ' + name);\n}\ngreet('CodeLOL', (msg) => console.log(msg));" }
+      ],
+      verificationChecks: [{ type: "requires_syntax", pattern: "setTimeout", expectedMessage: "Use setTimeout() with a callback." }],
+      biteSized: {
+        meaning: "A callback is a function passed as an argument to run later, and `setTimeout` schedules a callback asynchronously after the current call stack clears.",
+        meaningGeneral: "Schedule work for later using callbacks and `setTimeout` without blocking the main thread.",
+        funnyEgTamil: "Hotel-la tea order kuduthutu phone pakura maari—tea ready aanadhum callback varum, adhu varaikkum matha vela nadakkum!",
+        funnyEgGeneral: "Like ordering coffee and taking a buzzer—you don't freeze at the counter."
+      }
+    },
+    {
+      id: 126,
+      chapter: "Chapter 9: Async JavaScript",
+      tier: "Intermediate",
+      title: "Promises (.then / .catch)",
+      sticker: "🤝",
+      codeExample: "const fetchUser = new Promise((resolve) => {\n  resolve('User: Asha');\n});\nfetchUser\n  .then((data) => console.log(data))\n  .catch((err) => console.log('Error:', err));",
+      expectedOutput: "User: Asha",
+      gifKeyword: "handshake promise",
+      miniQuizQuestion: {
+        question: "Which method handles a rejected Promise?",
+        options: [".then()", ".catch()", ".resolve()", ".finallyOnly()"],
+        correctAnswerIndex: 1
+      },
+      examples: [
+        { explanation: "Handle a rejected promise with .catch()", code: "Promise.reject('Network down').catch((err) => console.log('Caught:', err));" }
+      ],
+      verificationChecks: [{ type: "requires_syntax", pattern: "\\.then\\(", expectedMessage: "Chain .then() on a Promise." }],
+      biteSized: {
+        meaning: "A Promise represents a future value that can be pending, fulfilled (`.then`), or rejected (`.catch`), avoiding deeply nested callback hell.",
+        meaningGeneral: "Promises represent future async results cleanly with `.then()` and `.catch()`.",
+        funnyEgTamil: "Friend 'Naan 5 mins-la varen' nu solra Promise maari—vandha `.then()`, varalana `.catch()`!",
+        funnyEgGeneral: "A Promise is an IOU for a value: either it delivers (.then) or explains why it failed (.catch)."
+      }
+    },
+    {
+      id: 127,
+      chapter: "Chapter 9: Async JavaScript",
+      tier: "Intermediate",
+      title: "async / await & try/catch",
+      sticker: "⚡",
+      codeExample: "async function loadScore() {\n  try {\n    const score = await Promise.resolve(99);\n    console.log('Score:', score);\n  } catch (err) {\n    console.log('Failed:', err);\n  }\n}\nloadScore();",
+      expectedOutput: "Score: 99",
+      gifKeyword: "lightning fast",
+      miniQuizQuestion: {
+        question: "Where is the `await` keyword valid?",
+        options: ["Inside any regular loop", "Inside an `async` function (or top-level ES module)", "Only inside `.catch()`", "Only in C++"],
+        correctAnswerIndex: 1
+      },
+      examples: [
+        { explanation: "Catch rejected awaited promises with try/catch", code: "async function failSafe() {\n  try {\n    await Promise.reject('Timeout');\n  } catch (e) {\n    console.log('Handled:', e);\n  }\n}\nfailSafe();" }
+      ],
+      verificationChecks: [{ type: "requires_syntax", pattern: "async\\s+function|await\\s+", expectedMessage: "Use async and await with try/catch." }],
+      biteSized: {
+        meaning: "`async` and `await` let you write Promise-based asynchronous code that reads like synchronous top-to-bottom code, using `try/catch` for error handling.",
+        meaningGeneral: "Write clean, readable async code with `async`/`await` and `try/catch`.",
+        funnyEgTamil: "`.then().then()` nu train maari pogama, `await` potta straight line-la neat-ah code eludhalam!",
+        funnyEgGeneral: "`async/await` is syntactic sugar that turns Promise chains into clean synchronous-looking lines."
+      }
+    },
+    {
+      id: 128,
+      chapter: "Chapter 9: Async JavaScript",
+      tier: "Intermediate",
+      title: "The Event Loop (Microtasks vs Macrotasks)",
+      sticker: "🔁",
+      codeExample: "console.log('1: Sync');\nsetTimeout(() => console.log('4: Macrotask'), 0);\nPromise.resolve().then(() => console.log('3: Microtask'));\nconsole.log('2: Sync');",
+      expectedOutput: "1: Sync\n2: Sync\n3: Microtask\n4: Macrotask",
+      gifKeyword: "looping gears",
+      miniQuizQuestion: {
+        question: "After synchronous code finishes, which queue does the Event Loop drain FIRST?",
+        options: ["Macrotask queue (setTimeout)", "Microtask queue (Promise .then)", "CSS animation queue", "It picks randomly"],
+        correctAnswerIndex: 1
+      },
+      examples: [
+        { explanation: "Microtasks always run before the next setTimeout macrotask", code: "Promise.resolve().then(() => console.log('Micro first'));\nsetTimeout(() => console.log('Macro second'), 0);" }
+      ],
+      verificationChecks: [{ type: "requires_syntax", pattern: "Promise\\.resolve", expectedMessage: "Compare Promise microtasks with setTimeout macrotasks." }],
+      biteSized: {
+        meaning: "The Event Loop runs synchronous code on the call stack first, then drains all Microtasks (Promises) before picking the next Macrotask (`setTimeout`).",
+        meaningGeneral: "Understand execution order: Call Stack -> Microtasks (Promises) -> Macrotasks (`setTimeout`).",
+        funnyEgTamil: "VIP line (Microtask/Promise) mudinjavudane dhaan normal line (Macrotask/setTimeout) ulla viduvanga!",
+        funnyEgGeneral: "Microtasks are VIPs at the club—they always go in before the general `setTimeout` line."
       }
     }
 ];

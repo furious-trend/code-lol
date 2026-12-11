@@ -10,7 +10,7 @@ export const sqlInterviewLessons: Lesson[] = [
     title: "Finding Duplicate Rows",
     sticker: "👯",
     codeExample: "CREATE TABLE signups (id INTEGER, email TEXT);\nINSERT INTO signups VALUES (1, 'a@lol.dev'), (2, 'b@lol.dev'), (3, 'a@lol.dev');\n\nSELECT email, COUNT(*) AS occurrences\nFROM signups\nGROUP BY email\nHAVING COUNT(*) > 1;",
-    expectedOutput: "a@lol.dev",
+    expectedOutput: "email     | occurrences\n----------+------------\na@lol.dev | 2          ",
     gifKeyword: "twin mirror",
     miniQuizQuestion: {
       question: "Which clause combination finds values that appear more than once?",
@@ -38,7 +38,7 @@ export const sqlInterviewLessons: Lesson[] = [
     title: "Second Highest Salary (Top-N Pattern)",
     sticker: "🥈",
     codeExample: "CREATE TABLE emp (name TEXT, salary INTEGER);\nINSERT INTO emp VALUES ('A', 100), ('B', 200), ('C', 200), ('D', 150);\n\nWITH ranked AS (\n  SELECT name, salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk\n  FROM emp\n)\nSELECT DISTINCT salary AS second_highest FROM ranked WHERE rnk = 2;",
-    expectedOutput: "150",
+    expectedOutput: "second_highest\n--------------\n150           ",
     gifKeyword: "silver medal",
     miniQuizQuestion: {
       question: "Why is DENSE_RANK() safer than LIMIT 1 OFFSET 1 for finding the 2nd highest salary?",
@@ -66,7 +66,7 @@ export const sqlInterviewLessons: Lesson[] = [
     title: "SQL Injection Prevention",
     sticker: "🛡️",
     codeExample: "-- UNSAFE (never concatenate user input into SQL strings!):\n-- SELECT * FROM users WHERE name = '' OR '1'='1';\n\n-- SAFE pattern: validate & use parameterized placeholders (? or $1) in app code\nCREATE TABLE accounts (username TEXT, role TEXT);\nINSERT INTO accounts VALUES ('arjun', 'student');\nSELECT username, role FROM accounts WHERE username = 'arjun';",
-    expectedOutput: "student",
+    expectedOutput: "username | role   \n---------+--------\narjun    | student",
     gifKeyword: "shield security",
     miniQuizQuestion: {
       question: "What is the #1 defense against SQL Injection?",
@@ -94,7 +94,7 @@ export const sqlInterviewLessons: Lesson[] = [
     title: "Clean Table Design & Normalization",
     sticker: "📐",
     codeExample: "CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE enrollments (\n  student_id INTEGER,\n  course_id INTEGER,\n  PRIMARY KEY (student_id, course_id),\n  FOREIGN KEY (student_id) REFERENCES students(id),\n  FOREIGN KEY (course_id) REFERENCES courses(id)\n);\nINSERT INTO courses VALUES (1, 'SQL Mastery');\nINSERT INTO students VALUES (10, 'Divya');\nINSERT INTO enrollments VALUES (10, 1);\nSELECT s.name, c.title FROM enrollments e JOIN students s ON e.student_id = s.id JOIN courses c ON e.course_id = c.id;",
-    expectedOutput: "SQL Mastery",
+    expectedOutput: "name  | title      \n------+------------\nDivya | SQL Mastery",
     gifKeyword: "architect blueprint",
     miniQuizQuestion: {
       question: "How do you model a Many-to-Many relationship (like Students and Courses) in SQL?",

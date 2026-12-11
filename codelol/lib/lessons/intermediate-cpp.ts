@@ -250,8 +250,8 @@ export const cppIntermediateLessons: Lesson[] = [
     tier: "Intermediate",
     title: "References (&) vs Pointers (*)",
     sticker: "🔗",
-    codeExample: "#include <iostream>\nusing namespace std;\n\nvoid addTen(int *val) {\n    *val += 10;\n}\n\nint main() {\n    int score = 40;\n    addTen(&score);\n    cout << score << endl;\n    return 0;\n}",
-    expectedOutput: "50",
+    codeExample: "#include <iostream>\nusing namespace std;\n\nvoid addTen(int &val) {\n    val += 10;\n}\n\nint main() {\n    int score = 40;\n    int *ptr = &score;\n    addTen(score);\n    cout << \"Ref: \" << score << \" | Ptr: \" << *ptr << endl;\n    return 0;\n}",
+    expectedOutput: "Ref: 50 | Ptr: 50",
     gifKeyword: "nickname",
     miniQuizQuestion: {
       question: "Which statement is true about a C++ reference (int &ref = x;)?",

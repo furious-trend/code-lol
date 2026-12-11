@@ -10,7 +10,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "SQL SELECT Basics & Expressions",
     sticker: "🗄️",
     codeExample: "SELECT 'Hello SQL!' AS greeting, 2 + 2 AS quick_math;",
-    expectedOutput: "Hello SQL!",
+    expectedOutput: "greeting   | quick_math\n-----------+-----------\nHello SQL! | 4         ",
     gifKeyword: "database magic",
     miniQuizQuestion: {
       question: "Which SQL keyword is used to retrieve data or evaluate expressions?",
@@ -39,7 +39,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "SQL Comments (-- and /* */)",
     sticker: "💬",
     codeExample: "-- Single-line comment explaining the query\n/* Multi-line comment\n   ignored by SQL engine */\nSELECT 'Comments keep queries readable!' AS tip;",
-    expectedOutput: "Comments keep queries readable!",
+    expectedOutput: "tip                            \n-------------------------------\nComments keep queries readable!",
     gifKeyword: "sticky note",
     miniQuizQuestion: {
       question: "Which syntax creates a single-line comment in standard SQL?",
@@ -68,7 +68,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "Clean Code & Order of Execution",
     sticker: "🧭",
     codeExample: "CREATE TABLE snacks (name TEXT, price INTEGER);\nINSERT INTO snacks VALUES ('Samosa', 20), ('Biryani', 180), ('Tea', 15);\n\nSELECT name, price\nFROM snacks\nWHERE price >= 20\nORDER BY price DESC;",
-    expectedOutput: "Biryani",
+    expectedOutput: "name    | price\n--------+------\nBiryani | 180  \nSamosa  | 20   ",
     gifKeyword: "organized desk",
     miniQuizQuestion: {
       question: "Which clause does the SQL engine logically evaluate FIRST in a standard SELECT query?",
@@ -96,7 +96,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "SQL Data Types (INTEGER, TEXT, REAL)",
     sticker: "🧬",
     codeExample: "CREATE TABLE gadgets (\n  id INTEGER,\n  name TEXT,\n  price REAL,\n  raw_tag BLOB\n);\nINSERT INTO gadgets VALUES (1, 'Mechanical Keyboard', 79.99, X'4B42');\nSELECT id, name, price, typeof(price) AS price_type FROM gadgets;",
-    expectedOutput: "Mechanical Keyboard",
+    expectedOutput: "id | name                | price | price_type\n---+---------------------+-------+-----------\n1  | Mechanical Keyboard | 79.99 | real      ",
     gifKeyword: "sorting boxes",
     miniQuizQuestion: {
       question: "Which data type stores decimal (floating-point) numbers in SQLite?",
@@ -124,7 +124,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "CREATE TABLE & Primary Keys",
     sticker: "🏗️",
     codeExample: "CREATE TABLE users (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  username TEXT NOT NULL UNIQUE,\n  xp INTEGER DEFAULT 0\n);\nINSERT INTO users (username) VALUES ('arjun'), ('meera');\nSELECT id, username, xp FROM users;",
-    expectedOutput: "arjun",
+    expectedOutput: "id | username | xp\n---+----------+---\n1  | arjun    | 0 \n2  | meera    | 0 ",
     gifKeyword: "blueprint building",
     miniQuizQuestion: {
       question: "What does a PRIMARY KEY constraint guarantee on a table column?",
@@ -152,7 +152,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "INSERT INTO: Adding Rows",
     sticker: "➕",
     codeExample: "CREATE TABLE heroes (id INTEGER PRIMARY KEY, name TEXT, power TEXT);\nINSERT INTO heroes (name, power) VALUES ('Bugsy', 'Debugging'), ('Pixel', 'CSS Grid');\nSELECT id, name, power FROM heroes;",
-    expectedOutput: "Bugsy",
+    expectedOutput: "id | name  | power    \n---+-------+----------\n1  | Bugsy | Debugging\n2  | Pixel | CSS Grid ",
     gifKeyword: "adding items",
     miniQuizQuestion: {
       question: "Which statement inserts new records into a SQL table?",
@@ -180,7 +180,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "SELECT Columns & DISTINCT",
     sticker: "🔍",
     codeExample: "CREATE TABLE orders (id INTEGER, city TEXT);\nINSERT INTO orders VALUES (1, 'Chennai'), (2, 'Bengaluru'), (3, 'Chennai'), (4, 'Madurai');\n\nSELECT DISTINCT city FROM orders ORDER BY city;",
-    expectedOutput: "Bengaluru",
+    expectedOutput: "city     \n---------\nBengaluru\nChennai  \nMadurai  ",
     gifKeyword: "unique filter",
     miniQuizQuestion: {
       question: "Which keyword removes duplicate values from a SELECT result?",
@@ -208,7 +208,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "Filtering Rows with WHERE",
     sticker: "🎯",
     codeExample: "CREATE TABLE products (name TEXT, price INTEGER);\nINSERT INTO products VALUES ('Pen', 10), ('Notebook', 60), ('Backpack', 900);\n\nSELECT name, price FROM products WHERE price > 50;",
-    expectedOutput: "Notebook",
+    expectedOutput: "name     | price\n---------+------\nNotebook | 60   \nBackpack | 900  ",
     gifKeyword: "target filter",
     miniQuizQuestion: {
       question: "Which clause filters rows before they are returned by SELECT?",
@@ -236,7 +236,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "AND, OR & NOT Operators",
     sticker: "🔗",
     codeExample: "CREATE TABLE jobs (title TEXT, remote INTEGER, salary INTEGER);\nINSERT INTO jobs VALUES ('Intern', 1, 20000), ('Backend Dev', 1, 90000), ('Designer', 0, 75000);\n\nSELECT title, salary FROM jobs\nWHERE remote = 1 AND (salary >= 80000 OR title = 'Intern');",
-    expectedOutput: "Backend Dev",
+    expectedOutput: "title       | salary\n------------+-------\nIntern      | 20000 \nBackend Dev | 90000 ",
     gifKeyword: "logic gates",
     miniQuizQuestion: {
       question: "Why should you use parentheses () when combining AND and OR in WHERE?",
@@ -264,7 +264,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "IN and BETWEEN Operators",
     sticker: "📏",
     codeExample: "CREATE TABLE students (name TEXT, grade TEXT, marks INTEGER);\nINSERT INTO students VALUES ('Anu', 'A', 92), ('Bala', 'B', 78), ('Chitra', 'C', 64), ('Dev', 'A', 88);\n\nSELECT name, grade, marks FROM students\nWHERE grade IN ('A', 'B') AND marks BETWEEN 80 AND 95;",
-    expectedOutput: "Anu",
+    expectedOutput: "name | grade | marks\n-----+-------+------\nAnu  | A     | 92   \nDev  | A     | 88   ",
     gifKeyword: "range slider",
     miniQuizQuestion: {
       question: "Does BETWEEN 10 AND 20 include 10 and 20?",
@@ -292,7 +292,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "Pattern Matching with LIKE",
     sticker: "🔎",
     codeExample: "CREATE TABLE emails (addr TEXT);\nINSERT INTO emails VALUES ('rahul@gmail.com'), ('sara@codelol.dev'), ('admin@codelol.dev');\n\nSELECT addr FROM emails WHERE addr LIKE '%@codelol.dev';",
-    expectedOutput: "sara@codelol.dev",
+    expectedOutput: "addr             \n-----------------\nsara@codelol.dev \nadmin@codelol.dev",
     gifKeyword: "magnifying glass",
     miniQuizQuestion: {
       question: "Which LIKE wildcard matches zero or more characters?",
@@ -320,7 +320,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "NULL, IS NULL & COALESCE",
     sticker: "🕳️",
     codeExample: "CREATE TABLE profiles (name TEXT, bio TEXT);\nINSERT INTO profiles VALUES ('Vikram', 'Loves SQL'), ('Nila', NULL);\n\nSELECT name, COALESCE(bio, 'No bio yet') AS display_bio\nFROM profiles\nWHERE bio IS NULL OR bio IS NOT NULL;",
-    expectedOutput: "No bio yet",
+    expectedOutput: "name   | display_bio\n-------+------------\nVikram | Loves SQL  \nNila   | No bio yet ",
     gifKeyword: "empty box",
     miniQuizQuestion: {
       question: "How do you properly check for a NULL value in a WHERE clause?",
@@ -348,7 +348,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "Sorting Results with ORDER BY",
     sticker: "📶",
     codeExample: "CREATE TABLE leaderboard (player TEXT, score INTEGER);\nINSERT INTO leaderboard VALUES ('Zoya', 120), ('Aman', 250), ('Kabir', 250);\n\nSELECT player, score FROM leaderboard\nORDER BY score DESC, player ASC;",
-    expectedOutput: "Aman",
+    expectedOutput: "player | score\n-------+------\nAman   | 250  \nKabir  | 250  \nZoya   | 120  ",
     gifKeyword: "sorting cards",
     miniQuizQuestion: {
       question: "What is the default sort direction of ORDER BY if you omit ASC or DESC?",
@@ -376,7 +376,7 @@ export const sqlBeginnerLessons: Lesson[] = [
     title: "Pagination with LIMIT & OFFSET",
     sticker: "📄",
     codeExample: "CREATE TABLE feed (id INTEGER, post TEXT);\nINSERT INTO feed VALUES (1, 'Post 1'), (2, 'Post 2'), (3, 'Post 3'), (4, 'Post 4');\n\n-- Page 2 (2 items per page)\nSELECT id, post FROM feed ORDER BY id ASC LIMIT 2 OFFSET 2;",
-    expectedOutput: "Post 3",
+    expectedOutput: "id | post  \n---+-------\n3  | Post 3\n4  | Post 4",
     gifKeyword: "page flip",
     miniQuizQuestion: {
       question: "What does LIMIT 5 OFFSET 10 do?",

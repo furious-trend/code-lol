@@ -18,7 +18,7 @@ export const expertLessons: Lesson[] = [
       { explanation: "Building a tiny tree.", code: "let root = new TreeNode(10);\nroot.left = new TreeNode(5);\nroot.right = new TreeNode(15);" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "A Binary Tree is a hierarchical structure where each node has at most two children: `left` and `right`. Trees naturally represent nested data such as DOM trees, file systems, and expressions.",
                     funnyEgTamil: "Binary Trees are like traffic - every route seems efficient until you hit a node and everything comes to a standstill"
                   }
 },
@@ -39,7 +39,7 @@ export const expertLessons: Lesson[] = [
       { explanation: "BST Lookup is O(log n)... IF the tree is balanced.", code: "let foundNode = searchBST(root, 42);" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "A Binary Search Tree keeps smaller values in the left subtree and larger values in the right subtree for every node. This ordering enables O(log n) average-case search, insert, and delete.",
                     funnyEgTamil: "Binary Search Trees are like phonebooks—you can quickly find a specific name, but good luck inserting a new one in the correct spot"
                   }
 },
@@ -60,7 +60,7 @@ export const expertLessons: Lesson[] = [
       { explanation: "In-order traversal (prints BST in sorted order!).", code: "function inOrder(node) {\n  if (!node) return;\n  inOrder(node.left);\n  console.log(node.val);\n  inOrder(node.right);\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Depth First Search explores as far down one branch as possible before backtracking to explore siblings. It is naturally implemented with recursion or an explicit stack.",
                     funnyEgTamil: "Depth First Search is like trying to find the WiFi password in your notes—you keep digging deeper and deeper until you finally find it"
                   }
 },
@@ -81,7 +81,7 @@ export const expertLessons: Lesson[] = [
       { explanation: "Level order traversal using a queue.", code: "let q = [root];\n// process nodes level by level..." }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Breadth First Search visits a tree or graph level by level starting from the root or source node. Using a queue guarantees you find the shortest path in unweighted graphs.",
                     funnyEgTamil: "Breadth First Search is like searching for a specific text in a long WhatsApp conversation—you have to go through all the irrelevant messages first"
                   }
 },
@@ -102,7 +102,7 @@ export const expertLessons: Lesson[] = [
       { explanation: "Adding an edge (undirected).", code: "function addEdge(g, u, v) {\n  g[u].push(v);\n  g[v].push(u);\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "A Graph models entities (vertices/nodes) and the connections between them (edges), which may be directed or undirected. Adjacency lists are the most common way to represent sparse graphs in code.",
                     funnyEgTamil: "Graphs are like traffic—you think you've found the shortest path, but then roadwork happens"
                   }
 },
@@ -123,7 +123,7 @@ export const expertLessons: Lesson[] = [
       { explanation: "BFS on a Graph.", code: "let q = [startNode];\nvisited.add(startNode);\nwhile(q.length) {\n  let curr = q.shift();\n  // add unvisited neighbors to queue\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Graph traversal visits every reachable vertex while tracking a `visited` set so cycles never cause infinite loops. Choosing DFS or BFS depends on whether you need path existence or shortest distance.",
                     funnyEgTamil: "Graph traversal is like trying to escape a traffic circle—you think you're making progress, but you're just ending up back where you started"
                   }
 },
@@ -144,7 +144,7 @@ export const expertLessons: Lesson[] = [
       { explanation: "Fibonacci goes from O(2^n) to O(n) just by adding a cache object!", code: "// Without memo: runs forever for fib(50)\n// With memo: instant!" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Memoization caches the results of expensive recursive calls by their input arguments. Whenever the same subproblem appears again, the cached answer is returned in O(1) time.",
                     funnyEgTamil: "Memoization is like saving your WiFi password so you don't have to remember it every time, but your browser does"
                   }
 },
@@ -165,7 +165,7 @@ export const expertLessons: Lesson[] = [
       { explanation: "Building an array of results from the ground up.", code: "let dp = new Array(n+1).fill(0);\n// populate dp array" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Tabulation solves Dynamic Programming problems iteratively by filling a table from the smallest base cases up to the target. It avoids recursion stack overhead and makes space optimization easy.",
                     funnyEgTamil: "Tabulation is like making a grocery list, but with each item, you realize you need to buy something else first"
                   }
 },
@@ -186,7 +186,7 @@ export const expertLessons: Lesson[] = [
       { explanation: "The recursive split.", code: "function mergeSort(arr) {\n  if(arr.length <= 1) return arr;\n  let mid = Math.floor(arr.length/2);\n  return merge(mergeSort(arr.slice(0,mid)), mergeSort(arr.slice(mid)));\n}" }
     ],
       biteSized: {
-                    meaning: "A fundamental concept.",
+                    meaning: "Merge Sort is a divide-and-conquer algorithm that splits an array in half, sorts each half recursively, and merges them in O(n log n) time. It guarantees O(n log n) worst-case performance.",
                     funnyEgTamil: "Merge sort is like sorting laundry, except instead of folding, you're just combining piles until it's all tidy"
                   }
 },

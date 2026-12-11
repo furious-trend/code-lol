@@ -35,6 +35,10 @@ export interface UnifiedTopic {
   exampleFunnyNoteTamil?: string;
   exampleFunnyNoteTanglish?: string;
   codeExample: string;
+  starterCode?: string;
+  solutionCode?: string;
+  hints?: [string, string, string] | string[];
+  expectedErrorRoast?: string;
   expectedOutput: string;
   examples?: Array<{ title?: string; explanation: string; code: string }>;
   miniQuiz?: {
@@ -95,9 +99,55 @@ function buildOriginalDeepDive(params: {
     .map((n) => n.trim())
     .filter((n) => n.length > 0 && n !== primary.trim());
 
-  const mentalModel = `Why this matters in ${langLabel}: "${title}" is a core building block in ${chapter}. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.`;
+  return cleanNotes.join('\n\n');
+}
 
-  return [...cleanNotes, mentalModel].join('\n\n');
+function buildActiveStarterCode(lang: SupportedTutorialLanguage, title: string, solutionCode: string): string {
+  const comment = lang === 'python' ? '#' : lang === 'sql' ? '--' : '//';
+  const lines = solutionCode.split('\n');
+  if (lines.length <= 1) {
+    return `${comment} TODO: Complete "${title}"\n${comment} Hint: Check the concept explanation and expected output.`;
+  }
+  const keepCount = Math.max(1, Math.min(2, Math.floor(lines.length / 2)));
+  return [
+    ...lines.slice(0, keepCount),
+    `${comment} TODO: Complete the remaining logic for "${title}"`,
+  ].join('\n');
+}
+
+function buildProgressiveHints(
+  title: string,
+  primary: string,
+  expectedOutput: string,
+  syntaxHint?: string,
+): [string, string, string] {
+  const conceptHint = primary
+    ? `Concept: ${primary.split(/[.!?]/)[0].trim()}.`
+    : `Concept: Review how "${title}" works step by step.`;
+  const secondHint = syntaxHint
+    ? `Syntax: ${syntaxHint}`
+    : `Syntax: Check the required keywords and structure for "${title}".`;
+  const nearSolutionHint = expectedOutput
+    ? `Target Output: Make sure your code prints "${expectedOutput.split('\n')[0].trim()}".`
+    : `Target Output: Verify your code runs cleanly without syntax or runtime errors.`;
+  return [conceptHint, secondHint, nearSolutionHint];
+}
+
+function inferErrorRoastTag(lang: SupportedTutorialLanguage, title: string): string | undefined {
+  const t = title.toLowerCase();
+  if (t.includes('divide') || t.includes('division') || t.includes('exception') || t.includes('zero')) {
+    return 'zero_division';
+  }
+  if (t.includes('type') || t.includes('cast')) {
+    return 'type_mismatch';
+  }
+  if (t.includes('operator') || t.includes('comparison')) {
+    return 'wrong_operator';
+  }
+  if (lang === 'c' || lang === 'cpp' || lang === 'java') {
+    return 'missing_semicolon';
+  }
+  return undefined;
 }
 
 function buildExampleNote(langLabel: string, title: string, expectedOutput: string): string {
@@ -315,13 +365,31 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
 
         const primaryExplanation = lesson.englishExplanation || lesson.explanation || '';
         const funnyGeneral = lesson.funnyLineGeneral || '';
+        const resolvedChapter =
+          ch.id === 'ch19-dsa'
+            ? /binary search/i.test(lesson.title)
+              ? 'Algorithms'
+              : 'Data Structures'
+            : ch.title;
+        const resolvedTier = ch.id === 'ch19-dsa' ? 'Intermediate' : tierMap[ch.tier] || 'Beginner';
+        const solCode = lesson.solutionCode || lesson.codeExample || 'print("Hello from Python!")';
+        const startCode = lesson.starterCode || buildActiveStarterCode('python', lesson.title, solCode);
+        const lessonHints: [string, string, string] =
+          lesson.hints && lesson.hints.length >= 3
+            ? [lesson.hints[0], lesson.hints[1], lesson.hints[2]]
+            : buildProgressiveHints(
+                lesson.title,
+                primaryExplanation,
+                lesson.expectedOutput || '',
+                lesson.verificationChecks?.[0]?.errorMessage || lesson.verificationChecks?.[0]?.description,
+              );
 
         return {
           id: lesson.id || `ch${chIdx + 1}-l${lIdx + 1}`,
           numericId: (chIdx + 1) * 100 + (lIdx + 1),
           language: 'python',
-          chapter: ch.title,
-          tier: tierMap[ch.tier] || 'Beginner',
+          chapter: resolvedChapter,
+          tier: resolvedTier,
           title: lesson.title,
           sticker: '🐍',
           explanation: primaryExplanation,
@@ -339,10 +407,16 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
           }),
           extendedExplanation: buildOriginalDeepDive({
             langLabel: 'Python',
-            chapter: ch.title,
+            chapter: resolvedChapter,
             title: lesson.title,
             primary: primaryExplanation,
-            extraNotes: [ch.analogyGeneral || ''],
+            extraNotes: [
+              lIdx === 0
+                ? ch.analogyGeneral || ''
+                : funnyGeneral
+                ? `${lesson.title}: ${funnyGeneral}`
+                : lesson.practicePrompt || '',
+            ],
           }),
           extendedExplanationTamil: buildTamilDeepDive({
             langLabel: 'Python',
@@ -368,7 +442,11 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
           exampleFunnyNote: buildExampleFunnyNote('python', lesson.title, funnyGeneral),
           exampleFunnyNoteTamil: buildTamilExampleFunnyNote('python', lesson.title),
           exampleFunnyNoteTanglish: buildTanglishExampleFunnyNote('python', lesson.title),
-          codeExample: lesson.codeExample || 'print("Hello from Python!")',
+          codeExample: solCode,
+          starterCode: startCode,
+          solutionCode: solCode,
+          hints: lessonHints,
+          expectedErrorRoast: lesson.expectedErrorRoast || inferErrorRoastTag('python', lesson.title),
           expectedOutput: lesson.expectedOutput || '',
           examples: [
             {
@@ -447,6 +525,13 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
         exampleFunnyNoteTamil: buildTamilExampleFunnyNote('python', l.title),
         exampleFunnyNoteTanglish: buildTanglishExampleFunnyNote('python', l.title),
         codeExample: l.codeExample,
+        starterCode: l.starterCode || buildActiveStarterCode('python', l.title, l.codeExample),
+        solutionCode: l.solutionCode || l.codeExample,
+        hints:
+          l.hints && l.hints.length >= 3
+            ? [l.hints[0], l.hints[1], l.hints[2]]
+            : buildProgressiveHints(l.title, primary, expectedOutStr, l.verificationChecks?.[0]?.expectedMessage),
+        expectedErrorRoast: l.expectedErrorRoast || inferErrorRoastTag('python', l.title),
         expectedOutput: expectedOutStr,
         examples: [{ title: `${l.title} Example`, explanation: primary, code: l.codeExample }],
         miniQuiz: l.miniQuizQuestion
@@ -572,6 +657,13 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
       exampleFunnyNoteTamil: buildTamilExampleFunnyNote(lang, l.title),
       exampleFunnyNoteTanglish: buildTanglishExampleFunnyNote(lang, l.title),
       codeExample: l.codeExample,
+      starterCode: l.starterCode || buildActiveStarterCode(lang, l.title, l.codeExample),
+      solutionCode: l.solutionCode || l.codeExample,
+      hints:
+        l.hints && l.hints.length >= 3
+          ? [l.hints[0], l.hints[1], l.hints[2]]
+          : buildProgressiveHints(l.title, primary, expectedOutStr, l.verificationChecks?.[0]?.expectedMessage),
+      expectedErrorRoast: l.expectedErrorRoast || inferErrorRoastTag(lang, l.title),
       expectedOutput: expectedOutStr,
     examples: l.examples || [
       {
@@ -611,7 +703,7 @@ function parseChapterNumber(chapterTitle: string): number {
 }
 
 function stripChapterPrefix(chapterTitle: string): string {
-  return chapterTitle.replace(/^Chapter\s+\d+\s*:\s*/i, '').trim();
+  return chapterTitle.replace(/^(?:Chapter\s+\d+\s*:\s*|Chapter\s*:\s*)+/i, '').trim();
 }
 
 function normalizeAndOrderChapters(topics: UnifiedTopic[]): UnifiedTopic[] {
@@ -619,28 +711,49 @@ function normalizeAndOrderChapters(topics: UnifiedTopic[]): UnifiedTopic[] {
     string,
     {
       rawChapter: string;
+      cleanTitle: string;
       tier: UnifiedTopic['tier'];
       tierRank: number;
       chapterNum: number;
       originalIndex: number;
       topics: UnifiedTopic[];
+      seenTitles: Set<string>;
     }
   >();
 
   let indexCounter = 0;
   for (const topic of topics) {
-    const key = `${topic.tier}::${topic.chapter}`;
+    const cleanTitle = stripChapterPrefix(topic.chapter);
+    const key = cleanTitle.toLowerCase();
+    const tierRank = TIER_ORDER[topic.tier] ?? 99;
+    const chapterNum = parseChapterNumber(topic.chapter);
+
     if (!chapterGroups.has(key)) {
       chapterGroups.set(key, {
         rawChapter: topic.chapter,
+        cleanTitle,
         tier: topic.tier,
-        tierRank: TIER_ORDER[topic.tier] ?? 99,
-        chapterNum: parseChapterNumber(topic.chapter),
+        tierRank,
+        chapterNum,
         originalIndex: indexCounter++,
         topics: [],
+        seenTitles: new Set(),
       });
     }
-    chapterGroups.get(key)!.topics.push(topic);
+    const group = chapterGroups.get(key)!;
+    if (tierRank < group.tierRank) {
+      group.tierRank = tierRank;
+      group.tier = topic.tier;
+    }
+    if (chapterNum < group.chapterNum) {
+      group.chapterNum = chapterNum;
+    }
+
+    const titleKey = topic.title.trim().toLowerCase();
+    if (!group.seenTitles.has(titleKey)) {
+      group.seenTitles.add(titleKey);
+      group.topics.push(topic);
+    }
   }
 
   const sortedGroups = Array.from(chapterGroups.values()).sort((a, b) => {
@@ -649,13 +762,21 @@ function normalizeAndOrderChapters(topics: UnifiedTopic[]): UnifiedTopic[] {
     return a.originalIndex - b.originalIndex;
   });
 
+  const seenIds = new Set<string>();
   return sortedGroups.flatMap((group, idx) => {
-    const cleanTitle = stripChapterPrefix(group.rawChapter);
-    const normalizedChapter = `Chapter ${idx + 1}: ${cleanTitle}`;
-    return group.topics.map((topic) => ({
-      ...topic,
-      chapter: normalizedChapter,
-    }));
+    const normalizedChapter = `Chapter ${idx + 1}: ${group.cleanTitle}`;
+    return group.topics.map((topic, tIdx) => {
+      let uniqueId = topic.id;
+      if (seenIds.has(uniqueId)) {
+        uniqueId = `${topic.id}-${idx + 1}-${tIdx + 1}`;
+      }
+      seenIds.add(uniqueId);
+      return {
+        ...topic,
+        id: uniqueId,
+        chapter: normalizedChapter,
+      };
+    });
   });
 }
 

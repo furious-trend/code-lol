@@ -46,6 +46,10 @@ export type Lesson = {
   sticker: string;
   biteSized: BiteSizedHumor;
   codeExample: string;
+  starterCode?: string;
+  solutionCode?: string;
+  hints?: [string, string, string] | string[];
+  expectedErrorRoast?: string;
   workoutSteps?: WorkoutStep[];
   expectedOutput?: string | RegExp;
   gifKeyword: string;

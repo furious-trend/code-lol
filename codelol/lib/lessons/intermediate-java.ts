@@ -276,7 +276,7 @@ export const javaIntermediateLessons: Lesson[] = [
     tier: "Intermediate",
     title: "Try-Catch Blocks",
     sticker: "🛡️",
-    codeExample: "public class Main {\n    public static void main(String[] args) {\n        try {\n            throw new Error(\"Divide by zero!\");\n        } catch (Exception e) {\n            System.out.println(\"Cannot divide by zero!\");\n        }\n    }\n}",
+    codeExample: "public class Main {\n    public static void main(String[] args) {\n        try {\n            throw new ArithmeticException(\"Divide by zero!\");\n        } catch (Exception e) {\n            System.out.println(\"Cannot divide by zero!\");\n        }\n    }\n}",
     expectedOutput: "Cannot divide by zero!",
     gifKeyword: "shield",
     miniQuizQuestion: {
@@ -342,7 +342,7 @@ export const javaIntermediateLessons: Lesson[] = [
     tier: "Intermediate",
     title: "Abstract Classes vs Interfaces",
     sticker: "📐",
-    codeExample: "class Circle {\n    double radius;\n    Circle(double r) { this.radius = r; }\n    void draw() { System.out.println(\"Drawing circle\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Circle c = new Circle(5);\n        c.draw();\n    }\n}",
+    codeExample: "abstract class Shape {\n    abstract double area();\n}\ninterface Drawable {\n    void draw();\n}\nclass Circle extends Shape implements Drawable {\n    double radius;\n    Circle(double r) { super(); this.radius = r; }\n    @Override double area() { return 3.14 * radius * radius; }\n    @Override public void draw() { System.out.println(\"Drawing circle\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Circle c = new Circle(5);\n        c.draw();\n    }\n}",
     expectedOutput: "Drawing circle",
     gifKeyword: "blueprint",
     miniQuizQuestion: {

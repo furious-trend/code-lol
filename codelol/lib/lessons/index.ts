@@ -39,7 +39,7 @@ export const allLessons: Lesson[] = [
   ...intermediateLessons,
   ...expertLessons,
   ...interviewLessons
-].slice(0, 65);
+];
 
 export const pythonAllLessons: Lesson[] = pythonCurriculum.flatMap((chapter, chIdx) =>
   chapter.lessons.map((lesson, lIdx) => {

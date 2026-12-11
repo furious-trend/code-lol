@@ -6,17 +6,17 @@ This document contains every chapter, lesson topic, explanation, code example, a
 
 | Language | Chapters | Lessons |
 | --- | ---: | ---: |
-| Python | 24 | 95 |
-| JavaScript | 17 | 67 |
-| C | 19 | 52 |
+| Python | 22 | 95 |
+| JavaScript | 29 | 120 |
+| C | 16 | 52 |
 | C++ | 14 | 49 |
-| Java | 22 | 56 |
+| Java | 19 | 56 |
 | SQL | 12 | 47 |
-| **Total** | — | **366** |
+| **Total** | — | **419** |
 
 ---
 
-# Python (24 Chapters, 95 Lessons)
+# Python (22 Chapters, 95 Lessons)
 
 ## Chapter 1: Python Basics: Your First Code & Printing
 
@@ -25,8 +25,6 @@ This document contains every chapter, lesson topic, explanation, code example, a
 **Explanation:** Python reads code from top to bottom. Use print() to display text, and always wrap your words inside single or double quotes.
 
 **Deep Dive:** Teaching a computer to speak using print(). If you forget quotes around your words, Python panics and assumes you are referencing an imaginary variable named after your feelings. Like shouting at a toaster without pressing the lever down and wondering why breakfast isn't ready.
-
-Why this matters in Python: "Printing Text" is a core building block in Python Basics: Your First Code & Printing. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Core concept: print() function
@@ -48,9 +46,7 @@ Hello, CodeLOL!
 
 **Explanation:** In Python, words go inside quotes. Use '#' to write notes (comments) that Python ignores when running.
 
-**Deep Dive:** Teaching a computer to speak using print(). If you forget quotes around your words, Python panics and assumes you are referencing an imaginary variable named after your feelings. Like shouting at a toaster without pressing the lever down and wondering why breakfast isn't ready.
-
-Why this matters in Python: "Comments & Quotes" is a core building block in Python Basics: Your First Code & Printing. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Comments & Quotes: Comments are apologies to your future self.
 
 **Key Points:**
 - Core concept: print() function
@@ -73,9 +69,7 @@ Python is easy!
 
 **Explanation:** Python runs each line one by one from top to bottom. Write statements in the order you want them executed.
 
-**Deep Dive:** Teaching a computer to speak using print(). If you forget quotes around your words, Python panics and assumes you are referencing an imaginary variable named after your feelings. Like shouting at a toaster without pressing the lever down and wondering why breakfast isn't ready.
-
-Why this matters in Python: "Top to Bottom Execution" is a core building block in Python Basics: Your First Code & Printing. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Top to Bottom Execution: Order matters—Python won't skip ahead for you!
 
 **Key Points:**
 - Core concept: print() function
@@ -99,9 +93,7 @@ Step 2: Finish
 
 **Explanation:** Learn to distinguish syntax errors from runtime errors and read Python tracebacks from the bottom line up.
 
-**Deep Dive:** Teaching a computer to speak using print(). If you forget quotes around your words, Python panics and assumes you are referencing an imaginary variable named after your feelings. Like shouting at a toaster without pressing the lever down and wondering why breakfast isn't ready.
-
-Why this matters in Python: "Reading Error Messages & Debugging" is a core building block in Python Basics: Your First Code & Printing. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Reading Error Messages & Debugging: Read the last line of the traceback first—it literally tells you what broke.
 
 **Key Points:**
 - Core concept: print() function
@@ -126,9 +118,7 @@ Welcome CodeLOL
 
 **Explanation:** Compare true division (/), floor division (//), and why round() tames binary floating-point quirks.
 
-**Deep Dive:** Teaching a computer to speak using print(). If you forget quotes around your words, Python panics and assumes you are referencing an imaginary variable named after your feelings. Like shouting at a toaster without pressing the lever down and wondering why breakfast isn't ready.
-
-Why this matters in Python: "Integer Division & Floating-Point Precision" is a core building block in Python Basics: Your First Code & Printing. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Integer Division & Floating-Point Precision: 0.1 + 0.2 is 0.30000000000000004 in binary—round() saves your sanity.
 
 **Key Points:**
 - Core concept: print() function
@@ -152,9 +142,7 @@ print(round(0.1 + 0.2, 2))
 
 **Explanation:** Use Python's math module for square roots and rounding, while keeping code clean with PEP 8 formatting.
 
-**Deep Dive:** Teaching a computer to speak using print(). If you forget quotes around your words, Python panics and assumes you are referencing an imaginary variable named after your feelings. Like shouting at a toaster without pressing the lever down and wondering why breakfast isn't ready.
-
-Why this matters in Python: "The math Module & PEP 8 Style" is a core building block in Python Basics: Your First Code & Printing. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** The math Module & PEP 8 Style: PEP 8 is Python's dress code—4 spaces and clean variable names.
 
 **Key Points:**
 - Core concept: print() function
@@ -183,8 +171,6 @@ print(round(area, 2), int(math.sqrt(49)))
 
 **Deep Dive:** Variables are just sticky notes slapped onto cardboard boxes in memory. Python has commitment issues: you can store an integer, dump it out, and replace it with a paragraph of text two seconds later without batting an eye.
 
-Why this matters in Python: "Creating Variables" is a core building block in Variables: Named Boxes for Your Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: Variables
 - Core concept: assignment (=)
@@ -209,9 +195,7 @@ Mano
 
 **Explanation:** Variables can hold text (strings inside quotes) or numbers. Python automatically figures out the data type.
 
-**Deep Dive:** Variables are just sticky notes slapped onto cardboard boxes in memory. Python has commitment issues: you can store an integer, dump it out, and replace it with a paragraph of text two seconds later without batting an eye.
-
-Why this matters in Python: "Text in Variables" is a core building block in Variables: Named Boxes for Your Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Text in Variables: A string is forever, like a bad tattoo.
 
 **Key Points:**
 - Core concept: Variables
@@ -234,9 +218,7 @@ Hello, Mano
 
 **Explanation:** You can change what is inside the box anytime by assigning a new value using '='.
 
-**Deep Dive:** Variables are just sticky notes slapped onto cardboard boxes in memory. Python has commitment issues: you can store an integer, dump it out, and replace it with a paragraph of text two seconds later without batting an eye.
-
-Why this matters in Python: "Updating Variables" is a core building block in Variables: Named Boxes for Your Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Updating Variables: Variables can change—that's why they are called variables!
 
 **Key Points:**
 - Core concept: Variables
@@ -260,9 +242,7 @@ print(age)
 
 **Explanation:** Check a variable's type with type() and convert between numbers and strings using int(), float(), and str().
 
-**Deep Dive:** Variables are just sticky notes slapped onto cardboard boxes in memory. Python has commitment issues: you can store an integer, dump it out, and replace it with a paragraph of text two seconds later without batting an eye.
-
-Why this matters in Python: "Python Data Types & Casting" is a core building block in Variables: Named Boxes for Your Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Python Data Types & Casting: Casting turns text '42' into math-ready 42.
 
 **Key Points:**
 - Core concept: Variables
@@ -286,9 +266,7 @@ int 45.0
 
 **Explanation:** Extract substrings using slicing s[start:end] and clean text with .upper(), .strip(), and .replace().
 
-**Deep Dive:** Variables are just sticky notes slapped onto cardboard boxes in memory. Python has commitment issues: you can store an integer, dump it out, and replace it with a paragraph of text two seconds later without batting an eye.
-
-Why this matters in Python: "String Slicing & Methods" is a core building block in Variables: Named Boxes for Your Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** String Slicing & Methods: Slicing chops strings cleanly without a kitchen knife.
 
 **Key Points:**
 - Core concept: Variables
@@ -312,9 +290,7 @@ HELLO
 
 **Explanation:** Use f-strings like f"Score: {score}" to inject variables directly into strings.
 
-**Deep Dive:** Variables are just sticky notes slapped onto cardboard boxes in memory. Python has commitment issues: you can store an integer, dump it out, and replace it with a paragraph of text two seconds later without batting an eye.
-
-Why this matters in Python: "F-Strings & Escape Characters" is a core building block in Variables: Named Boxes for Your Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** F-Strings & Escape Characters: F-strings are the cleanest way to format text in Python.
 
 **Key Points:**
 - Core concept: Variables
@@ -342,8 +318,6 @@ Welcome to CodeLOL Level 5!
 
 **Deep Dive:** Using == checks if two people are wearing identical clothes; using 'is' checks if they are literally the exact same clone standing in physical space. Confusing them is how you accidentally marry your twin's reflection.
 
-Why this matters in Python: "Arithmetic & Precedence" is a core building block in Expressions & Operators. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: Primary expressions
 - Core concept: attribute references
@@ -365,9 +339,7 @@ print(result)
 
 **Explanation:** == checks value, `is` checks memory identity.
 
-**Deep Dive:** Using == checks if two people are wearing identical clothes; using 'is' checks if they are literally the exact same clone standing in physical space. Confusing them is how you accidentally marry your twin's reflection.
-
-Why this matters in Python: "Identity vs Equality" is a core building block in Expressions & Operators. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Identity vs Equality: They might look twins, but they live in different houses.
 
 **Key Points:**
 - Core concept: Primary expressions
@@ -391,9 +363,7 @@ True False
 
 **Explanation:** The := operator assigns and returns a value.
 
-**Deep Dive:** Using == checks if two people are wearing identical clothes; using 'is' checks if they are literally the exact same clone standing in physical space. Confusing them is how you accidentally marry your twin's reflection.
-
-Why this matters in Python: "Walrus Operator" is a core building block in Expressions & Operators. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Walrus Operator: It's a walrus. It assigns while it looks at you.
 
 **Key Points:**
 - Core concept: Primary expressions
@@ -416,9 +386,7 @@ if (n := len([1,2,3])) > 2:
 
 **Explanation:** Comparisons return True or False, and bool(value) checks whether a value is truthy or falsy.
 
-**Deep Dive:** Using == checks if two people are wearing identical clothes; using 'is' checks if they are literally the exact same clone standing in physical space. Confusing them is how you accidentally marry your twin's reflection.
-
-Why this matters in Python: "Python Booleans (Truthy & Falsy)" is a core building block in Expressions & Operators. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Python Booleans (Truthy & Falsy): Empty pockets and zero both evaluate to False.
 
 **Key Points:**
 - Core concept: Primary expressions
@@ -444,9 +412,7 @@ False
 
 **Explanation:** Use 'and', 'or', 'not' for logic, and 'in' to check if an item is inside a list or string.
 
-**Deep Dive:** Using == checks if two people are wearing identical clothes; using 'is' checks if they are literally the exact same clone standing in physical space. Confusing them is how you accidentally marry your twin's reflection.
-
-Why this matters in Python: "Logical & Membership Operators" is a core building block in Expressions & Operators. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Logical & Membership Operators: Python reads almost like plain English.
 
 **Key Points:**
 - Core concept: Primary expressions
@@ -469,9 +435,7 @@ True
 
 **Explanation:** Understand operator evaluation order and write clean one-line decisions with Python's conditional expression.
 
-**Deep Dive:** Using == checks if two people are wearing identical clothes; using 'is' checks if they are literally the exact same clone standing in physical space. Confusing them is how you accidentally marry your twin's reflection.
-
-Why this matters in Python: "Operator Precedence & Ternary Expressions" is a core building block in Expressions & Operators. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Operator Precedence & Ternary Expressions: Parentheses beat guessing—when in doubt, wrap it in ().
 
 **Key Points:**
 - Core concept: Primary expressions
@@ -500,8 +464,6 @@ print(result, grade)
 
 **Deep Dive:** Decisions and loops dictate execution traffic. An infinite while loop with no exit condition is your brain at 3:00 AM replaying an awkward conversation from 2017 on an endless, un-skippable loop until your battery dies.
 
-Why this matters in Python: "If-Elif-Else" is a core building block in Statements & Control Flow. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: Expression/assignment
 - Core concept: pass
@@ -526,9 +488,7 @@ Adult
 
 **Explanation:** For and while loops can have an else clause if no break happens.
 
-**Deep Dive:** Decisions and loops dictate execution traffic. An infinite while loop with no exit condition is your brain at 3:00 AM replaying an awkward conversation from 2017 on an endless, un-skippable loop until your battery dies.
-
-Why this matters in Python: "Loops and Else" is a core building block in Statements & Control Flow. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Loops and Else: An else on a loop? Yes, it's a thing.
 
 **Key Points:**
 - Core concept: Expression/assignment
@@ -553,9 +513,7 @@ Done smoothly
 
 **Explanation:** Structural pattern matching introduced in 3.10.
 
-**Deep Dive:** Decisions and loops dictate execution traffic. An infinite while loop with no exit condition is your brain at 3:00 AM replaying an awkward conversation from 2017 on an endless, un-skippable loop until your battery dies.
-
-Why this matters in Python: "Match/Case" is a core building block in Statements & Control Flow. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Match/Case: Match case: finally a switch statement, but cooler.
 
 **Key Points:**
 - Core concept: Expression/assignment
@@ -582,9 +540,7 @@ Not found
 
 **Explanation:** Repeat with while, emulate do-while using 'while True: ... break', exit early with break, and skip a turn with continue.
 
-**Deep Dive:** Decisions and loops dictate execution traffic. An infinite while loop with no exit condition is your brain at 3:00 AM replaying an awkward conversation from 2017 on an endless, un-skippable loop until your battery dies.
-
-Why this matters in Python: "While, Do-While Pattern, Break & Continue" is a core building block in Statements & Control Flow. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** While, Do-While Pattern, Break & Continue: Always increment your counter, or live in an infinite loop.
 
 **Key Points:**
 - Core concept: Expression/assignment
@@ -612,9 +568,7 @@ while i <= 5:
 
 **Explanation:** Use 'for x in range(n):' to repeat a known number of times.
 
-**Deep Dive:** Decisions and loops dictate execution traffic. An infinite while loop with no exit condition is your brain at 3:00 AM replaying an awkward conversation from 2017 on an endless, un-skippable loop until your battery dies.
-
-Why this matters in Python: "For Loops & range()" is a core building block in Statements & Control Flow. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** For Loops & range(): range(1, 4) stops right before 4.
 
 **Key Points:**
 - Core concept: Expression/assignment
@@ -639,9 +593,7 @@ Step 3
 
 **Explanation:** Use nested for loops to process 2D grids, multiplication tables, and coordinate pairs.
 
-**Deep Dive:** Decisions and loops dictate execution traffic. An infinite while loop with no exit condition is your brain at 3:00 AM replaying an awkward conversation from 2017 on an endless, un-skippable loop until your battery dies.
-
-Why this matters in Python: "Nested Loops & Matrix Patterns" is a core building block in Statements & Control Flow. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Nested Loops & Matrix Patterns: Nested loops are a clock: the minute hand spins full circles for every hour.
 
 **Key Points:**
 - Core concept: Expression/assignment
@@ -671,8 +623,6 @@ for row in range(1, 3):
 
 **Deep Dive:** Python bundles a Swiss Army knife so you don't rebuild basic counting using rocks and sticks. Running eval() on raw user input is the digital equivalent of leaving your front door unlocked, inviting a burglar in, and handing them your bank PIN.
 
-Why this matters in Python: "Enumerate" is a core building block in Built-in Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: abs
 - Core concept: all
@@ -696,9 +646,7 @@ for idx, val in enumerate(items):
 
 **Explanation:** Iterate over multiple iterables in parallel.
 
-**Deep Dive:** Python bundles a Swiss Army knife so you don't rebuild basic counting using rocks and sticks. Running eval() on raw user input is the digital equivalent of leaving your front door unlocked, inviting a burglar in, and handing them your bank PIN.
-
-Why this matters in Python: "Zip" is a core building block in Built-in Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Zip: Zipper for your data, don't get caught.
 
 **Key Points:**
 - Core concept: abs
@@ -724,9 +672,7 @@ for n, l in zip(a, b):
 
 **Explanation:** Execute strings as code. Dangerous if untrusted.
 
-**Deep Dive:** Python bundles a Swiss Army knife so you don't rebuild basic counting using rocks and sticks. Running eval() on raw user input is the digital equivalent of leaving your front door unlocked, inviting a burglar in, and handing them your bank PIN.
-
-Why this matters in Python: "Eval & Exec" is a core building block in Built-in Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Eval & Exec: Evaluating untrusted strings is asking for trouble.
 
 **Key Points:**
 - Core concept: abs
@@ -749,9 +695,7 @@ print(result)
 
 **Explanation:** Compute min, max, absolute values, and powers with built-ins or import math.
 
-**Deep Dive:** Python bundles a Swiss Army knife so you don't rebuild basic counting using rocks and sticks. Running eval() on raw user input is the digital equivalent of leaving your front door unlocked, inviting a burglar in, and handing them your bank PIN.
-
-Why this matters in Python: "Python Math (min, max, abs, pow)" is a core building block in Built-in Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Python Math (min, max, abs, pow): Built-in math keeps your calculator in the drawer.
 
 **Key Points:**
 - Core concept: abs
@@ -774,9 +718,7 @@ print(max(5, 10, 25), int(math.sqrt(64)))
 
 **Explanation:** Format outputs cleanly with f-strings and convert user inputs when doing math.
 
-**Deep Dive:** Python bundles a Swiss Army knife so you don't rebuild basic counting using rocks and sticks. Running eval() on raw user input is the digital equivalent of leaving your front door unlocked, inviting a burglar in, and handing them your bank PIN.
-
-Why this matters in Python: "Input & String Formatting" is a core building block in Built-in Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Input & String Formatting: input() always hands you text until you cast it.
 
 **Key Points:**
 - Core concept: abs
@@ -799,9 +741,7 @@ The price is 49.00 dollars
 
 **Explanation:** Break text apart with .split(), reassemble it with .join(), and explore methods with dir().
 
-**Deep Dive:** Python bundles a Swiss Army knife so you don't rebuild basic counting using rocks and sticks. Running eval() on raw user input is the digital equivalent of leaving your front door unlocked, inviting a burglar in, and handing them your bank PIN.
-
-Why this matters in Python: "Splitting, Joining & dir()/help()" is a core building block in Built-in Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Splitting, Joining & dir()/help(): split() chops strings into lists; join() glues them back cleanly.
 
 **Key Points:**
 - Core concept: abs
@@ -820,13 +760,11 @@ print(" | ".join(tags))
 python | openstax | codelol
 ```
 
-## Chapter 6: Chapter: Reserved Keywords
+## Chapter 6: Reserved Keywords
 
 ### 🔑 Python Keywords & Reserved Words
 
 **Explanation:** Python reserves ~35 keywords for syntax—never use them as variable names.
-
-**Deep Dive:** Why this matters in Python: "Python Keywords & Reserved Words" is a core building block in Chapter: Reserved Keywords. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Total Python keywords:
@@ -849,8 +787,6 @@ Total Python keywords:
 **Explanation:** Don't divide by zero.
 
 **Deep Dive:** An airbag for your application. Dividing by zero and expecting Python to solve it is like asking a calculator to perform magic tricks. Exceptions catch the runtime disaster before your server crashes and burns down the cloud infrastructure.
-
-Why this matters in Python: "ZeroDivisionError" is a core building block in Built-in Exceptions Hierarchy. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Core concept: BaseException
@@ -875,9 +811,7 @@ Caught!
 
 **Explanation:** IndexError for lists, KeyError for dicts.
 
-**Deep Dive:** An airbag for your application. Dividing by zero and expecting Python to solve it is like asking a calculator to perform magic tricks. Exceptions catch the runtime disaster before your server crashes and burns down the cloud infrastructure.
-
-Why this matters in Python: "Lookup Errors" is a core building block in Built-in Exceptions Hierarchy. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Lookup Errors: Looking for something that's not there.
 
 **Key Points:**
 - Core concept: BaseException
@@ -902,9 +836,7 @@ Key missing
 
 **Explanation:** TypeError is bad operations, ValueError is bad data.
 
-**Deep Dive:** An airbag for your application. Dividing by zero and expecting Python to solve it is like asking a calculator to perform magic tricks. Exceptions catch the runtime disaster before your server crashes and burns down the cloud infrastructure.
-
-Why this matters in Python: "Type & Value Errors" is a core building block in Built-in Exceptions Hierarchy. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Type & Value Errors: You can't force a word to be a number.
 
 **Key Points:**
 - Core concept: BaseException
@@ -929,9 +861,7 @@ Bad value
 
 **Explanation:** Handle runtime errors gracefully with try/except/else/finally without crashing your program.
 
-**Deep Dive:** An airbag for your application. Dividing by zero and expecting Python to solve it is like asking a calculator to perform magic tricks. Exceptions catch the runtime disaster before your server crashes and burns down the cloud infrastructure.
-
-Why this matters in Python: "try / except / else / finally" is a core building block in Built-in Exceptions Hierarchy. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** try / except / else / finally: finally always runs—even when your code tries to bail out early.
 
 **Key Points:**
 - Core concept: BaseException
@@ -961,9 +891,7 @@ Done!
 
 **Explanation:** Validate inputs and signal invalid states explicitly using the raise keyword.
 
-**Deep Dive:** An airbag for your application. Dividing by zero and expecting Python to solve it is like asking a calculator to perform magic tricks. Exceptions catch the runtime disaster before your server crashes and burns down the cloud infrastructure.
-
-Why this matters in Python: "Raising Exceptions with raise" is a core building block in Built-in Exceptions Hierarchy. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Raising Exceptions with raise: Failing fast with raise saves hours of mystery debugging later.
 
 **Key Points:**
 - Core concept: BaseException
@@ -994,8 +922,6 @@ print(set_age(21))
 
 **Deep Dive:** Lists are chaotic gym bags where you dump everything together. Tuples are sealed glass display cases you can never change. Dictionaries are labeled shelves that give you instant O(1) lookups instead of rifling through dirty laundry.
 
-Why this matters in Python: "Lists (Dynamic Arrays)" is a core building block in Built-in Data Structures & Collections. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: Lists
 - Core concept: Tuples
@@ -1018,9 +944,7 @@ print(lst)
 
 **Explanation:** Key-value pairs. O(1) lookup.
 
-**Deep Dive:** Lists are chaotic gym bags where you dump everything together. Tuples are sealed glass display cases you can never change. Dictionaries are labeled shelves that give you instant O(1) lookups instead of rifling through dirty laundry.
-
-Why this matters in Python: "Dictionaries (Hash Tables)" is a core building block in Built-in Data Structures & Collections. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Dictionaries (Hash Tables): Dictionaries know exactly where everything is.
 
 **Key Points:**
 - Core concept: Lists
@@ -1043,9 +967,7 @@ print(d['a'])
 
 **Explanation:** Hash-based unique collections.
 
-**Deep Dive:** Lists are chaotic gym bags where you dump everything together. Tuples are sealed glass display cases you can never change. Dictionaries are labeled shelves that give you instant O(1) lookups instead of rifling through dirty laundry.
-
-Why this matters in Python: "Sets (Unique)" is a core building block in Built-in Data Structures & Collections. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Sets (Unique): No duplicates allowed in the VIP section.
 
 **Key Points:**
 - Core concept: Lists
@@ -1068,9 +990,7 @@ print(s)
 
 **Explanation:** Tuples store ordered items that cannot be modified after creation.
 
-**Deep Dive:** Lists are chaotic gym bags where you dump everything together. Tuples are sealed glass display cases you can never change. Dictionaries are labeled shelves that give you instant O(1) lookups instead of rifling through dirty laundry.
-
-Why this matters in Python: "Tuples (Immutable Sequences)" is a core building block in Built-in Data Structures & Collections. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Tuples (Immutable Sequences): Tuples are lists that refuse to change.
 
 **Key Points:**
 - Core concept: Lists
@@ -1094,9 +1014,7 @@ print(x + y)
 
 **Explanation:** Use .get(key, default) on dictionaries to avoid KeyError when a key might be missing.
 
-**Deep Dive:** Lists are chaotic gym bags where you dump everything together. Tuples are sealed glass display cases you can never change. Dictionaries are labeled shelves that give you instant O(1) lookups instead of rifling through dirty laundry.
-
-Why this matters in Python: "List & Dictionary Methods" is a core building block in Built-in Data Structures & Collections. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** List & Dictionary Methods: .get() saves you from embarrassing KeyErrors.
 
 **Key Points:**
 - Core concept: Lists
@@ -1120,9 +1038,7 @@ print(scores.get("Charlie", 0), len(scores))
 
 **Explanation:** Access nested lists/dicts cleanly and construct dictionaries dynamically with dict comprehensions.
 
-**Deep Dive:** Lists are chaotic gym bags where you dump everything together. Tuples are sealed glass display cases you can never change. Dictionaries are labeled shelves that give you instant O(1) lookups instead of rifling through dirty laundry.
-
-Why this matters in Python: "Nested Collections & Dict Comprehensions" is a core building block in Built-in Data Structures & Collections. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Nested Collections & Dict Comprehensions: Dict comprehensions turn 5 lines of loops into 1 crisp lookup table.
 
 **Key Points:**
 - Core concept: Lists
@@ -1150,8 +1066,6 @@ print(doubled["coffee"])
 
 **Deep Dive:** Functions package reusable work. The mutable default argument trap (def add(x=[])) means whoever visited the factory yesterday left their dirty dishes behind, and every new visitor is forced to eat off them because the default object never resets.
 
-Why this matters in Python: "Args & Kwargs" is a core building block in Functions, Scope, & Closures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: Positional-only
 - Core concept: Keyword-only
@@ -1174,9 +1088,7 @@ f(1, a=2)
 
 **Explanation:** Never use [] as a default. Use None.
 
-**Deep Dive:** Functions package reusable work. The mutable default argument trap (def add(x=[])) means whoever visited the factory yesterday left their dirty dishes behind, and every new visitor is forced to eat off them because the default object never resets.
-
-Why this matters in Python: "The Default Argument Trap" is a core building block in Functions, Scope, & Closures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** The Default Argument Trap: Ghosts of previous calls will haunt your list.
 
 **Key Points:**
 - Core concept: Positional-only
@@ -1211,9 +1123,7 @@ print(good(4))
 
 **Explanation:** Functions returning functions retaining state.
 
-**Deep Dive:** Functions package reusable work. The mutable default argument trap (def add(x=[])) means whoever visited the factory yesterday left their dirty dishes behind, and every new visitor is forced to eat off them because the default object never resets.
-
-Why this matters in Python: "Closures" is a core building block in Functions, Scope, & Closures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Closures: It remembers everything, like an elephant.
 
 **Key Points:**
 - Core concept: Positional-only
@@ -1239,9 +1149,7 @@ print(outer(5)(3))
 
 **Explanation:** Write concise one-line anonymous functions with lambda.
 
-**Deep Dive:** Functions package reusable work. The mutable default argument trap (def add(x=[])) means whoever visited the factory yesterday left their dirty dishes behind, and every new visitor is forced to eat off them because the default object never resets.
-
-Why this matters in Python: "Lambda Functions" is a core building block in Functions, Scope, & Closures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Lambda Functions: Lambda: one line, zero ceremony.
 
 **Key Points:**
 - Core concept: Positional-only
@@ -1264,9 +1172,7 @@ print(double(7))
 
 **Explanation:** Understand local vs global scope and the global keyword.
 
-**Deep Dive:** Functions package reusable work. The mutable default argument trap (def add(x=[])) means whoever visited the factory yesterday left their dirty dishes behind, and every new visitor is forced to eat off them because the default object never resets.
-
-Why this matters in Python: "Variable Scope & global" is a core building block in Functions, Scope, & Closures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Variable Scope & global: Local variables stay inside their function walls.
 
 **Key Points:**
 - Core concept: Positional-only
@@ -1293,9 +1199,7 @@ print(x)
 
 **Explanation:** Write recursive functions safely by always defining a clear base case before the recursive call.
 
-**Deep Dive:** Functions package reusable work. The mutable default argument trap (def add(x=[])) means whoever visited the factory yesterday left their dirty dishes behind, and every new visitor is forced to eat off them because the default object never resets.
-
-Why this matters in Python: "Recursion Basics: Base & Recursive Case" is a core building block in Functions, Scope, & Closures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Recursion Basics: Base & Recursive Case: Recursion without a base case is an infinite mirror selfie.
 
 **Key Points:**
 - Core concept: Positional-only
@@ -1326,8 +1230,6 @@ print(factorial(5))
 
 **Deep Dive:** Accessing storage on disk. Opening a file without the 'with' context manager is like checking into a hotel room, leaving the door wide open with your passport on the table, and boarding a plane to another country.
 
-Why this matters in Python: "Context Managers & File I/O" is a core building block in File Handling & System Integration. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: open() file modes (r, w, a, r+)
 - Core concept: Context managers with
@@ -1352,9 +1254,7 @@ File saved safely!
 
 **Explanation:** Replace brittle string concatenation with pathlib.Path for cross-platform file path manipulation.
 
-**Deep Dive:** Accessing storage on disk. Opening a file without the 'with' context manager is like checking into a hotel room, leaving the door wide open with your passport on the table, and boarding a plane to another country.
-
-Why this matters in Python: "Modern Paths with Pathlib" is a core building block in File Handling & System Integration. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Modern Paths with Pathlib: String concatenation for paths is a crime against operating systems.
 
 **Key Points:**
 - Core concept: open() file modes (r, w, a, r+)
@@ -1378,9 +1278,7 @@ data.json .json
 
 **Explanation:** The standard library includes json for structured data serialization and statistics for instant metrics.
 
-**Deep Dive:** Accessing storage on disk. Opening a file without the 'with' context manager is like checking into a hotel room, leaving the door wide open with your passport on the table, and boarding a plane to another country.
-
-Why this matters in Python: "JSON & Statistics Standard Library" is a core building block in File Handling & System Integration. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** JSON & Statistics Standard Library: Why calculate averages manually when statistics.mean() exists?
 
 **Key Points:**
 - Core concept: open() file modes (r, w, a, r+)
@@ -1404,9 +1302,7 @@ print(statistics.mean(data['scores']))
 
 **Explanation:** Use 'import datetime' to work with dates and format them cleanly.
 
-**Deep Dive:** Accessing storage on disk. Opening a file without the 'with' context manager is like checking into a hotel room, leaving the door wide open with your passport on the table, and boarding a plane to another country.
-
-Why this matters in Python: "Python Dates & Modules" is a core building block in File Handling & System Integration. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Python Dates & Modules: Modules save you from writing everything from scratch.
 
 **Key Points:**
 - Core concept: open() file modes (r, w, a, r+)
@@ -1430,9 +1326,7 @@ print(d.strftime("%Y-%m-%d"))
 
 **Explanation:** Search and extract patterns in strings using Python's built-in re module.
 
-**Deep Dive:** Accessing storage on disk. Opening a file without the 'with' context manager is like checking into a hotel room, leaving the door wide open with your passport on the table, and boarding a plane to another country.
-
-Why this matters in Python: "Python RegEx (re Module)" is a core building block in File Handling & System Integration. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Python RegEx (re Module): RegEx is Ctrl+F with superpowers.
 
 **Key Points:**
 - Core concept: open() file modes (r, w, a, r+)
@@ -1456,9 +1350,7 @@ print(re.findall(r"\d+", txt))
 
 **Explanation:** Parse structured CSV rows with Python's csv module and protect module entrypoints with __name__ == '__main__'.
 
-**Deep Dive:** Accessing storage on disk. Opening a file without the 'with' context manager is like checking into a hotel room, leaving the door wide open with your passport on the table, and boarding a plane to another country.
-
-Why this matters in Python: "CSV Parsing & __name__ == '__main__'" is a core building block in File Handling & System Integration. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** CSV Parsing & __name__ == '__main__': __name__ == '__main__' stops imported helpers from running the whole party.
 
 **Key Points:**
 - Core concept: open() file modes (r, w, a, r+)
@@ -1479,13 +1371,61 @@ print(rows[0]["name"], rows[0]["score"])
 Asha 95
 ```
 
-## Chapter 11: Chapter: Data Structures
+## Chapter 11: Data Structures
+
+### 🐍 Stacks (LIFO)
+
+**Explanation:** A Stack follows Last-In-First-Out. In Python, you can just use a list with append() and pop().
+
+**Deep Dive:** A Stack is Last-In-First-Out, exactly like your browser tabs—the last silly article you opened is the first one you slam shut when your boss walks by. A Queue is First-In-First-Out, like waiting in line at the DMV hoping your ticket gets called before you die of old age.
+
+**Key Points:**
+- Core concept: Stacks
+- Core concept: Queues
+- Core concept: Linked Lists
+- Core concept: Trees
+- Make sure you wrote the code.
+
+```python
+stack = []
+stack.append(1)
+stack.append(2)
+print(stack.pop())
+```
+
+**Expected Output:**
+```text
+2
+```
+
+### 🐍 Queues (FIFO)
+
+**Explanation:** A Queue follows First-In-First-Out. Use collections.deque for O(1) pops from the left.
+
+**Deep Dive:** Queues (FIFO): Just a line at the grocery store. No cutting.
+
+**Key Points:**
+- Core concept: Stacks
+- Core concept: Queues
+- Core concept: Linked Lists
+- Core concept: Trees
+- Make sure you wrote the code.
+
+```python
+from collections import deque
+q = deque([1, 2, 3])
+q.popleft()
+print(q[0])
+```
+
+**Expected Output:**
+```text
+2
+```
 
 ### 🥞 Python Stacks & Queues
 
 **Explanation:** Stacks are Last-In First-Out; Queues are First-In First-Out.
-
-**Deep Dive:** Why this matters in Python: "Python Stacks & Queues" is a core building block in Chapter: Data Structures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Stack pop (LIFO): 20
@@ -1510,8 +1450,6 @@ Stack pop (LIFO): 20
 
 **Explanation:** Nodes + pointers build Linked Lists and Binary Trees in Python.
 
-**Deep Dive:** Why this matters in Python: "Python Linked Lists & Trees Intro" is a core building block in Chapter: Data Structures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Linked List: [1, 2, 3]
 
@@ -1535,13 +1473,44 @@ print('Linked List:', vals)
 Linked List: [1, 2, 3]
 ```
 
-## Chapter 12: Chapter: Algorithms
+## Chapter 12: Algorithms
+
+### 🐍 Binary Search
+
+**Explanation:** Finds an item in a sorted array in O(log N) time by repeatedly dividing the search interval in half.
+
+**Deep Dive:** Binary Search: Don't read the whole dictionary to find one word.
+
+**Key Points:**
+- Core concept: Stacks
+- Core concept: Queues
+- Core concept: Linked Lists
+- Core concept: Trees
+- Make sure you wrote the code.
+
+```python
+def bin_search(arr, target):
+    low, high = 0, len(arr) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if arr[mid] == target:
+            return f'Found at index {mid}'
+        elif arr[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return 'Not Found'
+print(bin_search([1, 2, 3, 4, 5], 3))
+```
+
+**Expected Output:**
+```text
+Found at index 2
+```
 
 ### ⚡ Searching & Sorting Algorithms
 
 **Explanation:** Sort once in O(N log N), then Binary Search in O(log N).
-
-**Deep Dive:** Why this matters in Python: "Searching & Sorting Algorithms" is a core building block in Chapter: Algorithms. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Index of 7: 3
@@ -1568,6 +1537,28 @@ print('Sorted:', nums, 'Index of 7:', binary_search(nums, 7))
 Index of 7: 3
 ```
 
+### 🧠 Two Pointers & Dynamic Programming
+
+**Explanation:** Cache subproblem answers in DP instead of recomputing the same work.
+
+**Key Points:**
+- Expected output when run cleanly: Fib(10): 55
+
+```python
+def fib_dp(n):
+    dp = [0, 1]
+    for i in range(2, n + 1):
+        dp.append(dp[i - 1] + dp[i - 2])
+    return dp[n]
+
+print('Fib(10):', fib_dp(10))
+```
+
+**Expected Output:**
+```text
+Fib(10): 55
+```
+
 ## Chapter 13: Object-Oriented Programming (OOP)
 
 ### 🐍 Classes and Instances
@@ -1575,8 +1566,6 @@ Index of 7: 3
 **Explanation:** Define blueprints.
 
 **Deep Dive:** Classes are blueprints for houses; objects are the questionable structures built from them. Inheriting from four classes at once without understanding Method Resolution Order (MRO) is how you summon an architectural monstrosity that barks, drives, and crashes your database.
-
-Why this matters in Python: "Classes and Instances" is a core building block in Object-Oriented Programming (OOP). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Core concept: __new__
@@ -1602,9 +1591,7 @@ Toyota
 
 **Explanation:** Less boilerplate for data containers.
 
-**Deep Dive:** Classes are blueprints for houses; objects are the questionable structures built from them. Inheriting from four classes at once without understanding Method Resolution Order (MRO) is how you summon an architectural monstrosity that barks, drives, and crashes your database.
-
-Why this matters in Python: "Dataclasses" is a core building block in Object-Oriented Programming (OOP). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Dataclasses: Writing less code is always the goal.
 
 **Key Points:**
 - Core concept: __new__
@@ -1631,9 +1618,7 @@ Point(x=1, y=2)
 
 **Explanation:** How Python resolves multiple inheritance.
 
-**Deep Dive:** Classes are blueprints for houses; objects are the questionable structures built from them. Inheriting from four classes at once without understanding Method Resolution Order (MRO) is how you summon an architectural monstrosity that barks, drives, and crashes your database.
-
-Why this matters in Python: "MRO (Method Resolution Order)" is a core building block in Object-Oriented Programming (OOP). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** MRO (Method Resolution Order): Who do you inherit from first? The C3 knows.
 
 **Key Points:**
 - Core concept: __new__
@@ -1657,9 +1642,7 @@ print(B.mro())
 
 **Explanation:** Reuse parent class behavior with inheritance and super().
 
-**Deep Dive:** Classes are blueprints for houses; objects are the questionable structures built from them. Inheriting from four classes at once without understanding Method Resolution Order (MRO) is how you summon an architectural monstrosity that barks, drives, and crashes your database.
-
-Why this matters in Python: "Inheritance & super()" is a core building block in Object-Oriented Programming (OOP). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Inheritance & super(): Inheritance lets child classes borrow their parent's superpowers.
 
 **Key Points:**
 - Core concept: __new__
@@ -1685,9 +1668,7 @@ Woof
 
 **Explanation:** Loop over different objects sharing the same interface cleanly.
 
-**Deep Dive:** Classes are blueprints for houses; objects are the questionable structures built from them. Inheriting from four classes at once without understanding Method Resolution Order (MRO) is how you summon an architectural monstrosity that barks, drives, and crashes your database.
-
-Why this matters in Python: "Polymorphism & Iterators" is a core building block in Object-Oriented Programming (OOP). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Polymorphism & Iterators: Same method call, different behavior for every object.
 
 **Key Points:**
 - Core concept: __new__
@@ -1715,9 +1696,7 @@ Fly
 
 **Explanation:** Customize +, ==, and reusable capabilities in Python classes using dunder methods and mixins.
 
-**Deep Dive:** Classes are blueprints for houses; objects are the questionable structures built from them. Inheriting from four classes at once without understanding Method Resolution Order (MRO) is how you summon an architectural monstrosity that barks, drives, and crashes your database.
-
-Why this matters in Python: "Operator Overloading & Mixin Classes" is a core building block in Object-Oriented Programming (OOP). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Operator Overloading & Mixin Classes: With __add__, even your custom classes know how to do math.
 
 **Key Points:**
 - Core concept: __new__
@@ -1750,8 +1729,6 @@ print(total.pts)
 
 **Deep Dive:** Secret handshake hooks that teach Python how to treat your custom objects like native types. If you don't define __repr__, Python refers to your object as an anonymous memory hexadecimal address, essentially saying: 'I exist, but I have zero self-respect.'
 
-Why this matters in Python: "Str and Repr" is a core building block in Special (Dunder) Methods Reference. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: __str__
 - Core concept: __repr__
@@ -1775,9 +1752,7 @@ str repr
 
 **Explanation:** __getitem__ lets you use [] on objects.
 
-**Deep Dive:** Secret handshake hooks that teach Python how to treat your custom objects like native types. If you don't define __repr__, Python refers to your object as an anonymous memory hexadecimal address, essentially saying: 'I exist, but I have zero self-respect.'
-
-Why this matters in Python: "Container Emulation" is a core building block in Special (Dunder) Methods Reference. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Container Emulation: Pretending to be a list is fun.
 
 **Key Points:**
 - Core concept: __str__
@@ -1801,9 +1776,7 @@ print(C()[5])
 
 **Explanation:** __enter__ and __exit__ for the 'with' statement.
 
-**Deep Dive:** Secret handshake hooks that teach Python how to treat your custom objects like native types. If you don't define __repr__, Python refers to your object as an anonymous memory hexadecimal address, essentially saying: 'I exist, but I have zero self-respect.'
-
-Why this matters in Python: "Context Managers" is a core building block in Special (Dunder) Methods Reference. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Context Managers: Always clean up after yourself.
 
 **Key Points:**
 - Core concept: __str__
@@ -1833,8 +1806,6 @@ Inside
 
 **Deep Dive:** Loading a 20GB dataset directly into a Python list feeds your RAM into a burning furnace. Generators practice weaponized laziness using 'yield': they produce one single crumb of data only when you knock on the door and ask for it.
 
-Why this matters in Python: "Comprehensions" is a core building block in Advanced Iteration & Generators. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: Comprehensions
 - Core concept: Generators
@@ -1856,9 +1827,7 @@ print(sq)
 
 **Explanation:** Yield produces values lazily.
 
-**Deep Dive:** Loading a 20GB dataset directly into a Python list feeds your RAM into a burning furnace. Generators practice weaponized laziness using 'yield': they produce one single crumb of data only when you knock on the door and ask for it.
-
-Why this matters in Python: "Generators" is a core building block in Advanced Iteration & Generators. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Generators: Lazy evaluation is a feature, not a bug.
 
 **Key Points:**
 - Core concept: Comprehensions
@@ -1885,9 +1854,7 @@ for v in g():
 
 **Explanation:** Delegate to sub-generators.
 
-**Deep Dive:** Loading a 20GB dataset directly into a Python list feeds your RAM into a burning furnace. Generators practice weaponized laziness using 'yield': they produce one single crumb of data only when you knock on the door and ask for it.
-
-Why this matters in Python: "Yield From" is a core building block in Advanced Iteration & Generators. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Yield From: Passing the buck to another generator.
 
 **Key Points:**
 - Core concept: Comprehensions
@@ -1915,8 +1882,6 @@ print(list(g1()))
 
 **Deep Dive:** Syntactic plastic surgery. A decorator intercepts a function, wraps it in logging, timing, or security bubble-wrap, and sends it on its way without touching the code inside the function itself.
 
-Why this matters in Python: "Properties" is a core building block in Metaprogramming & Advanced Language Constructs. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: Properties
 - Core concept: Descriptors
@@ -1940,9 +1905,7 @@ print(C().x)
 
 **Explanation:** Functions that wrap functions.
 
-**Deep Dive:** Syntactic plastic surgery. A decorator intercepts a function, wraps it in logging, timing, or security bubble-wrap, and sends it on its way without touching the code inside the function itself.
-
-Why this matters in Python: "Decorators" is a core building block in Metaprogramming & Advanced Language Constructs. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Decorators: Wrapping your code like a present.
 
 **Key Points:**
 - Core concept: Properties
@@ -1971,9 +1934,7 @@ Hi
 
 **Explanation:** Classes that create classes.
 
-**Deep Dive:** Syntactic plastic surgery. A decorator intercepts a function, wraps it in logging, timing, or security bubble-wrap, and sends it on its way without touching the code inside the function itself.
-
-Why this matters in Python: "Metaclasses" is a core building block in Metaprogramming & Advanced Language Constructs. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Metaclasses: Inception, but for Python classes.
 
 **Key Points:**
 - Core concept: Properties
@@ -2001,8 +1962,6 @@ print(type(C))
 
 **Deep Dive:** Synchronous code stands at the coffee counter staring blankly at the barista until the cup is handed over. Asynchronous code takes a buzzer token, sits down, answers emails, and only walks back when the buzzer vibrates.
 
-Why this matters in Python: "Async/Await Basics" is a core building block in Asynchronous Programming & Concurrency. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: Coroutines
 - Core concept: async def
@@ -2026,9 +1985,7 @@ Hello
 
 **Explanation:** Use await to pause execution.
 
-**Deep Dive:** Synchronous code stands at the coffee counter staring blankly at the barista until the cup is handed over. Asynchronous code takes a buzzer token, sits down, answers emails, and only walks back when the buzzer vibrates.
-
-Why this matters in Python: "Awaiting Coroutines" is a core building block in Asynchronous Programming & Concurrency. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Awaiting Coroutines: Don't forget to await, or it never happens.
 
 **Key Points:**
 - Core concept: Coroutines
@@ -2054,9 +2011,7 @@ asyncio.run(m())
 
 **Explanation:** Run coroutines concurrently.
 
-**Deep Dive:** Synchronous code stands at the coffee counter staring blankly at the barista until the cup is handed over. Asynchronous code takes a buzzer token, sits down, answers emails, and only walks back when the buzzer vibrates.
-
-Why this matters in Python: "Asyncio Tasks" is a core building block in Asynchronous Programming & Concurrency. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Asyncio Tasks: Multitasking for code.
 
 **Key Points:**
 - Core concept: Coroutines
@@ -2087,8 +2042,6 @@ asyncio.run(m())
 
 **Deep Dive:** Sticking label tags onto your code variables. Python ignores them at runtime anyway, but your IDE uses them to scream at you in red squiggly lines before you embarrass yourself in front of senior engineers.
 
-Why this matters in Python: "Basic Type Hints" is a core building block in Static Typing & The Type System. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: Type hints
 - Core concept: annotations
@@ -2111,9 +2064,7 @@ print(add(1, 2))
 
 **Explanation:** When a value can be multiple types.
 
-**Deep Dive:** Sticking label tags onto your code variables. Python ignores them at runtime anyway, but your IDE uses them to scream at you in red squiggly lines before you embarrass yourself in front of senior engineers.
-
-Why this matters in Python: "Unions & Optionals" is a core building block in Static Typing & The Type System. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Unions & Optionals: It's optional, like your attendance.
 
 **Key Points:**
 - Core concept: Type hints
@@ -2137,9 +2088,7 @@ None
 
 **Explanation:** Structural subtyping in Python.
 
-**Deep Dive:** Sticking label tags onto your code variables. Python ignores them at runtime anyway, but your IDE uses them to scream at you in red squiggly lines before you embarrass yourself in front of senior engineers.
-
-Why this matters in Python: "Protocols (Duck Typing)" is a core building block in Static Typing & The Type System. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Protocols (Duck Typing): If it walks like a duck, type hint it as a Duck.
 
 **Key Points:**
 - Core concept: Type hints
@@ -2168,8 +2117,6 @@ Done
 
 **Deep Dive:** The Global Interpreter Lock (GIL) is a stubborn security bouncer that only allows one thread to execute Python bytecode at a time, turning your expensive 16-core CPU into a single-lane toll booth.
 
-Why this matters in Python: "Reference Counting" is a core building block in CPython Internals, Memory Management & The GIL. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: Reference counting
 - Core concept: Garbage collection
@@ -2192,9 +2139,7 @@ print(sys.getrefcount(a))
 
 **Explanation:** Small ints are pre-allocated.
 
-**Deep Dive:** The Global Interpreter Lock (GIL) is a stubborn security bouncer that only allows one thread to execute Python bytecode at a time, turning your expensive 16-core CPU into a single-lane toll booth.
-
-Why this matters in Python: "Integer Interning" is a core building block in CPython Internals, Memory Management & The GIL. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Integer Interning: Python hoards small numbers just in case.
 
 **Key Points:**
 - Core concept: Reference counting
@@ -2222,9 +2167,7 @@ True
 
 **Explanation:** Disassemble Python into CPython bytecode.
 
-**Deep Dive:** The Global Interpreter Lock (GIL) is a stubborn security bouncer that only allows one thread to execute Python bytecode at a time, turning your expensive 16-core CPU into a single-lane toll booth.
-
-Why this matters in Python: "The Bytecode (dis)" is a core building block in CPython Internals, Memory Management & The GIL. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** The Bytecode (dis): Looking at the matrix code.
 
 **Key Points:**
 - Core concept: Reference counting
@@ -2245,41 +2188,13 @@ dis.dis(f)
               2 RETURN_CONST             0 (None)
 ```
 
-## Chapter 20: Chapter: Algorithms
-
-### 🧠 Two Pointers & Dynamic Programming
-
-**Explanation:** Cache subproblem answers in DP instead of recomputing the same work.
-
-**Deep Dive:** Why this matters in Python: "Two Pointers & Dynamic Programming" is a core building block in Chapter: Algorithms. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
-**Key Points:**
-- Expected output when run cleanly: Fib(10): 55
-
-```python
-def fib_dp(n):
-    dp = [0, 1]
-    for i in range(2, n + 1):
-        dp.append(dp[i - 1] + dp[i - 2])
-    return dp[n]
-
-print('Fib(10):', fib_dp(10))
-```
-
-**Expected Output:**
-```text
-Fib(10): 55
-```
-
-## Chapter 21: Data Science Libraries
+## Chapter 20: Data Science Libraries
 
 ### 🐍 NumPy & Pandas Basics
 
 **Explanation:** Introduction to vectorized operations and DataFrames.
 
 **Deep Dive:** Running loops over 5 million numbers in plain Python takes 4 business days. NumPy and Pandas bypass Python entirely, firing raw C-level arrays directly into memory at lightning speed.
-
-Why this matters in Python: "NumPy & Pandas Basics" is a core building block in Data Science Libraries. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Core concept: NumPy arrays
@@ -2305,9 +2220,7 @@ print(df)
 
 **Explanation:** NumPy arrays allow you to apply mathematical operations across an entire array without writing explicit loops.
 
-**Deep Dive:** Running loops over 5 million numbers in plain Python takes 4 business days. NumPy and Pandas bypass Python entirely, firing raw C-level arrays directly into memory at lightning speed.
-
-Why this matters in Python: "Vectorized Operations" is a core building block in Data Science Libraries. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Vectorized Operations: Looping through NumPy is like walking next to your Ferrari.
 
 **Key Points:**
 - Core concept: NumPy arrays
@@ -2331,9 +2244,7 @@ print(arr * 10)
 
 **Explanation:** Visualizing data is crucial. Matplotlib creates plots to understand data distributions.
 
-**Deep Dive:** Running loops over 5 million numbers in plain Python takes 4 business days. NumPy and Pandas bypass Python entirely, firing raw C-level arrays directly into memory at lightning speed.
-
-Why this matters in Python: "Data Visualization" is a core building block in Data Science Libraries. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Data Visualization: A chart is worth a thousand CSV rows.
 
 **Key Points:**
 - Core concept: NumPy arrays
@@ -2356,9 +2267,7 @@ Matplotlib is ready to plot!
 
 **Explanation:** Compute summary statistics (mean, median, min, max) to inspect datasets before modeling.
 
-**Deep Dive:** Running loops over 5 million numbers in plain Python takes 4 business days. NumPy and Pandas bypass Python entirely, firing raw C-level arrays directly into memory at lightning speed.
-
-Why this matters in Python: "Exploratory Data Analysis (EDA)" is a core building block in Data Science Libraries. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Exploratory Data Analysis (EDA): Never trust a dataset you haven't checked for weird outliers first.
 
 **Key Points:**
 - Core concept: NumPy arrays
@@ -2378,7 +2287,7 @@ print("Mean:", statistics.mean(scores), "Median:", statistics.median(scores))
 Mean: 86 Median: 88
 ```
 
-## Chapter 22: Machine Learning Engine
+## Chapter 21: Machine Learning Engine
 
 ### 🐍 Train/Test Split
 
@@ -2386,8 +2295,6 @@ Mean: 86 Median: 88
 
 **Deep Dive:** Teaching a program by showing it examples rather than rules. Evaluating a model on the exact data it trained on is like giving an exam paper to a student the night before—100% score on the test, but total failure when real life happens.
 
-Why this matters in Python: "Train/Test Split" is a core building block in Machine Learning Engine. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: Mean/Median/Mode
 - Core concept: Standard Deviation
@@ -2396,21 +2303,22 @@ Why this matters in Python: "Train/Test Split" is a core building block in Machi
 - Make sure you wrote the code.
 
 ```python
-print('Training Data: 80% | Testing Data: 20%')
+data = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+split_idx = int(len(data) * 0.8)
+train, test = data[:split_idx], data[split_idx:]
+print(f'Train: {len(train)} | Test: {len(test)}')
 ```
 
 **Expected Output:**
 ```text
-Training Data: 80% | Testing Data: 20%
+Train: 8 | Test: 2
 ```
 
 ### 🐍 Regression vs Classification
 
 **Explanation:** Regression predicts a continuous number. Classification predicts a category.
 
-**Deep Dive:** Teaching a program by showing it examples rather than rules. Evaluating a model on the exact data it trained on is like giving an exam paper to a student the night before—100% score on the test, but total failure when real life happens.
-
-Why this matters in Python: "Regression vs Classification" is a core building block in Machine Learning Engine. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Regression vs Classification: If it's a number, regress. If it's a dog, classify.
 
 **Key Points:**
 - Core concept: Mean/Median/Mode
@@ -2420,21 +2328,27 @@ Why this matters in Python: "Regression vs Classification" is a core building bl
 - Make sure you wrote the code.
 
 ```python
-print('Regression: 100.5 | Classification: Cat')
+xs = [1, 2, 3, 4]
+ys = [2, 4, 6, 8]
+mean_x = sum(xs) / len(xs)
+mean_y = sum(ys) / len(ys)
+slope = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys)) / sum((x - mean_x) ** 2 for x in xs)
+intercept = mean_y - slope * mean_x
+pred = slope * 6 + intercept
+label = 'High' if pred >= 10 else 'Low'
+print(f'Predicted: {pred:.1f} | Class: {label}')
 ```
 
 **Expected Output:**
 ```text
-Regression: 100.5 | Classification: Cat
+Predicted: 12.0 | Class: High
 ```
 
 ### 🐍 Confusion Matrix
 
 **Explanation:** A confusion matrix shows True Positives, False Positives, True Negatives, and False Negatives.
 
-**Deep Dive:** Teaching a program by showing it examples rather than rules. Evaluating a model on the exact data it trained on is like giving an exam paper to a student the night before—100% score on the test, but total failure when real life happens.
-
-Why this matters in Python: "Confusion Matrix" is a core building block in Machine Learning Engine. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** Confusion Matrix: It's called a confusion matrix because it confuses beginners.
 
 **Key Points:**
 - Core concept: Mean/Median/Mode
@@ -2444,97 +2358,21 @@ Why this matters in Python: "Confusion Matrix" is a core building block in Machi
 - Make sure you wrote the code.
 
 ```python
-print('True Positive: 10 | False Positive: 2')
+y_true = [1, 0, 1, 1, 0]
+y_pred = [1, 1, 1, 0, 0]
+tp = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 1)
+fp = sum(1 for t, p in zip(y_true, y_pred) if t == 0 and p == 1)
+tn = sum(1 for t, p in zip(y_true, y_pred) if t == 0 and p == 0)
+fn = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 0)
+print(f'TP: {tp} | FP: {fp} | TN: {tn} | FN: {fn}')
 ```
 
 **Expected Output:**
 ```text
-True Positive: 10 | False Positive: 2
+TP: 2 | FP: 1 | TN: 1 | FN: 1
 ```
 
-## Chapter 23: Python Data Structures & Algorithms (DSA)
-
-### 🐍 Stacks (LIFO)
-
-**Explanation:** A Stack follows Last-In-First-Out. In Python, you can just use a list with append() and pop().
-
-**Deep Dive:** A Stack is Last-In-First-Out, exactly like your browser tabs—the last silly article you opened is the first one you slam shut when your boss walks by. A Queue is First-In-First-Out, like waiting in line at the DMV hoping your ticket gets called before you die of old age.
-
-Why this matters in Python: "Stacks (LIFO)" is a core building block in Python Data Structures & Algorithms (DSA). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
-**Key Points:**
-- Core concept: Stacks
-- Core concept: Queues
-- Core concept: Linked Lists
-- Core concept: Trees
-- Make sure you wrote the code.
-
-```python
-stack = []
-stack.append(1)
-stack.append(2)
-print(stack.pop())
-```
-
-**Expected Output:**
-```text
-2
-```
-
-### 🐍 Queues (FIFO)
-
-**Explanation:** A Queue follows First-In-First-Out. Use collections.deque for O(1) pops from the left.
-
-**Deep Dive:** A Stack is Last-In-First-Out, exactly like your browser tabs—the last silly article you opened is the first one you slam shut when your boss walks by. A Queue is First-In-First-Out, like waiting in line at the DMV hoping your ticket gets called before you die of old age.
-
-Why this matters in Python: "Queues (FIFO)" is a core building block in Python Data Structures & Algorithms (DSA). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
-**Key Points:**
-- Core concept: Stacks
-- Core concept: Queues
-- Core concept: Linked Lists
-- Core concept: Trees
-- Make sure you wrote the code.
-
-```python
-from collections import deque
-q = deque([1, 2, 3])
-q.popleft()
-print(q[0])
-```
-
-**Expected Output:**
-```text
-2
-```
-
-### 🐍 Binary Search
-
-**Explanation:** Finds an item in a sorted array in O(log N) time by repeatedly dividing the search interval in half.
-
-**Deep Dive:** A Stack is Last-In-First-Out, exactly like your browser tabs—the last silly article you opened is the first one you slam shut when your boss walks by. A Queue is First-In-First-Out, like waiting in line at the DMV hoping your ticket gets called before you die of old age.
-
-Why this matters in Python: "Binary Search" is a core building block in Python Data Structures & Algorithms (DSA). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
-**Key Points:**
-- Core concept: Stacks
-- Core concept: Queues
-- Core concept: Linked Lists
-- Core concept: Trees
-- Make sure you wrote the code.
-
-```python
-def bin_search(arr, val):
-    return 'Found' if val in arr else 'Not Found'
-print(bin_search([1,2,3,4,5], 3))
-```
-
-**Expected Output:**
-```text
-Found
-```
-
-## Chapter 24: Databases (SQL & NoSQL)
+## Chapter 22: Databases (SQL & NoSQL)
 
 ### 🐍 Relational vs NoSQL
 
@@ -2542,8 +2380,6 @@ Found
 
 **Deep Dive:** The permanent storage layer. Putting raw user text directly into an SQL query string is like leaving your front door wide open with a giant neon sign that says: 'Free real estate for hackers to drop all tables.'
 
-Why this matters in Python: "Relational vs NoSQL" is a core building block in Databases (SQL & NoSQL). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Core concept: Connecting
 - Core concept: CRUD operations
@@ -2552,21 +2388,26 @@ Why this matters in Python: "Relational vs NoSQL" is a core building block in Da
 - Make sure you wrote the code.
 
 ```python
-print('SQL: Tables | NoSQL: Documents')
+import sqlite3
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+cur.execute('CREATE TABLE users (id INTEGER, name TEXT)')
+cur.execute('INSERT INTO users VALUES (1, ?)', ('Asha',))
+sql_row = cur.execute('SELECT * FROM users').fetchone()
+nosql_doc = {'id': 1, 'name': 'Asha'}
+print(f'SQL: {sql_row} | NoSQL: {nosql_doc}')
 ```
 
 **Expected Output:**
 ```text
-SQL: Tables | NoSQL: Documents
+SQL: (1, 'Asha') | NoSQL: {'id': 1, 'name': 'Asha'}
 ```
 
 ### 🐍 CRUD Operations
 
 **Explanation:** CRUD stands for Create, Read, Update, Delete. These are the four basic functions of persistent storage.
 
-**Deep Dive:** The permanent storage layer. Putting raw user text directly into an SQL query string is like leaving your front door wide open with a giant neon sign that says: 'Free real estate for hackers to drop all tables.'
-
-Why this matters in Python: "CRUD Operations" is a core building block in Databases (SQL & NoSQL). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** CRUD Operations: Without CRUD, your app is just an amnesiac calculator.
 
 **Key Points:**
 - Core concept: Connecting
@@ -2576,21 +2417,28 @@ Why this matters in Python: "CRUD Operations" is a core building block in Databa
 - Make sure you wrote the code.
 
 ```python
-print('Create, Read, Update, Delete')
+import sqlite3
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+cur.execute('CREATE TABLE scores (name TEXT, pts INTEGER)')
+cur.execute('INSERT INTO scores VALUES (?, ?)', ('Asha', 80))
+cur.execute('UPDATE scores SET pts = ? WHERE name = ?', (95, 'Asha'))
+after_update = cur.execute('SELECT * FROM scores').fetchall()
+cur.execute('DELETE FROM scores WHERE name = ?', ('Asha',))
+remaining = len(cur.execute('SELECT * FROM scores').fetchall())
+print(f'Updated: {after_update} | Remaining: {remaining}')
 ```
 
 **Expected Output:**
 ```text
-Create, Read, Update, Delete
+Updated: [('Asha', 95)] | Remaining: 0
 ```
 
 ### 🐍 SQL Injections (Security)
 
 **Explanation:** Never concatenate user input directly into a SQL query. Always use parameterized queries.
 
-**Deep Dive:** The permanent storage layer. Putting raw user text directly into an SQL query string is like leaving your front door wide open with a giant neon sign that says: 'Free real estate for hackers to drop all tables.'
-
-Why this matters in Python: "SQL Injections (Security)" is a core building block in Databases (SQL & NoSQL). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Deep Dive:** SQL Injections (Security): Bobby Tables says hi.
 
 **Key Points:**
 - Core concept: Connecting
@@ -2600,25 +2448,30 @@ Why this matters in Python: "SQL Injections (Security)" is a core building block
 - Make sure you wrote the code.
 
 ```python
-print('Always sanitize user inputs!')
+import sqlite3
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+cur.execute('CREATE TABLE users (name TEXT)')
+cur.execute('INSERT INTO users VALUES (?)', ('admin',))
+attacker_input = "' OR '1'='1"
+rows = cur.execute('SELECT name FROM users WHERE name = ?', (attacker_input,)).fetchall()
+print(f'Blocked injection, rows: {len(rows)}')
 ```
 
 **Expected Output:**
 ```text
-Always sanitize user inputs!
+Blocked injection, rows: 0
 ```
 
 ---
 
-# JavaScript (17 Chapters, 67 Lessons)
+# JavaScript (29 Chapters, 120 Lessons)
 
 ## Chapter 1: The Absolute Basics
 
 ### 📦 Variables
 
 **Explanation:** A memory box to store values (like a storage box with a label).
-
-**Deep Dive:** Why this matters in JavaScript: "Variables" is a core building block in Chapter 1: The Absolute Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Label says: Leftover Biryani
@@ -2640,8 +2493,6 @@ Label says: Leftover Biryani
 
 **Explanation:** The specific category of data (Number, Text, True/False) so the computer knows how to handle it.
 
-**Deep Dive:** Why this matters in JavaScript: "Data Types" is a core building block in Chapter 1: The Absolute Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Your code runs, but doesn't seem to check any data types. Try using the 'typeof' operator!
 
@@ -2655,8 +2506,6 @@ console.log(typeof status, typeof singles, typeof isHappy);
 ### 🤫 Comments
 
 **Explanation:** Secret notes inside code for human eyes only; the computer completely ignores them.
-
-**Deep Dive:** Why this matters in JavaScript: "Comments" is a core building block in Chapter 1: The Absolute Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Your code runs, but it looks like you forgot to write a comment!
@@ -2672,8 +2521,6 @@ console.log(x);
 
 **Explanation:** Input is data given to the computer; Output is the final result it prints back.
 
-**Deep Dive:** Why this matters in JavaScript: "Input/Output Basics" is a core building block in Chapter 1: The Absolute Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - You need to print something using console.log() or similar.
 
@@ -2685,8 +2532,6 @@ console.log('The secret is:', secret);
 ### 🏋️ Workout: Basics Builder
 
 **Explanation:** Validating conditions before executing a block of code.
-
-**Deep Dive:** Why this matters in JavaScript: "Workout: Basics Builder" is a core building block in Chapter 1: The Absolute Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Start by declaring a variable using let or const.
@@ -2702,8 +2547,6 @@ console.log('The secret is:', secret);
 
 **Explanation:** Code that repeats an exact, pre-determined number of times.
 
-**Deep Dive:** Why this matters in JavaScript: "For Loops" is a core building block in Chapter 2: Logic & Control Flow. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Your code runs, but it doesn't actually use a 'for' loop yet — give it another shot!
 - Your loop didn't seem to iterate multiple times. Make sure your loop condition allows it to run more than once!
@@ -2717,8 +2560,6 @@ for (let minutes = 1; minutes <= 5; minutes++) {
 ### ☕ While Loops
 
 **Explanation:** Code that keeps repeating continuously until a specific condition stops it.
-
-**Deep Dive:** Why this matters in JavaScript: "While Loops" is a core building block in Chapter 2: Logic & Control Flow. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Your code runs, but it doesn't actually use a 'while' loop yet — give it another shot!
@@ -2737,8 +2578,6 @@ while (!broke && cups < 3) {
 
 **Explanation:** Branching decisions: do one action if a condition is true, otherwise do something else.
 
-**Deep Dive:** Why this matters in JavaScript: "Conditionals (if/else)" is a core building block in Chapter 2: Logic & Control Flow. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Your code runs, but you didn't use an 'if' statement to make a decision.
 
@@ -2754,8 +2593,6 @@ if (isBored) {
 ### 🕹️ Switch Statements
 
 **Explanation:** Cleanly picking one exact match out of a long list of choices.
-
-**Deep Dive:** Why this matters in JavaScript: "Switch Statements" is a core building block in Chapter 2: Logic & Control Flow. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Your code runs, but it doesn't use a 'switch' statement.
@@ -2774,8 +2611,6 @@ switch(day) {
 
 **Explanation:** Making complex branching decisions using multiple conditions.
 
-**Deep Dive:** Why this matters in JavaScript: "Workout: Logic & Flow" is a core building block in Chapter 2: Logic & Control Flow. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Use a for loop to count down.
 - Use an if statement inside the loop.
@@ -2788,8 +2623,6 @@ switch(day) {
 ### 🔄 Do...While Loops
 
 **Explanation:** Run first, check the condition second—guaranteed at least one execution.
-
-**Deep Dive:** Why this matters in JavaScript: "Do...While Loops" is a core building block in Chapter 2: Logic & Control Flow. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Ran once with: 5
@@ -2811,8 +2644,6 @@ Ran once with: 5
 ### ⏭️ Break & Continue in Loops
 
 **Explanation:** break stops the whole loop; continue skips just this one round.
-
-**Deep Dive:** Why this matters in JavaScript: "Break & Continue in Loops" is a core building block in Chapter 2: Logic & Control Flow. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 1
@@ -2839,8 +2670,6 @@ for (let i = 1; i <= 6; i++) {
 
 **Explanation:** An ordered list holding multiple items under a single variable name.
 
-**Deep Dive:** Why this matters in JavaScript: "Arrays" is a core building block in Chapter 3: Data Structures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Your code runs, but it doesn't look like you created or used an array [] yet.
 
@@ -2852,8 +2681,6 @@ console.log(family[0]); // Uncle is at index 0
 ### 🏷️ Objects
 
 **Explanation:** Data stored as labeled Key-Value pairs describing one single entity.
-
-**Deep Dive:** Why this matters in JavaScript: "Objects" is a core building block in Chapter 3: Data Structures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Your code runs, but you didn't define an object {} yet.
@@ -2871,8 +2698,6 @@ console.log(person.name);
 
 **Explanation:** push adds an item to the end; pop kicks the last item out.
 
-**Deep Dive:** Why this matters in JavaScript: "Array Push/Pop Methods" is a core building block in Chapter 3: Data Structures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Try using the .push() or .pop() methods on an array.
 
@@ -2887,8 +2712,6 @@ console.log(cart);
 
 **Explanation:** slice copies a portion; split breaks a string into an array.
 
-**Deep Dive:** Why this matters in JavaScript: "String Slice/Split Methods" is a core building block in Chapter 3: Data Structures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Use the .slice() or .split() methods on a string.
 
@@ -2902,8 +2725,6 @@ console.log(word.split('S')); // ['Java', 'cript']
 
 **Explanation:** Searching and retrieving specific elements from an array or object.
 
-**Deep Dive:** Why this matters in JavaScript: "Workout: Data Mastery" is a core building block in Chapter 3: Data Structures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Create an array for your inventory.
 - Use a loop to go through your inventory.
@@ -2916,8 +2737,6 @@ console.log(word.split('S')); // ['Java', 'cript']
 ### 🔁 Array map(), filter() & reduce()
 
 **Explanation:** Transform, filter, and summarize arrays cleanly without manual for loops.
-
-**Deep Dive:** Why this matters in JavaScript: "Array map(), filter() & reduce()" is a core building block in Chapter 3: Data Structures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: [4,8] 12
@@ -2938,8 +2757,6 @@ console.log(evensDoubled, sum);
 ### 📦 Destructuring, Spread & Rest (...)
 
 **Explanation:** Unpack values cleanly with destructuring and copy/merge with `...`.
-
-**Deep Dive:** Why this matters in JavaScript: "Destructuring, Spread & Rest (...)" is a core building block in Chapter 3: Data Structures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Asha Dev [1,2,3,4]
@@ -2963,8 +2780,6 @@ Asha Dev [1,2,3,4]
 
 **Explanation:** A reusable mini-machine that takes inputs, does work, and returns an answer whenever called.
 
-**Deep Dive:** Why this matters in JavaScript: "Functions" is a core building block in Chapter 4: Functions & Scope. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Your code runs, but you need to define a function to complete this lesson.
 - Make sure your function returns a value using the 'return' keyword.
@@ -2980,8 +2795,6 @@ console.log(orderBiryani(true));
 ### 🔭 Variable Scope
 
 **Explanation:** Boundary rules defining where a variable exists and where it cannot be accessed.
-
-**Deep Dive:** Why this matters in JavaScript: "Variable Scope" is a core building block in Chapter 4: Functions & Scope. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Try declaring a local variable using 'let' inside a function or block.
@@ -2999,8 +2812,6 @@ myHouse();
 
 **Explanation:** const is locked forever; let can be reassigned whenever you want.
 
-**Deep Dive:** Why this matters in JavaScript: "Constants vs Variables" is a core building block in Chapter 4: Functions & Scope. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Make sure you declare a constant using 'const'.
 
@@ -3014,8 +2825,6 @@ console.log('PI is', PI);
 
 **Explanation:** Using a function to perform the same operation on multiple data points.
 
-**Deep Dive:** Why this matters in JavaScript: "Workout: Function Architect" is a core building block in Chapter 4: Functions & Scope. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Define a function to calculate the total.
 - Make sure your function returns the total damage.
@@ -3027,8 +2836,6 @@ console.log('PI is', PI);
 ### 🏹 Arrow Functions (=>)
 
 **Explanation:** Shorter, cleaner function syntax with implicit returns.
-
-**Deep Dive:** Why this matters in JavaScript: "Arrow Functions (=>)" is a core building block in Chapter 4: Functions & Scope. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Hello, CodeLOL! 10
@@ -3051,8 +2858,6 @@ Hello, CodeLOL! 10
 
 **Explanation:** Forcing data to switch from one type to another (e.g., text "5" into actual number 5).
 
-**Deep Dive:** Why this matters in JavaScript: "Type Conversion" is a core building block in Chapter 5: The Weird Parts. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Try explicitly converting a type using Number() or String().
 
@@ -3065,8 +2870,6 @@ console.log('a = ' + a + ', b = ' + b);
 ### 🕳️ Null vs Undefined
 
 **Explanation:** undefined means you forgot to assign a value; null means you intentionally marked it empty.
-
-**Deep Dive:** Why this matters in JavaScript: "Null vs Undefined" is a core building block in Chapter 5: The Weird Parts. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Try explicitly using 'null' or checking for 'undefined'.
@@ -3081,8 +2884,6 @@ console.log(forgotToAssign, emptyOnPurpose);
 
 **Explanation:** Sneaky values that act as true or false when dumped inside an if statement.
 
-**Deep Dive:** Why this matters in JavaScript: "Truthy/Falsy Values" is a core building block in Chapter 5: The Weird Parts. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Use an 'if' statement to test if a value is truthy or falsy.
 
@@ -3094,8 +2895,6 @@ if (0) { console.log('This won\'t run'); }
 ### 🐛 Basic Debugging
 
 **Explanation:** Finding where the code blew up, understanding error logs, and removing the bug.
-
-**Deep Dive:** Why this matters in JavaScript: "Basic Debugging" is a core building block in Chapter 5: The Weird Parts. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Try using console.log() to debug!
@@ -3109,8 +2908,6 @@ console.log('Found it! Typo.');
 ### 🏋️ Workout: Bug Hunter
 
 **Explanation:** Debugging a specific issue in a large block of code.
-
-**Deep Dive:** Why this matters in JavaScript: "Workout: Bug Hunter" is a core building block in Chapter 5: The Weird Parts. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Create a safe function.
@@ -3126,8 +2923,6 @@ console.log('Found it! Typo.');
 
 **Explanation:** Symbols that perform calculations or comparisons (+, -, *, &&, ===).
 
-**Deep Dive:** Why this matters in JavaScript: "Operators" is a core building block in Chapter 6: Essential Syntax. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Try using a comparison operator like == or === to compare values.
 
@@ -3142,8 +2937,6 @@ console.log(score === cousinScore); // false (strict!)
 
 **Explanation:** Wrapping letters and sentences safely inside quotes (" " or ' ').
 
-**Deep Dive:** Why this matters in JavaScript: "String Basics" is a core building block in Chapter 6: Essential Syntax. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Try concatenating (adding) two strings together using the + operator.
 
@@ -3156,8 +2949,6 @@ console.log(msg + ' ' + name); // concatenation
 ### 🧮 Basic Math Operations
 
 **Explanation:** Standard arithmetic: addition, subtraction, division, and modulo (% for remainder).
-
-**Deep Dive:** Why this matters in JavaScript: "Basic Math Operations" is a core building block in Chapter 6: Essential Syntax. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Use the modulo operator (%) to find the remainder.
@@ -3173,8 +2964,6 @@ console.log('Leftover slices:', leftover);
 
 **Explanation:** A compact, one-line shortcut for a basic if / else statement.
 
-**Deep Dive:** Why this matters in JavaScript: "Ternary Operator" is a core building block in Chapter 6: Essential Syntax. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Your code runs, but you need to use the ternary operator (? :) for this exercise.
 
@@ -3188,8 +2977,6 @@ console.log(result);
 
 **Explanation:** Using backticks and ${} to cleanly drop variables directly inside sentences.
 
-**Deep Dive:** Why this matters in JavaScript: "Template Literals" is a core building block in Chapter 6: Essential Syntax. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Try using backticks (`) and ${} to insert a variable into your string.
 
@@ -3202,8 +2989,6 @@ console.log(`${name} protects ${city}`);
 ### 🪆 Nested Loops
 
 **Explanation:** Placing one loop inside another loop so it repeats completely on every single outer step.
-
-**Deep Dive:** Why this matters in JavaScript: "Nested Loops" is a core building block in Chapter 6: Essential Syntax. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - You need a loop inside another loop for this exercise.
@@ -3220,8 +3005,6 @@ for (let i = 1; i <= 2; i++) {
 
 **Explanation:** Using advanced array methods (like map, filter, reduce) to process data in one line.
 
-**Deep Dive:** Why this matters in JavaScript: "Final Workout: The Ultimate Trial" is a core building block in Chapter 6: Essential Syntax. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Create objects for the player and enemy.
 - Use a loop for the battle sequence.
@@ -3234,8 +3017,6 @@ for (let i = 1; i <= 2; i++) {
 ### 🧾 JSON (stringify & parse)
 
 **Explanation:** Pack objects into text with JSON.stringify() and unpack them with JSON.parse().
-
-**Deep Dive:** Why this matters in JavaScript: "JSON (stringify & parse)" is a core building block in Chapter 6: Essential Syntax. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: {"app":"CodeLOL","level":5} CodeLOL
@@ -3253,13 +3034,11 @@ console.log(text, back.app);
 {"app":"CodeLOL","level":5} CodeLOL
 ```
 
-## Chapter 7: Chapter: Reserved Keywords
+## Chapter 7: Reserved Keywords
 
 ### 🔑 JavaScript Keywords & Reserved Words
 
 **Explanation:** JS reserved keywords control variables, flow, functions, classes, and async logic.
-
-**Deep Dive:** Why this matters in JavaScript: "JavaScript Keywords & Reserved Words" is a core building block in Chapter: Reserved Keywords. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Core JS keywords:
@@ -3278,9 +3057,7 @@ Core JS keywords:
 
 ### ⏱️ Time Complexity
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Time Complexity" is a core building block in Chapter 1: The Big O. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** Time complexity measures how the number of operations grows as the input size n increases. Big-O notation helps you compare algorithms before your code ever hits production.
 
 ```javascript
 // O(1) - Instant
@@ -3292,9 +3069,7 @@ function logAll(arr) { arr.forEach(x => console.log(x)); }
 
 ### 💾 Space Complexity
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Space Complexity" is a core building block in Chapter 1: The Big O. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** Space complexity tracks how much extra memory an algorithm allocates relative to its input size. Writing memory-efficient code keeps apps fast and prevents out-of-memory crashes.
 
 ```javascript
 // O(1) Space - Using a single variable
@@ -3308,9 +3083,7 @@ let newArr = originalArr.map(x => x * 2);
 
 ### ✌️ Two Pointers
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Two Pointers" is a core building block in Chapter 2: Two Pointers & Sliding Window. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** The Two Pointers pattern uses two indices moving through an array or string—often from opposite ends or at different speeds. It turns many O(n^2) nested-loop problems into clean O(n) passes.
 
 ```javascript
 let left = 0;
@@ -3323,9 +3096,7 @@ while(left < right) {
 
 ### 🪟 Sliding Window
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Sliding Window" is a core building block in Chapter 2: Two Pointers & Sliding Window. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** Sliding Window maintains a dynamic subarray or substring range that expands and shrinks as you scan once. It is ideal for finding longest substrings, max-sum subarrays, and fixed-size averages.
 
 ```javascript
 let windowSum = 0;
@@ -3343,8 +3114,6 @@ for(let i=k; i<arr.length; i++) {
 
 **Explanation:** Key-value data packet.
 
-**Deep Dive:** Why this matters in JavaScript: "Hash Maps (Objects)" is a core building block in Chapter 3: Hash Maps & Sets. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 ```javascript
 let map = new Map();
 map.set('Shafiq', 'Cool Guy');
@@ -3353,9 +3122,7 @@ console.log(map.get('Shafiq')); // O(1) Instant lookup!
 
 ### 🚫 Sets (Deduplication)
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Sets (Deduplication)" is a core building block in Chapter 3: Hash Maps & Sets. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** Hash Maps (JavaScript Objects or Map) store key-value pairs for O(1) average-time lookups. They let you trade a little extra memory to eliminate slow nested searches.
 
 ```javascript
 let mySet = new Set([1, 2, 2, 3, 3, 3]);
@@ -3366,9 +3133,7 @@ console.log([...mySet]); // [1, 2, 3]
 
 ### 🔗 Singly Linked Lists
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Singly Linked Lists" is a core building block in Chapter 4: Linked Lists. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** A Singly Linked List stores elements in nodes where each node holds a value and a `next` pointer. Unlike arrays, inserting or removing at the head takes O(1) time without shifting elements.
 
 ```javascript
 class Node {
@@ -3381,9 +3146,7 @@ class Node {
 
 ### 🐢 Fast & Slow Pointers (Tortoise & Hare)
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Fast & Slow Pointers (Tortoise & Hare)" is a core building block in Chapter 4: Linked Lists. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** Fast & Slow Pointers advance two references at different speeds (1 step vs 2 steps) through a sequence. When there is a cycle, the fast pointer eventually laps and meets the slow pointer.
 
 ```javascript
 let slow = head, fast = head;
@@ -3398,9 +3161,7 @@ while (fast && fast.next) {
 
 ### 🥞 Stacks (LIFO)
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Stacks (LIFO)" is a core building block in Chapter 5: Stacks & Queues. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** A Stack follows Last-In, First-Out (LIFO): the most recently pushed item is the first one popped. Stacks power undo history, bracket matching, and function call frames.
 
 ```javascript
 let stack = [];
@@ -3411,9 +3172,7 @@ console.log(stack.pop()); // 'Top' comes off first
 
 ### 🚶 Queues (FIFO)
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Queues (FIFO)" is a core building block in Chapter 5: Stacks & Queues. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** A Queue follows First-In, First-Out (FIFO): items are added at the back and removed from the front. Queues are essential for task scheduling, print jobs, and Breadth-First Search.
 
 ```javascript
 let queue = [];
@@ -3426,9 +3185,7 @@ console.log(queue.shift()); // First Guy gets served
 
 ### 🪞 Intro to Recursion
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Intro to Recursion" is a core building block in Chapter 6: Recursion. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** Recursion is when a function solves a problem by calling itself on a smaller subproblem until it reaches a base case. Every recursive function needs a clear stopping condition to avoid infinite loops.
 
 ```javascript
 function inception(n) {
@@ -3439,9 +3196,7 @@ function inception(n) {
 
 ### 📚 The Call Stack
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "The Call Stack" is a core building block in Chapter 6: Recursion. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** The Call Stack is the runtime stack that tracks active function calls and where execution should return next. Each function call pushes a frame onto the stack, and returning pops it off.
 
 ```javascript
 function crashMe() {
@@ -3454,9 +3209,7 @@ function crashMe() {
 
 ### 🏗️ Classes & Instances
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Classes & Instances" is a core building block in Chapter 7: Object-Oriented Programming (OOP). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** A class is a blueprint defining properties and methods, while an instance is a concrete object created with `new`. Classes help organize related state and behavior into reusable units.
 
 ```javascript
 class Car {
@@ -3468,9 +3221,7 @@ myCar.drive();
 
 ### 👷 The Constructor & 'this'
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "The Constructor & 'this'" is a core building block in Chapter 7: Object-Oriented Programming (OOP). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** The `constructor` method runs automatically when you create a new class instance to initialize its fields. Inside methods, `this` refers to the specific object instance being operated on.
 
 ```javascript
 class User {
@@ -3484,9 +3235,7 @@ console.log(u1.name);
 
 ### 🧬 Inheritance (extends)
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Inheritance (extends)" is a core building block in Chapter 7: Object-Oriented Programming (OOP). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** Inheritance lets a child class reuse and extend properties and methods from a parent class using `extends`. Use `super()` inside the child constructor to invoke the parent constructor first.
 
 ```javascript
 class Animal {
@@ -3501,9 +3250,7 @@ d.breathe(); d.bark();
 
 ### 🔒 Encapsulation (Private Fields)
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Encapsulation (Private Fields)" is a core building block in Chapter 7: Object-Oriented Programming (OOP). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** Encapsulation hides internal object state using `#private` fields so external code cannot mutate it directly. Exposing controlled getter/setter methods keeps your object invariants safe.
 
 ```javascript
 class BankAccount {
@@ -3517,9 +3264,7 @@ const account = new BankAccount();
 
 ### 🎭 Polymorphism (Overriding)
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Polymorphism (Overriding)" is a core building block in Chapter 7: Object-Oriented Programming (OOP). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** Polymorphism lets subclasses override a parent method with their own specialized implementation. Calling the same method name on different objects produces behavior tailored to each type.
 
 ```javascript
 class Parent {
@@ -3533,9 +3278,7 @@ new Teenager().speak();
 
 ### ⚡ Static Methods
 
-**Explanation:** A fundamental concept.
-
-**Deep Dive:** Why this matters in JavaScript: "Static Methods" is a core building block in Chapter 7: Object-Oriented Programming (OOP). Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** Static methods belong to the class itself rather than individual instances, and are called directly on the class name. They are great for utility functions and factory helpers.
 
 ```javascript
 class MathHelper {
@@ -3551,8 +3294,6 @@ console.log(MathHelper.add(5, 5));
 
 **Explanation:** Handling unexpected crashes gracefully without stopping the app.
 
-**Deep Dive:** Why this matters in JavaScript: "Error Handling (Try/Catch)" is a core building block in Chapter 7: Advanced Data Handling. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Use try/catch
 
@@ -3563,8 +3304,6 @@ try { throw new Error('Oops'); } catch(e) { console.log(e.message); }
 ### 🔄 String Manipulation: Anagrams
 
 **Explanation:** Two words with the exact same letters rearranged.
-
-**Deep Dive:** Why this matters in JavaScript: "String Manipulation: Anagrams" is a core building block in Chapter 7: Advanced Data Handling. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Use split
@@ -3577,8 +3316,6 @@ let isAnagram = (a, b) => a.split('').sort().join('') === b.split('').sort().joi
 
 **Explanation:** A word that reads the same forwards and backward.
 
-**Deep Dive:** Why this matters in JavaScript: "String Manipulation: Palindromes" is a core building block in Chapter 7: Advanced Data Handling. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Use reverse
 
@@ -3590,8 +3327,6 @@ let isPal = s => s === s.split('').reverse().join('');
 
 **Explanation:** An array containing arrays, like a grid.
 
-**Deep Dive:** Why this matters in JavaScript: "Matrix (2D Arrays) Traversal" is a core building block in Chapter 7: Advanced Data Handling. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Use brackets
 
@@ -3602,8 +3337,6 @@ let mat = [[1,2],[3,4]]; console.log(mat[0][1]);
 ### 📅 Dates & Timestamps (Date)
 
 **Explanation:** Format dates cleanly with toISOString() and measure time with Date.now().
-
-**Deep Dive:** Why this matters in JavaScript: "Dates & Timestamps (Date)" is a core building block in Chapter 7: Advanced Data Handling. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 2026 2026-12-09
@@ -3623,8 +3356,6 @@ console.log(d.getUTCFullYear(), d.toISOString().slice(0, 10));
 
 **Explanation:** Search, validate, and extract text patterns fast with RegExp.
 
-**Deep Dive:** Why this matters in JavaScript: "Regular Expressions (RegExp)" is a core building block in Chapter 7: Advanced Data Handling. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: true 42
 - Use a regular expression literal /.../.
@@ -3642,8 +3373,6 @@ true 42
 ### 🔒 Closures & Lexical Scope
 
 **Explanation:** Closures let inner functions remember outer variables privately.
-
-**Deep Dive:** Why this matters in JavaScript: "Closures & Lexical Scope" is a core building block in Chapter 7: Advanced Data Handling. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 1 2
@@ -3667,8 +3396,6 @@ console.log(next(), next());
 
 **Explanation:** Control what `this` means using call(), apply(), and bind().
 
-**Deep Dive:** Why this matters in JavaScript: "Prototypes & bind() / call()" is a core building block in Chapter 7: Advanced Data Handling. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Hi Bugsy
 - Use .call(), .apply(), or .bind().
@@ -3688,37 +3415,159 @@ Hi Bugsy
 
 ### 🫧 Sorting: Bubble Sort
 
-**Explanation:** Comparing adjacent elements and swapping them.
-
-**Deep Dive:** Why this matters in JavaScript: "Sorting: Bubble Sort" is a core building block in Chapter 8: Sorting & Searching. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** Comparing adjacent elements and swapping them until the largest values bubble to the end.
 
 **Key Points:**
-- Use sort()
+- Expected output when run cleanly: [1, 2, 4, 5]
+- Use nested for loops to bubble elements
 
 ```javascript
-let arr = [3,1,2]; arr.sort((a,b)=>a-b);
+function bubbleSort(arr) {
+  for (let i = 0; i < arr.length; i++) {
+    for (let j = 0; j < arr.length - i - 1; j++) {
+      if (arr[j] > arr[j + 1]) {
+        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+      }
+    }
+  }
+  return arr;
+}
+console.log(bubbleSort([5, 1, 4, 2]));
+```
+
+**Expected Output:**
+```text
+[1, 2, 4, 5]
 ```
 
 ### 🃏 Sorting: Insertion Sort
 
-**Explanation:** Building a sorted array one element at a time.
-
-**Deep Dive:** Why this matters in JavaScript: "Sorting: Insertion Sort" is a core building block in Chapter 8: Sorting & Searching. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** Building a sorted array one element at a time by inserting each item into its proper position.
 
 **Key Points:**
-- Use console.log
+- Expected output when run cleanly: [1, 2, 3, 4]
+- Use a while loop to shift elements
 
 ```javascript
-console.log('Insertion sort implementation');
+function insertionSort(arr) {
+  for (let i = 1; i < arr.length; i++) {
+    let key = arr[i], j = i - 1;
+    while (j >= 0 && arr[j] > key) {
+      arr[j + 1] = arr[j];
+      j--;
+    }
+    arr[j + 1] = key;
+  }
+  return arr;
+}
+console.log(insertionSort([4, 3, 2, 1]));
 ```
 
-## Chapter 17: Chapter: Algorithms
+**Expected Output:**
+```text
+[1, 2, 3, 4]
+```
+
+## Chapter 17: Async JavaScript
+
+### ⏳ Callbacks & setTimeout
+
+**Explanation:** Schedule work for later using callbacks and `setTimeout` without blocking the main thread.
+
+**Key Points:**
+- Expected output when run cleanly: Start
+- Use setTimeout() with a callback.
+
+```javascript
+console.log('Start');
+setTimeout(() => {
+  console.log('Async callback ran!');
+}, 0);
+console.log('End');
+```
+
+**Expected Output:**
+```text
+Start
+End
+Async callback ran!
+```
+
+### 🤝 Promises (.then / .catch)
+
+**Explanation:** Promises represent future async results cleanly with `.then()` and `.catch()`.
+
+**Key Points:**
+- Expected output when run cleanly: User: Asha
+- Chain .then() on a Promise.
+
+```javascript
+const fetchUser = new Promise((resolve) => {
+  resolve('User: Asha');
+});
+fetchUser
+  .then((data) => console.log(data))
+  .catch((err) => console.log('Error:', err));
+```
+
+**Expected Output:**
+```text
+User: Asha
+```
+
+### ⚡ async / await & try/catch
+
+**Explanation:** Write clean, readable async code with `async`/`await` and `try/catch`.
+
+**Key Points:**
+- Expected output when run cleanly: Score: 99
+- Use async and await with try/catch.
+
+```javascript
+async function loadScore() {
+  try {
+    const score = await Promise.resolve(99);
+    console.log('Score:', score);
+  } catch (err) {
+    console.log('Failed:', err);
+  }
+}
+loadScore();
+```
+
+**Expected Output:**
+```text
+Score: 99
+```
+
+### 🔁 The Event Loop (Microtasks vs Macrotasks)
+
+**Explanation:** Understand execution order: Call Stack -> Microtasks (Promises) -> Macrotasks (`setTimeout`).
+
+**Key Points:**
+- Expected output when run cleanly: 1: Sync
+- Compare Promise microtasks with setTimeout macrotasks.
+
+```javascript
+console.log('1: Sync');
+setTimeout(() => console.log('4: Macrotask'), 0);
+Promise.resolve().then(() => console.log('3: Microtask'));
+console.log('2: Sync');
+```
+
+**Expected Output:**
+```text
+1: Sync
+2: Sync
+3: Microtask
+4: Macrotask
+```
+
+## Chapter 18: Algorithms
 
 ### ⚡ JavaScript Binary Search & Sorting
 
 **Explanation:** Always use `(a, b) => a - b` when sorting numbers in JavaScript.
-
-**Deep Dive:** Why this matters in JavaScript: "JavaScript Binary Search & Sorting" is a core building block in Chapter: Algorithms. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Idx 8: 2
@@ -3743,17 +3592,654 @@ console.log('Sorted:', nums, 'Idx 8:', binarySearch(nums, 8));
 Idx 8: 2
 ```
 
+## Chapter 19: Trees
+
+### 🌲 Binary Trees
+
+**Explanation:** A Binary Tree is a hierarchical structure where each node has at most two children: `left` and `right`. Trees naturally represent nested data such as DOM trees, file systems, and expressions.
+
+```javascript
+class TreeNode {
+  constructor(val) {
+    this.val = val;
+    this.left = null;
+    this.right = null;
+  }
+}
+```
+
+### 🔍 Binary Search Trees (BST)
+
+**Explanation:** A Binary Search Tree keeps smaller values in the left subtree and larger values in the right subtree for every node. This ordering enables O(log n) average-case search, insert, and delete.
+
+```javascript
+function searchBST(root, val) {
+  if (!root) return null;
+  if (root.val === val) return root;
+  if (val < root.val) return searchBST(root.left, val);
+  return searchBST(root.right, val);
+}
+```
+
+### 🤿 Depth First Search (DFS)
+
+**Explanation:** Depth First Search explores as far down one branch as possible before backtracking to explore siblings. It is naturally implemented with recursion or an explicit stack.
+
+```javascript
+function dfs(node) {
+  if (!node) return;
+  console.log(node.val); // Pre-order
+  dfs(node.left);
+  dfs(node.right);
+}
+```
+
+### 🌊 Breadth First Search (BFS)
+
+**Explanation:** Breadth First Search visits a tree or graph level by level starting from the root or source node. Using a queue guarantees you find the shortest path in unweighted graphs.
+
+```javascript
+function bfs(root) {
+  let queue = [root];
+  while(queue.length) {
+    let node = queue.shift(); // Dequeue
+    console.log(node.val);
+    if (node.left) queue.push(node.left);
+    if (node.right) queue.push(node.right);
+  }
+}
+```
+
+## Chapter 20: Graphs
+
+### 🕸️ Graph Basics
+
+**Explanation:** A Graph models entities (vertices/nodes) and the connections between them (edges), which may be directed or undirected. Adjacency lists are the most common way to represent sparse graphs in code.
+
+```javascript
+// Adjacency List
+const graph = {
+  'Alice': ['Bob', 'Charlie'],
+  'Bob': ['Alice'],
+  'Charlie': ['Alice']
+};
+```
+
+### 🧭 Graph Traversal
+
+**Explanation:** Graph traversal visits every reachable vertex while tracking a `visited` set so cycles never cause infinite loops. Choosing DFS or BFS depends on whether you need path existence or shortest distance.
+
+```javascript
+let visited = new Set();
+function dfsGraph(node) {
+  if (visited.has(node)) return;
+  visited.add(node);
+  console.log(node);
+  for (let neighbor of graph[node]) dfsGraph(neighbor);
+}
+```
+
+## Chapter 21: Dynamic Programming
+
+### 🧠 Memoization (Top-Down)
+
+**Explanation:** Memoization caches the results of expensive recursive calls by their input arguments. Whenever the same subproblem appears again, the cached answer is returned in O(1) time.
+
+```javascript
+let memo = {};
+function fib(n) {
+  if (n <= 1) return n;
+  if (memo[n]) return memo[n]; // Oh yeah, I know this!
+  memo[n] = fib(n-1) + fib(n-2);
+  return memo[n];
+}
+```
+
+### 📊 Tabulation (Bottom-Up)
+
+**Explanation:** Tabulation solves Dynamic Programming problems iteratively by filling a table from the smallest base cases up to the target. It avoids recursion stack overhead and makes space optimization easy.
+
+```javascript
+function fib(n) {
+  let dp = [0, 1];
+  for(let i = 2; i <= n; i++) {
+    dp[i] = dp[i-1] + dp[i-2];
+  }
+  return dp[n];
+}
+```
+
+## Chapter 22: Advanced Sorting
+
+### 🗂️ Merge Sort
+
+**Explanation:** Merge Sort is a divide-and-conquer algorithm that splits an array in half, sorts each half recursively, and merges them in O(n log n) time. It guarantees O(n log n) worst-case performance.
+
+```javascript
+function merge(left, right) {
+  let res = [];
+  while(left.length && right.length) {
+    if(left[0] < right[0]) res.push(left.shift());
+    else res.push(right.shift());
+  }
+  return [...res, ...left, ...right];
+}
+```
+
+## Chapter 23: Advanced Algorithms
+
+### 🧠 Quick Sort
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 0);
+```
+
+### 🧠 Advanced Recursion
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 1);
+```
+
+### 🧠 N-Queens Problem
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 2);
+```
+
+### 🧠 Heaps & Priority Queues
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 3);
+```
+
+### 🧠 Heap Sort
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 4);
+```
+
+### 🧠 Tries (Prefix Trees)
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 5);
+```
+
+### 🧠 DP: 1D
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 6);
+```
+
+### 🧠 DP: 2D
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 7);
+```
+
+### 🧠 DP: LCS
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 8);
+```
+
+### 🧠 Graphs: Dijkstra
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 9);
+```
+
+### 🧠 Graphs: Topo Sort
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 10);
+```
+
+### 🧠 Disjoint Set
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 11);
+```
+
+### 🧠 Minimum Spanning Trees
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 12);
+```
+
+### 🧠 Advanced Sliding Window
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 13);
+```
+
+### 🧠 Advanced Bit Manipulation
+
+**Explanation:** Advanced algorithm concept.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Expert Level ' + 14);
+```
+
+## Chapter 24: Async & Modern JS
+
+### 🤝 Promises (.then & .catch)
+
+**Explanation:** Promises represent future async results with .then() and .catch().
+
+**Key Points:**
+- Expected output when run cleanly: Data ready!
+- Use Promise or .then().
+
+```javascript
+const p = Promise.resolve('Data ready!');
+p.then(msg => console.log(msg));
+```
+
+**Expected Output:**
+```text
+Data ready!
+```
+
+### ⏳ Async / Await & Error Handling
+
+**Explanation:** Write clean, readable async code with async/await and try/catch.
+
+**Key Points:**
+- Expected output when run cleanly: Score: 99
+- Use an async function.
+
+```javascript
+async function getScore() {
+  return 99;
+}
+getScore().then(s => console.log('Score:', s));
+```
+
+**Expected Output:**
+```text
+Score: 99
+```
+
+### 🎡 The Event Loop (Microtasks vs Macrotasks)
+
+**Explanation:** Sync code runs first, then Promise microtasks, then setTimeout macrotasks.
+
+**Key Points:**
+- Expected output when run cleanly: 1: sync
+- Compare sync code with Promise or setTimeout.
+
+```javascript
+console.log('1: sync');
+Promise.resolve().then(() => console.log('2: microtask'));
+console.log('3: sync');
+```
+
+**Expected Output:**
+```text
+1: sync
+3: sync
+2: microtask
+```
+
+### ⚡ Generators (function* & yield)
+
+**Explanation:** Pause and resume functions lazily using `function*` and `yield`.
+
+**Key Points:**
+- Expected output when run cleanly: 1 2
+- Use function* and yield.
+
+```javascript
+function* ids() {
+  yield 1;
+  yield 2;
+}
+const gen = ids();
+console.log(gen.next().value, gen.next().value);
+```
+
+**Expected Output:**
+```text
+1 2
+```
+
+## Chapter 25: The CTCI Framework
+
+### 🧠 The 5-Step Process
+
+**Explanation:** Structured problem solving follows five steps: clarify constraints, trace examples, design a brute-force baseline, optimize bottlenecks, and test edge cases. Skipping straight to code leads to missed requirements.
+
+```javascript
+// Step 1: Clarify
+// 'Can the array have negative numbers?'
+
+// Step 2 & 3: Pseudo-code
+/* 
+  Loop through array
+  Keep track of max sum
+  Return max
+*/
+
+// Step 4: Code
+function getMax(arr) {
+  return Math.max(...arr);
+}
+```
+
+## Chapter 26: Bit Manipulation
+
+### 🤖 AND, OR, XOR
+
+**Explanation:** Bitwise operators (`&`, `|`, `^`) manipulate individual binary bits inside integers in a single CPU cycle. XOR (`^`) is especially handy for finding unique elements or swapping values without a temp variable.
+
+```javascript
+// AND (&) - Both must be 1
+console.log(5 & 1); // 1 (Is it odd?)
+
+// XOR (^) - Must be DIFFERENT
+console.log(5 ^ 5); // 0 (Destroys itself)
+```
+
+### ⏩ Bit Shifting
+
+**Explanation:** Left shift (`<<`) multiplies an integer by powers of 2, while right shift (`>>`) divides by powers of 2 at the bit level. Bit shifting is fast and commonly used in flags, masks, and binary protocols.
+
+```javascript
+let num = 5;
+console.log(num << 1); // 10 (Multiplied by 2!)
+console.log(num >> 1); // 2 (Divided by 2 and floored!)
+```
+
+## Chapter 27: System Design
+
+### 📈 Scalability 101
+
+**Explanation:** Scalability is a system's ability to handle growing traffic by adding machines (horizontal scaling) or upgrading hardware (vertical scaling). Load balancers and stateless services are key building blocks.
+
+```javascript
+// Vertical Scaling: 
+// Server.upgradeRAM('128GB');
+
+// Horizontal Scaling:
+// LoadBalancer.distribute([Server1, Server2, Server3]);
+```
+
+### ⚡ Caching (Redis/Memcached)
+
+**Explanation:** Caching stores frequently read results in fast in-memory storage like Redis so requests avoid slow database queries. Cache invalidation and TTLs keep stale data under control.
+
+```javascript
+let cache = {};
+async function getUser(id) {
+  if (cache[id]) return cache[id]; // FAST!
+  let user = await db.query('...'); // SLOW
+  cache[id] = user;
+  return user;
+}
+```
+
+## Chapter 28: Logic & Math
+
+### 🤯 Brain Teasers
+
+**Explanation:** Coding brain teasers test whether you can spot invariants, parity, or mathematical patterns before writing loops. Simplifying small cases by hand often reveals an O(1) insight.
+
+```javascript
+// Step 1: Volume of Bus = Length * Width * Height
+// Step 2: Volume of Golf Ball = 4/3 * PI * r^3
+// Step 3: Divide Bus by Ball
+// Step 4: Subtract 20% for seats and empty space
+```
+
+## Chapter 29: System Design & Interviews
+
+### 💼 Pattern: Merge Intervals
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 0);
+```
+
+### 💼 Pattern: Two Heaps
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 1);
+```
+
+### 💼 Pattern: Top K
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 2);
+```
+
+### 💼 System Design: Load Balancing
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 3);
+```
+
+### 💼 System Design: SQL vs NoSQL
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 4);
+```
+
+### 💼 System Design: Sharding
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 5);
+```
+
+### 💼 System Design: Microservices
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 6);
+```
+
+### 💼 System Design: Message Queues
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 7);
+```
+
+### 💼 System Design: API Design
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 8);
+```
+
+### 💼 Behavioral: STAR Method
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 9);
+```
+
+### 💼 Behavioral: Conflict
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 10);
+```
+
+### 💼 Resume Tips
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 11);
+```
+
+### 💼 Whiteboard Interview
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 12);
+```
+
+### 💼 Take-Home Assignment
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 13);
+```
+
+### 💼 Salary Negotiation 101
+
+**Explanation:** Cracking the coding interview.
+
+**Key Points:**
+- Just log it
+
+```javascript
+console.log('Interview Prep ' + 14);
+```
+
 ---
 
-# C (19 Chapters, 52 Lessons)
+# C (16 Chapters, 52 Lessons)
 
 ## Chapter 1: C Syntax & Basics
 
 ### ⚡ C Syntax & Output
 
 **Explanation:** C starts at main(), and printf() prints text to the screen.
-
-**Deep Dive:** Why this matters in C: "C Syntax & Output" is a core building block in Chapter 1: C Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Hello C!
@@ -3776,8 +4262,6 @@ Hello C!
 ### 💬 C Comments
 
 **Explanation:** Human notes inside C code that the compiler completely ignores.
-
-**Deep Dive:** Why this matters in C: "C Comments" is a core building block in Chapter 1: C Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Comments work!
@@ -3804,8 +4288,6 @@ Comments work!
 
 **Explanation:** Placeholders like %d and %c tell printf() how to display your variable.
 
-**Deep Dive:** Why this matters in C: "C Variables & Format Specifiers" is a core building block in Chapter 1: C Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: I ate 2 biryanis!
 - Use a format specifier like %d, %f, or %c inside printf.
@@ -3828,8 +4310,6 @@ I ate 2 biryanis!
 ### 📊 C Data Types & sizeof
 
 **Explanation:** Every variable in C has a fixed type and byte size in memory.
-
-**Deep Dive:** Why this matters in C: "C Data Types & sizeof" is a core building block in Chapter 1: C Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Age: 22 | Weight: 65.5 | Grade: A
@@ -3856,8 +4336,6 @@ Age: 22 | Weight: 65.5 | Grade: A
 
 **Explanation:** const locks a variable; (float) stops integer division from chopping off decimals.
 
-**Deep Dive:** Why this matters in C: "C Constants & Type Conversion" is a core building block in Chapter 1: C Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: HP: 100 | Avg: 2.5
 - Use 'const' or an explicit type cast like '(float)'.
@@ -3883,8 +4361,6 @@ HP: 100 | Avg: 2.5
 ### 🏷️ Symbolic Constants (#define)
 
 **Explanation:** Give magic numbers readable uppercase names with #define (no semicolon!).
-
-**Deep Dive:** Why this matters in C: "Symbolic Constants (#define)" is a core building block in Chapter 1: C Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 0 20 40
@@ -3915,8 +4391,6 @@ int main() {
 
 **Explanation:** Operators do math, update values, and compare conditions.
 
-**Deep Dive:** Why this matters in C: "C Operators" is a core building block in Chapter 2: Operators & Conditions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Sum: 15 | Rem: 1
 - Use an arithmetic operator (+, -, *, /, or %).
@@ -3941,8 +4415,6 @@ Sum: 15 | Rem: 1
 
 **Explanation:** In C, 1 means true and 0 means false.
 
-**Deep Dive:** Why this matters in C: "C Booleans" is a core building block in Chapter 2: Operators & Conditions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Fun: 1 | Adult: 1
 - Write a comparison expression (like age >= 18).
@@ -3966,8 +4438,6 @@ Fun: 1 | Adult: 1
 ### 🔀 C If...Else & Ternary
 
 **Explanation:** If the condition is true, run this block; otherwise run the else block.
-
-**Deep Dive:** Why this matters in C: "C If...Else & Ternary" is a core building block in Chapter 2: Operators & Conditions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Pass!
@@ -3995,8 +4465,6 @@ Pass!
 ### 🎛️ C Switch
 
 **Explanation:** A clean multi-branch selector—just don't forget 'break'.
-
-**Deep Dive:** Why this matters in C: "C Switch" is a core building block in Chapter 2: Operators & Conditions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Tuesday
@@ -4030,8 +4498,6 @@ Tuesday
 
 **Explanation:** Repeat code until your condition becomes false (0).
 
-**Deep Dive:** Why this matters in C: "C While & Do-While Loops" is a core building block in Chapter 2: Operators & Conditions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 1
 - Use a 'while' loop.
@@ -4060,8 +4526,6 @@ int main() {
 
 **Explanation:** ++i adds first then uses; i++ uses first then adds.
 
-**Deep Dive:** Why this matters in C: "Prefix vs Postfix (++i vs i++)" is a core building block in Chapter 2: Operators & Conditions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 6 5
 - Use ++ or -- increment/decrement operators.
@@ -4081,13 +4545,11 @@ int main() {
 6 5
 ```
 
-## Chapter 3: Chapter: Reserved Keywords
+## Chapter 3: Reserved Keywords
 
 ### 🔑 C Keywords (32 Classic Reserved Words)
 
 **Explanation:** C packs its entire power into 32 compact keywords like int, struct, sizeof, static, and return.
-
-**Deep Dive:** Why this matters in C: "C Keywords (32 Classic Reserved Words)" is a core building block in Chapter: Reserved Keywords. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: C has 32 classic ANSI keywords!
@@ -4112,8 +4574,6 @@ C has 32 classic ANSI keywords!
 ### 🔂 C For Loops & Break
 
 **Explanation:** The for loop puts initialization, condition, and increment in one line. Use break to exit early and continue to skip one step.
-
-**Deep Dive:** Why this matters in C: "C For Loops & Break" is a core building block in Chapter 3: Loops, Arrays & Strings. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 0
@@ -4142,8 +4602,6 @@ int main() {
 
 **Explanation:** Arrays store multiple values of the same type in contiguous memory. Access elements by 0-based index like nums[0].
 
-**Deep Dive:** Why this matters in C: "C Arrays" is a core building block in Chapter 3: Loops, Arrays & Strings. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: First: 10
 
@@ -4169,8 +4627,6 @@ Second: 25
 
 **Explanation:** C doesn't have a String type—instead, a string is a char array terminated by a null character '\0' and printed with %s.
 
-**Deep Dive:** Why this matters in C: "C Strings" is a core building block in Chapter 3: Loops, Arrays & Strings. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Hello C!
 
@@ -4192,8 +4648,6 @@ Hello C!
 ### ⏭️ Continue & Break Control Flow
 
 **Explanation:** break quits the loop; continue skips just this one round.
-
-**Deep Dive:** Why this matters in C: "Continue & Break Control Flow" is a core building block in Chapter 3: Loops, Arrays & Strings. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 1 2 4
@@ -4222,8 +4676,6 @@ int main() {
 
 **Explanation:** Functions break your C program into reusable blocks. Declare functions above main() (or via a prototype) and specify parameter and return types.
 
-**Deep Dive:** Why this matters in C: "C Functions & Parameters" is a core building block in Chapter 4: Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 10
 
@@ -4248,8 +4700,6 @@ int main() {
 ### 🪞 C Recursion
 
 **Explanation:** Recursion is when a function calls itself on a smaller input until it hits a stopping condition (base case).
-
-**Deep Dive:** Why this matters in C: "C Recursion" is a core building block in Chapter 4: Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 10
@@ -4278,8 +4728,6 @@ int main() {
 ### 📨 Call by Value in C Functions
 
 **Explanation:** Functions in C receive photocopies of your variables unless you pass an address.
-
-**Deep Dive:** Why this matters in C: "Call by Value in C Functions" is a core building block in Chapter 4: Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 10
@@ -4310,8 +4758,6 @@ int main() {
 
 **Explanation:** A pointer stores the memory address of another variable (&var), and *ptr dereferences it to read or change the value.
 
-**Deep Dive:** Why this matters in C: "Intro to Pointers" is a core building block in Chapter 5: Pointers, Memory & Structs. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Value: 20
 
@@ -4334,8 +4780,6 @@ Value: 20
 ### 🧭 Pointers & Arrays
 
 **Explanation:** In C, an array name points to its first element. Adding +1 to an int pointer advances it to the next integer in memory.
-
-**Deep Dive:** Why this matters in C: "Pointers & Arrays" is a core building block in Chapter 5: Pointers, Memory & Structs. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 10 20
@@ -4361,8 +4805,6 @@ int main() {
 ### 🔄 Pass by Reference (Swap)
 
 **Explanation:** Passing pointers (&x, &y) lets a function modify the caller's original variables directly.
-
-**Deep Dive:** Why this matters in C: "Pass by Reference (Swap)" is a core building block in Chapter 5: Pointers & Scope. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: x=99 y=10
@@ -4394,8 +4836,6 @@ x=99 y=10
 
 **Explanation:** A 2D array is an array of arrays—perfect for grids, tables, and game boards.
 
-**Deep Dive:** Why this matters in C: "2D Arrays (Matrices)" is a core building block in Chapter 5: Pointers & Scope. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 2
 
@@ -4417,8 +4857,6 @@ int main() {
 ### 🔭 Variable Scope
 
 **Explanation:** Local variables only exist inside their own function/block, while global variables declared outside functions are accessible everywhere.
-
-**Deep Dive:** Why this matters in C: "Variable Scope" is a core building block in Chapter 5: Pointers & Scope. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 125
@@ -4448,8 +4886,6 @@ int main() {
 
 **Explanation:** p + 1 automatically steps by one full element size in memory.
 
-**Deep Dive:** Why this matters in C: "Pointer Arithmetic (*(p + i))" is a core building block in Chapter 5: Pointers & Scope. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 10 30
 
@@ -4469,13 +4905,11 @@ int main() {
 10 30
 ```
 
-## Chapter 8: Chapter: Data Structures
+## Chapter 8: Data Structures
 
 ### 🥞 C Data Structures: Stack & Structs
 
 **Explanation:** C builds Stacks, Queues, and Linked Lists cleanly with arrays, structs, and pointers.
-
-**Deep Dive:** Why this matters in C: "C Data Structures: Stack & Structs" is a core building block in Chapter: Data Structures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Popped: 25
@@ -4498,13 +4932,11 @@ int main() {
 Popped: 25
 ```
 
-## Chapter 9: Chapter: Algorithms
+## Chapter 9: Algorithms
 
 ### ⚡ C Algorithms: Binary Search & Bubble Sort
 
 **Explanation:** Binary Search in C finds elements in O(log N) with zero extra memory.
-
-**Deep Dive:** Why this matters in C: "C Algorithms: Binary Search & Bubble Sort" is a core building block in Chapter: Algorithms. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Found 12 at index: 3
@@ -4541,8 +4973,6 @@ Found 12 at index: 3
 
 **Explanation:** Use scanf("%d", &var) to read single values and fgets() to safely read full strings containing spaces.
 
-**Deep Dive:** Why this matters in C: "C User Input (scanf & fgets)" is a core building block in Chapter 6: C Input, Math & Files. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: You entered: 10
 
@@ -4566,8 +4996,6 @@ You entered: 10
 
 **Explanation:** Include <math.h> for standard C math functions like sqrt(x), ceil(x), floor(x), and pow(base, exp).
 
-**Deep Dive:** Why this matters in C: "C Math Functions (<math.h>)" is a core building block in Chapter 6: C Input, Math & Files. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 4 | 8
 
@@ -4589,8 +5017,6 @@ int main() {
 ### 📁 C File Handling (fopen, fprintf, fgets)
 
 **Explanation:** C handles files via a FILE* pointer using fopen() (modes: r, w, a), fprintf()/fgets(), and fclose().
-
-**Deep Dive:** Why this matters in C: "C File Handling (fopen, fprintf, fgets)" is a core building block in Chapter 6: C Input, Math & Files. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: File operation done!
@@ -4620,8 +5046,6 @@ File operation done!
 
 **Explanation:** Structs bundle multiple variables under one custom type. Pair with 'typedef' so you don't have to repeat the 'struct' keyword.
 
-**Deep Dive:** Why this matters in C: "C Structures (struct) & typedef" is a core building block in Chapter 7: Structs, Enums & Memory. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Point at 10, 20
 
@@ -4648,8 +5072,6 @@ Point at 10, 20
 
 **Explanation:** Enums assign readable names to integer constants, while unions let different fields share the exact same memory space to save RAM.
 
-**Deep Dive:** Why this matters in C: "C Enums & Unions" is a core building block in Chapter 7: Structs, Enums & Memory. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 2
 
@@ -4674,8 +5096,6 @@ int main() {
 
 **Explanation:** malloc allocates uninitialized heap memory, calloc zeroes it out, realloc resizes it, and free() releases it.
 
-**Deep Dive:** Why this matters in C: "Dynamic Memory (malloc, calloc, realloc)" is a core building block in Chapter 7: Structs, Enums & Memory. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 42
 
@@ -4698,70 +5118,9 @@ int main() {
 42
 ```
 
-## Chapter 12: Advanced Pointers & Macros
-
-### 🪞 Double Pointers
-
-**Explanation:** A pointer that points to another pointer.
-
-**Deep Dive:** Why this matters in C: "Double Pointers" is a core building block in Chapter 8: Advanced Pointers & Macros. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
-**Key Points:**
-- Expected output when run cleanly: 10
-
-```c
-#include <stdio.h>
-
-int main() {
-    int val = 10;
-    int *ptr = &val;
-    int **pptr = &ptr;
-    printf("%d\n", **pptr);
-    return 0;
-}
-```
-
-**Expected Output:**
-```text
-10
-```
-
-### 🎯 Function Pointers & Macros
-
-**Explanation:** Function pointers store function addresses for callbacks, and #define macros perform text substitution before compilation.
-
-**Deep Dive:** Why this matters in C: "Function Pointers & Macros" is a core building block in Chapter 8: Advanced Pointers & Macros. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
-**Key Points:**
-- Expected output when run cleanly: Hello!
-
-```c
-#include <stdio.h>
-#define SQUARE(x) ((x) * (x))
-
-void sayHello() { printf("Hello!\n"); }
-
-int main() {
-    void (*funcPtr)() = sayHello;
-    funcPtr();
-    printf("%d\n", SQUARE(5));
-    return 0;
-}
-```
-
-**Expected Output:**
-```text
-Hello!
-25
-```
-
-## Chapter 13: Structs, Enums & Memory
-
 ### 🏹 Pointers to Structures (-> Operator)
 
 **Explanation:** Use ptr->field to access struct members through a pointer cleanly.
-
-**Deep Dive:** Why this matters in C: "Pointers to Structures (-> Operator)" is a core building block in Chapter 8: Structs, Enums & Memory. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 15 20
@@ -4795,8 +5154,6 @@ int main() {
 
 **Explanation:** Pack tiny 1-bit or 2-bit flags tightly inside a struct using ': width'.
 
-**Deep Dive:** Why this matters in C: "Bit-Fields in Structures" is a core building block in Chapter 8: Structs, Enums & Memory. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Admin=1 Role=3
 
@@ -4821,13 +5178,62 @@ int main() {
 Admin=1 Role=3
 ```
 
-## Chapter 14: Advanced Pointers & Macros
+## Chapter 12: Advanced Pointers & Macros
+
+### 🪞 Double Pointers
+
+**Explanation:** A pointer that points to another pointer.
+
+**Key Points:**
+- Expected output when run cleanly: 10
+
+```c
+#include <stdio.h>
+
+int main() {
+    int val = 10;
+    int *ptr = &val;
+    int **pptr = &ptr;
+    printf("%d\n", **pptr);
+    return 0;
+}
+```
+
+**Expected Output:**
+```text
+10
+```
+
+### 🎯 Function Pointers & Macros
+
+**Explanation:** Function pointers store function addresses for callbacks, and #define macros perform text substitution before compilation.
+
+**Key Points:**
+- Expected output when run cleanly: Hello!
+
+```c
+#include <stdio.h>
+#define SQUARE(x) ((x) * (x))
+
+void sayHello() { printf("Hello!\n"); }
+
+int main() {
+    void (*funcPtr)() = sayHello;
+    funcPtr();
+    printf("%d\n", SQUARE(5));
+    return 0;
+}
+```
+
+**Expected Output:**
+```text
+Hello!
+25
+```
 
 ### 🛡️ Conditional Compilation (#ifdef / #ifndef)
 
 **Explanation:** Include or exclude code blocks before compilation using #ifdef and #ifndef.
-
-**Deep Dive:** Why this matters in C: "Conditional Compilation (#ifdef / #ifndef)" is a core building block in Chapter 9: Advanced Pointers & Macros. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Debug logging enabled
@@ -4851,13 +5257,11 @@ int main() {
 Debug logging enabled
 ```
 
-## Chapter 15: Chapter: Object-Oriented Patterns in C
+## Chapter 13: Object-Oriented Patterns in C
 
 ### 🧱 OOP Concepts in C (Structs & Encapsulation)
 
 **Explanation:** In C, `struct` + `struct*` functions mimic objects and methods.
-
-**Deep Dive:** Why this matters in C: "OOP Concepts in C (Structs & Encapsulation)" is a core building block in Chapter: Object-Oriented Patterns in C. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Arjun score: 25
@@ -4887,13 +5291,11 @@ int main() {
 Arjun score: 25
 ```
 
-## Chapter 16: C Strings & Functions Deep Dive
+## Chapter 14: C Strings & Functions Deep Dive
 
 ### 🧵 C String Functions (<string.h>)
 
 **Explanation:** Include <string.h> for strlen() (length), strcat() (concatenate), strcpy() (copy), and strcmp() (compare; 0 means equal).
-
-**Deep Dive:** Why this matters in C: "C String Functions (<string.h>)" is a core building block in Chapter 9: C Strings & Functions Deep Dive. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: CodeLOL (len=7)
@@ -4919,8 +5321,6 @@ CodeLOL (len=7)
 ### 📋 Function Declarations (Prototypes)
 
 **Explanation:** A function declaration (prototype) tells the compiler the function's name, return type, and parameters above main() while keeping the body below.
-
-**Deep Dive:** Why this matters in C: "Function Declarations (Prototypes)" is a core building block in Chapter 9: C Strings & Functions Deep Dive. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 8
@@ -4949,8 +5349,6 @@ int myFunction(int x, int y) {
 
 **Explanation:** A static local variable is initialized once and remembers its value across multiple function calls.
 
-**Deep Dive:** Why this matters in C: "Static Variables & Storage Classes" is a core building block in Chapter 9: C Strings & Functions Deep Dive. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 1 2 3
 
@@ -4976,13 +5374,11 @@ int main() {
 1 2 3
 ```
 
-## Chapter 17: C Systems & Interview Prep
+## Chapter 15: C Systems & Interview Prep
 
 ### 💻 Command Line Arguments (argc/argv)
 
 **Explanation:** argc holds the number of command-line arguments passed to the program, and argv[] is an array of argument strings.
-
-**Deep Dive:** Why this matters in C: "Command Line Arguments (argc/argv)" is a core building block in Chapter 10: C Systems & Interview Prep. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Program: ./app, Args: 1
@@ -5004,8 +5400,6 @@ Program: ./app, Args: 1
 ### 🔢 Bitwise Operators
 
 **Explanation:** Manipulating individual bits directly at the silicon level using &, |, ^, ~, <<, and >>.
-
-**Deep Dive:** Why this matters in C: "Bitwise Operators" is a core building block in Chapter 10: C Systems & Interview Prep. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 1
@@ -5029,8 +5423,6 @@ int main() {
 ### 🔗 Linked Lists
 
 **Explanation:** A linear data structure where elements (nodes) are connected by pointers instead of contiguous memory.
-
-**Deep Dive:** Why this matters in C: "Linked Lists" is a core building block in Chapter 10: C Systems & Interview Prep. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 1
@@ -5059,8 +5451,6 @@ int main() {
 
 **Explanation:** Always pair every malloc/calloc with free(), and set freed pointers to NULL to avoid dangling pointer bugs.
 
-**Deep Dive:** Why this matters in C: "Memory Leaks & Const Pointers" is a core building block in Chapter 10: C Systems & Interview Prep. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Clean memory!
 
@@ -5083,98 +5473,9 @@ int main() {
 Clean memory!
 ```
 
-## Chapter 18: C Files, Memory & Real-Life Examples
-
-### 📍 C Memory Address (%p & &)
-
-**Explanation:** Every C variable lives at a hexadecimal RAM address. Use &var with %p to inspect its exact location in memory.
-
-**Deep Dive:** Why this matters in C: "C Memory Address (%p & &)" is a core building block in Chapter 11: C Files, Memory & Real-Life Examples. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
-**Key Points:**
-- Expected output when run cleanly: 0x7ffd...
-
-```c
-#include <stdio.h>
-
-int main() {
-    int myAge = 23;
-    printf("%p\n", (void*)&myAge);
-    return 0;
-}
-```
-
-**Expected Output:**
-```text
-0x7ffd...
-```
-
-### 📖 C Read & Append Files
-
-**Explanation:** Always check if fopen() returned NULL before reading with a while(fgets(...)) loop, and use mode "a" to append without erasing existing data.
-
-**Deep Dive:** Why this matters in C: "C Read & Append Files" is a core building block in Chapter 11: C Files, Memory & Real-Life Examples. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
-**Key Points:**
-- Expected output when run cleanly: Appended safely!
-
-```c
-#include <stdio.h>
-
-int main() {
-    FILE *fptr = fopen("log.txt", "a");
-    if (fptr != NULL) {
-        fprintf(fptr, "New line\n");
-        fclose(fptr);
-    }
-    printf("Appended safely!\n");
-    return 0;
-}
-```
-
-**Expected Output:**
-```text
-Appended safely!
-```
-
-### 🛡️ C Null Checks & Defensive Allocation
-
-**Explanation:** If the OS runs out of RAM, malloc() returns NULL. Checking `if (ptr == NULL)` prevents instant crashes.
-
-**Deep Dive:** Why this matters in C: "C Null Checks & Defensive Allocation" is a core building block in Chapter 11: C Files, Memory & Real-Life Examples. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
-**Key Points:**
-- Expected output when run cleanly: 7
-
-```c
-#include <stdio.h>
-#include <stdlib.h>
-
-int main() {
-    int *arr = (int*)malloc(5 * sizeof(int));
-    if (arr == NULL) {
-        printf("Allocation failed\n");
-        return 1;
-    }
-    arr[0] = 7;
-    printf("%d\n", arr[0]);
-    free(arr);
-    return 0;
-}
-```
-
-**Expected Output:**
-```text
-7
-```
-
-## Chapter 19: C Systems & Interview Prep
-
 ### 🧺 Variable-Length Arguments (<stdarg.h>)
 
 **Explanation:** Accept flexible argument counts in C functions using va_list, va_start, and va_arg.
-
-**Deep Dive:** Why this matters in C: "Variable-Length Arguments (<stdarg.h>)" is a core building block in Chapter 11: C Systems & Interview Prep. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Sum: 60
@@ -5207,8 +5508,6 @@ Sum: 60
 
 **Explanation:** Use INT_MAX and INT_MIN from <limits.h> instead of guessing integer bounds.
 
-**Deep Dive:** Why this matters in C: "Type Limits (<limits.h> & <float.h>)" is a core building block in Chapter 11: C Systems & Interview Prep. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: INT_MIN=-2147483648 INT_MAX=2147483647
 
@@ -5227,6 +5526,85 @@ int main() {
 INT_MIN=-2147483648 INT_MAX=2147483647
 ```
 
+## Chapter 16: C Files, Memory & Real-Life Examples
+
+### 📍 C Memory Address (%p & &)
+
+**Explanation:** Every C variable lives at a hexadecimal RAM address. Use &var with %p to inspect its exact location in memory.
+
+**Key Points:**
+- Expected output when run cleanly: 0x7ffd...
+
+```c
+#include <stdio.h>
+
+int main() {
+    int myAge = 23;
+    printf("%p\n", (void*)&myAge);
+    return 0;
+}
+```
+
+**Expected Output:**
+```text
+0x7ffd...
+```
+
+### 📖 C Read & Append Files
+
+**Explanation:** Always check if fopen() returned NULL before reading with a while(fgets(...)) loop, and use mode "a" to append without erasing existing data.
+
+**Key Points:**
+- Expected output when run cleanly: Appended safely!
+
+```c
+#include <stdio.h>
+
+int main() {
+    FILE *fptr = fopen("log.txt", "a");
+    if (fptr != NULL) {
+        fprintf(fptr, "New line\n");
+        fclose(fptr);
+    }
+    printf("Appended safely!\n");
+    return 0;
+}
+```
+
+**Expected Output:**
+```text
+Appended safely!
+```
+
+### 🛡️ C Null Checks & Defensive Allocation
+
+**Explanation:** If the OS runs out of RAM, malloc() returns NULL. Checking `if (ptr == NULL)` prevents instant crashes.
+
+**Key Points:**
+- Expected output when run cleanly: 7
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int *arr = (int*)malloc(5 * sizeof(int));
+    if (arr == NULL) {
+        printf("Allocation failed\n");
+        return 1;
+    }
+    arr[0] = 7;
+    printf("%d\n", arr[0]);
+    free(arr);
+    return 0;
+}
+```
+
+**Expected Output:**
+```text
+7
+```
+
 ---
 
 # C++ (14 Chapters, 49 Lessons)
@@ -5236,8 +5614,6 @@ INT_MIN=-2147483648 INT_MAX=2147483647
 ### 🔷 C++ Syntax & Output
 
 **Explanation:** cout prints text to the console using the << operator.
-
-**Deep Dive:** Why this matters in C++: "C++ Syntax & Output" is a core building block in Chapter 1: C++ Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Hello C++!
@@ -5261,8 +5637,6 @@ Hello C++!
 ### 💬 C++ Comments
 
 **Explanation:** Use // for one line or /* ... */ for multi-line notes.
-
-**Deep Dive:** Why this matters in C++: "C++ Comments" is a core building block in Chapter 1: C++ Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Comments work!
@@ -5290,8 +5664,6 @@ Comments work!
 
 **Explanation:** Variables hold values; const makes them unchangeable.
 
-**Deep Dive:** Why this matters in C++: "C++ Variables & Constants" is a core building block in Chapter 1: C++ Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: I ate 4 of 8 slices!
 - Declare a C++ variable using int, double, or const.
@@ -5316,8 +5688,6 @@ I ate 4 of 8 slices!
 ### 🏷️ C++ Data Types
 
 **Explanation:** Pick the right type for numbers, decimals, characters, or true/false.
-
-**Deep Dive:** Why this matters in C++: "C++ Data Types" is a core building block in Chapter 1: C++ Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 5 | 9.5 | A | 1
@@ -5346,8 +5716,6 @@ int main() {
 
 **Explanation:** Symbols for math, comparisons, and boolean logic.
 
-**Deep Dive:** Why this matters in C++: "C++ Operators" is a core building block in Chapter 1: C++ Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Sum: 20 | Rem: 1
 - Use an arithmetic operator (+, -, *, /, or %).
@@ -5372,8 +5740,6 @@ Sum: 20 | Rem: 1
 ### 🔄 C++ Type Casting (static_cast)
 
 **Explanation:** Convert types safely at compile time with static_cast<new_type>(value).
-
-**Deep Dive:** Why this matters in C++: "C++ Type Casting (static_cast)" is a core building block in Chapter 1: C++ Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 3.5
@@ -5403,8 +5769,6 @@ int main() {
 
 **Explanation:** Strings store sequences of characters in double quotes.
 
-**Deep Dive:** Why this matters in C++: "C++ Strings" is a core building block in Chapter 2: Strings, Math & Logic. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: CodeLOL!
 - Declare a string using char[] or string.
@@ -5428,8 +5792,6 @@ CodeLOL!
 ### 📐 C++ Math
 
 **Explanation:** <cmath> gives you built-in square roots, powers, and rounding.
-
-**Deep Dive:** Why this matters in C++: "C++ Math" is a core building block in Chapter 2: Strings, Math & Logic. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 8 | 9
@@ -5455,8 +5817,6 @@ int main() {
 
 **Explanation:** true prints as 1 and false prints as 0 in C++.
 
-**Deep Dive:** Why this matters in C++: "C++ Booleans" is a core building block in Chapter 2: Strings, Math & Logic. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 1 | 0
 - Use a bool variable or comparison expression.
@@ -5481,8 +5841,6 @@ int main() {
 ### 🔀 C++ If...Else & Ternary
 
 **Explanation:** Run one block if true, or another block if false.
-
-**Deep Dive:** Why this matters in C++: "C++ If...Else & Ternary" is a core building block in Chapter 2: Strings, Math & Logic. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Game Over!
@@ -5511,8 +5869,6 @@ Game Over!
 ### 🎛️ C++ Switch
 
 **Explanation:** Cleaner than a long chain of else-if checks.
-
-**Deep Dive:** Why this matters in C++: "C++ Switch" is a core building block in Chapter 2: Strings, Math & Logic. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Wed
@@ -5550,8 +5906,6 @@ Wed
 
 **Explanation:** Flip, combine, and shift individual bits directly using &, |, ^, <<, and >>.
 
-**Deep Dive:** Why this matters in C++: "C++ Bitwise Operators" is a core building block in Chapter 2: Strings, Math & Logic. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 1 7 8
 - Use bitwise operators (&, |, <<, or >>).
@@ -5573,13 +5927,11 @@ int main() {
 1 7 8
 ```
 
-## Chapter 3: Chapter: Reserved Keywords
+## Chapter 3: Reserved Keywords
 
 ### 🔑 C++ Keywords & Modern Specifiers
 
 **Explanation:** C++ extends C keywords with class, template, auto, namespace, and virtual.
-
-**Deep Dive:** Why this matters in C++: "C++ Keywords & Modern Specifiers" is a core building block in Chapter: Reserved Keywords. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Score: 100 Ready: 1
@@ -5606,8 +5958,6 @@ Score: 100 Ready: 1
 ### 🔁 C++ While & Do-While Loops
 
 **Explanation:** A while loop repeats as long as a condition stays true. A do/while loop runs its body once before checking.
-
-**Deep Dive:** Why this matters in C++: "C++ While & Do-While Loops" is a core building block in Chapter 3: Loops & Arrays. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 1
@@ -5637,8 +5987,6 @@ int main() {
 
 **Explanation:** for loops combine counter setup, condition, and step. break exits early; continue skips just the current turn.
 
-**Deep Dive:** Why this matters in C++: "C++ For Loops & Break" is a core building block in Chapter 3: Loops & Arrays. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 0
 
@@ -5666,8 +6014,6 @@ int main() {
 
 **Explanation:** Arrays hold multiple values of the same type in fixed-size slots, indexed starting at 0.
 
-**Deep Dive:** Why this matters in C++: "C++ Arrays" is a core building block in Chapter 3: Loops & Arrays. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 10 | 30
 
@@ -5690,8 +6036,6 @@ int main() {
 ### 👉 C++ Pointers & Addresses
 
 **Explanation:** The & operator gets a variable's memory address, and a pointer (*ptr) stores it so you can read or modify the original value.
-
-**Deep Dive:** Why this matters in C++: "C++ Pointers & Addresses" is a core building block in Chapter 3: Loops & Arrays. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 99 | 99
@@ -5717,8 +6061,6 @@ int main() {
 ### ⏩ Prefix/Postfix & Loop Continue
 
 **Explanation:** Use continue to skip one round and break to exit the loop early.
-
-**Deep Dive:** Why this matters in C++: "Prefix/Postfix & Loop Continue" is a core building block in Chapter 3: Loops & Arrays. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 1 2 4 5
@@ -5747,8 +6089,6 @@ int main() {
 
 **Explanation:** Functions package reusable logic with typed parameters and a return type (or void if returning nothing).
 
-**Deep Dive:** Why this matters in C++: "C++ Functions & Parameters" is a core building block in Chapter 4: Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 42
 
@@ -5774,8 +6114,6 @@ int main() {
 ### 🎭 C++ Function Return Values
 
 **Explanation:** Functions can accept multiple parameters and send a computed value back to the caller using the 'return' keyword.
-
-**Deep Dive:** Why this matters in C++: "C++ Function Return Values" is a core building block in Chapter 4: Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 13 | 6
@@ -5807,8 +6145,6 @@ int main() {
 
 **Explanation:** Recursion is when a function calls itself on a smaller problem until it reaches a base case.
 
-**Deep Dive:** Why this matters in C++: "C++ Recursion" is a core building block in Chapter 4: Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 10
 
@@ -5837,8 +6173,6 @@ int main() {
 ### 🎭 Function Overloading & Default Args
 
 **Explanation:** One function name, multiple parameter signatures—plus optional default values.
-
-**Deep Dive:** Why this matters in C++: "Function Overloading & Default Args" is a core building block in Chapter 4: Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 15 6
@@ -5872,8 +6206,6 @@ int main() {
 
 **Explanation:** Passing memory addresses (&x, &y) lets a function swap or update the caller's original variables.
 
-**Deep Dive:** Why this matters in C++: "C++ Pass by Pointer (Swap)" is a core building block in Chapter 5: Memory & Grids. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 99 | 10
 
@@ -5905,8 +6237,6 @@ int main() {
 
 **Explanation:** A 2D array stores rows and columns—great for grids, matrices, and game maps.
 
-**Deep Dive:** Why this matters in C++: "C++ 2D Arrays (Matrices)" is a core building block in Chapter 5: Memory & Grids. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 2
 
@@ -5929,8 +6259,6 @@ int main() {
 ### 🔭 C++ Variable Scope
 
 **Explanation:** Local variables live only inside their function, while global variables declared outside functions can be read anywhere.
-
-**Deep Dive:** Why this matters in C++: "C++ Variable Scope" is a core building block in Chapter 5: Memory & Grids. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 125
@@ -5961,39 +6289,36 @@ int main() {
 
 **Explanation:** References are safe aliases to existing variables—zero pointer syntax needed.
 
-**Deep Dive:** Why this matters in C++: "References (&) vs Pointers (*)" is a core building block in Chapter 5: Memory & Grids. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: 50
+- Expected output when run cleanly: Ref: 50 | Ptr: 50
 
 ```cpp
 #include <iostream>
 using namespace std;
 
-void addTen(int *val) {
-    *val += 10;
+void addTen(int &val) {
+    val += 10;
 }
 
 int main() {
     int score = 40;
-    addTen(&score);
-    cout << score << endl;
+    int *ptr = &score;
+    addTen(score);
+    cout << "Ref: " << score << " | Ptr: " << *ptr << endl;
     return 0;
 }
 ```
 
 **Expected Output:**
 ```text
-50
+Ref: 50 | Ptr: 50
 ```
 
-## Chapter 7: Chapter: Data Structures
+## Chapter 7: Data Structures
 
 ### 🥞 C++ Data Structures (Arrays, Stacks & Vectors)
 
 **Explanation:** C++ STL gives you production-ready vectors, stacks, queues, maps, and heaps.
-
-**Deep Dive:** Why this matters in C++: "C++ Data Structures (Arrays, Stacks & Vectors)" is a core building block in Chapter: Data Structures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Top of stack: 200
@@ -6016,13 +6341,11 @@ int main() {
 Top of stack: 200
 ```
 
-## Chapter 8: Chapter: Algorithms
+## Chapter 8: Algorithms
 
 ### ⚡ C++ Algorithms (Binary Search & Sorting)
 
 **Explanation:** C++ pairs fast O(N log N) sorting with O(log N) binary search.
-
-**Deep Dive:** Why this matters in C++: "C++ Algorithms (Binary Search & Sorting)" is a core building block in Chapter: Algorithms. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Index of 15: 2
@@ -6060,8 +6383,6 @@ Index of 15: 2
 
 **Explanation:** cin uses the extraction operator >> to read user input, while references (&ref) create an alias pointing to the exact same variable.
 
-**Deep Dive:** Why this matters in C++: "C++ User Input (cin) & References" is a core building block in Chapter 6: C++ Input & OOP. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Value: 25
 
@@ -6087,8 +6408,6 @@ Value: 25
 ### 🏛️ C++ Classes, Objects & Constructors
 
 **Explanation:** A class is an OOP blueprint, an object is an instance, and a constructor automatically initializes fields when the object is created.
-
-**Deep Dive:** Why this matters in C++: "C++ Classes, Objects & Constructors" is a core building block in Chapter 6: C++ Input & OOP. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Ford says Beep!
@@ -6119,8 +6438,6 @@ Ford says Beep!
 ### 🧬 C++ Encapsulation & Inheritance
 
 **Explanation:** Encapsulation hides sensitive fields under 'private:' with public getters/setters, while inheritance reuses parent code via ': public Base'.
-
-**Deep Dive:** Why this matters in C++: "C++ Encapsulation & Inheritance" is a core building block in Chapter 6: C++ Input & OOP. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Tuut, tuut!
@@ -6158,8 +6475,6 @@ Tuut, tuut!
 
 **Explanation:** Allowing a function to behave differently based on the actual object type at runtime.
 
-**Deep Dive:** Why this matters in C++: "Polymorphism & Virtual Functions" is a core building block in Chapter 6: C++ Input & OOP. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Woof
 
@@ -6194,8 +6509,6 @@ Woof
 
 **Explanation:** Destructors (~Class) run automatically when objects leave scope—preventing memory leaks.
 
-**Deep Dive:** Why this matters in C++: "Destructors & RAII Cleanup" is a core building block in Chapter 6: C++ Input & OOP. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Acquired 
 
@@ -6224,8 +6537,6 @@ Released
 ### 📋 Copy Constructor & const Methods
 
 **Explanation:** Mark read-only methods const so the compiler protects your object from accidental edits.
-
-**Deep Dive:** Why this matters in C++: "Copy Constructor & const Methods" is a core building block in Chapter 6: C++ Input & OOP. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 42
@@ -6261,8 +6572,6 @@ int main() {
 
 **Explanation:** Use <fstream> (ofstream/ifstream) for file I/O, and try/throw/catch blocks to handle runtime errors cleanly.
 
-**Deep Dive:** Why this matters in C++: "C++ Files (fstream) & Exceptions" is a core building block in Chapter 7: Files, Exceptions & Memory. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Access denied - Code: 403
 
@@ -6291,8 +6600,6 @@ Access denied - Code: 403
 
 **Explanation:** RAII smart pointers (unique_ptr, shared_ptr) automatically free heap memory when leaving scope.
 
-**Deep Dive:** Why this matters in C++: "Smart Pointers & Operator Overloading" is a core building block in Chapter 7: Files, Exceptions & Memory. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 10
 
@@ -6316,8 +6623,6 @@ int main() {
 ### 🚨 Custom Exceptions & std::runtime_error
 
 **Explanation:** Throw std::runtime_error and always catch by const reference.
-
-**Deep Dive:** Why this matters in C++: "Custom Exceptions & std::runtime_error" is a core building block in Chapter 7: Files, Exceptions & Memory. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Caught: Divide by zero
@@ -6353,8 +6658,6 @@ Caught: Divide by zero
 
 **Explanation:** vector is a dynamic resizing array, stack is LIFO (plate stack), and queue is FIFO (ticket line).
 
-**Deep Dive:** Why this matters in C++: "Vectors, Stacks & Queues" is a core building block in Chapter 8: C++ STL Containers. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 4 | Top
 
@@ -6386,8 +6689,6 @@ int main() {
 
 **Explanation:** Structs group related variables of different types (public by default), and enums define named integer constants.
 
-**Deep Dive:** Why this matters in C++: "C++ Structures (struct) & Enums" is a core building block in Chapter 9: C++ Structs, Enums & Strings. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Toyota | 3
 
@@ -6418,8 +6719,6 @@ Toyota | 3
 
 **Explanation:** std::string provides .length(), .append(), and character indexing [0]. Use getline(cin, s) whenever input has spaces.
 
-**Deep Dive:** Why this matters in C++: "C++ std::string & getline()" is a core building block in Chapter 9: C++ Structs, Enums & Strings. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 7 | C
 
@@ -6443,8 +6742,6 @@ int main() {
 ### 🧩 C++ Templates (Generic Programming)
 
 **Explanation:** Templates let you write a single function or class using a placeholder type <typename T> that works for int, double, or string.
-
-**Deep Dive:** Why this matters in C++: "C++ Templates (Generic Programming)" is a core building block in Chapter 9: C++ Structs, Enums & Strings. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 7 | 3.5
@@ -6475,8 +6772,6 @@ int main() {
 
 **Explanation:** STL algorithms like sort() and find() work across containers via iterators (begin() and end()).
 
-**Deep Dive:** Why this matters in C++: "Sorting & Iterators with STL" is a core building block in Chapter 10: C++ STL & Algorithms. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 1
 
@@ -6502,8 +6797,6 @@ int main() {
 ### 🗺️ Maps, Sets & Unordered Maps
 
 **Explanation:** std::map stores sorted key-value pairs (O(log n)); std::set stores unique sorted items; unordered_map gives O(1) hash lookups.
-
-**Deep Dive:** Why this matters in C++: "Maps, Sets & Unordered Maps" is a core building block in Chapter 10: C++ STL & Algorithms. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 25 | 2
@@ -6532,8 +6825,6 @@ int main() {
 
 **Explanation:** Lambdas ([](params) { body }) create inline anonymous functions for callbacks and STL algorithms, while <ctime> handles timestamps.
 
-**Deep Dive:** Why this matters in C++: "Lambda Expressions & Date/Time" is a core building block in Chapter 10: C++ STL & Algorithms. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 7
 
@@ -6556,8 +6847,6 @@ int main() {
 ### 🚚 Move Semantics (std::move)
 
 **Explanation:** std::move transfers ownership instead of making expensive deep copies.
-
-**Deep Dive:** Why this matters in C++: "Move Semantics (std::move)" is a core building block in Chapter 10: C++ STL & Algorithms. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: CodeLOL (len=0)
@@ -6587,8 +6876,6 @@ CodeLOL (len=0)
 
 **Explanation:** Unlike Java, C++ supports multiple inheritance (`class Child : public A, public B`) as well as multilevel chains and `protected` access.
 
-**Deep Dive:** Why this matters in C++: "C++ Multiple & Multilevel Inheritance" is a core building block in Chapter 11: C++ Advanced OOP & STL. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Code Design
 
@@ -6616,8 +6903,6 @@ Code Design
 ### 📬 C++ List, Deque & Queue (STL)
 
 **Explanation:** deque (double-ended queue) supports fast front and back inserts; list is doubly-linked; queue follows strict FIFO order.
-
-**Deep Dive:** Why this matters in C++: "C++ List, Deque & Queue (STL)" is a core building block in Chapter 11: C++ Advanced OOP & STL. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 1 | First
@@ -6647,8 +6932,6 @@ int main() {
 
 **Explanation:** Use ifstream with a `while (getline(MyFile, line))` loop to read a file line by line, then call MyFile.close().
 
-**Deep Dive:** Why this matters in C++: "C++ Read Files (ifstream & getline)" is a core building block in Chapter 11: C++ Advanced OOP & STL. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Ready to read files!
 
@@ -6677,8 +6960,6 @@ Ready to read files!
 
 **Explanation:** Group symbols cleanly with namespaces and guard headers with #pragma once.
 
-**Deep Dive:** Why this matters in C++: "Namespaces & Header Guards" is a core building block in Chapter 11: C++ Advanced OOP & STL. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 100
 
@@ -6701,15 +6982,13 @@ int main() {
 
 ---
 
-# Java (22 Chapters, 56 Lessons)
+# Java (19 Chapters, 56 Lessons)
 
 ## Chapter 1: Java Syntax & Basics
 
 ### ☕ Java Syntax & Output
 
 **Explanation:** Every Java app starts in main(), and System.out.println() prints text on screen.
-
-**Deep Dive:** Why this matters in Java: "Java Syntax & Output" is a core building block in Chapter 1: Java Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Hello, Java!
@@ -6731,8 +7010,6 @@ Hello, Java!
 ### 💬 Java Comments
 
 **Explanation:** Notes inside your code for humans; Java skips them when running.
-
-**Deep Dive:** Why this matters in Java: "Java Comments" is a core building block in Chapter 1: Java Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Comments work!
@@ -6758,8 +7035,6 @@ Comments work!
 
 **Explanation:** Variables store data; 'final' locks a variable so nobody can change it.
 
-**Deep Dive:** Why this matters in Java: "Java Variables & Final" is a core building block in Chapter 1: Java Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Drank 3 of 5 cups!
 - Declare a Java variable using a type like 'int' or 'String'.
@@ -6782,8 +7057,6 @@ Drank 3 of 5 cups!
 ### 🏷️ Java Data Types
 
 **Explanation:** Java checks types strictly: int for whole numbers, double for decimals, boolean for true/false, String for text.
-
-**Deep Dive:** Why this matters in Java: "Java Data Types" is a core building block in Chapter 1: Java Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Bugsy Level 10 Grade A
@@ -6811,10 +7084,8 @@ Bugsy Level 10 Grade A
 
 **Explanation:** Converting smaller types to larger ones is automatic; shrinking a double to an int requires (int).
 
-**Deep Dive:** Why this matters in Java: "Java Type Casting" is a core building block in Chapter 1: Java Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: 9 -> 9
+- Expected output when run cleanly: 9.0 -> 9
 - Use explicit casting like '(int)' in your code.
 
 ```java
@@ -6831,14 +7102,12 @@ public class Main {
 
 **Expected Output:**
 ```text
-9 -> 9
+9.0 -> 9
 ```
 
 ### ➕ Increment, Decrement & Shorthand (+=)
 
 **Explanation:** Update counters quickly with ++, --, and += instead of repeating variable names.
-
-**Deep Dive:** Why this matters in Java: "Increment, Decrement & Shorthand (+=)" is a core building block in Chapter 1: Java Syntax & Basics. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 16
@@ -6866,8 +7135,6 @@ public class Main {
 
 **Explanation:** Symbols that do math, compare values, or combine true/false conditions.
 
-**Deep Dive:** Why this matters in Java: "Java Operators" is a core building block in Chapter 2: Operators, Strings & Logic. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Sum: 15, Rem: 1
 - Use an arithmetic operator (+, -, *, /, or %).
@@ -6890,8 +7157,6 @@ Sum: 15, Rem: 1
 ### 📜 Java Strings & Methods
 
 **Explanation:** Strings are objects with handy tools to measure length, change case, or search text.
-
-**Deep Dive:** Why this matters in Java: "Java Strings & Methods" is a core building block in Chapter 2: Operators, Strings & Logic. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: CODELOL
@@ -6917,8 +7182,6 @@ Length: 7
 
 **Explanation:** Built-in math shortcuts so you never have to compute square roots by hand.
 
-**Deep Dive:** Why this matters in Java: "Java Math" is a core building block in Chapter 2: Operators, Strings & Logic. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 10
 - Use the built-in 'Math' class (e.g. Math.max or Math.sqrt).
@@ -6935,14 +7198,12 @@ public class Main {
 **Expected Output:**
 ```text
 10
-8
+8.0
 ```
 
 ### ✅ Java Booleans
 
 **Explanation:** Booleans are simple YES/NO (true/false) switches that power every decision in code.
-
-**Deep Dive:** Why this matters in Java: "Java Booleans" is a core building block in Chapter 2: Operators, Strings & Logic. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: true
@@ -6968,8 +7229,6 @@ true
 ### 🔀 Java If...Else & Ternary
 
 **Explanation:** If a condition is true, do this; otherwise do that.
-
-**Deep Dive:** Why this matters in Java: "Java If...Else & Ternary" is a core building block in Chapter 2: Operators, Strings & Logic. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Low Battery!
@@ -6997,8 +7256,6 @@ Low Battery!
 
 **Explanation:** Always use .equals() to compare String text; == only checks memory addresses.
 
-**Deep Dive:** Why this matters in Java: "String Equality (.equals() vs ==)" is a core building block in Chapter 2: Operators, Strings & Logic. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: true
 - Use .equals() to compare String values.
@@ -7018,13 +7275,11 @@ public class Main {
 true
 ```
 
-## Chapter 3: Chapter: Reserved Keywords
+## Chapter 3: Reserved Keywords
 
 ### 🔑 Java Keywords & Modifiers
 
 **Explanation:** Java keywords enforce strict types, visibility (public/private), and OOP contracts.
-
-**Deep Dive:** Why this matters in Java: "Java Keywords & Modifiers" is a core building block in Chapter: Reserved Keywords. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Final keyword constant: 50
@@ -7048,8 +7303,6 @@ Final keyword constant: 50
 ### 🎛️ Java Switch
 
 **Explanation:** A cleaner alternative to writing ten 'else if' blocks in a row.
-
-**Deep Dive:** Why this matters in Java: "Java Switch" is a core building block in Chapter 3: Loops & Arrays. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Wednesday
@@ -7085,8 +7338,6 @@ Wednesday
 
 **Explanation:** Repeat a task until a condition turns false.
 
-**Deep Dive:** Why this matters in Java: "Java While & Do-While Loops" is a core building block in Chapter 3: Loops & Arrays. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Count: 1
 - Use a 'while' loop.
@@ -7114,8 +7365,6 @@ Count: 3
 
 **Explanation:** A compact loop with start, condition, and step all in one line.
 
-**Deep Dive:** Why this matters in Java: "Java For Loops & Break" is a core building block in Chapter 3: Loops & Arrays. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 0
 - Use a 'for' loop.
@@ -7142,8 +7391,6 @@ public class Main {
 
 **Explanation:** A numbered row of lockers holding values of the same type, starting at index 0.
 
-**Deep Dive:** Why this matters in Java: "Java Arrays" is a core building block in Chapter 3: Loops & Arrays. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Java
 - Declare an array using square brackets '[]'.
@@ -7168,8 +7415,6 @@ Total: 3
 
 **Explanation:** Store tables, grids, and game boards in Java using int[][] row-and-column arrays.
 
-**Deep Dive:** Why this matters in Java: "2D Arrays (Matrices) in Java" is a core building block in Chapter 3: Loops & Arrays. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 3
 
@@ -7190,8 +7435,6 @@ public class Main {
 ### ⏭️ Java Continue & Break Control Flow
 
 **Explanation:** break exits the loop early; continue skips only the current iteration.
-
-**Deep Dive:** Why this matters in Java: "Java Continue & Break Control Flow" is a core building block in Chapter 3: Loops & Arrays. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 1
@@ -7221,8 +7464,6 @@ public class Main {
 
 **Explanation:** Write a recipe once as a method, then call it whenever you need it.
 
-**Deep Dive:** Why this matters in Java: "Java Methods & Return" is a core building block in Chapter 4: Java Methods. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 12
 - Define a static method in your class.
@@ -7248,8 +7489,6 @@ public class Main {
 ### 🏗️ Java Classes & Objects
 
 **Explanation:** Class = architectural blueprint. Object = the actual house you build from it.
-
-**Deep Dive:** Why this matters in Java: "Java Classes & Objects" is a core building block in Chapter 5: Java OOP. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Tesla goes Beep!
@@ -7278,8 +7517,6 @@ Tesla goes Beep!
 ### 🛠️ Java Constructors
 
 **Explanation:** Runs automatically when 'new' is called so your object starts with valid data.
-
-**Deep Dive:** Why this matters in Java: "Java Constructors" is a core building block in Chapter 5: Java OOP. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Player: Arjun
@@ -7312,8 +7549,6 @@ Player: Arjun
 
 **Explanation:** Child classes reuse code from a parent class via 'extends'.
 
-**Deep Dive:** Why this matters in Java: "Inheritance" is a core building block in Chapter 5: Java OOP. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Eating...
 
@@ -7339,8 +7574,6 @@ Eating...
 ### 🔌 Interfaces
 
 **Explanation:** A strict contract forcing any implementing class to define specific methods.
-
-**Deep Dive:** Why this matters in Java: "Interfaces" is a core building block in Chapter 5: Java OOP. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Woof
@@ -7368,8 +7601,6 @@ Woof
 ### 🏷️ The this & super Keywords
 
 **Explanation:** 'this' means me (current object); 'super' means my parent class.
-
-**Deep Dive:** Why this matters in Java: "The this & super Keywords" is a core building block in Chapter 5: Java OOP. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Child
@@ -7401,16 +7632,21 @@ Child
 
 **Explanation:** Use abstract classes to share base state/code, and interfaces to define capabilities.
 
-**Deep Dive:** Why this matters in Java: "Abstract Classes vs Interfaces" is a core building block in Chapter 5: Java OOP. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Drawing circle
 
 ```java
-class Circle {
+abstract class Shape {
+    abstract double area();
+}
+interface Drawable {
+    void draw();
+}
+class Circle extends Shape implements Drawable {
     double radius;
-    Circle(double r) { this.radius = r; }
-    void draw() { System.out.println("Drawing circle"); }
+    Circle(double r) { super(); this.radius = r; }
+    @Override double area() { return 3.14 * radius * radius; }
+    @Override public void draw() { System.out.println("Drawing circle"); }
 }
 public class Main {
     public static void main(String[] args) {
@@ -7431,8 +7667,6 @@ Drawing circle
 
 **Explanation:** Catch errors safely instead of letting your app blow up.
 
-**Deep Dive:** Why this matters in Java: "Try-Catch Blocks" is a core building block in Chapter 5: Java Exceptions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Cannot divide by zero!
 
@@ -7440,7 +7674,7 @@ Drawing circle
 public class Main {
     public static void main(String[] args) {
         try {
-            throw new Error("Divide by zero!");
+            throw new ArithmeticException("Divide by zero!");
         } catch (Exception e) {
             System.out.println("Cannot divide by zero!");
         }
@@ -7453,13 +7687,11 @@ public class Main {
 Cannot divide by zero!
 ```
 
-## Chapter 8: Chapter: Data Structures
+## Chapter 8: Data Structures
 
 ### 🥞 Java Data Structures (Arrays, Stack & HashMap)
 
 **Explanation:** Java Collections give you ArrayList, ArrayDeque, HashMap, and PriorityQueue.
-
-**Deep Dive:** Why this matters in Java: "Java Data Structures (Arrays, Stack & HashMap)" is a core building block in Chapter: Data Structures. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Popped: 99
@@ -7481,13 +7713,11 @@ public class Main {
 Popped: 99
 ```
 
-## Chapter 9: Chapter: Algorithms
+## Chapter 9: Algorithms
 
 ### ⚡ Java Algorithms (Binary Search & Two Pointers)
 
 **Explanation:** Combine `Arrays.sort()` with Binary Search or Two Pointers for O(N log N) solutions.
-
-**Deep Dive:** Why this matters in Java: "Java Algorithms (Binary Search & Two Pointers)" is a core building block in Chapter: Algorithms. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Found 12 at: 3
@@ -7522,8 +7752,6 @@ Found 12 at: 3
 
 **Explanation:** Access modifiers (public, private, protected) control visibility, while non-access modifiers (final, static, abstract) control behavior.
 
-**Deep Dive:** Why this matters in Java: "Java Modifiers (final, static, abstract)" is a core building block in Chapter 6: Java OOP Deep Dive. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Static methods can be called without creating objects!
 
@@ -7547,8 +7775,6 @@ Static methods can be called without creating objects!
 ### 🛡️ Java Encapsulation (Getters & Setters)
 
 **Explanation:** Encapsulation hides sensitive class fields with 'private' and provides controlled 'public' get/set methods.
-
-**Deep Dive:** Why this matters in Java: "Java Encapsulation (Getters & Setters)" is a core building block in Chapter 6: Java OOP Deep Dive. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Priya
@@ -7576,8 +7802,6 @@ Priya
 ### 🎭 Java Polymorphism & Abstraction
 
 **Explanation:** Polymorphism means 'many forms' (subclasses overriding parent methods), and abstraction hides implementation details using abstract classes.
-
-**Deep Dive:** Why this matters in Java: "Java Polymorphism & Abstraction" is a core building block in Chapter 6: Java OOP Deep Dive. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: The pig says: wee wee
@@ -7609,8 +7833,6 @@ Zzz
 
 **Explanation:** An enum represents a fixed group of constants, while inner classes nest helper classes cleanly inside an outer class.
 
-**Deep Dive:** Why this matters in Java: "Java Enums & Inner Classes" is a core building block in Chapter 6: Java OOP Deep Dive. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: MEDIUM
 
@@ -7631,43 +7853,9 @@ public class Main {
 MEDIUM
 ```
 
-## Chapter 11: Java APIs, Input & Dates
-
-### ⌨️ Java User Input (Scanner) & Date
-
-**Explanation:** Use java.util.Scanner to read user input (nextLine(), nextInt()) and java.time.LocalDate / LocalTime for modern date & time.
-
-**Deep Dive:** Why this matters in Java: "Java User Input (Scanner) & Date" is a core building block in Chapter 7: Java APIs, Input & Dates. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
-**Key Points:**
-- Expected output when run cleanly: Hello User on 2026-12-09
-
-```java
-import java.util.Scanner;
-import java.time.LocalDate;
-
-public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        String name = sc.nextLine();
-        LocalDate today = LocalDate.now();
-        System.out.println("Hello " + name + " on " + today);
-    }
-}
-```
-
-**Expected Output:**
-```text
-Hello User on 2026-12-09
-```
-
-## Chapter 12: Java OOP Deep Dive
-
 ### 🏛️ Static vs Instance Members
 
 **Explanation:** static belongs to the class as a whole; non-static belongs to each object.
-
-**Deep Dive:** Why this matters in Java: "Static vs Instance Members" is a core building block in Chapter 7: Java OOP Deep Dive. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 2
@@ -7691,13 +7879,63 @@ public class Main {
 2
 ```
 
-## Chapter 13: Java Collections & Files
+## Chapter 11: Java APIs, Input & Dates
+
+### ⌨️ Java User Input (Scanner) & Date
+
+**Explanation:** Use java.util.Scanner to read user input (nextLine(), nextInt()) and java.time.LocalDate / LocalTime for modern date & time.
+
+**Key Points:**
+- Expected output when run cleanly: Hello User on 2026-12-09
+
+```java
+import java.util.Scanner;
+import java.time.LocalDate;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String name = sc.nextLine();
+        LocalDate today = LocalDate.now();
+        System.out.println("Hello " + name + " on " + today);
+    }
+}
+```
+
+**Expected Output:**
+```text
+Hello User on 2026-12-09
+```
+
+### 🛡️ Assertions & Defensive Programming
+
+**Explanation:** Check preconditions up front with IllegalArgumentException instead of failing mysteriously later.
+
+**Key Points:**
+- Expected output when run cleanly: 5
+
+```java
+public class Main {
+    static int squareRootFloor(int n) {
+        if (n < 0) throw new IllegalArgumentException("Negative input");
+        return (int) Math.sqrt(n);
+    }
+    public static void main(String[] args) {
+        System.out.println(squareRootFloor(25));
+    }
+}
+```
+
+**Expected Output:**
+```text
+5
+```
+
+## Chapter 12: Java Collections & Files
 
 ### 📚 ArrayList vs LinkedList
 
 **Explanation:** ArrayList uses a dynamic array for fast O(1) index reads; LinkedList uses doubly-linked nodes for fast head/tail inserts.
-
-**Deep Dive:** Why this matters in Java: "ArrayList vs LinkedList" is a core building block in Chapter 8: Java Collections & Files. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Java
@@ -7723,8 +7961,6 @@ Java
 ### 🧺 HashSet, Iterator & Wrapper Classes
 
 **Explanation:** HashSet stores unique items only. Collections require Wrapper classes (Integer, Double) instead of primitives, and Iterator loops safely.
-
-**Deep Dive:** Why this matters in Java: "HashSet, Iterator & Wrapper Classes" is a core building block in Chapter 8: Java Collections & Files. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 10
@@ -7754,8 +7990,6 @@ public class Main {
 
 **Explanation:** The java.io package provides File, FileWriter, and Scanner(file) to create, write, read, and delete files safely inside try/catch.
 
-**Deep Dive:** Why this matters in Java: "Java File Handling (Create, Write, Read)" is a core building block in Chapter 8: Java Collections & Files. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Successfully wrote to file.
 
@@ -7783,41 +8017,37 @@ public class Main {
 Successfully wrote to file.
 ```
 
-## Chapter 14: Java APIs, Input & Dates
+### 📦 Generics (<T>) & Type Safety
 
-### 🛡️ Assertions & Defensive Programming
-
-**Explanation:** Check preconditions up front with IllegalArgumentException instead of failing mysteriously later.
-
-**Deep Dive:** Why this matters in Java: "Assertions & Defensive Programming" is a core building block in Chapter 8: Java APIs, Input & Dates. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
+**Explanation:** Generics give you reusable containers with compile-time type checking.
 
 **Key Points:**
-- Expected output when run cleanly: 5
+- Expected output when run cleanly: CodeLOL
 
 ```java
+class Box<T> {
+    T value;
+    Box(T v) { value = v; }
+    T get() { return value; }
+}
 public class Main {
-    static int squareRootFloor(int n) {
-        if (n < 0) throw new IllegalArgumentException("Negative input");
-        return (int) Math.sqrt(n);
-    }
     public static void main(String[] args) {
-        System.out.println(squareRootFloor(25));
+        Box<String> b = new Box<>("CodeLOL");
+        System.out.println(b.get());
     }
 }
 ```
 
 **Expected Output:**
 ```text
-5
+CodeLOL
 ```
 
-## Chapter 15: Streams, Threads & Lambdas
+## Chapter 13: Streams, Threads & Lambdas
 
 ### 🌊 Java Streams & Lambda Expressions
 
 **Explanation:** Lambdas (n -> n % 2 == 0) provide concise inline functions, and Streams chain filter, map, and collect cleanly.
-
-**Deep Dive:** Why this matters in Java: "Java Streams & Lambda Expressions" is a core building block in Chapter 9: Streams, Threads & Lambdas. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 2
@@ -7842,8 +8072,6 @@ public class Main {
 
 **Explanation:** Threads run multiple tasks concurrently using t.start(), while java.util.regex (Pattern & Matcher) validates text patterns.
 
-**Deep Dive:** Why this matters in Java: "Multithreading & RegEx" is a core building block in Chapter 9: Streams, Threads & Lambdas. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Running...
 
@@ -7864,43 +8092,11 @@ public class Main {
 Running...
 ```
 
-## Chapter 16: Java Collections & Files
-
-### 📦 Generics (<T>) & Type Safety
-
-**Explanation:** Generics give you reusable containers with compile-time type checking.
-
-**Deep Dive:** Why this matters in Java: "Generics (<T>) & Type Safety" is a core building block in Chapter 9: Java Collections & Files. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
-**Key Points:**
-- Expected output when run cleanly: CodeLOL
-
-```java
-class Box<T> {
-    T value;
-    Box(T v) { value = v; }
-    T get() { return value; }
-}
-public class Main {
-    public static void main(String[] args) {
-        Box<String> b = new Box<>("CodeLOL");
-        System.out.println(b.get());
-    }
-}
-```
-
-**Expected Output:**
-```text
-CodeLOL
-```
-
-## Chapter 17: Java Methods Deep Dive
+## Chapter 14: Java Methods Deep Dive
 
 ### 🎭 Java Method Overloading
 
 **Explanation:** With method overloading, multiple methods can share the same name as long as their parameter types or counts differ.
-
-**Deep Dive:** Why this matters in Java: "Java Method Overloading" is a core building block in Chapter 10: Java Methods Deep Dive. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 13
@@ -7926,8 +8122,6 @@ public class Main {
 
 **Explanation:** Variables are only accessible inside the block/method where they are declared (scope). Recursion calls a method on itself until a base case stops it.
 
-**Deep Dive:** Why this matters in Java: "Java Scope & Recursion" is a core building block in Chapter 10: Java Methods Deep Dive. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: 55
 
@@ -7948,13 +8142,11 @@ public class Main {
 55
 ```
 
-## Chapter 18: Java Classes & Packages
+## Chapter 15: Java Classes & Packages
 
 ### 📦 Java Inner Classes & Packages
 
 **Explanation:** Inner classes group closely related classes together, while packages organize Java classes into namespaces imported via 'import'.
-
-**Deep Dive:** Why this matters in Java: "Java Inner Classes & Packages" is a core building block in Chapter 11: Java Classes & Packages. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 15
@@ -7978,13 +8170,11 @@ public class Main {
 15
 ```
 
-## Chapter 19: Java Data Structures & APIs
+## Chapter 16: Java Data Structures & APIs
 
 ### 🧵 String vs StringBuilder
 
 **Explanation:** StringBuilder mutates the string in place instead of creating wasteful intermediate objects in the heap.
-
-**Deep Dive:** Why this matters in Java: "String vs StringBuilder" is a core building block in Chapter 12: Java Data Structures & APIs. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Hello World
@@ -8007,8 +8197,6 @@ Hello World
 ### 🗺️ HashMap & Key-Value Pairs
 
 **Explanation:** HashMap stores key/value pairs for O(1) instant lookups using put(), get(), remove(), and keySet().
-
-**Deep Dive:** Why this matters in Java: "HashMap & Key-Value Pairs" is a core building block in Chapter 12: Java Data Structures & APIs. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 1
@@ -8034,8 +8222,6 @@ public class Main {
 
 **Explanation:** java.util.regex (Pattern & Matcher) searches text patterns, while DateTimeFormatter formats LocalDateTime cleanly.
 
-**Deep Dive:** Why this matters in Java: "Java RegEx & Date Formatting" is a core building block in Chapter 12: Java Data Structures & APIs. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: true
 
@@ -8060,8 +8246,6 @@ true
 ### 🌳 Linked Nodes & Binary Trees
 
 **Explanation:** Self-referential Node classes power linked lists, trees, and graphs in Java.
-
-**Deep Dive:** Why this matters in Java: "Linked Nodes & Binary Trees" is a core building block in Chapter 12: Java Data Structures & APIs. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 10 -> 5
@@ -8090,8 +8274,6 @@ public class Main {
 
 **Explanation:** Use Comparable for default sorting and Comparator lambdas for custom rules.
 
-**Deep Dive:** Why this matters in Java: "Comparable & Custom Sorting" is a core building block in Chapter 12: Java Data Structures & APIs. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: [Amy, Leo, Zoe]
 
@@ -8111,13 +8293,11 @@ public class Main {
 [Amy, Leo, Zoe]
 ```
 
-## Chapter 20: JVM & Memory Internals
+## Chapter 17: JVM & Memory Internals
 
 ### 🎁 Wrapper Classes & Autoboxing
 
 **Explanation:** Wrapper classes (Integer, Double, Boolean, Character) wrap primitives into objects so they can be used in ArrayList and HashMap.
-
-**Deep Dive:** Why this matters in Java: "Wrapper Classes & Autoboxing" is a core building block in Chapter 13: JVM & Memory Internals. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 3
@@ -8141,8 +8321,6 @@ public class Main {
 
 **Explanation:** Automatic JVM daemon process that reclaims heap memory from unreferenced objects.
 
-**Deep Dive:** Why this matters in Java: "Garbage Collection" is a core building block in Chapter 13: JVM & Memory Internals. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Cleared
 
@@ -8162,13 +8340,11 @@ public class Main {
 Cleared
 ```
 
-## Chapter 21: Java Collections & Files Deep Dive
+## Chapter 18: Java Collections & Files Deep Dive
 
 ### 🔗 Java LinkedList & List Sorting
 
 **Explanation:** LinkedList offers addFirst(), addLast(), removeFirst(), and getLast() for fast queue/deque operations, and Collections.sort() sorts lists.
-
-**Deep Dive:** Why this matters in Java: "Java LinkedList & List Sorting" is a core building block in Chapter 14: Java Collections & Files Deep Dive. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: BMW
@@ -8196,8 +8372,6 @@ BMW
 ### 📖 Java Read & Delete Files
 
 **Explanation:** Use Scanner(myFile) with hasNextLine()/nextLine() to read files line-by-line, and myObj.delete() to delete a file.
-
-**Deep Dive:** Why this matters in Java: "Java Read & Delete Files" is a core building block in Chapter 14: Java Collections & Files Deep Dive. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: File not found.
@@ -8227,8 +8401,6 @@ File not found.
 
 **Explanation:** Use 'throw' to trigger an exception deliberately when validation fails, and 'finally' for cleanup code that always runs.
 
-**Deep Dive:** Why this matters in Java: "Java Exceptions (throw & finally)" is a core building block in Chapter 14: Java Collections & Files Deep Dive. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
 - Expected output when run cleanly: Access denied
 
@@ -8250,13 +8422,11 @@ Access denied
 Done
 ```
 
-## Chapter 22: Modern Java & Multiple Interfaces
+## Chapter 19: Modern Java & Multiple Interfaces
 
 ### 🧩 Multiple Interfaces & var Keyword
 
 **Explanation:** Java classes can only extend one parent class, but can implement multiple interfaces (implements A, B). Java 10+ 'var' infers local variable types.
-
-**Deep Dive:** Why this matters in Java: "Multiple Interfaces & var Keyword" is a core building block in Chapter 15: Modern Java & Multiple Interfaces. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: One
@@ -8293,10 +8463,8 @@ Two
 
 **Explanation:** SELECT fetches data or computes values, and AS gives the output column a clean name.
 
-**Deep Dive:** Why this matters in SQL: "SQL SELECT Basics & Expressions" is a core building block in Chapter 1: SQL Basics & Getting Started. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Hello SQL!
+- Expected output when run cleanly: greeting   | quick_math
 - Use the SELECT keyword to return a result.
 
 ```sql
@@ -8305,17 +8473,17 @@ SELECT 'Hello SQL!' AS greeting, 2 + 2 AS quick_math;
 
 **Expected Output:**
 ```text
-Hello SQL!
+greeting   | quick_math
+-----------+-----------
+Hello SQL! | 4
 ```
 
 ### 💬 SQL Comments (-- and /* */)
 
 **Explanation:** Use -- for one-line notes and /* ... */ for multi-line notes inside SQL.
 
-**Deep Dive:** Why this matters in SQL: "SQL Comments (-- and /* */)" is a core building block in Chapter 1: SQL Basics & Getting Started. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Comments keep queries readable!
+- Expected output when run cleanly: tip                            
 - Add a '--' or '/* ... */' comment to your SQL query.
 
 ```sql
@@ -8327,6 +8495,8 @@ SELECT 'Comments keep queries readable!' AS tip;
 
 **Expected Output:**
 ```text
+tip                            
+-------------------------------
 Comments keep queries readable!
 ```
 
@@ -8334,10 +8504,8 @@ Comments keep queries readable!
 
 **Explanation:** SQL reads FROM before SELECT, which is why WHERE cannot use aliases created in SELECT.
 
-**Deep Dive:** Why this matters in SQL: "Clean Code & Order of Execution" is a core building block in Chapter 1: SQL Basics & Getting Started. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Biryani
+- Expected output when run cleanly: name    | price
 - Write a clean SELECT ... FROM query.
 
 ```sql
@@ -8352,14 +8520,15 @@ ORDER BY price DESC;
 
 **Expected Output:**
 ```text
-Biryani
+name    | price
+--------+------
+Biryani | 180  
+Samosa  | 20
 ```
 
 ### 🔑 SQL Reserved Keywords & Clauses
 
 **Explanation:** SQL keywords are case-insensitive (SELECT = select), but uppercase makes queries readable.
-
-**Deep Dive:** Why this matters in SQL: "SQL Reserved Keywords & Clauses" is a core building block in Chapter 1: SQL Basics & Getting Started. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: SELECT, FROM, WHERE
@@ -8379,10 +8548,8 @@ SELECT, FROM, WHERE
 
 **Explanation:** Choose INTEGER for counts, TEXT for names, and REAL/DECIMAL for prices or measurements.
 
-**Deep Dive:** Why this matters in SQL: "SQL Data Types (INTEGER, TEXT, REAL)" is a core building block in Chapter 2: Creating Tables & Data Types. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Mechanical Keyboard
+- Expected output when run cleanly: id | name                | price | price_type
 - Define a table with typed columns using CREATE TABLE.
 
 ```sql
@@ -8398,17 +8565,17 @@ SELECT id, name, price, typeof(price) AS price_type FROM gadgets;
 
 **Expected Output:**
 ```text
-Mechanical Keyboard
+id | name                | price | price_type
+---+---------------------+-------+-----------
+1  | Mechanical Keyboard | 79.99 | real
 ```
 
 ### 🏗️ CREATE TABLE & Primary Keys
 
 **Explanation:** PRIMARY KEY gives every row a unique ID badge, while NOT NULL and DEFAULT protect data quality.
 
-**Deep Dive:** Why this matters in SQL: "CREATE TABLE & Primary Keys" is a core building block in Chapter 2: Creating Tables & Data Types. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: arjun
+- Expected output when run cleanly: id | username | xp
 - Include a PRIMARY KEY in your CREATE TABLE statement.
 
 ```sql
@@ -8423,17 +8590,18 @@ SELECT id, username, xp FROM users;
 
 **Expected Output:**
 ```text
-arjun
+id | username | xp
+---+----------+---
+1  | arjun    | 0 
+2  | meera    | 0
 ```
 
 ### ➕ INSERT INTO: Adding Rows
 
 **Explanation:** Use INSERT INTO table (col1, col2) VALUES (val1, val2) to safely insert one or many rows.
 
-**Deep Dive:** Why this matters in SQL: "INSERT INTO: Adding Rows" is a core building block in Chapter 2: Creating Tables & Data Types. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Bugsy
+- Expected output when run cleanly: id | name  | power    
 - Use INSERT INTO ... VALUES to add rows.
 
 ```sql
@@ -8444,7 +8612,10 @@ SELECT id, name, power FROM heroes;
 
 **Expected Output:**
 ```text
-Bugsy
+id | name  | power    
+---+-------+----------
+1  | Bugsy | Debugging
+2  | Pixel | CSS Grid
 ```
 
 ## Chapter 3: Querying & Filtering Data
@@ -8453,10 +8624,8 @@ Bugsy
 
 **Explanation:** Select only the columns you need, and use DISTINCT to eliminate duplicate results.
 
-**Deep Dive:** Why this matters in SQL: "SELECT Columns & DISTINCT" is a core building block in Chapter 3: Querying & Filtering Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Bengaluru
+- Expected output when run cleanly: city     
 - Use SELECT DISTINCT to return unique values.
 
 ```sql
@@ -8468,17 +8637,19 @@ SELECT DISTINCT city FROM orders ORDER BY city;
 
 **Expected Output:**
 ```text
+city     
+---------
 Bengaluru
+Chennai  
+Madurai
 ```
 
 ### 🎯 Filtering Rows with WHERE
 
 **Explanation:** WHERE keeps only the rows that match your condition.
 
-**Deep Dive:** Why this matters in SQL: "Filtering Rows with WHERE" is a core building block in Chapter 3: Querying & Filtering Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Notebook
+- Expected output when run cleanly: name     | price
 - Add a WHERE clause to filter matching rows.
 
 ```sql
@@ -8490,17 +8661,18 @@ SELECT name, price FROM products WHERE price > 50;
 
 **Expected Output:**
 ```text
-Notebook
+name     | price
+---------+------
+Notebook | 60   
+Backpack | 900
 ```
 
 ### 🔗 AND, OR & NOT Operators
 
 **Explanation:** AND requires both conditions; OR requires either; parentheses keep mixed logic bug-free.
 
-**Deep Dive:** Why this matters in SQL: "AND, OR & NOT Operators" is a core building block in Chapter 3: Querying & Filtering Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Backend Dev
+- Expected output when run cleanly: title       | salary
 - Combine conditions using AND or OR.
 
 ```sql
@@ -8513,17 +8685,18 @@ WHERE remote = 1 AND (salary >= 80000 OR title = 'Intern');
 
 **Expected Output:**
 ```text
-Backend Dev
+title       | salary
+------------+-------
+Intern      | 20000 
+Backend Dev | 90000
 ```
 
 ### 📏 IN and BETWEEN Operators
 
 **Explanation:** IN matches any item in a list; BETWEEN checks an inclusive range from start to end.
 
-**Deep Dive:** Why this matters in SQL: "IN and BETWEEN Operators" is a core building block in Chapter 3: Querying & Filtering Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Anu
+- Expected output when run cleanly: name | grade | marks
 - Use IN or BETWEEN in your WHERE clause.
 
 ```sql
@@ -8536,17 +8709,18 @@ WHERE grade IN ('A', 'B') AND marks BETWEEN 80 AND 95;
 
 **Expected Output:**
 ```text
-Anu
+name | grade | marks
+-----+-------+------
+Anu  | A     | 92   
+Dev  | A     | 88
 ```
 
 ### 🔎 Pattern Matching with LIKE
 
 **Explanation:** Use % for any number of characters and _ for a single character inside LIKE.
 
-**Deep Dive:** Why this matters in SQL: "Pattern Matching with LIKE" is a core building block in Chapter 3: Querying & Filtering Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: sara@codelol.dev
+- Expected output when run cleanly: addr             
 - Use the LIKE operator with % or _ wildcards.
 
 ```sql
@@ -8558,17 +8732,18 @@ SELECT addr FROM emails WHERE addr LIKE '%@codelol.dev';
 
 **Expected Output:**
 ```text
-sara@codelol.dev
+addr             
+-----------------
+sara@codelol.dev 
+admin@codelol.dev
 ```
 
 ### 🕳️ NULL, IS NULL & COALESCE
 
 **Explanation:** Never write = NULL! Use IS NULL to test for missing data and COALESCE to supply defaults.
 
-**Deep Dive:** Why this matters in SQL: "NULL, IS NULL & COALESCE" is a core building block in Chapter 3: Querying & Filtering Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: No bio yet
+- Expected output when run cleanly: name   | display_bio
 - Use IS NULL, IS NOT NULL, or COALESCE.
 
 ```sql
@@ -8582,7 +8757,10 @@ WHERE bio IS NULL OR bio IS NOT NULL;
 
 **Expected Output:**
 ```text
-No bio yet
+name   | display_bio
+-------+------------
+Vikram | Loves SQL  
+Nila   | No bio yet
 ```
 
 ## Chapter 4: Sorting & Pagination
@@ -8591,10 +8769,8 @@ No bio yet
 
 **Explanation:** ORDER BY col DESC sorts high-to-low, and adding a second column breaks ties.
 
-**Deep Dive:** Why this matters in SQL: "Sorting Results with ORDER BY" is a core building block in Chapter 4: Sorting & Pagination. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Aman
+- Expected output when run cleanly: player | score
 - Use ORDER BY to sort your query results.
 
 ```sql
@@ -8607,17 +8783,19 @@ ORDER BY score DESC, player ASC;
 
 **Expected Output:**
 ```text
-Aman
+player | score
+-------+------
+Aman   | 250  
+Kabir  | 250  
+Zoya   | 120
 ```
 
 ### 📄 Pagination with LIMIT & OFFSET
 
 **Explanation:** LIMIT controls page size; OFFSET skips earlier rows for pagination.
 
-**Deep Dive:** Why this matters in SQL: "Pagination with LIMIT & OFFSET" is a core building block in Chapter 4: Sorting & Pagination. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Post 3
+- Expected output when run cleanly: id | post  
 - Use LIMIT (and optionally OFFSET) to paginate results.
 
 ```sql
@@ -8630,7 +8808,10 @@ SELECT id, post FROM feed ORDER BY id ASC LIMIT 2 OFFSET 2;
 
 **Expected Output:**
 ```text
-Post 3
+id | post  
+---+-------
+3  | Post 3
+4  | Post 4
 ```
 
 ## Chapter 5: Updating & Deleting Data
@@ -8639,10 +8820,8 @@ Post 3
 
 **Explanation:** UPDATE changes column values for rows matching WHERE.
 
-**Deep Dive:** Why this matters in SQL: "Updating Rows with UPDATE" is a core building block in Chapter 5: Updating & Deleting Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: pro
+- Expected output when run cleanly: id | name | plan
 - Use UPDATE table SET col = value WHERE condition.
 
 ```sql
@@ -8655,17 +8834,18 @@ SELECT id, name, plan FROM users ORDER BY id;
 
 **Expected Output:**
 ```text
-pro
+id | name | plan
+---+------+-----
+1  | Riya | pro 
+2  | Dev  | free
 ```
 
 ### 🗑️ DELETE vs TRUNCATE
 
 **Explanation:** Use DELETE FROM with WHERE to remove targeted rows; TRUNCATE empties an entire table.
 
-**Deep Dive:** Why this matters in SQL: "DELETE vs TRUNCATE" is a core building block in Chapter 5: Updating & Deleting Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: ERROR
+- Expected output when run cleanly: id | level
 - Use DELETE FROM table WHERE condition to remove rows.
 
 ```sql
@@ -8678,17 +8858,18 @@ SELECT id, level FROM logs ORDER BY id;
 
 **Expected Output:**
 ```text
-ERROR
+id | level
+---+------
+1  | INFO 
+3  | ERROR
 ```
 
 ### 🔧 ALTER TABLE & DROP TABLE
 
 **Explanation:** ALTER TABLE changes a table's columns; DROP TABLE deletes the table itself.
 
-**Deep Dive:** Why this matters in SQL: "ALTER TABLE & DROP TABLE" is a core building block in Chapter 5: Updating & Deleting Data. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: member
+- Expected output when run cleanly: id | name  | role  
 - Use ALTER TABLE or DROP TABLE.
 
 ```sql
@@ -8701,7 +8882,9 @@ SELECT id, name, role FROM members;
 
 **Expected Output:**
 ```text
-member
+id | name  | role  
+---+-------+-------
+1  | Priya | member
 ```
 
 ## Chapter 6: Aggregate Functions & Grouping
@@ -8710,10 +8893,8 @@ member
 
 **Explanation:** Aggregates summarize many rows into totals, averages, counts, mins, and maxes.
 
-**Deep Dive:** Why this matters in SQL: "Aggregates: COUNT, SUM, AVG, MIN, MAX" is a core building block in Chapter 6: Aggregate Functions & Grouping. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: 500
+- Expected output when run cleanly: total_rows | non_null_sales | revenue | avg_sale | lowest | highest
 - Use aggregate functions like COUNT, SUM, AVG, MIN, or MAX.
 
 ```sql
@@ -8732,17 +8913,17 @@ FROM sales;
 
 **Expected Output:**
 ```text
-500
+total_rows | non_null_sales | revenue | avg_sale | lowest | highest
+-----------+----------------+---------+----------+--------+--------
+4          | 3              | 500     | 166.67   | 100    | 250
 ```
 
 ### 🗂️ Grouping Data with GROUP BY
 
 **Explanation:** GROUP BY creates one summary row per unique category.
 
-**Deep Dive:** Why this matters in SQL: "Grouping Data with GROUP BY" is a core building block in Chapter 6: Aggregate Functions & Grouping. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: 500
+- Expected output when run cleanly: city    | order_count | city_revenue
 - Use GROUP BY to aggregate rows per category.
 
 ```sql
@@ -8757,17 +8938,18 @@ ORDER BY city_revenue DESC;
 
 **Expected Output:**
 ```text
-500
+city    | order_count | city_revenue
+--------+-------------+-------------
+Chennai | 2           | 500         
+Madurai | 2           | 200
 ```
 
 ### 🚦 Filtering Groups with HAVING
 
 **Explanation:** WHERE filters raw rows; HAVING filters grouped summaries.
 
-**Deep Dive:** Why this matters in SQL: "Filtering Groups with HAVING" is a core building block in Chapter 6: Aggregate Functions & Grouping. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Arun
+- Expected output when run cleanly: user_name | total_spent
 - Use HAVING after GROUP BY to filter aggregated groups.
 
 ```sql
@@ -8782,17 +8964,17 @@ HAVING SUM(amount) >= 500;
 
 **Expected Output:**
 ```text
-Arun
+user_name | total_spent
+----------+------------
+Arun      | 700
 ```
 
 ### ⚖️ GROUP BY vs DISTINCT
 
 **Explanation:** DISTINCT removes duplicates; GROUP BY removes duplicates AND lets you summarize each group.
 
-**Deep Dive:** Why this matters in SQL: "GROUP BY vs DISTINCT" is a core building block in Chapter 6: Aggregate Functions & Grouping. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: python
+- Expected output when run cleanly: tag   
 - Use DISTINCT or GROUP BY to deduplicate.
 
 ```sql
@@ -8804,7 +8986,11 @@ SELECT DISTINCT tag FROM tags ORDER BY tag;
 
 **Expected Output:**
 ```text
+tag   
+------
+js    
 python
+sql
 ```
 
 ## Chapter 7: Conditional Logic & Functions
@@ -8813,10 +8999,8 @@ python
 
 **Explanation:** CASE WHEN ... THEN ... ELSE ... END brings if/else logic directly into SQL queries.
 
-**Deep Dive:** Why this matters in SQL: "Conditional Logic with CASE" is a core building block in Chapter 7: Conditional Logic & Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Gold
+- Expected output when run cleanly: name | pts | badge          
 - Write a CASE WHEN ... THEN ... END expression.
 
 ```sql
@@ -8834,17 +9018,19 @@ FROM scores;
 
 **Expected Output:**
 ```text
-Gold
+name | pts | badge          
+-----+-----+----------------
+Maya | 92  | Gold           
+Leo  | 68  | Silver         
+Sam  | 40  | Keep Practicing
 ```
 
 ### 🔤 String Functions (UPPER, LENGTH, SUBSTR, TRIM)
 
 **Explanation:** Clean and format text right inside your query using TRIM, UPPER, LOWER, LENGTH, and SUBSTR.
 
-**Deep Dive:** Why this matters in SQL: "String Functions (UPPER, LENGTH, SUBSTR, TRIM)" is a core building block in Chapter 7: Conditional Logic & Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: CODELOL
+- Expected output when run cleanly: clean_upper | lower_text | char_count | first_five
 - Use at least one SQL string function.
 
 ```sql
@@ -8857,17 +9043,17 @@ SELECT
 
 **Expected Output:**
 ```text
-CODELOL
+clean_upper | lower_text | char_count | first_five
+------------+------------+------------+-----------
+CODELOL     | sql        | 8          | Hello
 ```
 
 ### 🧮 Math & Scalar Functions (ROUND, ABS)
 
 **Explanation:** ROUND() and ABS() clean up numeric calculations directly in SQL.
 
-**Deep Dive:** Why this matters in SQL: "Math & Scalar Functions (ROUND, ABS)" is a core building block in Chapter 7: Conditional Logic & Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: 3.14
+- Expected output when run cleanly: pi_rounded | positive_val | largest_arg
 - Use ROUND() or ABS() in your query.
 
 ```sql
@@ -8879,17 +9065,17 @@ SELECT
 
 **Expected Output:**
 ```text
-3.14
+pi_rounded | positive_val | largest_arg
+-----------+--------------+------------
+3.14       | 42           | 25
 ```
 
 ### 📅 Date & Time Functions
 
 **Explanation:** ISO-8601 dates ('YYYY-MM-DD') sort cleanly and work seamlessly with DATE() and STRFTIME().
 
-**Deep Dive:** Why this matters in SQL: "Date & Time Functions" is a core building block in Chapter 7: Conditional Logic & Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: 2026-12-17
+- Expected output when run cleanly: next_week  | year_only | month_only
 - Use DATE() or STRFTIME() to work with dates.
 
 ```sql
@@ -8901,7 +9087,9 @@ SELECT
 
 **Expected Output:**
 ```text
-2026-12-17
+next_week  | year_only | month_only
+-----------+-----------+-----------
+2026-12-17 | 2026      | 12
 ```
 
 ## Chapter 8: Joining Multiple Tables
@@ -8910,10 +9098,8 @@ SELECT
 
 **Explanation:** Foreign keys enforce valid relationships across tables; ON DELETE CASCADE cleans up child rows automatically.
 
-**Deep Dive:** Why this matters in SQL: "Foreign Keys & ON DELETE CASCADE" is a core building block in Chapter 8: Joining Multiple Tables. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Wings of Fire
+- Expected output when run cleanly: title         | name 
 - Define a FOREIGN KEY relationship between two tables.
 
 ```sql
@@ -8932,17 +9118,17 @@ SELECT books.title, authors.name FROM books JOIN authors ON books.author_id = au
 
 **Expected Output:**
 ```text
-Wings of Fire
+title         | name 
+--------------+------
+Wings of Fire | Kalam
 ```
 
 ### 🤝 INNER JOIN
 
 **Explanation:** INNER JOIN returns the intersection—rows that match in both tables.
 
-**Deep Dive:** Why this matters in SQL: "INNER JOIN" is a core building block in Chapter 8: Joining Multiple Tables. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Engineering
+- Expected output when run cleanly: name  | dept_name  
 - Use INNER JOIN ... ON to combine matching rows.
 
 ```sql
@@ -8958,17 +9144,18 @@ INNER JOIN departments d ON e.dept_id = d.id;
 
 **Expected Output:**
 ```text
-Engineering
+name  | dept_name  
+------+------------
+Aarav | Engineering
+Diya  | Design
 ```
 
 ### ⬅️ LEFT JOIN (Left Outer Join)
 
 **Explanation:** LEFT JOIN keeps all left rows and fills missing right-side matches with NULL.
 
-**Deep Dive:** Why this matters in SQL: "LEFT JOIN (Left Outer Join)" is a core building block in Chapter 8: Joining Multiple Tables. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Rohan
+- Expected output when run cleanly: name  | order_id
 - Use LEFT JOIN to keep all rows from the left table.
 
 ```sql
@@ -8984,17 +9171,18 @@ LEFT JOIN orders o ON c.id = o.cust_id;
 
 **Expected Output:**
 ```text
-Rohan
+name  | order_id
+------+---------
+Neha  | 101     
+Rohan | NULL
 ```
 
 ### ✖️ CROSS JOIN & SELF JOIN
 
 **Explanation:** CROSS JOIN builds all combinations; SELF JOIN connects rows inside the same table.
 
-**Deep Dive:** Why this matters in SQL: "CROSS JOIN & SELF JOIN" is a core building block in Chapter 8: Joining Multiple Tables. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Red
+- Expected output when run cleanly: sz | col 
 - Use CROSS JOIN or a self JOIN.
 
 ```sql
@@ -9008,7 +9196,12 @@ SELECT s.sz, c.col FROM sizes s CROSS JOIN colors c;
 
 **Expected Output:**
 ```text
-Red
+sz | col 
+---+-----
+S  | Red 
+S  | Blue
+M  | Red 
+M  | Blue
 ```
 
 ## Chapter 9: Set Operations & Subqueries
@@ -9017,10 +9210,8 @@ Red
 
 **Explanation:** UNION combines result sets and removes duplicates; UNION ALL keeps everything fast.
 
-**Deep Dive:** Why this matters in SQL: "UNION & UNION ALL" is a core building block in Chapter 9: Set Operations & Subqueries. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: c@lol.dev
+- Expected output when run cleanly: email    
 - Use UNION or UNION ALL to stack query results.
 
 ```sql
@@ -9036,6 +9227,10 @@ SELECT email FROM app_users;
 
 **Expected Output:**
 ```text
+email    
+---------
+a@lol.dev
+b@lol.dev
 c@lol.dev
 ```
 
@@ -9043,10 +9238,8 @@ c@lol.dev
 
 **Explanation:** EXCEPT finds 'in A but not in B'; INTERSECT finds 'in both A and B'.
 
-**Deep Dive:** Why this matters in SQL: "EXCEPT & INTERSECT" is a core building block in Chapter 9: Set Operations & Subqueries. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Vikram
+- Expected output when run cleanly: name  
 - Use EXCEPT or INTERSECT between two SELECT queries.
 
 ```sql
@@ -9062,6 +9255,8 @@ SELECT name FROM submitted;
 
 **Expected Output:**
 ```text
+name  
+------
 Vikram
 ```
 
@@ -9069,10 +9264,8 @@ Vikram
 
 **Explanation:** Subqueries let one query's output feed directly into another query's condition or FROM clause.
 
-**Deep Dive:** Why this matters in SQL: "Subqueries in WHERE & FROM" is a core building block in Chapter 9: Set Operations & Subqueries. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Kabir
+- Expected output when run cleanly: name  | pay  
 - Nest a (SELECT ...) subquery inside your query.
 
 ```sql
@@ -9085,17 +9278,18 @@ WHERE pay > (SELECT AVG(pay) FROM salaries);
 
 **Expected Output:**
 ```text
-Kabir
+name  | pay  
+------+------
+Kabir | 95000
+Meera | 85000
 ```
 
 ### ✅ EXISTS & NOT EXISTS
 
 **Explanation:** EXISTS short-circuits on the first match, and NOT EXISTS safely handles NULLs.
 
-**Deep Dive:** Why this matters in SQL: "EXISTS & NOT EXISTS" is a core building block in Chapter 9: Set Operations & Subqueries. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Asha
+- Expected output when run cleanly: name
 - Use EXISTS or NOT EXISTS with a correlated subquery.
 
 ```sql
@@ -9110,6 +9304,8 @@ WHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id);
 
 **Expected Output:**
 ```text
+name
+----
 Asha
 ```
 
@@ -9119,10 +9315,8 @@ Asha
 
 **Explanation:** WITH cte_name AS (...) turns complex nested queries into clean, readable building blocks.
 
-**Deep Dive:** Why this matters in SQL: "Common Table Expressions (WITH CTEs)" is a core building block in Chapter 10: CTEs & Window Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: 700
+- Expected output when run cleanly: user_id | total_amt
 - Define a CTE using WITH name AS (...).
 
 ```sql
@@ -9139,17 +9333,17 @@ SELECT user_id, total_amt FROM user_totals WHERE total_amt >= 500;
 
 **Expected Output:**
 ```text
-700
+user_id | total_amt
+--------+----------
+1       | 700
 ```
 
 ### 🌳 Recursive CTEs (WITH RECURSIVE)
 
 **Explanation:** Recursive CTEs walk trees and generate sequences using a base query + UNION ALL + self-reference.
 
-**Deep Dive:** Why this matters in SQL: "Recursive CTEs (WITH RECURSIVE)" is a core building block in Chapter 10: CTEs & Window Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: 5
+- Expected output when run cleanly: n
 - Use WITH RECURSIVE with an anchor query and UNION ALL.
 
 ```sql
@@ -9163,6 +9357,12 @@ SELECT n FROM nums;
 
 **Expected Output:**
 ```text
+n
+-
+1
+2
+3
+4
 5
 ```
 
@@ -9170,10 +9370,8 @@ SELECT n FROM nums;
 
 **Explanation:** OVER() computes row-by-row rankings without squishing your rows into groups.
 
-**Deep Dive:** Why this matters in SQL: "Window Functions: ROW_NUMBER, RANK, DENSE_RANK" is a core building block in Chapter 10: CTEs & Window Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: dense_rnk
+- Expected output when run cleanly: player | pts | row_num | rnk | dense_rnk
 - Use OVER (...) to define a window function.
 
 ```sql
@@ -9189,17 +9387,19 @@ FROM scores;
 
 **Expected Output:**
 ```text
-dense_rnk
+player | pts | row_num | rnk | dense_rnk
+-------+-----+---------+-----+----------
+A      | 100 | 1       | 1   | 1        
+B      | 100 | 2       | 1   | 1        
+C      | 80  | 3       | 3   | 2
 ```
 
 ### ⏮️ Analytic Functions: LAG() & LEAD()
 
 **Explanation:** LAG() reads the previous row; LEAD() reads the next row—perfect for comparing trends.
 
-**Deep Dive:** Why this matters in SQL: "Analytic Functions: LAG() & LEAD()" is a core building block in Chapter 10: CTEs & Window Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: daily_diff
+- Expected output when run cleanly: day | rev | prev_rev | daily_diff
 - Use LAG() or LEAD() with OVER (ORDER BY ...).
 
 ```sql
@@ -9214,17 +9414,19 @@ FROM daily_rev;
 
 **Expected Output:**
 ```text
-daily_diff
+day | rev | prev_rev | daily_diff
+----+-----+----------+-----------
+1   | 100 | 0        | 100       
+2   | 150 | 100      | 50        
+3   | 130 | 150      | -20
 ```
 
 ### 📈 Running Totals & FIRST_VALUE()
 
 **Explanation:** SUM() OVER (ORDER BY ...) computes running totals row by row.
 
-**Deep Dive:** Why this matters in SQL: "Running Totals & FIRST_VALUE()" is a core building block in Chapter 10: CTEs & Window Functions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: 350
+- Expected output when run cleanly: day | amount | running_total | opening_amount
 - Use OVER (ORDER BY ...) for a running total or FIRST_VALUE().
 
 ```sql
@@ -9239,7 +9441,11 @@ FROM ledger;
 
 **Expected Output:**
 ```text
-350
+day | amount | running_total | opening_amount
+----+--------+---------------+---------------
+1   | 100    | 100           | 100           
+2   | 200    | 300           | 100           
+3   | 50     | 350           | 100
 ```
 
 ## Chapter 11: Views, Indexes & Transactions
@@ -9248,10 +9454,8 @@ FROM ledger;
 
 **Explanation:** CREATE VIEW saves a reusable query as a virtual table without duplicating data.
 
-**Deep Dive:** Why this matters in SQL: "Views (CREATE VIEW)" is a core building block in Chapter 11: Views, Indexes & Transactions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: Riya
+- Expected output when run cleanly: id | name | dept 
 - Create a virtual table using CREATE VIEW name AS SELECT ...
 
 ```sql
@@ -9266,17 +9470,18 @@ SELECT * FROM public_directory;
 
 **Expected Output:**
 ```text
-Riya
+id | name | dept 
+---+------+------
+1  | Riya | Eng  
+2  | Tom  | Sales
 ```
 
 ### ⚡ Indexes & EXPLAIN QUERY PLAN
 
 **Explanation:** Indexes turbocharge WHERE and JOIN lookups at a small cost to write speed.
 
-**Deep Dive:** Why this matters in SQL: "Indexes & EXPLAIN QUERY PLAN" is a core building block in Chapter 11: Views, Indexes & Transactions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: idx_users_email
+- Expected output when run cleanly: id | parent | notused | detail                                                     
 - Create an index using CREATE INDEX.
 
 ```sql
@@ -9290,14 +9495,14 @@ SELECT * FROM users WHERE email = 'c@d.com';
 
 **Expected Output:**
 ```text
-idx_users_email
+id | parent | notused | detail                                                     
+---+--------+---------+------------------------------------------------------------
+2  | 0      | 0       | SEARCH users USING COVERING INDEX idx_users_email (email=?)
 ```
 
 ### 🏦 Transactions: BEGIN, COMMIT & ROLLBACK
 
 **Explanation:** BEGIN starts a transaction, COMMIT saves everything together, and ROLLBACK undoes mistakes.
-
-**Deep Dive:** Why this matters in SQL: "Transactions: BEGIN, COMMIT & ROLLBACK" is a core building block in Chapter 11: Views, Indexes & Transactions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: 400
@@ -9323,8 +9528,6 @@ SELECT name, balance FROM accounts ORDER BY name;
 ### ⚡ Triggers (CREATE TRIGGER)
 
 **Explanation:** Triggers automate side effects (like audit logging) whenever table rows change.
-
-**Deep Dive:** Why this matters in SQL: "Triggers (CREATE TRIGGER)" is a core building block in Chapter 11: Views, Indexes & Transactions. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
 
 **Key Points:**
 - Expected output when run cleanly: Added: Keyboard
@@ -9355,10 +9558,8 @@ Added: Keyboard
 
 **Explanation:** GROUP BY + HAVING COUNT(*) > 1 instantly surfaces duplicate records.
 
-**Deep Dive:** Why this matters in SQL: "Finding Duplicate Rows" is a core building block in Chapter 12: SQL Interview & Real-World Patterns. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: a@lol.dev
+- Expected output when run cleanly: email     | occurrences
 - Use GROUP BY ... HAVING COUNT(*) > 1 to detect duplicates.
 
 ```sql
@@ -9373,17 +9574,17 @@ HAVING COUNT(*) > 1;
 
 **Expected Output:**
 ```text
-a@lol.dev
+email     | occurrences
+----------+------------
+a@lol.dev | 2
 ```
 
 ### 🥈 Second Highest Salary (Top-N Pattern)
 
 **Explanation:** DENSE_RANK() solves Nth-highest-salary questions cleanly even when top values tie.
 
-**Deep Dive:** Why this matters in SQL: "Second Highest Salary (Top-N Pattern)" is a core building block in Chapter 12: SQL Interview & Real-World Patterns. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: 150
+- Expected output when run cleanly: second_highest
 - Use DENSE_RANK() or nested MAX() to find the 2nd highest value.
 
 ```sql
@@ -9399,6 +9600,8 @@ SELECT DISTINCT salary AS second_highest FROM ranked WHERE rnk = 2;
 
 **Expected Output:**
 ```text
+second_highest
+--------------
 150
 ```
 
@@ -9406,10 +9609,8 @@ SELECT DISTINCT salary AS second_highest FROM ranked WHERE rnk = 2;
 
 **Explanation:** Always use parameterized queries (? / $1) so user input can never alter your SQL logic.
 
-**Deep Dive:** Why this matters in SQL: "SQL Injection Prevention" is a core building block in Chapter 12: SQL Interview & Real-World Patterns. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: student
+- Expected output when run cleanly: username | role   
 - Write a valid SELECT query.
 
 ```sql
@@ -9424,17 +9625,17 @@ SELECT username, role FROM accounts WHERE username = 'arjun';
 
 **Expected Output:**
 ```text
-student
+username | role   
+---------+--------
+arjun    | student
 ```
 
 ### 📐 Clean Table Design & Normalization
 
 **Explanation:** Normalize tables into clean entities and use junction tables for many-to-many links.
 
-**Deep Dive:** Why this matters in SQL: "Clean Table Design & Normalization" is a core building block in Chapter 12: SQL Interview & Real-World Patterns. Instead of memorizing syntax blindly, focus on what the computer stores, checks, or outputs at each step—that mental model makes debugging effortless when your code grows.
-
 **Key Points:**
-- Expected output when run cleanly: SQL Mastery
+- Expected output when run cleanly: name  | title      
 - Link tables cleanly using FOREIGN KEYs.
 
 ```sql
@@ -9455,5 +9656,7 @@ SELECT s.name, c.title FROM enrollments e JOIN students s ON e.student_id = s.id
 
 **Expected Output:**
 ```text
-SQL Mastery
+name  | title      
+------+------------
+Divya | SQL Mastery
 ```

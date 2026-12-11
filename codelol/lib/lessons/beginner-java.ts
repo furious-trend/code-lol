@@ -138,7 +138,7 @@ export const javaBeginnerLessons: Lesson[] = [
     title: "Java Type Casting",
     sticker: "🔄",
     codeExample: "public class Main {\n    public static void main(String[] args) {\n        int myInt = 9;\n        double myDouble = myInt;\n        double rawScore = 9.78;\n        int roundedDown = (int) rawScore;\n        System.out.println(myDouble + \" -> \" + roundedDown);\n    }\n}",
-    expectedOutput: "9 -> 9",
+    expectedOutput: "9.0 -> 9",
     gifKeyword: "magic transform",
     miniQuizQuestion: {
       question: "What type of casting requires placing (int) manually in front of a double?",
@@ -234,7 +234,7 @@ export const javaBeginnerLessons: Lesson[] = [
     title: "Java Math",
     sticker: "📐",
     codeExample: "public class Main {\n    public static void main(String[] args) {\n        System.out.println(Math.max(5, 10));\n        System.out.println(Math.sqrt(64));\n    }\n}",
-    expectedOutput: "10\n8",
+    expectedOutput: "10\n8.0",
     gifKeyword: "math genius",
     miniQuizQuestion: {
       question: "Which method returns the highest value between x and y?",
