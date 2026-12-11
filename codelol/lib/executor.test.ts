@@ -82,7 +82,7 @@ describe('executeCode', () => {
 
   it('should return network errors if fetch fails for unknown server languages', async () => {
     (global.fetch as any).mockRejectedValueOnce(new Error('Network error'));
-    const result = await executeCode('rust', 'fn main() {}');
+    const result = await executeCode('ruby', 'puts "hi"');
     expect(result.error).toContain('Failed to execute code');
   });
 });

@@ -8,11 +8,15 @@ This document contains every chapter, lesson topic, explanation, code example, a
 | --- | ---: | ---: |
 | Python | 22 | 95 |
 | JavaScript | 29 | 120 |
+| TypeScript | 4 | 12 |
 | C | 16 | 52 |
 | C++ | 14 | 49 |
 | Java | 19 | 56 |
+| Go | 4 | 12 |
+| Rust | 4 | 12 |
+| Lua | 4 | 12 |
 | SQL | 12 | 47 |
-| **Total** | — | **419** |
+| **Total** | — | **467** |
 
 ---
 
@@ -4229,6 +4233,283 @@ console.log('Interview Prep ' + 13);
 
 ```javascript
 console.log('Interview Prep ' + 14);
+```
+
+---
+
+# TypeScript (4 Chapters, 12 Lessons)
+
+## Chapter 1: TypeScript Basics & Types
+
+### 🟦 Type Annotations (string, number, boolean)
+
+**Explanation:** Catch type mistakes at compile time instead of in production.
+
+**Key Points:**
+- Expected output when run cleanly: Asha 7 true
+- Use explicit TypeScript type annotations.
+
+```typescript
+let hero: string = 'Asha';
+let level: number = 7;
+let isPro: boolean = true;
+console.log(hero, level, isPro);
+```
+
+**Expected Output:**
+```text
+Asha 7 true
+```
+
+### 📦 Arrays & Tuples
+
+**Explanation:** Use `T[]` for homogeneous lists and `[A, B]` for fixed-position pairs.
+
+**Key Points:**
+- Expected output when run cleanly: 20 Rank 1
+- Define a typed array or tuple.
+
+```typescript
+let scores: number[] = [10, 20, 30];
+let pair: [string, number] = ['Rank', 1];
+console.log(scores[1], pair[0], pair[1]);
+```
+
+**Expected Output:**
+```text
+20 Rank 1
+```
+
+### ⚙️ Typed Functions & Optional Parameters
+
+**Explanation:** Lock down function inputs and outputs with parameter and return types.
+
+**Key Points:**
+- Expected output when run cleanly: Hi Vikram
+- Write a typed function.
+
+```typescript
+function greet(name: string, title?: string): string {
+  return title ? `${title} ${name}` : `Hi ${name}`;
+}
+console.log(greet('Vikram'));
+```
+
+**Expected Output:**
+```text
+Hi Vikram
+```
+
+## Chapter 2: Interfaces, Unions & Narrowing
+
+### 📐 Interfaces & Object Shapes
+
+**Explanation:** Interfaces define clean contracts for your objects and API payloads.
+
+**Key Points:**
+- Expected output when run cleanly: 1 Sara
+- Declare an interface.
+
+```typescript
+interface User {
+  id: number;
+  name: string;
+}
+const u: User = { id: 1, name: 'Sara' };
+console.log(u.id, u.name);
+```
+
+**Expected Output:**
+```text
+1 Sara
+```
+
+### 🔀 Union Types & Type Narrowing
+
+**Explanation:** Combine types with `|` and narrow them with `typeof` checks.
+
+**Key Points:**
+- Expected output when run cleanly: TS #42
+- Use typeof to narrow a union type.
+
+```typescript
+function formatId(id: string | number): string {
+  if (typeof id === 'string') return id.toUpperCase();
+  return `#${id}`;
+}
+console.log(formatId('ts'), formatId(42));
+```
+
+**Expected Output:**
+```text
+TS #42
+```
+
+### 🏷️ Enums & Literal Types
+
+**Explanation:** Replace fragile magic strings with named `enum` constants.
+
+**Key Points:**
+- Expected output when run cleanly: ADMIN
+- Define an enum.
+
+```typescript
+enum Role {
+  Guest = 'GUEST',
+  Admin = 'ADMIN'
+}
+const current: Role = Role.Admin;
+console.log(current);
+```
+
+**Expected Output:**
+```text
+ADMIN
+```
+
+## Chapter 3: Generics & Classes
+
+### 🧬 Generic Functions (<T>)
+
+**Explanation:** Generics are type-safe templates that adapt to any input type.
+
+**Key Points:**
+- Expected output when run cleanly: ["hello"] [99]
+- Use a generic type parameter <T>.
+
+```typescript
+function wrapValue<T>(val: T): T[] {
+  return [val];
+}
+console.log(wrapValue('hello'), wrapValue(99));
+```
+
+**Expected Output:**
+```text
+["hello"] [99]
+```
+
+### 🏛️ Classes & Access Modifiers
+
+**Explanation:** Protect internal class state using `private` and `readonly`.
+
+**Key Points:**
+- Expected output when run cleanly: Arjun 120
+- Define a TypeScript class.
+
+```typescript
+class Player {
+  public name: string;
+  private score: number;
+  constructor(name: string, score: number) {
+    this.name = name;
+    this.score = score;
+  }
+  getScore(): number { return this.score; }
+}
+const p = new Player('Arjun', 120);
+console.log(p.name, p.getScore());
+```
+
+**Expected Output:**
+```text
+Arjun 120
+```
+
+### 🧰 Utility Types (Partial & Pick)
+
+**Explanation:** Derive update payloads and subsets cleanly with `Partial` and `Pick`.
+
+**Key Points:**
+- Expected output when run cleanly: true
+- Use Partial<T>.
+
+```typescript
+interface Task {
+  id: number;
+  title: string;
+  done: boolean;
+}
+const patch: Partial<Task> = { done: true };
+console.log(patch.done);
+```
+
+**Expected Output:**
+```text
+true
+```
+
+## Chapter 4: Async TypeScript & Algorithms
+
+### ⚡ Typed Promises & async/await
+
+**Explanation:** Annotate async functions with `Promise<T>` for end-to-end async type safety.
+
+**Key Points:**
+- Expected output when run cleanly: Points: 250
+- Annotate async return type with Promise<T>.
+
+```typescript
+async function fetchPoints(): Promise<number> {
+  return 250;
+}
+fetchPoints().then((pts) => console.log('Points:', pts));
+```
+
+**Expected Output:**
+```text
+Points: 250
+```
+
+### 🔍 Type-Safe Binary Search
+
+**Explanation:** Write bug-free `O(log n)` Binary Search with typed arrays and indices.
+
+**Key Points:**
+- Expected output when run cleanly: 3
+- Implement binary search with a while loop.
+
+```typescript
+function binarySearch(nums: number[], target: number): number {
+  let low = 0, high = nums.length - 1;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    if (nums[mid] === target) return mid;
+    if (nums[mid] < target) low = mid + 1;
+    else high = mid - 1;
+  }
+  return -1;
+}
+console.log(binarySearch([2, 5, 8, 12, 16], 12));
+```
+
+**Expected Output:**
+```text
+3
+```
+
+### 🗺️ Typed Frequency Map
+
+**Explanation:** Model hash-map counters cleanly using `Record<string, number>`.
+
+**Key Points:**
+- Expected output when run cleanly: {"a":2,"b":1}
+- Use Record<string, number>.
+
+```typescript
+function countChars(word: string): Record<string, number> {
+  const freq: Record<string, number> = {};
+  for (const ch of word) {
+    freq[ch] = (freq[ch] || 0) + 1;
+  }
+  return freq;
+}
+console.log(countChars('aab'));
+```
+
+**Expected Output:**
+```text
+{"a":2,"b":1}
 ```
 
 ---
@@ -8451,6 +8732,892 @@ public class Main {
 ```text
 One
 Two
+```
+
+---
+
+# Go (4 Chapters, 12 Lessons)
+
+## Chapter 1: Go Syntax & Variables
+
+### 🐹 Hello Go & fmt.Println
+
+**Explanation:** Write your first Go program with `package main` and `fmt.Println()`.
+
+**Key Points:**
+- Expected output when run cleanly: Hello, Go!
+- Use fmt.Println() to print output.
+
+```go
+package main
+import "fmt"
+
+func main() {
+    fmt.Println("Hello, Go!")
+}
+```
+
+**Expected Output:**
+```text
+Hello, Go!
+```
+
+### ⚡ Short Variable Declaration (:=)
+
+**Explanation:** Use `:=` for fast, clean local variable declarations in Go.
+
+**Key Points:**
+- Expected output when run cleanly: Asha 95
+- Use := short variable declaration.
+
+```go
+package main
+import "fmt"
+
+func main() {
+    name := "Asha"
+    score := 95
+    fmt.Println(name, score)
+}
+```
+
+**Expected Output:**
+```text
+Asha 95
+```
+
+### 🔀 Conditionals (if / else)
+
+**Explanation:** Write clean `if`/`else` branches in Go without condition parentheses.
+
+**Key Points:**
+- Expected output when run cleanly: Hot
+- Use an if/else statement.
+
+```go
+package main
+import "fmt"
+
+func main() {
+    temp := 32
+    if temp > 30 {
+        fmt.Println("Hot")
+    } else {
+        fmt.Println("Cool")
+    }
+}
+```
+
+**Expected Output:**
+```text
+Hot
+```
+
+## Chapter 2: Loops, Slices & Maps
+
+### 🔁 The Only Loop: for
+
+**Explanation:** Master `for` loops in Go—there is no separate `while` keyword.
+
+**Key Points:**
+- Expected output when run cleanly: 10
+- Use a for loop.
+
+```go
+package main
+import "fmt"
+
+func main() {
+    sum := 0
+    for i := 1; i <= 4; i++ {
+        sum += i
+    }
+    fmt.Println(sum)
+}
+```
+
+**Expected Output:**
+```text
+10
+```
+
+### 🍕 Slices & append()
+
+**Explanation:** Work with dynamic lists in Go using slices and `append()`.
+
+**Key Points:**
+- Expected output when run cleanly: 3 30
+- Use append() on a slice.
+
+```go
+package main
+import "fmt"
+
+func main() {
+    nums := []int{10, 20}
+    nums = append(nums, 30)
+    fmt.Println(len(nums), nums[2])
+}
+```
+
+**Expected Output:**
+```text
+3 30
+```
+
+### 🧭 Iterating with range
+
+**Explanation:** Loop over slices cleanly with `for idx, val := range items`.
+
+**Key Points:**
+- Expected output when run cleanly: 0 Go
+- Use range to iterate.
+
+```go
+package main
+import "fmt"
+
+func main() {
+    items := []string{"Go", "Fast"}
+    for idx, val := range items {
+        fmt.Println(idx, val)
+    }
+}
+```
+
+**Expected Output:**
+```text
+0 Go
+1 Fast
+```
+
+## Chapter 3: Functions & Structs
+
+### 🔧 Functions & Return Types
+
+**Explanation:** Write typed functions in Go with return types after the parameter list.
+
+**Key Points:**
+- Expected output when run cleanly: 42
+- Declare a Go function.
+
+```go
+package main
+import "fmt"
+
+func add(a int, b int) int {
+    return a + b
+}
+
+func main() {
+    fmt.Println(add(15, 27))
+}
+```
+
+**Expected Output:**
+```text
+42
+```
+
+### 🏗️ Structs & Data Modeling
+
+**Explanation:** Model custom records in Go using `type Name struct { ... }`.
+
+**Key Points:**
+- Expected output when run cleanly: Karthik 24
+- Define a Go struct.
+
+```go
+package main
+import "fmt"
+
+type User struct {
+    Name string
+    Age int
+}
+
+func main() {
+    u := User{Name: "Karthik", Age: 24}
+    fmt.Println(u.Name, u.Age)
+}
+```
+
+**Expected Output:**
+```text
+Karthik 24
+```
+
+### 🖨️ Formatted Output with fmt.Printf
+
+**Explanation:** Format strings cleanly using `fmt.Printf` format verbs.
+
+**Key Points:**
+- Expected output when run cleanly: Go v1 ready
+- Use fmt.Printf().
+
+```go
+package main
+import "fmt"
+
+func main() {
+    lang := "Go"
+    ver := 1
+    fmt.Printf("%s v%d ready", lang, ver)
+}
+```
+
+**Expected Output:**
+```text
+Go v1 ready
+```
+
+## Chapter 4: Go Algorithms & Interview Prep
+
+### 🎯 Two-Sum / Linear Search in Go
+
+**Explanation:** Scan slices idiomatically with `range` and sentinel `-1` returns.
+
+**Key Points:**
+- Expected output when run cleanly: 2
+- Return -1 when target is not found.
+
+```go
+package main
+import "fmt"
+
+func findIndex(nums []int, target int) int {
+    for i, v := range nums {
+        if v == target {
+            return i
+        }
+    }
+    return -1
+}
+
+func main() {
+    fmt.Println(findIndex([]int{4, 8, 15, 16}, 15))
+}
+```
+
+**Expected Output:**
+```text
+2
+```
+
+### 📈 Find Max in a Slice
+
+**Explanation:** Use `_` to discard unused loop indices cleanly in Go.
+
+**Key Points:**
+- Expected output when run cleanly: 19
+- Use _ to ignore the unused index.
+
+```go
+package main
+import "fmt"
+
+func maxVal(nums []int) int {
+    best := nums[0]
+    for _, v := range nums {
+        if v > best {
+            best = v
+        }
+    }
+    return best
+}
+
+func main() {
+    fmt.Println(maxVal([]int{3, 19, 7, 12}))
+}
+```
+
+**Expected Output:**
+```text
+19
+```
+
+### 🚀 Goroutines & Concurrency Concept
+
+**Explanation:** Launch concurrent tasks in Go with the `go` keyword and communicate via channels.
+
+**Key Points:**
+- Expected output when run cleanly: Worker result: 30
+- Define the worker function.
+
+```go
+package main
+import "fmt"
+
+func worker(id int) int {
+    return id * 10
+}
+
+func main() {
+    // In full Go: go worker(1) runs concurrently on a goroutine
+    fmt.Println("Worker result:", worker(3))
+}
+```
+
+**Expected Output:**
+```text
+Worker result: 30
+```
+
+---
+
+# Rust (4 Chapters, 12 Lessons)
+
+## Chapter 1: Rust Basics & Mutability
+
+### 🦀 Hello Rust & println!
+
+**Explanation:** Write your first Rust program using `fn main()` and `println!()`.
+
+**Key Points:**
+- Expected output when run cleanly: Hello, Rust!
+- Use the println! macro.
+
+```rust
+fn main() {
+    println!("Hello, Rust!");
+}
+```
+
+**Expected Output:**
+```text
+Hello, Rust!
+```
+
+### 🔒 Immutable vs Mutable (let vs let mut)
+
+**Explanation:** Variables are immutable by default—opt into mutation with `let mut`.
+
+**Key Points:**
+- Expected output when run cleanly: 10 25
+- Use let mut for a mutable variable.
+
+```rust
+fn main() {
+    let fixed = 10;
+    let mut score = 20;
+    score += 5;
+    println!("{} {}", fixed, score);
+}
+```
+
+**Expected Output:**
+```text
+10 25
+```
+
+### 🚦 Conditionals & Ranges
+
+**Explanation:** Write clean `if/else` branches and ranges in Rust.
+
+**Key Points:**
+- Expected output when run cleanly: Fast
+- Use an if/else condition.
+
+```rust
+fn main() {
+    let speed = 85;
+    if speed > 80 {
+        println!("Fast");
+    } else {
+        println!("Normal");
+    }
+}
+```
+
+**Expected Output:**
+```text
+Fast
+```
+
+## Chapter 2: Loops & Vectors
+
+### 🔁 for Loops & Ranges
+
+**Explanation:** Iterate safely over ranges with `for i in start..end`.
+
+**Key Points:**
+- Expected output when run cleanly: 10
+- Use a for loop over a range.
+
+```rust
+fn main() {
+    let mut total = 0;
+    for i in 1..=4 {
+        total += i;
+    }
+    println!("{}", total);
+}
+```
+
+**Expected Output:**
+```text
+10
+```
+
+### 📚 Vectors (vec!)
+
+**Explanation:** Store dynamic lists in Rust using `vec![...]` and `.push()`.
+
+**Key Points:**
+- Expected output when run cleanly: 4 40
+- Create a vector with vec![].
+
+```rust
+fn main() {
+    let mut nums = vec![10, 20, 30];
+    nums.push(40);
+    println!("{} {}", nums.len(), nums[3]);
+}
+```
+
+**Expected Output:**
+```text
+4 40
+```
+
+### 🧭 Iterating Over Vectors
+
+**Explanation:** Borrow items in a loop with `.iter()` so ownership stays intact.
+
+**Key Points:**
+- Expected output when run cleanly: Rust
+- Use .iter() to borrow elements.
+
+```rust
+fn main() {
+    let langs = vec!["Rust", "Go"];
+    for l in langs.iter() {
+        println!("{}", l);
+    }
+}
+```
+
+**Expected Output:**
+```text
+Rust
+Go
+```
+
+## Chapter 3: Functions, Structs & Ownership
+
+### ⚙️ Functions & Return Values
+
+**Explanation:** Define typed Rust functions with `fn name(x: i32) -> i32`.
+
+**Key Points:**
+- Expected output when run cleanly: 36
+- Use -> to specify the return type.
+
+```rust
+fn square(n: i32) -> i32 {
+    return n * n;
+}
+
+fn main() {
+    println!("{}", square(6));
+}
+```
+
+**Expected Output:**
+```text
+36
+```
+
+### 🤝 Ownership & Borrowing Rules
+
+**Explanation:** Understand Rust’s core rule: one owner, or borrow safely with `&`.
+
+**Key Points:**
+- Expected output when run cleanly: Sum: 20
+- Keep the sum_two function.
+
+```rust
+fn sum_two(a: i32, b: i32) -> i32 {
+    return a + b;
+}
+
+fn main() {
+    // Copy types like i32 copy cheaply; heap types (String, Vec) move unless borrowed (&)
+    let x = 12;
+    let y = 8;
+    println!("Sum: {}", sum_two(x, y));
+}
+```
+
+**Expected Output:**
+```text
+Sum: 20
+```
+
+### 🧱 Structs in Rust
+
+**Explanation:** Build structured data types cleanly with `struct`.
+
+**Key Points:**
+- Expected output when run cleanly: Meera Lv.5
+- Define a Rust struct.
+
+```rust
+struct Player {
+    name: String,
+    level: i32,
+}
+
+fn main() {
+    let p = Player { name: "Meera".to_string(), level: 5 };
+    println!("{} Lv.{}", p.name, p.level);
+}
+```
+
+**Expected Output:**
+```text
+Meera Lv.5
+```
+
+## Chapter 4: Rust Algorithms & Systems
+
+### ⏱️ Counting with a while Loop
+
+**Explanation:** Control iteration cleanly with `while` and `loop`.
+
+**Key Points:**
+- Expected output when run cleanly: 3
+- Use a while loop.
+
+```rust
+fn main() {
+    let mut n = 3;
+    while n > 0 {
+        println!("{}", n);
+        n -= 1;
+    }
+}
+```
+
+**Expected Output:**
+```text
+3
+2
+1
+```
+
+### 🔎 Linear Search in a Vector
+
+**Explanation:** Implement safe bounds-checked vector search in Rust.
+
+**Key Points:**
+- Expected output when run cleanly: 2
+- Check bounds using nums.len().
+
+```rust
+fn search(nums: Vec<i32>, target: i32) -> i32 {
+    let mut i = 0;
+    while i < nums.len() {
+        if nums[i] == target {
+            return i;
+        }
+        i += 1;
+    }
+    return -1;
+}
+
+fn main() {
+    println!("{}", search(vec![5, 10, 15, 20], 15));
+}
+```
+
+**Expected Output:**
+```text
+2
+```
+
+### 💎 Constants & Zero-Cost Abstractions
+
+**Explanation:** Use `const` for compile-time constants with explicit types.
+
+**Key Points:**
+- Expected output when run cleanly: Cap: 100
+- Declare a typed const.
+
+```rust
+const MAX_USERS: i32 = 100;
+
+fn main() {
+    println!("Cap: {}", MAX_USERS);
+}
+```
+
+**Expected Output:**
+```text
+Cap: 100
+```
+
+---
+
+# Lua (4 Chapters, 12 Lessons)
+
+## Chapter 1: Lua Basics & Variables
+
+### 🌙 Hello Lua & print()
+
+**Explanation:** Start scripting in Lua with just one clean `print()` call.
+
+**Key Points:**
+- Expected output when run cleanly: Hello, Lua!
+- Use print() to output text.
+
+```lua
+print("Hello, Lua!")
+```
+
+**Expected Output:**
+```text
+Hello, Lua!
+```
+
+### 🔗 Local Variables & String Concatenation (..)
+
+**Explanation:** Declare `local` variables and join strings using `..`.
+
+**Key Points:**
+- Expected output when run cleanly: Arjun XP: 50
+- Declare variables with local.
+
+```lua
+local hero = "Arjun"
+local xp = 50
+print(hero .. " XP: " .. xp)
+```
+
+**Expected Output:**
+```text
+Arjun XP: 50
+```
+
+### 🔀 Conditionals (if / elseif / else / end)
+
+**Explanation:** Write readable conditionals with `then`, `elseif`, `else`, and `end`.
+
+**Key Points:**
+- Expected output when run cleanly: Low HP!
+- Use then and end in Lua if blocks.
+
+```lua
+local hp = 25
+if hp <= 0 then
+  print("Game Over")
+elseif hp < 30 then
+  print("Low HP!")
+else
+  print("Healthy")
+end
+```
+
+**Expected Output:**
+```text
+Low HP!
+```
+
+## Chapter 2: Loops & Tables
+
+### 🔁 Numeric for Loops
+
+**Explanation:** Run inclusive counting loops in Lua using `for i = 1, n do ... end`.
+
+**Key Points:**
+- Expected output when run cleanly: 10
+- Use a numeric for loop.
+
+```lua
+local sum = 0
+for i = 1, 4 do
+  sum = sum + i
+end
+print(sum)
+```
+
+**Expected Output:**
+```text
+10
+```
+
+### ⏳ while Loops
+
+**Explanation:** Repeat until a condition becomes false with `while ... do ... end`.
+
+**Key Points:**
+- Expected output when run cleanly: 3
+- Use while <cond> do ... end.
+
+```lua
+local count = 3
+while count > 0 do
+  print(count)
+  count = count - 1
+end
+```
+
+**Expected Output:**
+```text
+3
+2
+1
+```
+
+### 📊 Tables & Length Operator (#)
+
+**Explanation:** Use `{}` tables for lists and maps, and `#` for length.
+
+**Key Points:**
+- Expected output when run cleanly: 3
+- Use # to get table length.
+
+```lua
+local items = {10, 20, 30}
+print(#items)
+```
+
+**Expected Output:**
+```text
+3
+```
+
+## Chapter 3: Functions & Closures
+
+### ⚙️ Functions & Return Values
+
+**Explanation:** Define clean, scoped functions with `local function name(...) ... end`.
+
+**Key Points:**
+- Expected output when run cleanly: 20
+- Define a Lua function.
+
+```lua
+local function add(a, b)
+  return a + b
+end
+print(add(12, 8))
+```
+
+**Expected Output:**
+```text
+20
+```
+
+### 🎒 Closures & Lexical Scope
+
+**Explanation:** Build private stateful helpers using Lua closures.
+
+**Key Points:**
+- Expected output when run cleanly: 1 2
+- Return an inner function closure.
+
+```lua
+local function makeCounter()
+  local count = 0
+  return function()
+    count = count + 1
+    return count
+  end
+end
+local nextVal = makeCounter()
+print(nextVal(), nextVal())
+```
+
+**Expected Output:**
+```text
+1 2
+```
+
+### 🧠 Logical Operators (and / or / not)
+
+**Explanation:** Combine conditions in Lua using `and`, `or`, and `not`.
+
+**Key Points:**
+- Expected output when run cleanly: Access granted
+- Use Lua logical operators.
+
+```lua
+local isAdmin = false
+local hasKey = true
+if not isAdmin and hasKey then
+  print("Access granted")
+end
+```
+
+**Expected Output:**
+```text
+Access granted
+```
+
+## Chapter 4: Game Scripting & Algorithms
+
+### 🎮 Game Loop Step & Clamping
+
+**Explanation:** Keep game values within safe bounds using a `clamp()` helper.
+
+**Key Points:**
+- Expected output when run cleanly: 100
+- Implement the clamp helper.
+
+```lua
+local function clamp(val, minVal, maxVal)
+  if val < minVal then return minVal end
+  if val > maxVal then return maxVal end
+  return val
+end
+print(clamp(150, 0, 100))
+```
+
+**Expected Output:**
+```text
+100
+```
+
+### 🧮 Accumulator Pattern in Lua
+
+**Explanation:** Use the optional step parameter in `for i = start, stop, step do`.
+
+**Key Points:**
+- Expected output when run cleanly: 30
+- Use a step of 2 in the for loop.
+
+```lua
+local total = 0
+for i = 2, 10, 2 do
+  total = total + i
+end
+print(total)
+```
+
+**Expected Output:**
+```text
+30
+```
+
+### 🪄 Metatables & OOP Concept
+
+**Explanation:** Build lightweight factory constructors and prototype OOP with Lua tables and metatables.
+
+**Key Points:**
+- Expected output when run cleanly: Kai (HP: 100)
+- Call createPlayer().
+
+```lua
+local function createPlayer(name, hp)
+  return name .. " (HP: " .. hp .. ")"
+end
+print(createPlayer("Kai", 100))
+```
+
+**Expected Output:**
+```text
+Kai (HP: 100)
 ```
 
 ---

@@ -159,10 +159,14 @@ export default function BattleLobbyPage() {
                   className="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2.5 text-white font-medium text-sm focus:outline-none focus:border-indigo-500 transition-colors"
                 >
                   <option value="javascript">JavaScript (JS)</option>
+                  <option value="typescript">TypeScript (TS)</option>
                   <option value="python">Python 3</option>
                   <option value="c">C (GCC)</option>
                   <option value="cpp">C++ (G++)</option>
                   <option value="java">Java 17</option>
+                  <option value="go">Go (Golang)</option>
+                  <option value="rust">Rust</option>
+                  <option value="lua">Lua</option>
                   <option value="sql">SQL (SQLite)</option>
                 </select>
               </div>

@@ -7,9 +7,13 @@ import { Menu, BookOpen } from 'lucide-react';
 export const LIBRARY_LANGUAGES = [
   { id: 'python', label: 'Python', icon: '🐍' },
   { id: 'javascript', label: 'JavaScript', icon: '🟨' },
+  { id: 'typescript', label: 'TypeScript', icon: '🟦' },
   { id: 'c', label: 'C', icon: '⚡' },
   { id: 'cpp', label: 'C++', icon: '🔷' },
   { id: 'java', label: 'Java', icon: '☕' },
+  { id: 'go', label: 'Go', icon: '🐹' },
+  { id: 'rust', label: 'Rust', icon: '🦀' },
+  { id: 'lua', label: 'Lua', icon: '🌙' },
   { id: 'sql', label: 'SQL', icon: '🗄️' },
 ] as const;
 

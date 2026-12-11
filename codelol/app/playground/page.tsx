@@ -20,19 +20,27 @@ import { translateBeginnerError } from '@/lib/beginnerErrors';
 
 const STARTER_CODE: Record<string, string> = {
   javascript: '// Write your code here\nconsole.log("Hello, World!");',
+  typescript: '// Write your TypeScript code here\nconst msg: string = "Hello, TypeScript!";\nconsole.log(msg);',
   python: '# Write your code here\nprint("Hello, World!")',
   c: '#include <stdio.h>\n\nint main() {\n    printf("Hello, World!\\n");\n    return 0;\n}',
   cpp: '#include <iostream>\n\nint main() {\n    std::cout << "Hello, World!" << std::endl;\n    return 0;\n}',
   java: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, World!");\n    }\n}',
+  go: 'package main\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello, Go!")\n}',
+  rust: 'fn main() {\n    println!("Hello, Rust!");\n}',
+  lua: '-- Write your Lua code here\nprint("Hello, Lua!")',
   sql: "-- Write your SQLite query here\nSELECT 'Hello, SQL!' AS message;"
 };
 
 const FILE_EXT: Record<string, string> = {
   javascript: 'main.js',
+  typescript: 'main.ts',
   python: 'main.py',
   c: 'main.c',
   cpp: 'main.cpp',
   java: 'Main.java',
+  go: 'main.go',
+  rust: 'main.rs',
+  lua: 'main.lua',
   sql: 'query.sql'
 };
 
@@ -204,10 +212,14 @@ function PlaygroundContent() {
             className="flex-1 sm:flex-none bg-zinc-900 border border-zinc-800 rounded-lg p-2 text-sm text-zinc-400 focus:outline-none focus:border-purple-500 cursor-pointer min-w-[110px]"
           >
             <option value="javascript">JavaScript</option>
+            <option value="typescript">TypeScript</option>
             <option value="python">Python</option>
             <option value="c">C</option>
             <option value="cpp">C++</option>
             <option value="java">Java</option>
+            <option value="go">Go</option>
+            <option value="rust">Rust</option>
+            <option value="lua">Lua</option>
             <option value="sql">SQL</option>
           </select>
           

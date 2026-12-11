@@ -2,7 +2,7 @@
 import type { Lesson } from './types';
 import type { SupportedTutorialLanguage } from './unifiedTopics';
 
-const KEYWORDS_LESSONS: Record<SupportedTutorialLanguage, Lesson> = {
+const KEYWORDS_LESSONS: Partial<Record<SupportedTutorialLanguage, Lesson>> = {
   python: {
     id: 9001,
     language: 'python',
@@ -138,11 +138,12 @@ const KEYWORDS_LESSONS: Record<SupportedTutorialLanguage, Lesson> = {
 };
 
 function buildMultiLangCsLessons(lang: SupportedTutorialLanguage): Lesson[] {
+  const kwLesson = KEYWORDS_LESSONS[lang];
   if (lang === 'sql') {
-    return [KEYWORDS_LESSONS.sql];
+    return kwLesson ? [kwLesson] : [];
   }
 
-  const out: Lesson[] = [KEYWORDS_LESSONS[lang]];
+  const out: Lesson[] = kwLesson ? [kwLesson] : [];
 
   if (lang === 'python') {
     out.push(

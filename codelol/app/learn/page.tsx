@@ -38,11 +38,11 @@ export default async function LearnPage({
       .single();
 
     // Cascade: 1. searchParams, 2. profile.learning_language, 3. cookie, 4. default
-    if (requestedLang && ['python', 'javascript', 'c', 'cpp', 'java', 'sql'].includes(requestedLang)) {
+    if (requestedLang && ['python', 'javascript', 'typescript', 'c', 'cpp', 'java', 'go', 'rust', 'lua', 'sql'].includes(requestedLang)) {
       learningLanguage = requestedLang;
     } else if (profile?.learning_language) {
       learningLanguage = profile.learning_language;
-    } else if (cookieLang && ['python', 'javascript', 'c', 'cpp', 'java', 'sql'].includes(cookieLang)) {
+    } else if (cookieLang && ['python', 'javascript', 'typescript', 'c', 'cpp', 'java', 'go', 'rust', 'lua', 'sql'].includes(cookieLang)) {
       learningLanguage = cookieLang;
     }
 
@@ -70,9 +70,9 @@ export default async function LearnPage({
     }
   } else {
     // Guest cascade: 1. searchParams, 2. cookie, 3. default
-    if (requestedLang && ['python', 'javascript', 'c', 'cpp', 'java', 'sql'].includes(requestedLang)) {
+    if (requestedLang && ['python', 'javascript', 'typescript', 'c', 'cpp', 'java', 'go', 'rust', 'lua', 'sql'].includes(requestedLang)) {
       learningLanguage = requestedLang;
-    } else if (cookieLang && ['python', 'javascript', 'c', 'cpp', 'java', 'sql'].includes(cookieLang)) {
+    } else if (cookieLang && ['python', 'javascript', 'typescript', 'c', 'cpp', 'java', 'go', 'rust', 'lua', 'sql'].includes(cookieLang)) {
       learningLanguage = cookieLang;
     }
 

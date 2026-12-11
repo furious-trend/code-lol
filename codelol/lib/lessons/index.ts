@@ -33,6 +33,11 @@ import { sqlIntermediateLessons } from "./intermediate-sql";
 import { sqlExpertLessons } from "./expert-sql";
 import { sqlInterviewLessons } from "./interview-sql";
 
+import { typescriptAllLessons } from "./typescript";
+import { goAllLessons } from "./go";
+import { rustAllLessons } from "./rust";
+import { luaAllLessons } from "./lua";
+
 // Default export (JS)
 export const allLessons: Lesson[] = [
   ...beginnerLessons,
@@ -146,7 +151,11 @@ export {
   sqlBeginnerLessons,
   sqlIntermediateLessons,
   sqlExpertLessons,
-  sqlInterviewLessons
+  sqlInterviewLessons,
+  typescriptAllLessons,
+  goAllLessons,
+  rustAllLessons,
+  luaAllLessons
 };
 
 export const getLessonCategories = (lang: string = 'javascript') => {
@@ -176,6 +185,23 @@ export const getLessonCategories = (lang: string = 'javascript') => {
         sticker: '👔',
         lessons: pythonAllLessons.filter(l => l.tier === 'Interview')
       }
+    ];
+  }
+
+  if (['typescript', 'go', 'rust', 'lua'].includes(lang)) {
+    const src =
+      lang === 'typescript'
+        ? typescriptAllLessons
+        : lang === 'go'
+        ? goAllLessons
+        : lang === 'rust'
+        ? rustAllLessons
+        : luaAllLessons;
+    return [
+      { id: 'beginner', name: 'Beginner', sticker: '🟢', lessons: src.filter((l) => l.tier === 'Beginner') },
+      { id: 'intermediate', name: 'Intermediate', sticker: '🟡', lessons: src.filter((l) => l.tier === 'Intermediate') },
+      { id: 'expert', name: 'Expert', sticker: '🔴', lessons: src.filter((l) => l.tier === 'Expert') },
+      { id: 'interview', name: 'Interview Prep', sticker: '👔', lessons: src.filter((l) => l.tier === 'Interview') },
     ];
   }
 
@@ -221,6 +247,10 @@ export const getAllLessons = (lang: string = "javascript") => {
   if (lang === "cpp") return cppAllLessons;
   if (lang === "java") return javaAllLessons;
   if (lang === "sql") return sqlAllLessons;
+  if (lang === "typescript") return typescriptAllLessons;
+  if (lang === "go") return goAllLessons;
+  if (lang === "rust") return rustAllLessons;
+  if (lang === "lua") return luaAllLessons;
   return allLessons;
 };
 

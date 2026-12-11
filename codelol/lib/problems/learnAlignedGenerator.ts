@@ -37,6 +37,14 @@ function buildStarterTemplate(lang: SupportedProblemLanguage, topic: UnifiedTopi
       return `public class Main {\n    public static void main(String[] args) {\n        // Challenge: ${topic.title}\n        // Expected Output: ${firstLine}\n        // TODO: Write your Java code here\n\n    }\n}\n`;
     case 'sql':
       return `-- Challenge: ${topic.title}\n-- Expected Output: ${firstLine}\n-- TODO: Write your SQLite query here\n\nSELECT '';\n`;
+    case 'typescript':
+      return `// Challenge: ${topic.title}\n// Expected Output: ${firstLine}\n\nfunction solve(): void {\n  // TODO: Write your TypeScript code here\n}\n\nsolve();\n`;
+    case 'go':
+      return `package main\nimport "fmt"\n\nfunc main() {\n    // Challenge: ${topic.title}\n    // Expected Output: ${firstLine}\n    // TODO: Write your Go code here\n    fmt.Println("")\n}\n`;
+    case 'rust':
+      return `fn main() {\n    // Challenge: ${topic.title}\n    // Expected Output: ${firstLine}\n    // TODO: Write your Rust code here\n    println!("");\n}\n`;
+    case 'lua':
+      return `-- Challenge: ${topic.title}\n-- Expected Output: ${firstLine}\n-- TODO: Write your Lua code here\n\nprint("")\n`;
   }
 }
 
@@ -75,6 +83,14 @@ export function mergeWithLearnConceptProblems(
       ? `#include <iostream>\nusing namespace std;\nint main() {\n    cout << "${targetOutput}" << endl;\n    return 0;\n}`
       : lang === 'sql'
       ? `SELECT '${targetOutput.replace(/'/g, "''")}' AS result;`
+      : lang === 'typescript'
+      ? `console.log(${JSON.stringify(targetOutput)});`
+      : lang === 'go'
+      ? `package main\nimport "fmt"\nfunc main() {\n    fmt.Println(${JSON.stringify(targetOutput)})\n}`
+      : lang === 'rust'
+      ? `fn main() {\n    println!(${JSON.stringify(targetOutput)});\n}`
+      : lang === 'lua'
+      ? `print(${JSON.stringify(targetOutput)})`
       : `public class Main {\n    public static void main(String[] args) {\n        System.out.println("${targetOutput}");\n    }\n}`;
 
     const chapterId =

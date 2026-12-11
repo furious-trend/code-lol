@@ -52,8 +52,8 @@ describe('1. Multi-Language Filtering for Problems', () => {
     });
 
     it('ignores unsupported languages and falls back gracefully', () => {
-      // url param 'rust' is unsupported, fall back to profile 'c'
-      expect(resolveActiveLanguage('rust', 'c', 'python')).toBe('c');
+      // url param 'ruby' is unsupported, fall back to profile 'c'
+      expect(resolveActiveLanguage('ruby', 'c', 'python')).toBe('c');
       // all unsupported fall back to default 'python'
       expect(resolveActiveLanguage('ruby', 'php', 'swift')).toBe('python');
     });

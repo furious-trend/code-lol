@@ -16,7 +16,7 @@ function LessonsPageContent() {
     if (typeof window !== 'undefined' && window.location && window.location.search) {
       const params = new URLSearchParams(window.location.search);
       const requestedLang = params.get('lang') || params.get('language');
-      if (requestedLang && ['python', 'javascript', 'c', 'cpp', 'java'].includes(requestedLang)) {
+      if (requestedLang && ['python', 'javascript', 'typescript', 'c', 'cpp', 'java', 'go', 'rust', 'lua', 'sql'].includes(requestedLang)) {
         setLearningLanguage(requestedLang);
       }
     }
@@ -48,7 +48,7 @@ function LessonsPageContent() {
           const storedLang = localStorage.getItem('guest_lang');
           if (
             storedLang &&
-            ['python', 'javascript', 'c', 'cpp', 'java'].includes(storedLang) &&
+            ['python', 'javascript', 'typescript', 'c', 'cpp', 'java', 'go', 'rust', 'lua', 'sql'].includes(storedLang) &&
             (!window.location.search || !new URLSearchParams(window.location.search).get('lang'))
           ) {
             setLearningLanguage(storedLang);

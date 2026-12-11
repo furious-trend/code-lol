@@ -5,7 +5,18 @@ import {
   SupportedTutorialLanguage,
 } from '@/lib/lessons/unifiedTopics';
 
-const LANGUAGES: SupportedTutorialLanguage[] = ['python', 'javascript', 'c', 'cpp', 'java', 'sql'];
+const LANGUAGES: SupportedTutorialLanguage[] = [
+  'python',
+  'javascript',
+  'typescript',
+  'c',
+  'cpp',
+  'java',
+  'go',
+  'rust',
+  'lua',
+  'sql',
+];
 
 describe('Curriculum Integrity Across All 6 Languages', () => {
   for (const lang of LANGUAGES) {

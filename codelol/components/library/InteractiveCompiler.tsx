@@ -25,9 +25,13 @@ interface InteractiveCompilerProps {
 const monacoLangMap: Record<string, string> = {
   python: 'python',
   javascript: 'javascript',
+  typescript: 'typescript',
   c: 'c',
   cpp: 'cpp',
   java: 'java',
+  go: 'go',
+  rust: 'rust',
+  lua: 'lua',
   sql: 'sql',
 };
 

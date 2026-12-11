@@ -28,8 +28,8 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
     : 'general';
     
   const [humorPref, setHumorPref] = useState<HumorPref>(initialHumorPref);
-  const [langPref, setLangPref] = useState<'javascript' | 'python' | 'c' | 'cpp' | 'java' | 'sql'>(
-    (initialProfile.learning_language as 'javascript' | 'python' | 'c' | 'cpp' | 'java' | 'sql') || 'javascript'
+  const [langPref, setLangPref] = useState<string>(
+    (initialProfile.learning_language as string) || 'javascript'
   );
   
   const [soundMuted, setSoundMuted] = useState(false);
@@ -53,8 +53,8 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
       if (storedHumor === 'tamil' || storedHumor === 'general') setHumorPref(storedHumor);
       
       const storedLang = localStorage.getItem('guest_lang');
-      if (storedLang === 'python' || storedLang === 'javascript' || storedLang === 'c' || storedLang === 'cpp' || storedLang === 'java' || storedLang === 'sql') {
-        setLangPref(storedLang as any);
+      if (storedLang && ['python', 'javascript', 'typescript', 'c', 'cpp', 'java', 'go', 'rust', 'lua', 'sql'].includes(storedLang)) {
+        setLangPref(storedLang);
       }
 
       const storedName = localStorage.getItem('guest_name');
@@ -324,6 +324,50 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
               >
                 <div className="font-semibold mb-1">SQL</div>
                 <div className="text-sm text-zinc-500">Databases & Queries</div>
+              </button>
+              <button
+                onClick={() => setLangPref('typescript')}
+                className={`p-4 rounded-xl border text-left transition-all ${
+                  langPref === 'typescript'
+                    ? 'border-sky-500 bg-sky-500/10'
+                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
+                }`}
+              >
+                <div className="font-semibold mb-1">TypeScript</div>
+                <div className="text-sm text-zinc-500">Typed JavaScript</div>
+              </button>
+              <button
+                onClick={() => setLangPref('go')}
+                className={`p-4 rounded-xl border text-left transition-all ${
+                  langPref === 'go'
+                    ? 'border-teal-500 bg-teal-500/10'
+                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
+                }`}
+              >
+                <div className="font-semibold mb-1">Go</div>
+                <div className="text-sm text-zinc-500">Cloud & Concurrency</div>
+              </button>
+              <button
+                onClick={() => setLangPref('rust')}
+                className={`p-4 rounded-xl border text-left transition-all ${
+                  langPref === 'rust'
+                    ? 'border-orange-500 bg-orange-500/10'
+                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
+                }`}
+              >
+                <div className="font-semibold mb-1">Rust</div>
+                <div className="text-sm text-zinc-500">Memory Safety & Speed</div>
+              </button>
+              <button
+                onClick={() => setLangPref('lua')}
+                className={`p-4 rounded-xl border text-left transition-all ${
+                  langPref === 'lua'
+                    ? 'border-violet-500 bg-violet-500/10'
+                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
+                }`}
+              >
+                <div className="font-semibold mb-1">Lua</div>
+                <div className="text-sm text-zinc-500">Game & Embedded Scripts</div>
               </button>
             </div>
           </section>
