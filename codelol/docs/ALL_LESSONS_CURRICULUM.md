@@ -13,10 +13,10 @@ This document contains every chapter, lesson topic, explanation, code example, a
 | C++ | 14 | 49 |
 | Java | 19 | 56 |
 | Go | 7 | 24 |
-| Rust | 4 | 12 |
+| Rust | 12 | 24 |
 | Lua | 4 | 12 |
 | SQL | 12 | 47 |
-| **Total** | — | **539** |
+| **Total** | — | **551** |
 
 ---
 
@@ -10733,7 +10733,7 @@ Worker result: 30
 
 ---
 
-# Rust (4 Chapters, 12 Lessons)
+# Rust (12 Chapters, 24 Lessons)
 
 ## Chapter 1: Rust Basics & Mutability
 
@@ -10802,7 +10802,104 @@ fn main() {
 Fast
 ```
 
-## Chapter 2: Loops & Vectors
+## Chapter 2: Common Programming Concepts
+
+### 🌗 Shadowing Variables (let x = x + 1)
+
+**Explanation:** Re-declare a variable with `let` to shadow its previous value cleanly.
+
+**Key Points:**
+- Expected output when run cleanly: x is: 12
+- Shadow x using a second let x declaration.
+
+```rust
+fn main() {
+    let x = 5;
+    let x = x + 1;
+    let x = x * 2;
+    println!("x is: {}", x);
+}
+```
+
+**Expected Output:**
+```text
+x is: 12
+```
+
+### 📦 Tuples & Destructuring
+
+**Explanation:** Group mixed types in fixed-length tuples and unpack them with destructuring or `.0` indexing.
+
+**Key Points:**
+- Expected output when run cleanly: 500 6.4 1
+- Destructure a tuple using let (a, b, ...) = ...
+
+```rust
+fn main() {
+    let tup = (500, 6.4, 1);
+    let (x, y, z) = tup;
+    println!("{} {} {}", x, y, tup.2);
+}
+```
+
+**Expected Output:**
+```text
+500 6.4 1
+```
+
+### ↩️ Functions, Statements & Return Values
+
+**Explanation:** Functions specify return types with `->` and evaluate expressions to produce values.
+
+**Key Points:**
+- Expected output when run cleanly: Square: 49
+- Define a function with an explicit -> return type.
+
+```rust
+fn square(n: i32) -> i32 {
+    return n * n;
+}
+
+fn main() {
+    let ans = square(7);
+    println!("Square: {}", ans);
+}
+```
+
+**Expected Output:**
+```text
+Square: 49
+```
+
+### 🔁 Control Flow: loop, break & if Branches
+
+**Explanation:** Use `loop` with `break` for explicit retry or termination logic.
+
+**Key Points:**
+- Expected output when run cleanly: Result: 10
+- Use a loop { ... } block with break.
+
+```rust
+fn main() {
+    let mut count = 0;
+    let mut result = 0;
+    loop {
+        count += 1;
+        if count == 5 {
+            result = count * 2;
+            break;
+        }
+    }
+    println!("Result: {}", result);
+}
+```
+
+**Expected Output:**
+```text
+Result: 10
+```
+
+## Chapter 3: Loops & Vectors
 
 ### 🔁 for Loops & Ranges
 
@@ -10871,7 +10968,159 @@ Rust
 Go
 ```
 
-## Chapter 3: Functions, Structs & Ownership
+## Chapter 4: Ownership, Strings & Slices
+
+### 🧵 Heap String vs String Slices (&str)
+
+**Explanation:** Use `&str` for string literals/slices and `String::from` + `format!` for owned heap strings.
+
+**Key Points:**
+- Expected output when run cleanly: Hello, Rust!
+- Create a heap String using String::from(...).
+
+```rust
+fn main() {
+    let greeting = String::from("Hello");
+    let lang = "Rust";
+    let msg = format!("{}, {}!", greeting, lang);
+    println!("{}", msg);
+}
+```
+
+**Expected Output:**
+```text
+Hello, Rust!
+```
+
+## Chapter 5: Structs & Methods
+
+### 🛠️ Methods (impl) & Associated Functions (::new)
+
+**Explanation:** Attach methods (`&self`) and constructors (`::new`) to structs using `impl`.
+
+**Key Points:**
+- Expected output when run cleanly: Area: 50
+- Define methods inside an impl Rectangle block.
+
+```rust
+struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+    fn new(w: u32, h: u32) -> Rectangle {
+        return Rectangle { width: w, height: h };
+    }
+    fn area(&self) -> u32 {
+        return self.width * self.height;
+    }
+}
+
+fn main() {
+    let rect = Rectangle::new(10, 5);
+    println!("Area: {}", rect.area());
+}
+```
+
+**Expected Output:**
+```text
+Area: 50
+```
+
+## Chapter 6: Enums & Pattern Matching
+
+### 🚦 Enums & Exhaustive match
+
+**Explanation:** Combine `enum` variants with `match` for compile-time exhaustive branching.
+
+**Key Points:**
+- Expected output when run cleanly: Go!
+- Use a match expression on the enum value.
+
+```rust
+enum TrafficLight {
+    Red,
+    Green,
+}
+
+fn main() {
+    let light = TrafficLight::Green;
+    match light {
+        TrafficLight::Red => println!("Stop"),
+        TrafficLight::Green => println!("Go!"),
+        _ => println!("Wait"),
+    }
+}
+```
+
+**Expected Output:**
+```text
+Go!
+```
+
+### 🎁 Option<T> & if let Control Flow
+
+**Explanation:** Handle potentially absent values safely with `Option<T>` and `if let Some(...)`.
+
+**Key Points:**
+- Expected output when run cleanly: Bonus: 50
+- Unpack the Option using if let Some(...).
+
+```rust
+fn find_bonus(score: i32) -> Option<i32> {
+    if score >= 90 {
+        return Some(50);
+    }
+    return None;
+}
+
+fn main() {
+    let bonus = find_bonus(95);
+    if let Some(pts) = bonus {
+        println!("Bonus: {}", pts);
+    }
+}
+```
+
+**Expected Output:**
+```text
+Bonus: 50
+```
+
+## Chapter 7: Error Handling
+
+### 🛡️ Recoverable Errors with Result<T, E>
+
+**Explanation:** Represent recoverable errors cleanly with `Result<T, E>` (`Ok` / `Err`).
+
+**Key Points:**
+- Expected output when run cleanly: Value: 5
+- Return an Ok(...) value from divide.
+
+```rust
+fn divide(a: i32, b: i32) -> Result<i32, String> {
+    if b == 0 {
+        return Err(String::from("Zero division"));
+    }
+    return Ok(a / b);
+}
+
+fn main() {
+    let res = divide(20, 4);
+    match res {
+        Ok(val) => println!("Value: {}", val),
+        Err(e) => println!("Error: {}", e),
+    }
+}
+```
+
+**Expected Output:**
+```text
+Value: 5
+```
+
+## Chapter 8: Functions, Structs & Ownership
 
 ### ⚙️ Functions & Return Values
 
@@ -10947,7 +11196,92 @@ fn main() {
 Meera Lv.5
 ```
 
-## Chapter 4: Rust Algorithms & Systems
+## Chapter 9: Generics & Traits
+
+### 🧩 Traits & Shared Behavior (impl Trait for Struct)
+
+**Explanation:** Define shared interfaces with `trait` and implement them with `impl Trait for Type`.
+
+**Key Points:**
+- Expected output when run cleanly: Read: Rust 101
+- Implement the Summary trait for Article.
+
+```rust
+trait Summary {
+    fn summarize(&self) -> String;
+}
+
+struct Article {
+    title: String,
+}
+
+impl Summary for Article {
+    fn summarize(&self) -> String {
+        return format!("Read: {}", self.title);
+    }
+}
+
+fn main() {
+    let post = Article { title: String::from("Rust 101") };
+    println!("{}", post.summarize());
+}
+```
+
+**Expected Output:**
+```text
+Read: Rust 101
+```
+
+## Chapter 10: Functional Features
+
+### ⚡ Closures (|x| ...) & Iterators (.map / .sum)
+
+**Explanation:** Use `|x| ...` closures with `.iter()`, `.map()`, and `.sum()` for expressive pipelines.
+
+**Key Points:**
+- Expected output when run cleanly: 6 20
+- Write a Rust closure using |param| syntax.
+
+```rust
+fn main() {
+    let add_one = |x| x + 1;
+    let nums = vec![1, 2, 3, 4];
+    let doubled = nums.iter().map(|n| n * 2).collect();
+    let total = doubled.iter().sum();
+    println!("{} {}", add_one(5), total);
+}
+```
+
+**Expected Output:**
+```text
+6 20
+```
+
+## Chapter 11: Smart Pointers & Concurrency
+
+### 📬 Smart Pointers (Box<T>) & Heap Allocation
+
+**Explanation:** Use `Box::new(val)` to store owned data on the heap safely.
+
+**Key Points:**
+- Expected output when run cleanly: Box: 42, Sum: 60
+- Allocate a value on the heap with Box::new(...).
+
+```rust
+fn main() {
+    let boxed = Box::new(42);
+    let scores = vec![10, 20, 30];
+    let sum = scores.iter().sum();
+    println!("Box: {}, Sum: {}", boxed, sum);
+}
+```
+
+**Expected Output:**
+```text
+Box: 42, Sum: 60
+```
+
+## Chapter 12: Rust Algorithms & Systems
 
 ### ⏱️ Counting with a while Loop
 

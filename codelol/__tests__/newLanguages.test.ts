@@ -40,7 +40,7 @@ describe('TypeScript, Go, Rust, and Lua Curricula & Transpilers', () => {
     const expectedCounts: Record<'typescript' | 'go' | 'rust' | 'lua', number> = {
       typescript: 72,
       go: 24,
-      rust: 12,
+      rust: 24,
       lua: 12,
     };
     for (const lang of ['typescript', 'go', 'rust', 'lua'] as const) {
