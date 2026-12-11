@@ -7,6 +7,7 @@ import {
   javaAllLessons,
   sqlAllLessons,
 } from './index';
+import { getCsExtensionLessons } from './csExtensions';
 
 export type SupportedTutorialLanguage = 'python' | 'javascript' | 'c' | 'cpp' | 'java' | 'sql';
 
@@ -392,11 +393,77 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
         };
       })
     );
-    return normalizeAndOrderChapters(pyTopics);
+    const pyExtTopics: UnifiedTopic[] = getCsExtensionLessons('python').map((l) => {
+      const primary = l.biteSized?.meaningGeneral || l.biteSized?.meaning || '';
+      const expectedOutStr = typeof l.expectedOutput === 'string' ? l.expectedOutput : '';
+      const funnyGeneral = l.biteSized?.funnyEgGeneral || '';
+      return {
+        id: String(l.id),
+        numericId: l.id,
+        language: 'python',
+        chapter: l.chapter || 'Chapter: Core CS',
+        tier: l.tier,
+        title: l.title,
+        sticker: l.sticker || '🐍',
+        explanation: primary,
+        explanationTamil: buildTamilExplanation({
+          langLabel: 'Python',
+          title: l.title,
+          analogyTamil: l.biteSized?.funnyEgTamil,
+          expectedOutput: expectedOutStr,
+        }),
+        explanationTanglish: buildTanglishExplanation({
+          langLabel: 'Python',
+          title: l.title,
+          analogyTamil: l.biteSized?.funnyEgTamil,
+          expectedOutput: expectedOutStr,
+        }),
+        extendedExplanation: buildOriginalDeepDive({
+          langLabel: 'Python',
+          chapter: l.chapter || 'Chapter: Core CS',
+          title: l.title,
+          primary,
+          extraNotes: [],
+        }),
+        extendedExplanationTamil: buildTamilDeepDive({
+          langLabel: 'Python',
+          chapter: l.chapter || 'Chapter: Core CS',
+          title: l.title,
+          englishNote: primary,
+        }),
+        extendedExplanationTanglish: buildTanglishDeepDive({
+          langLabel: 'Python',
+          chapter: l.chapter || 'Chapter: Core CS',
+          title: l.title,
+          englishNote: primary,
+        }),
+        keyPoints: expectedOutStr ? [`Expected output when run cleanly: ${expectedOutStr}`] : [],
+        funnyLineGeneral: funnyGeneral,
+        funnyLineTamil: l.biteSized?.funnyEgTamil || '',
+        exampleNote: buildExampleNote('Python', l.title, expectedOutStr),
+        exampleNoteTamil: buildTamilExampleNote('Python', l.title, expectedOutStr),
+        exampleNoteTanglish: buildTanglishExampleNote('Python', l.title, expectedOutStr),
+        exampleFunnyNote: buildExampleFunnyNote('python', l.title, funnyGeneral),
+        exampleFunnyNoteTamil: buildTamilExampleFunnyNote('python', l.title),
+        exampleFunnyNoteTanglish: buildTanglishExampleFunnyNote('python', l.title),
+        codeExample: l.codeExample,
+        expectedOutput: expectedOutStr,
+        examples: [{ title: `${l.title} Example`, explanation: primary, code: l.codeExample }],
+        miniQuiz: l.miniQuizQuestion
+          ? {
+              question: l.miniQuizQuestion.question,
+              options: l.miniQuizQuestion.options,
+              correctAnswerIndex: l.miniQuizQuestion.correctAnswerIndex,
+              explanation: primary,
+            }
+          : undefined,
+      };
+    });
+    return normalizeAndOrderChapters([...pyTopics, ...pyExtTopics]);
   }
 
   // Standard lessons
-  const rawLessons =
+  const baseLessons =
     lang === 'c'
       ? cAllLessons
       : lang === 'cpp'
@@ -406,6 +473,7 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
       : lang === 'sql'
       ? sqlAllLessons
       : jsLessons;
+  const rawLessons = [...baseLessons, ...getCsExtensionLessons(lang)];
 
   const stickerMap: Record<SupportedTutorialLanguage, string> = {
     python: '🐍',
