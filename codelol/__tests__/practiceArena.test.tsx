@@ -29,12 +29,14 @@ describe('DSA & SQL Practice Arena (/practice)', () => {
       if (p.category === 'Databases') {
         expect(p.starterSql).toBeTruthy();
         expect(p.schemaSql).toBeTruthy();
+        expect(p.expectedSqlQuery).toBeTruthy();
       } else {
         expect(p.starterTemplates?.python).toBeTruthy();
         expect(p.starterTemplates?.javascript).toBeTruthy();
         expect(p.starterTemplates?.c).toBeTruthy();
         expect(p.starterTemplates?.cpp).toBeTruthy();
         expect(p.starterTemplates?.java).toBeTruthy();
+        expect(p.sampleCases[0]?.pyCall).not.toContain('is not None');
       }
     }
   });

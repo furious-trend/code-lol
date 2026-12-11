@@ -50,6 +50,7 @@ export interface ArenaProblem {
   starterSql?: string;
   expectedSqlRows?: unknown[][];
   expectedHiddenSqlRows?: unknown[][];
+  expectedSqlQuery?: string;
   hiddenSchemaSql?: string;
 }
 

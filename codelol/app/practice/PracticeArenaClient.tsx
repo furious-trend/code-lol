@@ -162,16 +162,76 @@ export default function PracticeArenaClient() {
     const schema = mode === 'submit' && problem.hiddenSchemaSql ? problem.hiddenSchemaSql : problem.schemaSql || '';
     const expectedRows =
       mode === 'submit' && problem.expectedHiddenSqlRows ? problem.expectedHiddenSqlRows : problem.expectedSqlRows || [];
+    const expectedSqlQuery = problem.expectedSqlQuery || '';
     const label = mode === 'submit' ? problem.hiddenCases[0]?.label || 'Full Test' : problem.sampleCases[0]?.label || 'Sample Table';
 
     const pyDriver = `
 import sqlite3, json
-conn = sqlite3.connect(":memory:")
-cur = conn.cursor()
-cur.executescript(${JSON.stringify(schema)})
-cur.execute(${JSON.stringify(code)})
-rows = [list(r) for r in cur.fetchall()]
-print(json.dumps(rows))
+
+def split_stmts(script):
+    stmts, buf = [], []
+    in_s = in_d = in_lc = in_bc = False
+    i, n = 0, len(script)
+    while i < n:
+        ch = script[i]
+        nxt = script[i + 1] if i + 1 < n else ""
+        if in_lc:
+            buf.append(ch)
+            if ch == "\\n": in_lc = False
+            i += 1; continue
+        if in_bc:
+            buf.append(ch)
+            if ch == "*" and nxt == "/":
+                buf.append(nxt); in_bc = False; i += 2; continue
+            i += 1; continue
+        if not in_s and not in_d:
+            if ch == "-" and nxt == "-":
+                buf.extend([ch, nxt]); in_lc = True; i += 2; continue
+            if ch == "/" and nxt == "*":
+                buf.extend([ch, nxt]); in_bc = True; i += 2; continue
+        if ch == "'" and not in_d:
+            if in_s and nxt == "'":
+                buf.append("''"); i += 2; continue
+            in_s = not in_s
+        elif ch == '"' and not in_s:
+            in_d = not in_d
+        if ch == ";" and not in_s and not in_d:
+            buf.append(ch)
+            cand = "".join(buf)
+            if sqlite3.complete_statement(cand):
+                s = cand.strip()
+                if s: stmts.append(s)
+                buf = []
+        else:
+            buf.append(ch)
+        i += 1
+    tail = "".join(buf).strip()
+    if tail: stmts.append(tail)
+    return stmts
+
+def run_script(schema_sql, user_sql):
+    conn = sqlite3.connect(":memory:")
+    cur = conn.cursor()
+    cur.executescript(schema_sql)
+    last_rows = []
+    for st in split_stmts(user_sql):
+        lines = [ln.strip() for ln in st.splitlines() if ln.strip() and not ln.strip().startswith("--")]
+        if not lines:
+            continue
+        cur.execute(st)
+        if cur.description is not None:
+            last_rows = [list(r) for r in cur.fetchall()]
+    conn.close()
+    return last_rows
+
+actual_rows = run_script(${JSON.stringify(schema)}, ${JSON.stringify(code)})
+ref_query = ${JSON.stringify(expectedSqlQuery)}
+if ref_query:
+    expected_rows = run_script(${JSON.stringify(schema)}, ref_query)
+else:
+    expected_rows = ${JSON.stringify(expectedRows)}
+
+print(json.dumps({"actual": actual_rows, "expected": expected_rows}))
 `;
     const res = await executeCode('python', pyDriver);
     if (res.error) {
@@ -179,14 +239,16 @@ print(json.dumps(rows))
       return;
     }
     try {
-      const actualRows = JSON.parse((res.output || '[]').trim());
-      const passed = JSON.stringify(actualRows) === JSON.stringify(expectedRows);
+      const parsed = JSON.parse((res.output || '{}').trim()) as { actual?: unknown[][]; expected?: unknown[][] };
+      const actualRows = parsed.actual || [];
+      const finalExpectedRows = parsed.expected || expectedRows;
+      const passed = JSON.stringify(actualRows) === JSON.stringify(finalExpectedRows);
       setCaseResults([
         {
           label,
           passed,
           input: mode === 'submit' ? 'Full Database Dataset' : 'Sample Database Dataset',
-          expected: JSON.stringify(expectedRows),
+          expected: JSON.stringify(finalExpectedRows),
           actual: JSON.stringify(actualRows),
         },
       ]);
@@ -298,15 +360,17 @@ console.log(JSON.stringify(_results));
       return;
     }
 
-    // C / C++ / Java: run user's main() program and report stdout
+    // C / C++ / Java: run user's main() program and compare stdout against expected output
     const res = await executeCode(lang, code);
     if (res.error) {
       setRuntimeError(res.error);
       return;
     }
     const out = (res.output || '').trim();
-    const expectedFirst = cases[0]?.expectedDisplay || '';
-    const passed = out.length > 0 && (out === expectedFirst || out.includes(expectedFirst.replace(/[\[\],\s]/g, '')) || out.length > 0);
+    const expectedFirst = (cases[0]?.expectedDisplay || '').trim();
+    const normOut = out.replace(/[\[\],\s]/g, '').toLowerCase();
+    const normExp = expectedFirst.replace(/[\[\],\s]/g, '').toLowerCase();
+    const passed = out.length > 0 && normExp.length > 0 && (out === expectedFirst || normOut === normExp);
     setCaseResults([
       {
         label: cases[0]?.label || 'Program Output',
