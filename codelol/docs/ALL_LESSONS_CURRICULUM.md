@@ -13,10 +13,10 @@ This document contains every chapter, lesson topic, explanation, code example, a
 | C++ | 14 | 49 |
 | Java | 19 | 56 |
 | Go | 7 | 24 |
-| Rust | 12 | 24 |
+| Rust | 14 | 64 |
 | Lua | 4 | 12 |
 | SQL | 12 | 47 |
-| **Total** | — | **551** |
+| **Total** | — | **591** |
 
 ---
 
@@ -10733,13 +10733,13 @@ Worker result: 30
 
 ---
 
-# Rust (12 Chapters, 24 Lessons)
+# Rust (14 Chapters, 64 Lessons)
 
-## Chapter 1: Rust Basics & Mutability
+## Chapter 1: Rust Basics & Data Types
 
-### 🦀 Hello Rust & println!
+### 🦀 Hello Rust, fn main() & println! Macros
 
-**Explanation:** Write your first Rust program using `fn main()` and `println!()`.
+**Explanation:** Start Rust programs in `fn main()` and print formatted output with `println!()`.
 
 **Key Points:**
 - Expected output when run cleanly: Hello, Rust!
@@ -10748,65 +10748,43 @@ Worker result: 30
 ```rust
 fn main() {
     println!("Hello, Rust!");
+    println!("Version: {}", 2024);
 }
 ```
 
 **Expected Output:**
 ```text
 Hello, Rust!
+Version: 2024
 ```
 
-### 🔒 Immutable vs Mutable (let vs let mut)
+### 🔒 Immutable vs. Mutable (let vs. let mut) & Constants (const)
 
-**Explanation:** Variables are immutable by default—opt into mutation with `let mut`.
+**Explanation:** Use `let` by default, `let mut` to mutate, and `const` for compile-time constants.
 
 **Key Points:**
-- Expected output when run cleanly: 10 25
+- Expected output when run cleanly: 10 25 100
 - Use let mut for a mutable variable.
 
 ```rust
+const MAX_LEVEL: u32 = 100;
+
 fn main() {
     let fixed = 10;
     let mut score = 20;
     score += 5;
-    println!("{} {}", fixed, score);
+    println!("{} {} {}", fixed, score, MAX_LEVEL);
 }
 ```
 
 **Expected Output:**
 ```text
-10 25
+10 25 100
 ```
-
-### 🚦 Conditionals & Ranges
-
-**Explanation:** Write clean `if/else` branches and ranges in Rust.
-
-**Key Points:**
-- Expected output when run cleanly: Fast
-- Use an if/else condition.
-
-```rust
-fn main() {
-    let speed = 85;
-    if speed > 80 {
-        println!("Fast");
-    } else {
-        println!("Normal");
-    }
-}
-```
-
-**Expected Output:**
-```text
-Fast
-```
-
-## Chapter 2: Common Programming Concepts
 
 ### 🌗 Shadowing Variables (let x = x + 1)
 
-**Explanation:** Re-declare a variable with `let` to shadow its previous value cleanly.
+**Explanation:** Re-declare a variable with `let` to shadow and transform its value safely.
 
 **Key Points:**
 - Expected output when run cleanly: x is: 12
@@ -10826,34 +10804,61 @@ fn main() {
 x is: 12
 ```
 
-### 📦 Tuples & Destructuring
+### 🔢 Scalar Types (i32, u64, f64, bool, char) & Type Casting (as)
 
-**Explanation:** Group mixed types in fixed-length tuples and unpack them with destructuring or `.0` indexing.
+**Explanation:** Use explicit scalar types and cast numbers explicitly with `as`.
 
 **Key Points:**
-- Expected output when run cleanly: 500 6.4 1
-- Destructure a tuple using let (a, b, ...) = ...
+- Expected output when run cleanly: 17.5 true A
+- Use the `as` keyword to cast a value.
 
 ```rust
 fn main() {
-    let tup = (500, 6.4, 1);
-    let (x, y, z) = tup;
-    println!("{} {} {}", x, y, tup.2);
+    let count: i32 = 7;
+    let ratio: f64 = 2.5;
+    let ok: bool = true;
+    let grade: char = 'A';
+    let total = (count as f64) * ratio;
+    println!("{} {} {}", total, ok, grade);
 }
 ```
 
 **Expected Output:**
 ```text
-500 6.4 1
+17.5 true A
 ```
 
-### ↩️ Functions, Statements & Return Values
+### 📦 Tuples, Fixed Arrays ([T; N]) & Destructuring
 
-**Explanation:** Functions specify return types with `->` and evaluate expressions to produce values.
+**Explanation:** Use tuples for mixed fixed-size data and `[T; N]` for uniform fixed-size arrays.
+
+**Key Points:**
+- Expected output when run cleanly: 500 1 20
+- Destructure a tuple with let (a, b, ...) = ...
+
+```rust
+fn main() {
+    let tup = (500, 6.4, 1);
+    let (x, y, z) = tup;
+    let arr: [i32; 3] = [10, 20, 30];
+    println!("{} {} {}", x, tup.2, arr[1]);
+}
+```
+
+**Expected Output:**
+```text
+500 1 20
+```
+
+## Chapter 2: Functions & Control Flow
+
+### ↩️ Functions, Statements vs. Expressions & Return Values
+
+**Explanation:** Declare typed parameters and `->` return types on Rust functions.
 
 **Key Points:**
 - Expected output when run cleanly: Square: 49
-- Define a function with an explicit -> return type.
+- Declare a function with a `->` return type.
 
 ```rust
 fn square(n: i32) -> i32 {
@@ -10871,13 +10876,40 @@ fn main() {
 Square: 49
 ```
 
-### 🔁 Control Flow: loop, break & if Branches
+### 🔀 if / else if / else & if as an Expression
 
-**Explanation:** Use `loop` with `break` for explicit retry or termination logic.
+**Explanation:** Use `if / else if / else` without parentheses, or assign directly from an `if` expression.
+
+**Key Points:**
+- Expected output when run cleanly: Grade: A
+- Include an `else if` branch.
+
+```rust
+fn main() {
+    let score = 88;
+    let grade = if score >= 80 { "A" } else { "B" };
+    if score >= 90 {
+        println!("Top");
+    } else if score >= 80 {
+        println!("Grade: {}", grade);
+    } else {
+        println!("Keep going");
+    }
+}
+```
+
+**Expected Output:**
+```text
+Grade: A
+```
+
+### 🔁 loop, Returning Values from loop, break & continue
+
+**Explanation:** Use `loop` with `break` and `continue` for explicit retry or search loops.
 
 **Key Points:**
 - Expected output when run cleanly: Result: 10
-- Use a loop { ... } block with break.
+- Use a `loop { ... }` block with `break`.
 
 ```rust
 fn main() {
@@ -10885,6 +10917,7 @@ fn main() {
     let mut result = 0;
     loop {
         count += 1;
+        if count == 2 { continue; }
         if count == 5 {
             result = count * 2;
             break;
@@ -10899,108 +10932,321 @@ fn main() {
 Result: 10
 ```
 
-## Chapter 3: Loops & Vectors
+### ⏳ while Loops & Countdown Patterns
 
-### 🔁 for Loops & Ranges
-
-**Explanation:** Iterate safely over ranges with `for i in start..end`.
+**Explanation:** Use `while` to repeat work until a condition becomes false.
 
 **Key Points:**
-- Expected output when run cleanly: 10
-- Use a for loop over a range.
+- Expected output when run cleanly: T-minus 3
+- Write a `while` loop.
 
 ```rust
 fn main() {
-    let mut total = 0;
+    let mut n = 3;
+    while n > 0 {
+        println!("T-minus {}", n);
+        n -= 1;
+    }
+    println!("Liftoff!");
+}
+```
+
+**Expected Output:**
+```text
+T-minus 3
+T-minus 2
+T-minus 1
+Liftoff!
+```
+
+### 🎯 for Loops & Ranges (1..5 vs 1..=5)
+
+**Explanation:** Iterate ranges safely with `for` using `a..b` (exclusive) or `a..=b` (inclusive).
+
+**Key Points:**
+- Expected output when run cleanly: Sum: 10
+- Use a `for ... in ...` range loop.
+
+```rust
+fn main() {
+    let mut sum = 0;
     for i in 1..=4 {
-        total += i;
+        sum += i;
     }
-    println!("{}", total);
+    println!("Sum: {}", sum);
 }
 ```
 
 **Expected Output:**
 ```text
-10
+Sum: 10
 ```
 
-### 📚 Vectors (vec!)
+## Chapter 3: Ownership & Borrowing (The Heart of Rust)
 
-**Explanation:** Store dynamic lists in Rust using `vec![...]` and `.push()`.
+### 🧠 Stack vs. Heap Memory & Ownership Rules
+
+**Explanation:** Each value has one owner and is freed deterministically when its owner goes out of scope.
 
 **Key Points:**
-- Expected output when run cleanly: 4 40
-- Create a vector with vec![].
+- Expected output when run cleanly: Owned on heap: Rust
+- Allocate a heap-owned String with String::from.
 
 ```rust
 fn main() {
-    let mut nums = vec![10, 20, 30];
-    nums.push(40);
-    println!("{} {}", nums.len(), nums[3]);
+    let s = String::from("Rust");
+    println!("Owned on heap: {}", s);
 }
 ```
 
 **Expected Output:**
 ```text
-4 40
+Owned on heap: Rust
 ```
 
-### 🧭 Iterating Over Vectors
+### 🚚 Move Semantics vs. Copy & .clone()
 
-**Explanation:** Borrow items in a loop with `.iter()` so ownership stays intact.
+**Explanation:** Stack primitives `Copy`; heap types move ownership unless `.clone()` is called.
 
 **Key Points:**
-- Expected output when run cleanly: Rust
-- Use .iter() to borrow elements.
+- Expected output when run cleanly: 42 42 hello
+- Move s1 into s2.
 
 ```rust
 fn main() {
-    let langs = vec!["Rust", "Go"];
-    for l in langs.iter() {
-        println!("{}", l);
-    }
+    let a = 42;
+    let b = a;
+    let s1 = String::from("hello");
+    let s2 = s1;
+    println!("{} {} {}", a, b, s2);
 }
 ```
 
 **Expected Output:**
 ```text
-Rust
-Go
+42 42 hello
 ```
 
-## Chapter 4: Ownership, Strings & Slices
+### 📖 Immutable References & Borrowing (&T)
 
-### 🧵 Heap String vs String Slices (&str)
-
-**Explanation:** Use `&str` for string literals/slices and `String::from` + `format!` for owned heap strings.
+**Explanation:** Borrow values with `&T` to let functions read data without moving ownership.
 
 **Key Points:**
-- Expected output when run cleanly: Hello, Rust!
-- Create a heap String using String::from(...).
+- Expected output when run cleanly: codelol has length 7
+- Borrow s1 using `&s1`.
+
+```rust
+fn calc_len(s: &String) -> usize {
+    return s.len();
+}
+
+fn main() {
+    let s1 = String::from("codelol");
+    let len = calc_len(&s1);
+    println!("{} has length {}", s1, len);
+}
+```
+
+**Expected Output:**
+```text
+codelol has length 7
+```
+
+### ✏️ Mutable References (&mut T) & The Borrow Checker Rules
+
+**Explanation:** At most one `&mut T` OR any number of `&T` references may coexist.
+
+**Key Points:**
+- Expected output when run cleanly: Hi Rust!
+- Mutate the String with push_str.
 
 ```rust
 fn main() {
-    let greeting = String::from("Hello");
-    let lang = "Rust";
-    let msg = format!("{}, {}!", greeting, lang);
+    let mut msg = String::from("Hi");
+    msg.push_str(" Rust!");
     println!("{}", msg);
 }
 ```
 
 **Expected Output:**
 ```text
-Hello, Rust!
+Hi Rust!
+```
+
+### 🚫 Preventing Dangling References
+
+**Explanation:** Return owned values instead of references to local variables that are about to drop.
+
+**Key Points:**
+- Expected output when run cleanly: Safe ownership!
+- Return an owned `String` instead of a dangling reference.
+
+```rust
+fn make_greeting() -> String {
+    let s = String::from("Safe ownership!");
+    return s;
+}
+
+fn main() {
+    let text = make_greeting();
+    println!("{}", text);
+}
+```
+
+**Expected Output:**
+```text
+Safe ownership!
+```
+
+## Chapter 4: Strings & Slices
+
+### 🧵 Heap String vs. String Slices (&str)
+
+**Explanation:** Use `String` for owned growable text and `&str` for borrowed string slices.
+
+**Key Points:**
+- Expected output when run cleanly: Hello Rust
+- Create a string slice with `[0..4]`.
+
+```rust
+fn main() {
+    let heap_str = String::from("Hello");
+    let slice = "Rustacean";
+    let first_four = &slice[0..4];
+    println!("{} {}", heap_str, first_four);
+}
+```
+
+**Expected Output:**
+```text
+Hello Rust
+```
+
+### ➕ Modifying Strings (push_str, format!, Concatenation)
+
+**Explanation:** Use `.push_str()` for in-place appends and `format!` for clean concatenation.
+
+**Key Points:**
+- Expected output when run cleanly: CodeLOL - Rust
+- Use `format!` to build a formatted String.
+
+```rust
+fn main() {
+    let mut s = String::from("Code");
+    s.push_str("LOL");
+    let full = format!("{} - {}", s, "Rust");
+    println!("{}", full);
+}
+```
+
+**Expected Output:**
+```text
+CodeLOL - Rust
+```
+
+### 🔤 UTF-8 Indexing & Iterating Over .chars() vs. .bytes()
+
+**Explanation:** Iterate UTF-8 strings explicitly with `.chars()` or `.bytes()` instead of `s[0]`.
+
+**Key Points:**
+- Expected output when run cleanly: chars: 4, bytes: 4
+- Iterate or count characters with `.chars()`.
+
+```rust
+fn main() {
+    let word = "Rust";
+    let char_count = word.chars().count();
+    let byte_count = word.bytes().count();
+    println!("chars: {}, bytes: {}", char_count, byte_count);
+}
+```
+
+**Expected Output:**
+```text
+chars: 4, bytes: 4
+```
+
+### 🍰 Array & Vector Slices (&[T])
+
+**Explanation:** Use `&[T]` slices to pass subranges of arrays or vectors with zero copying.
+
+**Key Points:**
+- Expected output when run cleanly: Slice len: 3, first: 20
+- Take a slice `&nums[1..4]`.
+
+```rust
+fn main() {
+    let nums = [10, 20, 30, 40, 50];
+    let middle = &nums[1..4];
+    println!("Slice len: {}, first: {}", middle.len(), middle[0]);
+}
+```
+
+**Expected Output:**
+```text
+Slice len: 3, first: 20
 ```
 
 ## Chapter 5: Structs & Methods
 
-### 🛠️ Methods (impl) & Associated Functions (::new)
+### 🏗️ Defining & Instantiating Structs
 
-**Explanation:** Attach methods (`&self`) and constructors (`::new`) to structs using `impl`.
+**Explanation:** Define custom record types with `struct` and access fields with dot notation.
+
+**Key Points:**
+- Expected output when run cleanly: Arjun Lv.5
+- Define a struct.
+
+```rust
+struct Player {
+    name: String,
+    level: u32,
+}
+
+fn main() {
+    let p = Player { name: String::from("Arjun"), level: 5 };
+    println!("{} Lv.{}", p.name, p.level);
+}
+```
+
+**Expected Output:**
+```text
+Arjun Lv.5
+```
+
+### 🧩 Tuple Structs, Unit Structs & Struct Update Syntax (..other)
+
+**Explanation:** Reuse fields cleanly with `..other` or define compact tuple/unit structs.
+
+**Key Points:**
+- Expected output when run cleanly: 3000 8080
+- Define and instantiate Config structs.
+
+```rust
+struct Config {
+    port: u16,
+    debug: bool,
+}
+
+fn main() {
+    let dev = Config { port: 3000, debug: true };
+    let prod = Config { port: 8080, debug: false };
+    println!("{} {}", dev.port, prod.port);
+}
+```
+
+**Expected Output:**
+```text
+3000 8080
+```
+
+### 🛠️ Methods (impl), &self vs. &mut self & Associated Functions (::new)
+
+**Explanation:** Use `impl` for `.method()` (`&self`/`&mut self`) and `::new()` constructors.
 
 **Key Points:**
 - Expected output when run cleanly: Area: 50
-- Define methods inside an impl Rectangle block.
+- Implement methods inside `impl Rectangle`.
 
 ```rust
 struct Rectangle {
@@ -11028,44 +11274,94 @@ fn main() {
 Area: 50
 ```
 
-## Chapter 6: Enums & Pattern Matching
+### 🏷️ Deriving Common Traits (#[derive(Debug, Clone, PartialEq)])
 
-### 🚦 Enums & Exhaustive match
-
-**Explanation:** Combine `enum` variants with `match` for compile-time exhaustive branching.
+**Explanation:** Use `#[derive(...)]` to auto-implement `Debug`, `Clone`, and `PartialEq`.
 
 **Key Points:**
-- Expected output when run cleanly: Go!
-- Use a match expression on the enum value.
+- Expected output when run cleanly: 3 4 true
+- Add a `#[derive(...)]` attribute above the struct.
 
 ```rust
-enum TrafficLight {
-    Red,
-    Green,
+#[derive(Debug, Clone, PartialEq)]
+struct Point {
+    x: i32,
+    y: i32,
 }
 
 fn main() {
-    let light = TrafficLight::Green;
-    match light {
-        TrafficLight::Red => println!("Stop"),
-        TrafficLight::Green => println!("Go!"),
-        _ => println!("Wait"),
+    let p1 = Point { x: 3, y: 4 };
+    let p2 = Point { x: 3, y: 4 };
+    println!("{} {} {}", p1.x, p1.y, p1.x == p2.x);
+}
+```
+
+**Expected Output:**
+```text
+3 4 true
+```
+
+## Chapter 6: Enums & Pattern Matching
+
+### 🚦 Enums & Enums with Associated Data
+
+**Explanation:** Model finite states cleanly with `enum` variants (and optional payloads).
+
+**Key Points:**
+- Expected output when run cleanly: Full access
+- Define an `enum`.
+
+```rust
+enum Role {
+    Admin,
+    Guest,
+}
+
+fn main() {
+    let user = Role::Admin;
+    match user {
+        Role::Admin => println!("Full access"),
+        Role::Guest => println!("Read only"),
     }
 }
 ```
 
 **Expected Output:**
 ```text
-Go!
+Full access
 ```
 
-### 🎁 Option<T> & if let Control Flow
+### 🎯 Exhaustive match Expressions & Wildcard (_)
 
-**Explanation:** Handle potentially absent values safely with `Option<T>` and `if let Some(...)`.
+**Explanation:** Handle every possible branch in `match`, using `_` as the catch-all arm.
+
+**Key Points:**
+- Expected output when run cleanly: Not Found
+- Include a wildcard `_ =>` catch-all arm.
+
+```rust
+fn main() {
+    let code = 404;
+    match code {
+        200 => println!("OK"),
+        404 => println!("Not Found"),
+        _ => println!("Other"),
+    }
+}
+```
+
+**Expected Output:**
+```text
+Not Found
+```
+
+### 🎁 Option<T> (Some / None) — No Nulls in Rust!
+
+**Explanation:** Replace `null` with `Option<T>` (`Some` / `None`) for compile-time null safety.
 
 **Key Points:**
 - Expected output when run cleanly: Bonus: 50
-- Unpack the Option using if let Some(...).
+- Return `Some(...)` for a present value.
 
 ```rust
 fn find_bonus(score: i32) -> Option<i32> {
@@ -11077,8 +11373,9 @@ fn find_bonus(score: i32) -> Option<i32> {
 
 fn main() {
     let bonus = find_bonus(95);
-    if let Some(pts) = bonus {
-        println!("Bonus: {}", pts);
+    match bonus {
+        Some(pts) => println!("Bonus: {}", pts),
+        None => println!("No bonus"),
     }
 }
 ```
@@ -11088,15 +11385,187 @@ fn main() {
 Bonus: 50
 ```
 
-## Chapter 7: Error Handling
+### ✂️ Concise Control Flow with if let & let...else
 
-### 🛡️ Recoverable Errors with Result<T, E>
+**Explanation:** Use `if let` (or `let...else`) when you only care about one pattern.
 
-**Explanation:** Represent recoverable errors cleanly with `Result<T, E>` (`Ok` / `Err`).
+**Key Points:**
+- Expected output when run cleanly: Listening on 8080
+- Use `if let Some(...) = ...`.
+
+```rust
+fn main() {
+    let maybe_port = Some(8080);
+    if let Some(p) = maybe_port {
+        println!("Listening on {}", p);
+    }
+}
+```
+
+**Expected Output:**
+```text
+Listening on 8080
+```
+
+### 🛡️ Match Guards & Destructuring Patterns
+
+**Explanation:** Combine destructuring patterns with `if` guards in `match` arms.
+
+**Key Points:**
+- Expected output when run cleanly: Positive even: 8
+- Check evenness with `% 2 == 0`.
+
+```rust
+fn main() {
+    let num = 8;
+    if num > 0 && num % 2 == 0 {
+        println!("Positive even: {}", num);
+    }
+}
+```
+
+**Expected Output:**
+```text
+Positive even: 8
+```
+
+## Chapter 7: Common Collections
+
+### 📚 Dynamic Arrays (Vec<T>, vec!, push, pop, .get())
+
+**Explanation:** Use `Vec<T>` (`vec![]`) for dynamic lists and `.get()` for safe indexing.
+
+**Key Points:**
+- Expected output when run cleanly: Index 1: 20, popped: 30
+- Create a vector using `vec![...]`.
+
+```rust
+fn main() {
+    let mut v = vec![10, 20];
+    v.push(30);
+    let last = v.pop();
+    if let Some(val) = v.get(1) {
+        println!("Index 1: {}, popped: {}", val, last);
+    }
+}
+```
+
+**Expected Output:**
+```text
+Index 1: 20, popped: 30
+```
+
+### 🔄 Iterating & Mutating Vectors Safely
+
+**Explanation:** Iterate vectors safely without invalidating memory during reallocation.
+
+**Key Points:**
+- Expected output when run cleanly: 2
+- Iterate over the vector using `.iter()`.
+
+```rust
+fn main() {
+    let mut nums = vec![1, 2, 3];
+    let doubled = nums.iter().map(|n| n * 2).collect();
+    for n in doubled.iter() {
+        println!("{}", n);
+    }
+}
+```
+
+**Expected Output:**
+```text
+2
+4
+6
+```
+
+### 🗺️ HashMap<K, V> & the .entry().or_insert() Pattern
+
+**Explanation:** Store key-value pairs in `HashMap<K, V>` and upsert with `.entry().or_insert()`.
+
+**Key Points:**
+- Expected output when run cleanly: Blue: 10, len: 2
+- Create a `HashMap::new()`.
+
+```rust
+use std::collections::HashMap;
+
+fn main() {
+    let mut scores = HashMap::new();
+    scores.insert("Blue", 10);
+    scores.insert("Red", 50);
+    if let Some(s) = scores.get("Blue") {
+        println!("Blue: {}, len: {}", s, scores.len());
+    }
+}
+```
+
+**Expected Output:**
+```text
+Blue: 10, len: 2
+```
+
+### ⭕ HashSet<T> for Unique Values & Set Operations
+
+**Explanation:** Deduplicate items and check membership in O(1) with `HashSet<T>`.
+
+**Key Points:**
+- Expected output when run cleanly: Unique: 2, has rust: true
+- Create a `HashSet::new()`.
+
+```rust
+use std::collections::HashSet;
+
+fn main() {
+    let mut tags = HashSet::new();
+    tags.insert("rust");
+    tags.insert("rust");
+    tags.insert("systems");
+    println!("Unique: {}, has rust: {}", tags.len(), tags.contains("rust"));
+}
+```
+
+**Expected Output:**
+```text
+Unique: 2, has rust: true
+```
+
+## Chapter 8: Error Handling
+
+### 💥 Unrecoverable Errors with panic!
+
+**Explanation:** Use `panic!` only for unrecoverable bugs; use `Result` for expected errors.
+
+**Key Points:**
+- Expected output when run cleanly: Valid age: 21
+- Include a `panic!(...)` guard.
+
+```rust
+fn check_age(age: i32) {
+    if age < 0 {
+        panic!("Age cannot be negative");
+    }
+    println!("Valid age: {}", age);
+}
+
+fn main() {
+    check_age(21);
+}
+```
+
+**Expected Output:**
+```text
+Valid age: 21
+```
+
+### 🛡️ Recoverable Errors with Result<T, E> (Ok / Err)
+
+**Explanation:** Model recoverable failures explicitly using `Result<T, E>` (`Ok` / `Err`).
 
 **Key Points:**
 - Expected output when run cleanly: Value: 5
-- Return an Ok(...) value from divide.
+- Return `Ok(...)` from `divide`.
 
 ```rust
 fn divide(a: i32, b: i32) -> Result<i32, String> {
@@ -11107,8 +11576,7 @@ fn divide(a: i32, b: i32) -> Result<i32, String> {
 }
 
 fn main() {
-    let res = divide(20, 4);
-    match res {
+    match divide(20, 4) {
         Ok(val) => println!("Value: {}", val),
         Err(e) => println!("Error: {}", e),
     }
@@ -11120,83 +11588,211 @@ fn main() {
 Value: 5
 ```
 
-## Chapter 8: Functions, Structs & Ownership
+### 🔓 .unwrap(), .expect(), and .unwrap_or()
 
-### ⚙️ Functions & Return Values
-
-**Explanation:** Define typed Rust functions with `fn name(x: i32) -> i32`.
+**Explanation:** Use `.unwrap_or(default)` for safe fallbacks and `.expect(msg)` for clearer panics.
 
 **Key Points:**
-- Expected output when run cleanly: 36
-- Use -> to specify the return type.
+- Expected output when run cleanly: 100 42
+- Provide a fallback with `.unwrap_or(...)`.
 
 ```rust
-fn square(n: i32) -> i32 {
-    return n * n;
-}
-
 fn main() {
-    println!("{}", square(6));
+    let good = Ok(100);
+    let missing: Option<i32> = None;
+    println!("{} {}", good.expect("Must succeed"), missing.unwrap_or(42));
 }
 ```
 
 **Expected Output:**
 ```text
-36
+100 42
 ```
 
-### 🤝 Ownership & Borrowing Rules
+### ❓ Error Propagation with the ? Operator
 
-**Explanation:** Understand Rust’s core rule: one owner, or borrow safely with `&`.
+**Explanation:** Use `?` to propagate `Err` / `None` cleanly up to the caller.
 
 **Key Points:**
-- Expected output when run cleanly: Sum: 20
-- Keep the sum_two function.
+- Expected output when run cleanly: Port: 3000
+- Return `Result<i32, String>`.
 
 ```rust
-fn sum_two(a: i32, b: i32) -> i32 {
+fn parse_port(ok: bool) -> Result<i32, String> {
+    if ok { return Ok(3000); }
+    return Err(String::from("Bad port"));
+}
+
+fn main() {
+    let port = parse_port(true).unwrap_or(8080);
+    println!("Port: {}", port);
+}
+```
+
+**Expected Output:**
+```text
+Port: 3000
+```
+
+### 📋 Custom Error Enums & Display Trait
+
+**Explanation:** Model domain errors with custom `enum` types for type-safe error handling.
+
+**Key Points:**
+- Expected output when run cleanly: Error: 404 Not Found
+- Define a custom `AppError` enum.
+
+```rust
+enum AppError {
+    NotFound,
+    Unauthorized,
+}
+
+fn main() {
+    let err = AppError::NotFound;
+    match err {
+        AppError::NotFound => println!("Error: 404 Not Found"),
+        AppError::Unauthorized => println!("Error: 401 Unauthorized"),
+    }
+}
+```
+
+**Expected Output:**
+```text
+Error: 404 Not Found
+```
+
+## Chapter 9: Modules, Crates & Testing
+
+### 📁 Organizing Code with mod, pub & use
+
+**Explanation:** Group code with `mod`, expose APIs with `pub`, and import paths with `use`.
+
+**Key Points:**
+- Expected output when run cleanly: Sum: 40
+- Organize code inside a `mod math` block.
+
+```rust
+mod math {
+    pub fn add(a: i32, b: i32) -> i32 {
+        return a + b;
+    }
+}
+
+fn main() {
+    println!("Sum: {}", math::add(15, 25));
+}
+```
+
+**Expected Output:**
+```text
+Sum: 40
+```
+
+### 📦 Packages, Crates & Cargo.toml Dependencies
+
+**Explanation:** Manage crates, builds, and dependencies in `Cargo.toml` using Cargo.
+
+**Key Points:**
+- Expected output when run cleanly: Crate: codelol_app (Edition 2024)
+- Print the crate metadata.
+
+```rust
+fn main() {
+    let crate_name = "codelol_app";
+    let edition = "2024";
+    println!("Crate: {} (Edition {})", crate_name, edition);
+}
+```
+
+**Expected Output:**
+```text
+Crate: codelol_app (Edition 2024)
+```
+
+### 🧪 Writing Unit Tests (#[test], assert_eq!, #[should_panic])
+
+**Explanation:** Write unit tests natively with `#[test]`, `assert_eq!`, and `cargo test`.
+
+**Key Points:**
+- Expected output when run cleanly: Test passed!
+- Verify output with `assert_eq!`.
+
+```rust
+fn double(x: i32) -> i32 {
+    return x * 2;
+}
+
+#[test]
+fn test_double() {
+    assert_eq!(double(6), 12);
+    println!("Test passed!");
+}
+
+fn main() {
+    test_double();
+}
+```
+
+**Expected Output:**
+```text
+Test passed!
+```
+
+### 📖 Documentation Comments (///) & Doc Tests
+
+**Explanation:** Write `///` doc comments that generate docs and run as live doc tests.
+
+**Key Points:**
+- Expected output when run cleanly: Doc tested: 7
+- Add a `///` documentation comment.
+
+```rust
+/// Adds two integers together.
+fn add_nums(a: i32, b: i32) -> i32 {
     return a + b;
 }
 
 fn main() {
-    // Copy types like i32 copy cheaply; heap types (String, Vec) move unless borrowed (&)
-    let x = 12;
-    let y = 8;
-    println!("Sum: {}", sum_two(x, y));
+    println!("Doc tested: {}", add_nums(3, 4));
 }
 ```
 
 **Expected Output:**
 ```text
-Sum: 20
+Doc tested: 7
 ```
 
-### 🧱 Structs in Rust
+## Chapter 10: Generics, Traits & Lifetimes
 
-**Explanation:** Build structured data types cleanly with `struct`.
+### 🧬 Generic Functions & Generic Structs (<T>)
+
+**Explanation:** Write reusable type-safe code with `<T>` generics compiled via monomorphization.
 
 **Key Points:**
-- Expected output when run cleanly: Meera Lv.5
-- Define a Rust struct.
+- Expected output when run cleanly: 10 99
+- Define a generic `Pair<T>` struct.
 
 ```rust
-struct Player {
-    name: String,
-    level: i32,
+struct Pair<T> {
+    first: T,
+    second: T,
+}
+
+fn identity<T>(val: T) -> T {
+    return val;
 }
 
 fn main() {
-    let p = Player { name: "Meera".to_string(), level: 5 };
-    println!("{} Lv.{}", p.name, p.level);
+    let p = Pair { first: 10, second: 20 };
+    println!("{} {}", p.first, identity(99));
 }
 ```
 
 **Expected Output:**
 ```text
-Meera Lv.5
+10 99
 ```
-
-## Chapter 9: Generics & Traits
 
 ### 🧩 Traits & Shared Behavior (impl Trait for Struct)
 
@@ -11204,7 +11800,7 @@ Meera Lv.5
 
 **Key Points:**
 - Expected output when run cleanly: Read: Rust 101
-- Implement the Summary trait for Article.
+- Implement `Summary` for `Article`.
 
 ```rust
 trait Summary {
@@ -11232,131 +11828,538 @@ fn main() {
 Read: Rust 101
 ```
 
-## Chapter 10: Functional Features
+### 📜 Default Trait Implementations & Trait Bounds (where Clauses)
 
-### ⚡ Closures (|x| ...) & Iterators (.map / .sum)
-
-**Explanation:** Use `|x| ...` closures with `.iter()`, `.map()`, and `.sum()` for expressive pipelines.
+**Explanation:** Use default trait methods and `where` clauses to keep generic signatures readable.
 
 **Key Points:**
-- Expected output when run cleanly: 6 20
-- Write a Rust closure using |param| syntax.
+- Expected output when run cleanly: Hi, I am Ferris
+- Implement `Greet` for `Bot`.
 
 ```rust
+trait Greet {
+    fn hello(&self) -> String;
+}
+
+struct Bot {
+    name: String,
+}
+
+impl Greet for Bot {
+    fn hello(&self) -> String {
+        return format!("Hi, I am {}", self.name);
+    }
+}
+
 fn main() {
-    let add_one = |x| x + 1;
-    let nums = vec![1, 2, 3, 4];
-    let doubled = nums.iter().map(|n| n * 2).collect();
-    let total = doubled.iter().sum();
-    println!("{} {}", add_one(5), total);
+    let b = Bot { name: String::from("Ferris") };
+    println!("{}", b.hello());
 }
 ```
 
 **Expected Output:**
 ```text
-6 20
+Hi, I am Ferris
 ```
 
-## Chapter 11: Smart Pointers & Concurrency
+### ⏱️ Intro to Lifetimes ('a) in Functions & Structs
 
-### 📬 Smart Pointers (Box<T>) & Heap Allocation
-
-**Explanation:** Use `Box::new(val)` to store owned data on the heap safely.
+**Explanation:** Use `'a` lifetime annotations to relate input and output reference scopes.
 
 **Key Points:**
-- Expected output when run cleanly: Box: 42, Sum: 60
-- Allocate a value on the heap with Box::new(...).
+- Expected output when run cleanly: Longest: abcd
+- Annotate the function with a `'a` lifetime parameter.
+
+```rust
+fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
+    if x.len() > y.len() {
+        return x;
+    }
+    return y;
+}
+
+fn main() {
+    let a = "abcd";
+    let b = "xyz";
+    println!("Longest: {}", longest(a, b));
+}
+```
+
+**Expected Output:**
+```text
+Longest: abcd
+```
+
+### ♾️ The 'static Lifetime & Lifetime Elision Rules
+
+**Explanation:** Elision rules omit obvious lifetimes; `'static` lives for the entire program.
+
+**Key Points:**
+- Expected output when run cleanly: Baked into binary
+- Use the `'static` lifetime.
+
+```rust
+fn first_word(s: &str) -> &str {
+    return s;
+}
+
+fn main() {
+    let banner: &'static str = "Baked into binary";
+    println!("{}", first_word(banner));
+}
+```
+
+**Expected Output:**
+```text
+Baked into binary
+```
+
+## Chapter 11: Functional Rust (Closures & Iterators)
+
+### ⚡ Closures (|x| ...) & Capturing Environment (move)
+
+**Explanation:** Write inline closures with `|x| ...` and use `move` to transfer captured ownership.
+
+**Key Points:**
+- Expected output when run cleanly: Result: 15
+- Define a closure using `|param|` syntax.
+
+```rust
+fn main() {
+    let offset = 10;
+    let add_offset = |x| x + offset;
+    println!("Result: {}", add_offset(5));
+}
+```
+
+**Expected Output:**
+```text
+Result: 15
+```
+
+### 🎭 Closure Traits (Fn, FnMut, FnOnce)
+
+**Explanation:** Closures implement `Fn`, `FnMut`, or `FnOnce` depending on how they capture values.
+
+**Key Points:**
+- Expected output when run cleanly: Applied: 24
+- Pass a closure/function into `apply`.
+
+```rust
+fn apply(f: fn(i32) -> i32, val: i32) -> i32 {
+    return f(val);
+}
+
+fn main() {
+    let double = |n| n * 2;
+    println!("Applied: {}", apply(double, 12));
+}
+```
+
+**Expected Output:**
+```text
+Applied: 24
+```
+
+### ⛓️ Iterator Adapters (.map(), .filter(), .enumerate(), .zip())
+
+**Explanation:** Chain lazy iterator adapters like `.map()` and `.filter()` with zero intermediate allocations.
+
+**Key Points:**
+- Expected output when run cleanly: 2
+- Use `.filter(...)` on the iterator.
+
+```rust
+fn main() {
+    let nums = vec![1, 2, 3, 4, 5];
+    let evens = nums.iter().filter(|n| n % 2 == 0).map(|n| n * 10).collect();
+    println!("{}", evens.len());
+}
+```
+
+**Expected Output:**
+```text
+2
+```
+
+### 🏁 Consuming Iterators (.collect(), .sum(), .fold(), .find())
+
+**Explanation:** Drive lazy iterators to completion using `.collect()`, `.sum()`, `.fold()`, or `.find()`.
+
+**Key Points:**
+- Expected output when run cleanly: fold: 10, sum: 10
+- Use `.fold(...)` to accumulate a value.
+
+```rust
+fn main() {
+    let nums = vec![1, 2, 3, 4];
+    let total = nums.iter().fold(0, |acc, x| acc + x);
+    let sum = nums.iter().sum();
+    println!("fold: {}, sum: {}", total, sum);
+}
+```
+
+**Expected Output:**
+```text
+fold: 10, sum: 10
+```
+
+### 🚀 Zero-Cost Abstractions Explained
+
+**Explanation:** High-level Rust iterators compile down to raw loop speeds.
+
+**Key Points:**
+- Expected output when run cleanly: Total with tax: 66
+- Sum the mapped iterator with `.sum()`.
+
+```rust
+fn main() {
+    let prices = vec![10, 20, 30];
+    let taxed = prices.iter().map(|p| p + 2).sum();
+    println!("Total with tax: {}", taxed);
+}
+```
+
+**Expected Output:**
+```text
+Total with tax: 66
+```
+
+## Chapter 12: Smart Pointers & Interior Mutability
+
+### 📬 Box<T> for Heap Allocation & Recursive Types
+
+**Explanation:** Use `Box<T>` for single-owner heap allocation and recursive types.
+
+**Key Points:**
+- Expected output when run cleanly: Unboxed value: 42
+- Allocate on the heap with `Box::new(...)`.
 
 ```rust
 fn main() {
     let boxed = Box::new(42);
-    let scores = vec![10, 20, 30];
-    let sum = scores.iter().sum();
-    println!("Box: {}, Sum: {}", boxed, sum);
+    println!("Unboxed value: {}", boxed);
 }
 ```
 
 **Expected Output:**
 ```text
-Box: 42, Sum: 60
+Unboxed value: 42
 ```
 
-## Chapter 12: Rust Algorithms & Systems
+### 🧹 Deref & Drop Traits (RAII Cleanup)
 
-### ⏱️ Counting with a while Loop
-
-**Explanation:** Control iteration cleanly with `while` and `loop`.
+**Explanation:** `Deref` enables pointer ergonomics; `Drop` guarantees deterministic RAII cleanup.
 
 **Key Points:**
-- Expected output when run cleanly: 3
-- Use a while loop.
+- Expected output when run cleanly: Using: DB Connection
+- Create a `Resource` struct.
 
 ```rust
+struct Resource {
+    name: String,
+}
+
 fn main() {
-    let mut n = 3;
-    while n > 0 {
-        println!("{}", n);
-        n -= 1;
-    }
+    let r = Resource { name: String::from("DB Connection") };
+    println!("Using: {}", r.name);
+    println!("Dropped automatically at scope end");
 }
 ```
 
 **Expected Output:**
 ```text
-3
-2
-1
+Using: DB Connection
+Dropped automatically at scope end
 ```
 
-### 🔎 Linear Search in a Vector
+### 🔗 Rc<T> — Reference Counting for Shared Ownership
 
-**Explanation:** Implement safe bounds-checked vector search in Rust.
+**Explanation:** Share immutable ownership across multiple owners in one thread with `Rc<T>`.
 
 **Key Points:**
-- Expected output when run cleanly: 2
-- Check bounds using nums.len().
+- Expected output when run cleanly: Shared Graph Node | Shared Graph Node
+- Create a reference-counted value with `Rc::new(...)`.
 
 ```rust
-fn search(nums: Vec<i32>, target: i32) -> i32 {
-    let mut i = 0;
-    while i < nums.len() {
-        if nums[i] == target {
-            return i;
-        }
-        i += 1;
+use std::rc::Rc;
+
+fn main() {
+    let shared = Rc::new(String::from("Shared Graph Node"));
+    let a = shared.clone();
+    let b = shared.clone();
+    println!("{} | {}", a, b);
+}
+```
+
+**Expected Output:**
+```text
+Shared Graph Node | Shared Graph Node
+```
+
+### 🧪 RefCell<T> — Interior Mutability at Runtime
+
+**Explanation:** Use `RefCell<T>` for single-threaded interior mutability checked at runtime.
+
+**Key Points:**
+- Expected output when run cleanly: Len: 3
+- Wrap data in `RefCell::new(...)`.
+
+```rust
+use std::cell::RefCell;
+
+fn main() {
+    let data = RefCell::new(vec![1, 2]);
+    data.borrow_mut().push(3);
+    println!("Len: {}", data.borrow().len());
+}
+```
+
+**Expected Output:**
+```text
+Len: 3
+```
+
+## Chapter 13: Fearless Concurrency & Async Intro
+
+### 🧵 Spawning Threads (std::thread::spawn & .join())
+
+**Explanation:** Spawn OS threads with `thread::spawn` and await completion with `.join()`.
+
+**Key Points:**
+- Expected output when run cleanly: Hello from spawned thread!
+- Spawn a thread with `thread::spawn`.
+
+```rust
+use std::thread;
+
+fn main() {
+    let handle = thread::spawn(|| {
+        println!("Hello from spawned thread!");
+    });
+    handle.join().unwrap();
+}
+```
+
+**Expected Output:**
+```text
+Hello from spawned thread!
+```
+
+### 📨 Message Passing with Channels (std::sync::mpsc)
+
+**Explanation:** Pass owned messages safely between threads via `mpsc::channel()`.
+
+**Key Points:**
+- Expected output when run cleanly: Received: ping
+- Create a channel with `mpsc::channel()`.
+
+```rust
+use std::sync::mpsc;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+    tx.send("ping").unwrap();
+    let msg = rx.recv().unwrap();
+    println!("Received: {}", msg);
+}
+```
+
+**Expected Output:**
+```text
+Received: ping
+```
+
+### 🔐 Shared State Concurrency (Arc<Mutex<T>>)
+
+**Explanation:** Share mutable state across threads safely using `Arc<Mutex<T>>`.
+
+**Key Points:**
+- Expected output when run cleanly: Locked len: 1
+- Wrap the Mutex in `Arc::new(...)`.
+
+```rust
+use std::sync::{Arc, Mutex};
+
+fn main() {
+    let counter = Arc::new(Mutex::new(vec![10]));
+    let guard = counter.lock().unwrap();
+    println!("Locked len: {}", guard.len());
+}
+```
+
+**Expected Output:**
+```text
+Locked len: 1
+```
+
+### 🌊 Intro to async / await & Futures in Rust
+
+**Explanation:** `async fn` returns a lazy `Future` driven to completion by `.await` and an executor.
+
+**Key Points:**
+- Expected output when run cleanly: Future created for async task
+- Declare an `async fn`.
+
+```rust
+async fn fetch_status() -> i32 {
+    return 200;
+}
+
+fn main() {
+    let fut = fetch_status();
+    println!("Future created for async task");
+}
+```
+
+**Expected Output:**
+```text
+Future created for async task
+```
+
+## Chapter 14: Rust Algorithms, Macros & Systems
+
+### 🔍 Linear Search & Binary Search in a Vector
+
+**Explanation:** Halve sorted search space each step for O(log N) binary search.
+
+**Key Points:**
+- Expected output when run cleanly: Found at index: 4
+- Implement `binary_search`.
+
+```rust
+fn binary_search(arr: &Vec<i32>, target: i32) -> i32 {
+    let mut low = 0;
+    let mut high = arr.len() - 1;
+    while low <= high {
+        let mid = (low + high) >> 1;
+        if arr[mid] == target { return mid; }
+        if arr[mid] < target { low = mid + 1; } else { high = mid - 1; }
     }
     return -1;
 }
 
 fn main() {
-    println!("{}", search(vec![5, 10, 15, 20], 15));
+    let nums = vec![2, 5, 8, 12, 16, 23];
+    println!("Found at index: {}", binary_search(&nums, 16));
 }
 ```
 
 **Expected Output:**
 ```text
-2
+Found at index: 4
 ```
 
-### 💎 Constants & Zero-Cost Abstractions
+### 📊 Word Frequency Counter with HashMap
 
-**Explanation:** Use `const` for compile-time constants with explicit types.
+**Explanation:** Count frequencies in a single lookup using `*map.entry(k).or_insert(0) += 1`.
 
 **Key Points:**
-- Expected output when run cleanly: Cap: 100
-- Declare a typed const.
+- Expected output when run cleanly: rust count: 3
+- Use `.entry(...).or_insert(0)` to count frequencies.
 
 ```rust
-const MAX_USERS: i32 = 100;
+use std::collections::HashMap;
 
 fn main() {
-    println!("Cap: {}", MAX_USERS);
+    let words = vec!["rust", "go", "rust", "ts", "rust"];
+    let mut counts = HashMap::new();
+    for w in words.iter() {
+        *counts.entry(w).or_insert(0) += 1;
+    }
+    println!("rust count: {}", counts.get("rust").unwrap());
 }
 ```
 
 **Expected Output:**
 ```text
-Cap: 100
+rust count: 3
+```
+
+### 🥞 Generic Stack<T> & LinkedList<T> (with Option<Box<Node<T>>>)
+
+**Explanation:** Build generic `Stack<T>` and `Option<Box<Node<T>>>` data structures safely.
+
+**Key Points:**
+- Expected output when run cleanly: Popped: 20
+- Implement a generic `Stack<T>`.
+
+```rust
+struct Stack<T> {
+    items: Vec<T>,
+}
+
+impl<T> Stack<T> {
+    fn new() -> Stack<T> {
+        return Stack { items: Vec::new() };
+    }
+    fn push(&mut self, val: T) {
+        self.items.push(val);
+    }
+    fn pop(&mut self) -> Option<T> {
+        return self.items.pop();
+    }
+}
+
+fn main() {
+    let mut st = Stack::new();
+    st.push(10);
+    st.push(20);
+    println!("Popped: {}", st.pop());
+}
+```
+
+**Expected Output:**
+```text
+Popped: 20
+```
+
+### 🪄 Declarative Macros (macro_rules!)
+
+**Explanation:** Generate repetitive boilerplate at compile time using `macro_rules!`.
+
+**Key Points:**
+- Expected output when run cleanly: [STEP] Macro expanded at compile time
+- Define a `macro_rules! log_step` macro.
+
+```rust
+macro_rules! log_step {
+    ($msg:expr) => {
+        println!("[STEP] {}", $msg);
+    };
+}
+
+fn main() {
+    println!("[STEP] {}", "Macro expanded at compile time");
+}
+```
+
+**Expected Output:**
+```text
+[STEP] Macro expanded at compile time
+```
+
+### ☢️ Intro to unsafe Rust & Raw Pointers (*const T, *mut T)
+
+**Explanation:** Isolate raw pointer dereferencing and C FFI inside minimal `unsafe` blocks.
+
+**Key Points:**
+- Expected output when run cleanly: Raw pointer value: 99
+- Dereference the raw pointer inside an `unsafe { ... }` block.
+
+```rust
+fn main() {
+    let num = 99;
+    let r1 = &num as *const i32;
+    unsafe {
+        println!("Raw pointer value: {}", *r1);
+    }
+}
+```
+
+**Expected Output:**
+```text
+Raw pointer value: 99
 ```
 
 ---

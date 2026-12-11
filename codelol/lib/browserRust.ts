@@ -1,9 +1,38 @@
 // agent-notes: { ctx: "In-browser Rust runner transpiling beginner/intermediate Rust syntax to sandboxed JS", deps: ["./executor"], state: active, last: "antigravity@2026-12-11" }
 import { executeSandboxedJs, type ExecutionResult } from './executor';
 
+function transformModBlocks(code: string): string {
+  let result = code;
+  const modRegex = /\bmod\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{/g;
+  let m: RegExpExecArray | null;
+  while ((m = modRegex.exec(result)) !== null) {
+    const modName = m[1];
+    const startIdx = m.index;
+    const openBraceIdx = m.index + m[0].length - 1;
+    let depth = 1;
+    let i = openBraceIdx + 1;
+    while (i < result.length && depth > 0) {
+      if (result[i] === '{') depth++;
+      else if (result[i] === '}') depth--;
+      i++;
+    }
+    if (depth !== 0) break;
+    const body = result.slice(openBraceIdx + 1, i - 1);
+    const fnNames: string[] = [];
+    const fnMatches = body.matchAll(/\bfn\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/g);
+    for (const fm of fnMatches) {
+      fnNames.push(fm[1]);
+    }
+    const replacement = `const ${modName} = (() => {\n${body}\nreturn { ${fnNames.join(', ')} };\n})();`;
+    result = result.slice(0, startIdx) + replacement + result.slice(i);
+    modRegex.lastIndex = startIdx + replacement.length;
+  }
+  return result;
+}
+
 function transformImplBlocks(code: string): string {
   let result = code;
-  const implRegex = /\bimpl\s+(?:<[^>]+>\s*)?([A-Za-z_][A-Za-z0-9_]*)\s*(?:for\s+([A-Za-z_][A-Za-z0-9_]*)\s*)?\{/g;
+  const implRegex = /\bimpl(?:\s*<[^>]+>)?\s+([A-Za-z_][A-Za-z0-9_]*)(?:<[^>]+>)?\s*(?:for\s+([A-Za-z_][A-Za-z0-9_]*)(?:<[^>]+>)?\s*)?\{/g;
   let match: RegExpExecArray | null;
   while ((match = implRegex.exec(result)) !== null) {
     const typeName = match[2] || match[1];
@@ -112,16 +141,50 @@ function transformMatchBlocks(code: string): string {
 export function transpileSimpleRustToJs(rustCode: string): string {
   let js = rustCode;
 
-  // Macros: println!(...) and format!(...) and vec![...]
+  // Strip Rust attributes (#[derive(...)], #[test], etc.), `use ...;`, and doc comments
+  js = js.replace(/^\s*#\[[^\]]+\]\s*$/gm, '');
+  js = js.replace(/^\s*use\s+[^;]+;\s*$/gm, '');
+  js = js.replace(/\/\/\/.*$/gm, '');
+
+  // Strip `pub ` visibility modifiers
+  js = js.replace(/\bpub\s+/g, '');
+
+  // Strip `unsafe {` -> `{`
+  js = js.replace(/\bunsafe\s*\{/g, '{');
+
+  // Strip `macro_rules! name { ... }` blocks (simple 1-level or 2-level braces)
+  js = js.replace(/\bmacro_rules!\s+[A-Za-z_][A-Za-z0-9_]*\s*\{[\s\S]*?\n\}/g, '');
+
+  // Convert `mod name { ... }` before other transforms
+  js = transformModBlocks(js);
+
+  // Macros: println!(...), format!(...), panic!(...), assert_eq!(...), assert!(...), vec![...]
   js = js.replace(/\bprintln!\s*\(/g, '__rustPrintln(');
   js = js.replace(/\bformat!\s*\(/g, '__rustFormat(');
+  js = js.replace(/\bpanic!\s*\(/g, '__rustPanic(');
+  js = js.replace(/\bassert_eq!\s*\(/g, '__rustAssertEq(');
+  js = js.replace(/\bassert!\s*\(/g, '__rustAssert(');
   js = js.replace(/\bvec!\s*\[([^\]]*)\]/g, '[$1]');
 
-  // String::from(...) & Box::new(...)
+  // String::from(...), String::new(), Box::new(...), Rc::new(...), RefCell::new(...), Arc::new(...), Mutex::new(...)
   js = js.replace(/\bString::from\s*\(/g, 'String(');
+  js = js.replace(/\bString::new\s*\(\s*\)/g, '""');
+  js = js.replace(/\bVec::new\s*\(\s*\)/g, '[]');
+  js = js.replace(/\bHashMap::new\s*\(\s*\)/g, 'new __RustMap()');
+  js = js.replace(/\bHashSet::new\s*\(\s*\)/g, 'new __RustSet()');
   js = js.replace(/\bBox::new\s*\(/g, '(');
+  js = js.replace(/\bRc::new\s*\(/g, '__rustRc(');
+  js = js.replace(/\bRefCell::new\s*\(/g, '__rustCell(');
+  js = js.replace(/\bArc::new\s*\(/g, '__rustArc(');
+  js = js.replace(/\bMutex::new\s*\(/g, '__rustMutex(');
+  js = js.replace(/\b(?:std::)?thread::spawn\s*\(/g, '__rustSpawn(');
+  js = js.replace(/\b(?:std::sync::)?mpsc::channel\s*\(\s*\)/g, '__rustChannel()');
 
-  // Convert enum definitions: enum Name { A, B } -> const Name = { A: 'A', B: 'B' };
+  // Strip lifetimes like <'a>, &'a str -> &str
+  js = js.replace(/<'[a-z_]+>/g, '');
+  js = js.replace(/&'[a-z_]+\s+/g, '&');
+
+  // Convert enum definitions: enum Name { A, B } -> const Name = { A: 'Name::A', B: 'Name::B' };
   js = js.replace(
     /\benum\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{([^}]*)\}/g,
     (_m, name: string, body: string) => {
@@ -129,7 +192,10 @@ export function transpileSimpleRustToJs(rustCode: string): string {
         .split(',')
         .map((v) => v.trim())
         .filter(Boolean)
-        .map((v) => `${v}: '${name}::${v}'`)
+        .map((v) => {
+          const vName = v.split('(')[0].split('{')[0].trim();
+          return `${vName}: '${name}::${vName}'`;
+        })
         .join(', ');
       return `const ${name} = { ${variants} };`;
     }
@@ -157,23 +223,28 @@ export function transpileSimpleRustToJs(rustCode: string): string {
 
   // Convert Enum::Variant or Type::assocFn -> Enum.Variant / Type.assocFn
   js = js.replace(/\b([A-Z][A-Za-z0-9_]*)::([A-Za-z_][A-Za-z0-9_]*)/g, '$1.$2');
+  // Convert lowercase mod::fn -> mod.fn
+  js = js.replace(/\b([a-z_][A-Za-z0-9_]*)::([A-Za-z_][A-Za-z0-9_]*)/g, '$1.$2');
 
-  // Convert struct literals: Player { name: "Meera", level: 5 } -> new Player({ name: "Meera", level: 5 })
-  js = js.replace(/\b([A-Z][A-Za-z0-9_]*)\s*\{([^}]*)\}/g, 'new $1({$2})');
-
-  // Convert fn signatures: fn name<T>(a: i32, b: i32) -> i32 { -> function name(a, b) {
+  // Convert fn signatures BEFORE struct literals so `-> String {` is not mistaken for `String { ... }`
+  // Also strip nested `fn(...)` type annotations inside parameters before splitting on `,`
   js = js.replace(
-    /\bfn\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s*<[^>]*>)?\s*\(([^)]*)\)(?:\s*->\s*[A-Za-z0-9_<>&'\s,]+)?\s*\{/g,
-    (_m, fnName: string, params: string) => {
-      const cleanParams = params
+    /\b(async\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s*<[^>]*>)?\s*\(((?:[^)(]+|\([^)(]*\))*)\)(?:\s*->\s*[^{]+)?\s*\{/g,
+    (_m, asyncKw: string | undefined, fnName: string, params: string) => {
+      const cleanedParamTypes = params.replace(/:\s*fn\([^)]*\)(?:\s*->\s*[^,]+)?/g, '');
+      const cleanParams = cleanedParamTypes
         .split(',')
         .map((p) => p.trim())
         .filter(Boolean)
         .map((p) => p.replace(/^mut\s+/, '').split(':')[0].trim())
         .join(', ');
-      return `function ${fnName}(${cleanParams}) {`;
+      return `${asyncKw ? 'async ' : ''}function ${fnName}(${cleanParams}) {`;
     }
   );
+
+  // Convert struct literals: Player { name: "Meera", level: 5 } -> new Player({ name: "Meera", level: 5 })
+  // Require at least one `field: value` inside `{}` so `"Edition {}"` inside strings is never matched
+  js = js.replace(/\b([A-Z][A-Za-z0-9_]*)\s*\{([^{}]*:[^{}]*)\}/g, 'new $1({$2})');
 
   // Convert `match expr { ... }`
   js = transformMatchBlocks(js);
@@ -183,6 +254,18 @@ export function transpileSimpleRustToJs(rustCode: string): string {
     /\bif\s+let\s+(Some|Ok)\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)\s*=\s*([^{]+)\{/g,
     (_m, kind: string, varName: string, expr: string) =>
       `if (${expr.trim()} && ${expr.trim()}.__kind === '${kind}') { var ${varName} = ${expr.trim()}.value;`
+  );
+
+  // Convert `let x = if cond { a } else { b };`
+  js = js.replace(
+    /\blet\s+(?:mut\s+)?([A-Za-z_][A-Za-z0-9_]*)(?:\s*:\s*[^=]+)?\s*=\s*if\s+([^{]+)\{\s*([^}]+?)\s*\}\s*else\s*\{\s*([^}]+?)\s*\}\s*;/g,
+    'var $1 = ($2) ? ($3) : ($4);'
+  );
+
+  // Convert `for (k, v) in map {`
+  js = js.replace(
+    /\bfor\s+\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)\s+in\s+([^{]+)\{/g,
+    'for (let [$1, $2] of $3) {'
   );
 
   // Convert `for x in a..=b {` and `for x in a..b {`
@@ -197,7 +280,7 @@ export function transpileSimpleRustToJs(rustCode: string): string {
 
   // Convert `for x in collection.iter() {` or `for x in collection {`
   js = js.replace(
-    /\bfor\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\s+([A-Za-z_][A-Za-z0-9_]*)(?:\.iter\(\))?\s*\{/g,
+    /\bfor\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\s+([A-Za-z0-9_.()]+)(?:\.iter\(\))?\s*\{/g,
     'for (let $1 of $2) {'
   );
 
@@ -216,18 +299,51 @@ export function transpileSimpleRustToJs(rustCode: string): string {
   // Tuple indexing: `tup.0` -> `tup[0]`
   js = js.replace(/\b([A-Za-z_][A-Za-z0-9_]*)\.(\d+)\b/g, '$1[$2]');
 
-  // Convert `let mut x: i32 = 5;` and `let x = 5;` using `var` so Rust shadowing works cleanly
-  js = js.replace(/\blet\s+mut\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s*:\s*[^=;]+)?\s*=/g, 'var $1 =');
-  js = js.replace(/\blet\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s*:\s*[^=;]+)?\s*=/g, 'var $1 =');
+  // Word frequency idiom: `*map.entry(k).or_insert(0) += 1;`
+  js = js.replace(
+    /\*([A-Za-z_][A-Za-z0-9_]*)\.entry\(([^)]+)\)\.or_insert\(([^)]+)\)\s*\+=\s*([^;]+);/g,
+    '$1.__entryAdd($2, $3, $4);'
+  );
+
+  // `s.push_str(x);` -> `s += x;`
+  js = js.replace(/\b([A-Za-z_][A-Za-z0-9_]*)\.push_str\(([^)]+)\);/g, '$1 += $2;');
+
+  // Array/String slicing: `&nums[1..3]` -> `nums.slice(1, 3)`
+  js = js.replace(/&?([A-Za-z_][A-Za-z0-9_]*)\[([^.\]]+)\.\.([^\]]+)\]/g, '$1.slice($2, $3)');
+
+  // Type casting BEFORE raw pointer `*ptr` deref so `as *const i32` is not mangled into `as const i32`
+  js = js.replace(/\s+as\s+\*(?:const|mut)\s+[A-Za-z0-9_]+/g, '');
+  js = js.replace(/\s+as\s+(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char)\b/g, '');
+
+  // Strip `&mut ` and `&` borrow prefixes before identifiers (not `&&`)
+  js = js.replace(/&mut\s+/g, '');
+  js = js.replace(/(^|[^&])&([A-Za-z_])/g, '$1$2');
+
+  // Strip raw pointer deref `*ptr` when preceded by space/paren/comma
+  js = js.replace(/([,(=\s])\*([A-Za-z_][A-Za-z0-9_]*)/g, '$1$2');
+
+  // Convert `let mut x: i32 = 5;` and `let x = 5;` using `var` so Rust shadowing works cleanly (support `[T; N]` array annotations)
+  js = js.replace(/\blet\s+mut\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s*:\s*(?:\[[^\]]+\]|[^=;]+))?\s*=/g, 'var $1 =');
+  js = js.replace(/\blet\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s*:\s*(?:\[[^\]]+\]|[^=;]+))?\s*=/g, 'var $1 =');
   js = js.replace(/\bconst\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*[^=]+=/g, 'const $1 =');
 
-  // Closures: |x| expr or |a, b| expr -> (x) => expr
+  // Closures: `|| expr` and `|x| expr` -> `() => expr` / `(x) => expr`
+  js = js.replace(/\|\|\s*/g, '() => ');
   js = js.replace(/\|([A-Za-z_][A-Za-z0-9_,\s]*)\|\s*/g, '($1) => ');
 
-  // Iterators & String helpers
+  // Collection & String helpers
+  js = js.replace(/([A-Za-z_][A-Za-z0-9_]*)\.get\(([^)]+)\)/g, '__rustGet($1, $2)');
   js = js.replace(/\.iter\(\)/g, '');
+  js = js.replace(/\.enumerate\(\)/g, '.map((v, i) => [i, v])');
+  js = js.replace(/\.zip\(([^)]+)\)/g, '.map((v, i) => [v, $1[i]])');
+  js = js.replace(/\.fold\(\s*([^,]+)\s*,\s*(\([^)]*\)\s*=>\s*[^)]+)\)/g, '.reduce($2, $1)');
+  js = js.replace(/\.chars\(\)/g, '.split("")');
+  js = js.replace(/\.bytes\(\)/g, '.split("").map((c) => c.charCodeAt(0))');
   js = js.replace(/\.collect(?:::<[^>]+>)?\(\)/g, '');
   js = js.replace(/\.sum(?:::<[^>]+>)?\(\)/g, '.reduce((a, b) => a + b, 0)');
+  js = js.replace(/\.count\(\)/g, '.length');
+  js = js.replace(/\.contains\(/g, '.includes(');
+  js = js.replace(/\.is_empty\(\)/g, '.length === 0');
   js = js.replace(/\.to_string\(\)/g, '');
   js = js.replace(/\.to_owned\(\)/g, '');
   js = js.replace(/\.as_str\(\)/g, '');
@@ -239,16 +355,29 @@ const __rustFormat = (fmt, ...args) => {
   let i = 0;
   return String(fmt).replace(/\\{:?\\}/g, () => {
     const val = i < args.length ? args[i++] : '';
+    if (val && typeof val === 'object' && '__val' in val) return String(val.__val);
     return typeof val === 'object' ? JSON.stringify(val) : String(val);
   });
 };
 const __rustPrintln = (fmt, ...args) => {
   console.log(__rustFormat(fmt, ...args));
 };
+const __rustPanic = (msg) => {
+  throw new Error('panic: ' + msg);
+};
+const __rustAssert = (cond) => {
+  if (!cond) throw new Error('assertion failed');
+};
+const __rustAssertEq = (a, b) => {
+  if (JSON.stringify(a) !== JSON.stringify(b)) {
+    throw new Error('assertion failed: ' + JSON.stringify(a) + ' != ' + JSON.stringify(b));
+  }
+};
 const Some = (value) => ({
   __kind: 'Some',
   value,
   unwrap() { return value; },
+  expect() { return value; },
   unwrap_or() { return value; },
   is_some() { return true; },
   is_none() { return false; }
@@ -256,6 +385,7 @@ const Some = (value) => ({
 const None = {
   __kind: 'None',
   unwrap() { throw new Error('called Option::unwrap() on a None value'); },
+  expect(msg) { throw new Error(msg); },
   unwrap_or(d) { return d; },
   is_some() { return false; },
   is_none() { return true; }
@@ -264,6 +394,7 @@ const Ok = (value) => ({
   __kind: 'Ok',
   value,
   unwrap() { return value; },
+  expect() { return value; },
   unwrap_or() { return value; },
   is_ok() { return true; },
   is_err() { return false; }
@@ -272,10 +403,72 @@ const Err = (error) => ({
   __kind: 'Err',
   error,
   unwrap() { throw new Error('called Result::unwrap() on an Err value: ' + error); },
+  expect(msg) { throw new Error(msg + ': ' + error); },
   unwrap_or(d) { return d; },
   is_ok() { return false; },
   is_err() { return true; }
 });
+const __rustGet = (col, key) => {
+  if (col instanceof __RustMap) return col.get(key);
+  if (Array.isArray(col)) return key >= 0 && key < col.length ? Some(col[key]) : None;
+  return None;
+};
+class __RustMap {
+  constructor() { this._m = new Map(); }
+  insert(k, v) { this._m.set(k, v); }
+  get(k) { return this._m.has(k) ? Some(this._m.get(k)) : None; }
+  contains_key(k) { return this._m.has(k); }
+  entry(k) {
+    return {
+      or_insert: (def) => {
+        if (!this._m.has(k)) this._m.set(k, def);
+        return this._m.get(k);
+      }
+    };
+  }
+  __entryAdd(k, def, delta) {
+    if (!this._m.has(k)) this._m.set(k, def);
+    this._m.set(k, this._m.get(k) + delta);
+  }
+  get length() { return this._m.size; }
+  [Symbol.iterator]() { return this._m.entries(); }
+}
+class __RustSet {
+  constructor() { this._s = new Set(); }
+  insert(v) { const had = this._s.has(v); this._s.add(v); return !had; }
+  includes(v) { return this._s.has(v); }
+  remove(v) { return this._s.delete(v); }
+  get length() { return this._s.size; }
+  [Symbol.iterator]() { return this._s.values(); }
+}
+const __rustRc = (val) => ({
+  __val: val,
+  clone() { return this; }
+});
+const __rustCell = (val) => ({
+  __val: val,
+  borrow() { return this.__val; },
+  borrow_mut() { return this.__val; }
+});
+const __rustArc = (val) => ({
+  __val: val,
+  clone() { return this; },
+  lock() { return typeof val?.lock === 'function' ? val.lock() : Ok(this.__val); }
+});
+const __rustMutex = (val) => ({
+  __val: val,
+  lock() { return Ok(this.__val); }
+});
+const __rustSpawn = (fn) => ({
+  join() { fn(); return Ok(undefined); }
+});
+const __rustChannel = () => {
+  const q = [];
+  return [
+    { send(v) { q.push(v); return Ok(undefined); } },
+    { recv() { return q.length ? Ok(q.shift()) : Err('empty'); } }
+  ];
+};
 `;
 
   return `${helpers}\n${js}\nif (typeof main === 'function') { main(); }\n`;
