@@ -511,10 +511,10 @@ export default function InteractiveLibraryClient({
                 <button
                   type="button"
                   onClick={() => handleSelectTopic(prevTopic.id)}
-                  className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sm font-bold text-zinc-200 transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#13151a] hover:bg-[#191c23] border border-white/[0.10] text-sm font-medium text-[#f4f4f6] transition-colors cursor-pointer"
                 >
-                  <ChevronLeft size={18} />
-                  <span>❮ {prevTopic.title}</span>
+                  <ChevronLeft size={16} />
+                  <span>Previous</span>
                 </button>
               ) : (
                 <div />
@@ -524,10 +524,10 @@ export default function InteractiveLibraryClient({
                 <button
                   type="button"
                   onClick={() => handleSelectTopic(nextTopic.id)}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-sm font-semibold text-white transition-all cursor-pointer ml-auto"
+                  className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-sm font-semibold text-white transition-all cursor-pointer ml-auto"
                 >
-                  <span>{nextTopic.title} ❯</span>
-                  <ChevronRight size={18} />
+                  <span>Next</span>
+                  <ChevronRight size={16} />
                 </button>
               )}
             </footer>

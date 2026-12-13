@@ -94,7 +94,7 @@ export function LanguageSwitcher() {
       <select 
         value={activeLang}
         onChange={handleChange}
-        className="bg-[#13151a] border border-white/[0.12] rounded-lg py-1 px-1.5 sm:px-2 text-xs sm:text-sm text-[#f4f4f6] focus:outline-none focus:border-[#a855f7] cursor-pointer max-w-[104px] sm:max-w-none"
+        className="bg-[#13151a] border border-white/[0.12] rounded-lg py-1 px-1.5 sm:px-2 text-[11px] sm:text-sm text-[#f4f4f6] focus:outline-none focus:border-[#a855f7] cursor-pointer max-w-[92px] sm:max-w-none truncate"
       >
         <option value="javascript">JavaScript</option>
         <option value="typescript">TypeScript</option>
