@@ -52,16 +52,18 @@ export default async function Navbar() {
   return (
     <nav className="w-full h-16 border-b border-white/[0.08] bg-[#0c0d10]/95 backdrop-blur-md sticky top-0 z-50 flex items-center justify-between px-4 sm:px-6">
       <div className="flex items-center gap-6">
-        <Link href="/" className="font-semibold text-base tracking-tight flex items-center gap-2.5 text-[#f4f4f6]">
+        <Link href="/" className="font-bold text-lg tracking-tight flex items-center gap-2.5">
           <Image
             src="/logo.png"
             alt="CodeLOL Logo"
-            width={30}
-            height={30}
-            className="rounded-lg border border-white/[0.12]"
+            width={34}
+            height={34}
+            className="rounded-full shadow-[0_0_16px_rgba(168,85,247,0.4)]"
             priority
           />
-          <span>CodeLOL</span>
+          <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400 bg-clip-text text-transparent font-extrabold">
+            CodeLOL
+          </span>
         </Link>
         {/* Nav links: visible to all users */}
         <NavbarClientLinks navLinks={navLinks} activeLang={activeLang} />

@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Home page with split hero, logo, Humor mode toggle, and Bento workspace grid", deps: ["@/lib/supabase/server", "@/lib/jokes", "@/components/HomeHeroClient", "@/components/HomeProgressHub", "@/components/DailyJokeCard"], state: "active", last: "antigravity@2026-12-13" }
+// agent-notes: { ctx: "Home page with vibrant hero, circular logo, and Bento workspace grid", deps: ["@/lib/supabase/server", "@/lib/jokes", "@/components/HomeHeroClient", "@/components/HomeProgressHub", "@/components/DailyJokeCard"], state: "active", last: "antigravity@2026-12-13" }
 import Link from "next/link";
 import { BookOpen, PenLine, Code2, Swords, Trophy, Terminal } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -45,41 +45,39 @@ export default async function Home() {
   const joke = getJokeOfTheDay();
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-4rem)] px-4 sm:px-6 lg:px-8 py-8 sm:py-10 gap-10 text-[#f4f4f6] font-sans max-w-6xl mx-auto w-full relative overflow-x-hidden">
-      <div className="fixed inset-0 pointer-events-none noise-grain z-0" aria-hidden="true" />
+    <div className="flex flex-col min-h-[calc(100vh-4rem)] px-4 sm:px-6 lg:px-8 py-6 sm:py-10 gap-10 text-zinc-50 font-sans max-w-6xl mx-auto w-full relative overflow-x-hidden">
       <WelcomeToast />
 
-      {/* Split Hero with Logo, Humor Toggle & Interactive Runner */}
+      {/* Centered Vibrant Hero */}
       <HomeHeroClient resumeBanner={<ResumeLearningBanner />} />
 
-      {/* Asymmetric Bento Grid */}
+      {/* Bento Grid */}
       <section className="w-full pb-12 z-10">
         <div className="flex items-baseline justify-between mb-4">
-          <h2 className="text-xl font-bold tracking-tight text-[#f4f4f6]">
-            Explore workspaces
+          <h2 className="text-xl font-bold tracking-tight text-zinc-100">
+            Where to next?
           </h2>
-          <span className="text-xs font-mono text-[#6c7280]">Bento view</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
           {/* Learn Tracks: Large col-span-4 */}
           <Link
             href="/learn"
-            className="md:col-span-4 group bg-[#13151a] border border-white/[0.08] hover:border-[#a855f7]/35 hover:bg-[#191c23] rounded-2xl p-5 transition-colors flex flex-col justify-between gap-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+            className="md:col-span-4 group bg-zinc-900/90 border border-zinc-800 hover:border-violet-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-4"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <BookOpen size={18} strokeWidth={1.75} className="text-[#a855f7]" aria-hidden="true" />
-                <h3 className="text-base font-semibold text-[#f4f4f6]">Learn</h3>
+                <BookOpen size={18} strokeWidth={1.75} className="text-violet-400" aria-hidden="true" />
+                <h3 className="text-base font-bold text-zinc-100 group-hover:text-violet-300 transition-colors">Learn</h3>
               </div>
-              <span className="text-[11px] font-mono text-[#a1a6b3] tabular-nums">555 lessons</span>
+              <span className="text-xs font-mono text-violet-300/80 tabular-nums">555 lessons</span>
             </div>
-            <p className="text-sm text-[#a1a6b3] leading-relaxed">
+            <p className="text-sm text-zinc-400 leading-relaxed">
               Structured chapters across Python, JS, TypeScript, Rust, C, C++, Java, and SQL with English &amp; Tamil explanations.
             </p>
-            <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-[#a1a6b3]">
+            <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-zinc-300">
               {['Python', 'TypeScript', 'Rust', 'Java', 'C++', 'SQL'].map((l) => (
-                <span key={l} className="px-2 py-0.5 rounded bg-[#0e1014] border border-white/[0.08]">
+                <span key={l} className="px-2.5 py-0.5 rounded-md bg-zinc-950 border border-zinc-800">
                   {l}
                 </span>
               ))}
@@ -89,18 +87,18 @@ export default async function Home() {
           {/* Battle Arena: col-span-2 */}
           <Link
             href="/battle"
-            className="md:col-span-2 group bg-[#13151a] border border-white/[0.08] hover:border-[#a855f7]/35 hover:bg-[#191c23] rounded-2xl p-5 transition-colors flex flex-col justify-between gap-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+            className="md:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-rose-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-3"
           >
             <div className="flex items-center justify-between">
-              <Swords size={18} strokeWidth={1.75} className="text-[#a855f7]" aria-hidden="true" />
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#a855f7]/15 border border-[#a855f7]/30 text-[#d8b4fe] font-mono text-[10px] font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e]" />
+              <Swords size={18} strokeWidth={1.75} className="text-rose-400" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 font-mono text-[10px] font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 2–4P LIVE
               </span>
             </div>
             <div>
-              <h3 className="text-base font-semibold text-[#f4f4f6] mb-1">Battle Arena</h3>
-              <p className="text-xs text-[#a1a6b3] leading-relaxed">
+              <h3 className="text-base font-bold text-zinc-100 group-hover:text-rose-300 transition-colors mb-1">Battle Arena</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
                 Real-time multiplayer coding showdowns with live test progress.
               </p>
             </div>
@@ -109,18 +107,18 @@ export default async function Home() {
           {/* 700+ Problems: col-span-2 */}
           <Link
             href="/problems"
-            className="md:col-span-2 group bg-[#13151a] border border-white/[0.08] hover:border-[#a855f7]/35 hover:bg-[#191c23] rounded-2xl p-5 transition-colors flex flex-col justify-between gap-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+            className="md:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-cyan-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-3"
           >
             <div className="flex items-center justify-between">
-              <Code2 size={18} strokeWidth={1.75} className="text-[#a855f7]" aria-hidden="true" />
-              <span className="text-[11px] font-mono text-[#6c7280] tabular-nums">700+</span>
+              <Code2 size={18} strokeWidth={1.75} className="text-cyan-400" aria-hidden="true" />
+              <span className="text-xs font-mono text-cyan-300/80 tabular-nums">700+</span>
             </div>
             <div>
-              <h3 className="text-base font-semibold text-[#f4f4f6] mb-1">DSA &amp; SQL Problems</h3>
+              <h3 className="text-base font-bold text-zinc-100 group-hover:text-cyan-300 transition-colors mb-1">DSA &amp; SQL Problems</h3>
               <div className="flex items-center gap-1.5 mt-2 font-mono text-[10px]">
-                <span className="px-2 py-0.5 rounded bg-[#22c55e]/15 text-[#22c55e]">Easy</span>
-                <span className="px-2 py-0.5 rounded bg-[#f59e0b]/15 text-[#f59e0b]">Medium</span>
-                <span className="px-2 py-0.5 rounded bg-[#ef4444]/15 text-[#ef4444]">Hard</span>
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Easy</span>
+                <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">Medium</span>
+                <span className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300">Hard</span>
               </div>
             </div>
           </Link>
@@ -134,41 +132,32 @@ export default async function Home() {
           {/* Roast & Humor Showcase: col-span-2 */}
           <DailyJokeCard initialJoke={joke} />
 
-          {/* Practice, Ranks, Playground compact row */}
+          {/* Practice, Ranks, Playground */}
           <Link
             href="/practice"
-            className="md:col-span-2 group bg-[#13151a] border border-white/[0.08] hover:border-[#a855f7]/35 hover:bg-[#191c23] rounded-2xl p-5 transition-colors flex flex-col gap-2"
+            className="md:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-sky-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col gap-2"
           >
-            <div className="flex items-center justify-between">
-              <PenLine size={17} strokeWidth={1.75} className="text-[#a1a6b3] group-hover:text-[#a855f7] transition-colors" aria-hidden="true" />
-              <span className="text-[11px] font-mono text-[#6c7280]">Templates</span>
-            </div>
-            <h3 className="text-sm font-semibold text-[#f4f4f6]">Practice</h3>
-            <p className="text-xs text-[#a1a6b3]">Reinforce every Learn concept with starter templates.</p>
+            <PenLine size={18} strokeWidth={1.75} className="text-sky-400" aria-hidden="true" />
+            <h3 className="text-sm font-bold text-zinc-100 group-hover:text-sky-300 transition-colors">Practice</h3>
+            <p className="text-xs text-zinc-400">Practice every concept from Learn step by step.</p>
           </Link>
 
           <Link
             href="/leaderboard"
-            className="md:col-span-2 group bg-[#13151a] border border-white/[0.08] hover:border-[#a855f7]/35 hover:bg-[#191c23] rounded-2xl p-5 transition-colors flex flex-col gap-2"
+            className="md:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-amber-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col gap-2"
           >
-            <div className="flex items-center justify-between">
-              <Trophy size={17} strokeWidth={1.75} className="text-[#a1a6b3] group-hover:text-[#a855f7] transition-colors" aria-hidden="true" />
-              <span className="text-[11px] font-mono text-[#6c7280]">Global</span>
-            </div>
-            <h3 className="text-sm font-semibold text-[#f4f4f6]">Ranks</h3>
-            <p className="text-xs text-[#a1a6b3]">Compare completed problems and streaks globally.</p>
+            <Trophy size={18} strokeWidth={1.75} className="text-amber-400" aria-hidden="true" />
+            <h3 className="text-sm font-bold text-zinc-100 group-hover:text-amber-300 transition-colors">Ranks</h3>
+            <p className="text-xs text-zinc-400">Compare completed problems and streaks with coders.</p>
           </Link>
 
           <Link
             href="/playground"
-            className="md:col-span-2 group bg-[#13151a] border border-white/[0.08] hover:border-[#a855f7]/35 hover:bg-[#191c23] rounded-2xl p-5 transition-colors flex flex-col gap-2"
+            className="md:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-emerald-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col gap-2"
           >
-            <div className="flex items-center justify-between">
-              <Terminal size={17} strokeWidth={1.75} className="text-[#a1a6b3] group-hover:text-[#a855f7] transition-colors" aria-hidden="true" />
-              <span className="text-[11px] font-mono text-[#6c7280]">Sandbox</span>
-            </div>
-            <h3 className="text-sm font-semibold text-[#f4f4f6]">Playground</h3>
-            <p className="text-xs text-[#a1a6b3]">Free-form editor for quick experiments.</p>
+            <Terminal size={18} strokeWidth={1.75} className="text-emerald-400" aria-hidden="true" />
+            <h3 className="text-sm font-bold text-zinc-100 group-hover:text-emerald-300 transition-colors">Playground</h3>
+            <p className="text-xs text-zinc-400">Experiment freely with code in our interactive editor.</p>
           </Link>
         </div>
       </section>
