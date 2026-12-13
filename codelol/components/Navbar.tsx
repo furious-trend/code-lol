@@ -74,12 +74,12 @@ export default async function Navbar() {
         {user && <div className="hidden sm:block"><UserProgress /></div>}
         <Link 
           href="/settings" 
-          className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] transition-colors text-sm flex items-center gap-1.5 shrink-0" 
+          className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#13151a] border border-white/[0.12] text-[#f4f4f6] hover:bg-[#191c23] transition-colors text-xs flex items-center gap-1.5 shrink-0" 
           title="Settings"
           aria-label="Settings"
         >
-          <Settings size={16} strokeWidth={1.5} aria-hidden="true" />
-          <span className="hidden md:inline text-xs font-medium">Settings</span>
+          <Settings size={15} strokeWidth={1.75} aria-hidden="true" />
+          <span className="text-[11px] sm:text-xs font-medium">Settings</span>
         </Link>
 
         {user ? (
