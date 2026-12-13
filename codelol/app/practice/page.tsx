@@ -1,5 +1,6 @@
 // agent-notes: { ctx: "Server Component for Practice from Learn (/practice), prefetching user completions and library progress", deps: ["@/lib/supabase/server", "@/lib/problems", "../problems/ProblemsDashboardClient"], state: "active", last: "antigravity@2026-12-10" }
 import { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
 import { resolveActiveLanguage } from "@/lib/problems";
 import ProblemsDashboardClient from "../problems/ProblemsDashboardClient";
 import { Suspense } from "react";
@@ -20,6 +21,8 @@ export default async function PracticeFromLearnPage({ searchParams }: PageProps)
 
   const resolvedParams = searchParams ? await searchParams : {};
   const requestedLang = resolvedParams.lang || resolvedParams.language;
+  const cookieStore = await cookies();
+  const cookieLang = cookieStore.get("learning_language")?.value || null;
 
   let completedProblems: string[] = [];
   let learnedTopics: string[] = [];
@@ -47,7 +50,7 @@ export default async function PracticeFromLearnPage({ searchParams }: PageProps)
     }
   }
 
-  const effectiveLang = resolveActiveLanguage(requestedLang, userLearningLang, null);
+  const effectiveLang = resolveActiveLanguage(requestedLang, userLearningLang, cookieLang);
 
   return (
     <Suspense fallback={<Loading />}>
@@ -55,6 +58,7 @@ export default async function PracticeFromLearnPage({ searchParams }: PageProps)
         initialLanguage={effectiveLang}
         initialCompletedProblems={completedProblems}
         initialLearnedTopics={learnedTopics}
+        hideLanguageSelector
       />
     </Suspense>
   );

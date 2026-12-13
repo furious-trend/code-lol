@@ -48,12 +48,14 @@ interface ProblemsDashboardClientProps {
   initialLanguage?: string;
   initialCompletedProblems: string[];
   initialLearnedTopics?: string[];
+  hideLanguageSelector?: boolean;
 }
 
 export default function ProblemsDashboardClient({
   initialLanguage = 'python',
   initialCompletedProblems = EMPTY_STRING_ARRAY,
   initialLearnedTopics = EMPTY_STRING_ARRAY,
+  hideLanguageSelector = false,
 }: ProblemsDashboardClientProps) {
   // 1. Language Resolution
   const [activeLanguage, setActiveLanguage] = useState<SupportedProblemLanguage>(() => {
@@ -181,32 +183,46 @@ export default function ProblemsDashboardClient({
           </p>
         </header>
 
-        {/* Multi-Language Selector Bar (Swipeable on mobile) */}
-        <div className="w-full overflow-x-auto no-scrollbar">
-          <div className="flex flex-nowrap sm:flex-wrap items-center sm:justify-center gap-2 p-1.5 bg-[#13151a] border border-white/[0.08] rounded-xl w-max sm:w-auto mx-auto snap-x">
-            <span className="text-[#6c7280] text-xs font-mono px-2 hidden sm:inline-block">
-              Language:
-            </span>
-            {PROBLEM_LANGUAGES.map((lang) => {
-              const isActive = activeLanguage === lang.id;
+        {/* Multi-Language Selector Bar (Hidden on /practice so only selected language shows) */}
+        {hideLanguageSelector ? (
+          <div className="flex justify-center">
+            {(() => {
+              const activeObj = PROBLEM_LANGUAGES.find((l) => l.id === activeLanguage) || PROBLEM_LANGUAGES[0];
               return (
-                <button
-                  key={lang.id}
-                  onClick={() => handleLanguageChange(lang.id)}
-                  type="button"
-                  className={`snap-start shrink-0 min-h-[40px] flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-[#a855f7] text-white font-semibold'
-                      : 'text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] bg-[#0e1014] border border-white/[0.08]'
-                  }`}
-                >
-                  <span className="text-base">{lang.icon}</span>
-                  <span>{lang.label}</span>
-                </button>
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#13151a] border border-white/[0.10] text-sm font-semibold text-[#f4f4f6]">
+                  <span>{activeObj.icon}</span>
+                  <span>{activeObj.label}</span>
+                </div>
               );
-            })}
+            })()}
           </div>
-        </div>
+        ) : (
+          <div className="w-full overflow-x-auto no-scrollbar">
+            <div className="flex flex-nowrap sm:flex-wrap items-center sm:justify-center gap-2 p-1.5 bg-[#13151a] border border-white/[0.08] rounded-xl w-max sm:w-auto mx-auto snap-x">
+              <span className="text-[#6c7280] text-xs font-mono px-2 hidden sm:inline-block">
+                Language:
+              </span>
+              {PROBLEM_LANGUAGES.map((lang) => {
+                const isActive = activeLanguage === lang.id;
+                return (
+                  <button
+                    key={lang.id}
+                    onClick={() => handleLanguageChange(lang.id)}
+                    type="button"
+                    className={`snap-start shrink-0 min-h-[40px] flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[#a855f7] text-white font-semibold'
+                        : 'text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] bg-[#0e1014] border border-white/[0.08]'
+                    }`}
+                  >
+                    <span className="text-base">{lang.icon}</span>
+                    <span>{lang.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Stats & Dual-Gate Progress Overview */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4 sm:p-6 backdrop-blur">
