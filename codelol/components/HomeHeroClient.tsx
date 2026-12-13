@@ -5,7 +5,7 @@ import Image from 'next/image';
 
 export function HomeHeroClient({ resumeBanner }: { resumeBanner: React.ReactNode }) {
   return (
-    <section className="flex flex-col items-center text-center pt-4 sm:pt-8 pb-4 max-w-3xl mx-auto">
+    <section className="w-full flex flex-col items-center text-center pt-4 sm:pt-8 pb-4 max-w-3xl mx-auto">
       <Image
         src="/logo.png"
         alt="CodeLOL Logo"
