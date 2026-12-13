@@ -20,6 +20,7 @@ import { createClient } from '@/lib/supabase/client';
 import confetti from 'canvas-confetti';
 import { getResultGif } from '@/lib/localGifs';
 import { translateBeginnerError } from '@/lib/beginnerErrors';
+import { MobileSymbolBar } from '@/components/MobileSymbolBar';
 
 function getSearchParam(key: string): string | null {
   if (typeof window !== 'undefined' && window.location && window.location.search) {
@@ -1265,18 +1266,35 @@ return (async () => {
                 <span>Reset</span>
               </button>
               <motion.button 
-                whileHover={{ scale: 1.025, boxShadow: "0 0 24px rgba(6, 182, 212, 0.35)" }}
                 whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 420, damping: 18 }}
+                transition={{ type: "spring", stiffness: 420, damping: 30 }}
                 onClick={handleSubmit}
                 disabled={isSubmitting || isRoasting}
-                className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-5 sm:px-6 rounded-xl text-xs sm:text-sm transition-colors shadow-lg shadow-blue-500/20 flex items-center gap-2 disabled:opacity-50"
+                className="bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white font-semibold py-2 px-4 sm:px-5 rounded-lg text-xs sm:text-sm transition-all flex items-center gap-2 disabled:opacity-50"
                 aria-label="Run automated test cases and roast"
               >
-                {isSubmitting || isRoasting ? '⏳ Compiling... please wait' : 'Submit & Roast (Run Tests) 🚀'}
+                {isSubmitting || isRoasting ? 'Compiling...' : 'Submit & Roast'}
               </motion.button>
             </div>
           </div>
+
+          <MobileSymbolBar
+            onInsert={(sym) => {
+              const el = textareaRef.current;
+              if (!el) {
+                setCode((prev: string) => prev + sym);
+                return;
+              }
+              const start = el.selectionStart ?? code.length;
+              const end = el.selectionEnd ?? code.length;
+              const next = code.slice(0, start) + sym + code.slice(end);
+              setCode(next);
+              requestAnimationFrame(() => {
+                el.focus();
+                el.setSelectionRange(start + sym.length, start + sym.length);
+              });
+            }}
+          />
           
           <textarea
             ref={textareaRef}

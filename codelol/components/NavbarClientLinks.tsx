@@ -5,6 +5,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import { CommandPalette } from './CommandPalette';
+import { MobileBottomNav } from './MobileBottomNav';
 
 interface NavLinkItem {
   name: string;
@@ -52,13 +54,14 @@ export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksPro
               {active && (
                 <motion.span
                   layoutId="activeNavIndicator"
-                  className="absolute bottom-0 left-2 right-2 h-0.5 bg-[#a3e635] rounded-full"
-                  transition={{ duration: 0.16, ease: 'easeOut' }}
+                  className="absolute bottom-0 left-2 right-2 h-0.5 bg-[#a855f7] rounded-full"
+                  transition={{ type: 'spring', stiffness: 420, damping: 30 }}
                 />
               )}
             </Link>
           );
         })}
+        <CommandPalette />
       </div>
 
       {/* Mobile Navigation Toggle & Drawer */}
@@ -66,7 +69,7 @@ export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksPro
         <button
           type="button"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
-          className="p-2 rounded-lg bg-[#13151a] border border-white/[0.08] text-[#a1a6b3] hover:text-[#f4f4f6] transition-colors focus:outline-none focus:ring-2 focus:ring-[#a3e635]/60"
+          className="p-2 rounded-lg bg-[#13151a] border border-white/[0.08] text-[#a1a6b3] hover:text-[#f4f4f6] transition-colors focus:outline-none focus:ring-2 focus:ring-[#a855f7]/60"
           aria-label="Toggle navigation menu"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -101,7 +104,7 @@ export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksPro
                     }`}
                   >
                     <span>{link.name}</span>
-                    {active && <span className="w-1.5 h-1.5 rounded-full bg-[#a3e635]" />}
+                    {active && <span className="w-1.5 h-1.5 rounded-full bg-[#a855f7]" />}
                   </Link>
                 );
               })}
@@ -109,6 +112,8 @@ export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksPro
           )}
         </AnimatePresence>
       </div>
+
+      <MobileBottomNav />
     </>
   );
 }

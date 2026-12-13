@@ -170,7 +170,7 @@ export default function ProblemsDashboardClient({
       <div className="max-w-6xl mx-auto space-y-10">
         {/* Header */}
         <header className="text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#13151a] border border-white/[0.10] text-xs font-mono text-[#a3e635]">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#13151a] border border-white/[0.10] text-xs font-mono text-[#d8b4fe]">
             <Sparkles size={14} /> Curriculum-aligned coding challenges
           </div>
           <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-[#f4f4f6]">
@@ -181,10 +181,10 @@ export default function ProblemsDashboardClient({
           </p>
         </header>
 
-        {/* Multi-Language Selector Bar */}
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 bg-zinc-900/90 backdrop-blur border border-zinc-800 rounded-2xl shadow-xl">
-            <span className="text-zinc-500 text-xs font-bold uppercase tracking-wider px-2 hidden sm:inline-block">
+        {/* Multi-Language Selector Bar (Swipeable on mobile) */}
+        <div className="w-full overflow-x-auto no-scrollbar">
+          <div className="flex flex-nowrap sm:flex-wrap items-center sm:justify-center gap-2 p-1.5 bg-[#13151a] border border-white/[0.08] rounded-xl w-max sm:w-auto mx-auto snap-x">
+            <span className="text-[#6c7280] text-xs font-mono px-2 hidden sm:inline-block">
               Language:
             </span>
             {PROBLEM_LANGUAGES.map((lang) => {
@@ -194,10 +194,10 @@ export default function ProblemsDashboardClient({
                   key={lang.id}
                   onClick={() => handleLanguageChange(lang.id)}
                   type="button"
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  className={`snap-start shrink-0 min-h-[40px] flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/30 scale-105 ring-1 ring-blue-400/50'
-                      : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/80 bg-zinc-900/50 border border-zinc-800/40'
+                      ? 'bg-[#a855f7] text-white font-semibold'
+                      : 'text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] bg-[#0e1014] border border-white/[0.08]'
                   }`}
                 >
                   <span className="text-base">{lang.icon}</span>
@@ -245,7 +245,7 @@ export default function ProblemsDashboardClient({
           <div className="flex flex-col gap-1">
             <span className="text-zinc-300 text-xs font-bold uppercase tracking-wider">Complete Ratio</span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-semibold text-[#a3e635] tabular-nums">{stats.percent}%</span>
+              <span className="text-2xl sm:text-3xl font-semibold text-[#a855f7] tabular-nums">{stats.percent}%</span>
             </div>
             <span className="text-zinc-400 text-xs">Both lesson & challenge done</span>
           </div>

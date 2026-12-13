@@ -86,7 +86,7 @@ export default function BattleLobbyPage() {
 
       {/* Hero Badge */}
       <div className="text-center mb-8 relative z-10">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#13151a] border border-white/[0.10] text-[#a3e635] text-xs font-mono mb-3">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#13151a] border border-white/[0.10] text-[#d8b4fe] text-xs font-mono mb-3">
           <span>Realtime Multiplayer Arena</span>
         </div>
         <h1 className="text-3xl md:text-5xl font-semibold text-[#f4f4f6] tracking-tight">
@@ -200,7 +200,7 @@ export default function BattleLobbyPage() {
               <button
                 type="submit"
                 disabled={isCreating}
-                className="w-full bg-[#a3e635] hover:opacity-90 text-[#0c0d10] py-3 rounded-lg font-semibold text-base transition-opacity disabled:opacity-50"
+                className="w-full bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white py-3 rounded-lg font-semibold text-base transition-all disabled:opacity-50"
               >
                 {isCreating ? 'Generating Room...' : 'Host Battle'}
               </button>

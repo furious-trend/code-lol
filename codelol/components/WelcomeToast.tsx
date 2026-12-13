@@ -26,9 +26,9 @@ function ToastContent() {
           initial={{ opacity: 0, y: 50, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.9 }}
-          className="fixed bottom-8 right-8 z-50 px-5 py-3.5 rounded-xl bg-[#13151a] text-[#f4f4f6] font-medium border border-[#a3e635]/40 flex items-center gap-3 shadow-lg"
+          className="fixed bottom-8 right-8 z-50 px-5 py-3.5 rounded-xl bg-[#13151a] text-[#f4f4f6] font-medium border border-[#a855f7]/40 flex items-center gap-3 shadow-lg"
         >
-          <span className="w-2 h-2 rounded-full bg-[#a3e635]" aria-hidden="true" />
+          <span className="w-2 h-2 rounded-full bg-[#a855f7]" aria-hidden="true" />
           Signed in to your existing account.
         </motion.div>
       )}

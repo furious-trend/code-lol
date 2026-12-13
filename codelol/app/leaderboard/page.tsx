@@ -394,7 +394,7 @@ export default function Leaderboard() {
                     <h3 className="font-extrabold text-white text-base md:text-xl truncate max-w-full mt-1">
                       {globalUsers[0].display_name}
                     </h3>
-                    <div className="mt-2 text-[#a3e635] font-semibold tabular-nums text-xl md:text-3xl">
+                    <div className="mt-2 text-[#a855f7] font-semibold tabular-nums text-xl md:text-3xl">
                       {globalUsers[0].rank_points || 0}
                     </div>
                     <span className="text-[10px] font-mono uppercase tracking-wider text-amber-500/80">Points</span>

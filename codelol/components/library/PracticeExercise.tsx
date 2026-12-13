@@ -124,7 +124,7 @@ export function PracticeExercise({ quiz, onCorrect, className = '' }: PracticeEx
               ${
                 selectedOption === null || (submitted && isCorrect)
                   ? 'bg-[#191c23] text-[#6c7280] cursor-not-allowed'
-                  : 'bg-[#a3e635] text-[#0c0d10] hover:opacity-90 cursor-pointer active:scale-[0.98]'
+                  : 'bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white cursor-pointer'
               }
             `}
           >

@@ -422,7 +422,7 @@ export default function Onboarding() {
             disabled={loading || checkingUsername}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="flex-1 h-11 bg-[#a3e635] hover:opacity-90 text-[#0c0d10] rounded-lg font-semibold disabled:opacity-50 flex items-center justify-center transition-opacity overflow-hidden"
+            className="flex-1 h-11 bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white rounded-lg font-semibold disabled:opacity-50 flex items-center justify-center transition-all overflow-hidden"
           >
             <AnimatePresence mode="wait">
               {loading || checkingUsername ? (

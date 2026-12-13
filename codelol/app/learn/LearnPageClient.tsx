@@ -140,6 +140,7 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
     return '// Write your code here based on the examples!\\n';
   };
   const [code, setCode] = useState(getDefaultCode());
+  const [mobileTab, setMobileTab] = useState<'prompt' | 'code' | 'output'>('prompt');
   const [output, setOutput] = useState('');
   const [isRunning, setIsRunning] = useState(false);
   const [hasRunSuccessfully, setHasRunSuccessfully] = useState(false);
@@ -350,13 +351,13 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
   if (showTierComplete) {
     return (
       <div className="flex h-[calc(100vh-4rem)] flex-col items-center justify-center bg-[#0c0d10] text-[#f4f4f6] gap-6 text-center px-4">
-        <h1 className="text-4xl md:text-6xl font-semibold tracking-tight text-[#a3e635]">
+        <h1 className="text-4xl md:text-6xl font-semibold tracking-tight text-[#a855f7]">
           Tier complete
         </h1>
         <p className="text-xl text-[#a1a6b3]">You finished {lesson.tier}. Ready for the next set?</p>
         <button 
           onClick={() => { setShowTierComplete(false); setCurrentLevel(currentLevel + 1); }}
-          className="mt-4 bg-[#a3e635] hover:opacity-90 text-[#0c0d10] py-3 px-8 rounded-lg font-semibold text-base transition-opacity"
+          className="mt-4 bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white py-3 px-8 rounded-lg font-semibold text-base transition-all"
         >
           Continue
         </button>
@@ -397,12 +398,33 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
         </div>
       </div>
 
+      <div className="lg:hidden flex items-center gap-1 p-1 rounded-xl bg-[#13151a] border border-white/[0.08]">
+        {(['prompt', 'code', 'output'] as const).map((tab) => {
+          const active = mobileTab === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setMobileTab(tab)}
+              className={`flex-1 py-2 rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                active ? 'bg-[#a855f7] text-white' : 'text-[#a1a6b3] hover:text-[#f4f4f6]'
+              }`}
+            >
+              <span>{tab}</span>
+              {tab === 'output' && output && (
+                <span className={`w-1.5 h-1.5 rounded-full ${hasRunSuccessfully ? 'bg-[#22c55e]' : 'bg-[#ef4444]'}`} />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
       <motion.div 
         animate={shake ? { x: [-8, 8, -6, 6, -3, 3, 0] } : {}} 
         transition={{ duration: 0.4 }}
         className="flex flex-col lg:flex-row gap-6 h-full min-h-0 flex-1"
       >
-        <div className="lg:w-[400px] xl:w-[500px] flex flex-col gap-6 shrink-0 overflow-y-auto pr-2 custom-scrollbar">
+        <div className={`lg:w-[400px] xl:w-[500px] flex-col gap-6 shrink-0 overflow-y-auto pr-2 custom-scrollbar ${mobileTab === 'prompt' ? 'flex' : 'hidden lg:flex'}`}>
           <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-xl relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-purple-500 opacity-50"></div>
             
@@ -466,20 +488,20 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
           </div>
         </div>
 
-        <div className="flex-1 flex flex-col gap-4 h-[800px] lg:h-auto">
-          <div className="flex flex-col flex-1 border border-zinc-800 rounded-2xl overflow-hidden bg-zinc-900 shadow-xl min-h-[300px]">
-            <div className="bg-zinc-950 border-b border-zinc-800 p-3 px-4 flex items-center justify-between">
+        <div className={`flex-1 flex-col gap-4 h-[720px] lg:h-auto ${mobileTab === 'prompt' ? 'hidden lg:flex' : 'flex'}`}>
+          <div className={`flex-col flex-1 border border-white/[0.08] rounded-2xl overflow-hidden bg-[#13151a] min-h-[300px] ${mobileTab === 'code' ? 'flex' : 'hidden lg:flex'}`}>
+            <div className="bg-[#0e1014] border-b border-white/[0.08] p-3 px-4 flex items-center justify-between">
               <div className="flex gap-2">
-                <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-                <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-                <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
+                <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
+                <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></div>
+                <div className="w-2.5 h-2.5 rounded-full bg-green-500/80"></div>
               </div>
               <button 
-                onClick={handleRun}
+                onClick={() => { setMobileTab('output'); handleRun(); }}
                 disabled={isRunning}
-                className={`bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 px-6 rounded-md text-sm transition-colors flex items-center gap-2 ${isRunning ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className={`bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white font-semibold py-1.5 px-5 rounded-lg text-sm transition-all flex items-center gap-2 ${isRunning ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
-                {isRunning ? 'Running...' : 'Run Code ▶'}
+                {isRunning ? 'Running...' : 'Run Code'}
               </button>
             </div>
             <div className="flex-1 relative">
@@ -501,7 +523,7 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
             </div>
           </div>
 
-          <div className="h-40 border border-zinc-800 rounded-2xl overflow-hidden bg-black shadow-xl shrink-0 flex flex-col">
+          <div className={`h-44 border border-white/[0.08] rounded-2xl overflow-hidden bg-[#0e1014] shrink-0 flex-col ${mobileTab === 'output' ? 'flex flex-1 min-h-[240px] lg:flex-none' : 'hidden lg:flex'}`}>
             <div className="bg-zinc-900 border-b border-zinc-800 p-2 px-4 flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">Console Output</span>
             </div>

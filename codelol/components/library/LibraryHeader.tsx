@@ -64,7 +64,7 @@ export function LibraryHeader({
                   flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer flex-shrink-0
                   ${
                     isActive
-                      ? 'bg-[#a3e635] text-[#0c0d10] font-semibold'
+                      ? 'bg-[#a855f7] text-white font-semibold'
                       : 'text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] bg-[#13151a] border border-white/[0.08]'
                   }
                 `}

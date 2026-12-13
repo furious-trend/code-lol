@@ -42,12 +42,12 @@ export function ResumeLearningBanner() {
     <div className="w-full max-w-2xl mx-auto px-2 animate-in fade-in slide-in-from-top-3 duration-500">
       <Link
         href={lastItem.url}
-        className="group flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#13151a] border border-white/[0.10] hover:border-[#a3e635]/50 hover:bg-[#191c23] text-[#f4f4f6] transition-colors cursor-pointer"
+        className="group flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#13151a] border border-white/[0.10] hover:border-[#a855f7]/50 hover:bg-[#191c23] text-[#f4f4f6] transition-colors cursor-pointer"
         aria-label={`Resume learning: ${lastItem.title}`}
       >
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="w-8 h-8 rounded-lg bg-[#191c23] border border-white/[0.10] flex items-center justify-center text-[#a3e635] shrink-0">
-            <Sparkles size={16} strokeWidth={1.5} className="text-[#a3e635]" />
+          <div className="w-8 h-8 rounded-lg bg-[#191c23] border border-white/[0.10] flex items-center justify-center text-[#a855f7] shrink-0">
+            <Sparkles size={16} strokeWidth={1.5} className="text-[#a855f7]" />
           </div>
           <div className="text-left truncate">
             <div className="text-[11px] font-mono text-[#a1a6b3] flex items-center gap-1.5">
@@ -60,7 +60,7 @@ export function ResumeLearningBanner() {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 text-xs font-medium text-[#a3e635] shrink-0">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-[#a855f7] shrink-0">
           <span className="hidden sm:inline">Resume</span>
           <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
         </div>

@@ -1,5 +1,6 @@
 // agent-notes: { ctx: "Navbar with localized navigation links, animated mobile drawer, user progress, and auth controls", deps: ["@/lib/supabase/server", "next/link", "@/components/NavbarClientLinks"], state: active, last: "sato@2026-10-31" }
 import Link from 'next/link'
+import Image from 'next/image'
 import { Settings } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { cookies } from 'next/headers'
@@ -52,9 +53,14 @@ export default async function Navbar() {
     <nav className="w-full h-16 border-b border-white/[0.08] bg-[#0c0d10]/95 backdrop-blur-md sticky top-0 z-50 flex items-center justify-between px-4 sm:px-6">
       <div className="flex items-center gap-6">
         <Link href="/" className="font-semibold text-base tracking-tight flex items-center gap-2.5 text-[#f4f4f6]">
-          <span className="w-7 h-7 rounded-lg bg-[#191c23] border border-white/[0.14] flex items-center justify-center font-mono text-xs font-semibold text-[#a3e635]">
-            &gt;_
-          </span>
+          <Image
+            src="/logo.png"
+            alt="CodeLOL Logo"
+            width={30}
+            height={30}
+            className="rounded-lg border border-white/[0.12]"
+            priority
+          />
           <span>CodeLOL</span>
         </Link>
         {/* Nav links: visible to all users */}

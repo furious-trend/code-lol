@@ -50,24 +50,44 @@ export function HomeProgressHub({
     };
   }, [initialStreak, initialProblemsCompleted]);
 
+  const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 col-span-1 md:col-span-2">
-      <div className="bg-[#13151a] border border-white/[0.08] rounded-xl p-6 flex flex-col justify-between">
-        <span className="text-xs font-medium text-[#a1a6b3]">Day streak</span>
-        <span className="text-4xl font-semibold text-[#f4f4f6] tabular-nums tracking-tight mt-3 mb-1">
-          {streak}
-        </span>
-        <span className="text-xs font-mono text-[#6c7280]">
-          {streak > 0 ? 'Active today' : 'Start today'}
-        </span>
+    <div className="md:col-span-2 bg-[#13151a] border border-white/[0.08] hover:border-[#a855f7]/35 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <span className="text-xs font-medium text-[#a1a6b3]">Day streak</span>
+          <div className="text-3xl font-semibold text-[#f59e0b] tabular-nums tracking-tight mt-1">
+            {streak}
+          </div>
+        </div>
+        <div className="text-right">
+          <span className="text-xs font-medium text-[#a1a6b3]">Completed</span>
+          <div className="text-3xl font-semibold text-[#22c55e] tabular-nums tracking-tight mt-1">
+            {problemsCompleted}
+          </div>
+        </div>
       </div>
 
-      <div className="bg-[#13151a] border border-white/[0.08] rounded-xl p-6 flex flex-col justify-between">
-        <span className="text-xs font-medium text-[#a1a6b3]">Problems completed</span>
-        <span className="text-4xl font-semibold text-[#f4f4f6] tabular-nums tracking-tight mt-3 mb-1">
-          {problemsCompleted}
-        </span>
-        <span className="text-xs font-mono text-[#6c7280]">Across 8 languages</span>
+      {/* 7-day mini activity squares */}
+      <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-white/[0.08]">
+        <span className="text-[11px] font-mono text-[#6c7280]">7d activity</span>
+        <div className="flex items-center gap-1.5">
+          {days.map((d, idx) => {
+            const active = streak > 0 && idx >= Math.max(0, 7 - Math.min(streak, 7));
+            return (
+              <span
+                key={idx}
+                title={d}
+                className={`w-3.5 h-3.5 rounded-[4px] border ${
+                  active
+                    ? 'bg-[#a855f7] border-[#a855f7]'
+                    : 'bg-[#0e1014] border-white/[0.08]'
+                }`}
+              />
+            );
+          })}
+        </div>
       </div>
     </div>
   );

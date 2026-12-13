@@ -166,22 +166,22 @@ export function InteractiveCompiler({
             onClick={handleRun}
             disabled={isRunning}
             className={`
-              flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-[transform,opacity]
+              flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all
               ${
                 isRunning
                   ? 'bg-[#191c23] text-[#6c7280] cursor-not-allowed'
-                  : 'bg-[#a3e635] text-[#0c0d10] hover:opacity-90 active:scale-[0.98] cursor-pointer'
+                  : 'bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white cursor-pointer'
               }
             `}
           >
             {isRunning ? (
               <>
-                <div className="w-3.5 h-3.5 border-2 border-[#0c0d10]/30 border-t-[#0c0d10] rounded-full animate-spin"></div>
+                <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                 <span>Executing...</span>
               </>
             ) : (
               <>
-                <Play size={14} className="fill-[#0c0d10]" />
+                <Play size={14} className="fill-white" />
                 <span>Run Code</span>
               </>
             )}

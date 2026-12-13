@@ -277,7 +277,7 @@ export default function InteractiveLibraryClient({
                   inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-[transform,opacity]
                   ${
                     nextTopic
-                      ? 'bg-[#a3e635] text-[#0c0d10] hover:opacity-90 cursor-pointer active:scale-[0.98]'
+                      ? 'bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white cursor-pointer'
                       : 'opacity-40 text-[#6c7280] cursor-not-allowed'
                   }
                 `}
@@ -387,7 +387,7 @@ export default function InteractiveLibraryClient({
 
                 {activeTopic.keyPoints && activeTopic.keyPoints.length > 0 && (
                   <div className="pt-3 border-t border-zinc-800/70">
-                    <h2 className="text-xs font-semibold text-[#a3e635] mb-2">
+                    <h2 className="text-xs font-semibold text-[#d8b4fe] mb-2">
                       {humorPref === 'tamil'
                         ? tamilStyle === 'tanglish'
                           ? 'Mukkiya Kurippugal & Syntax Rules'
@@ -524,7 +524,7 @@ export default function InteractiveLibraryClient({
                 <button
                   type="button"
                   onClick={() => handleSelectTopic(nextTopic.id)}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#a3e635] hover:opacity-90 text-sm font-semibold text-[#0c0d10] transition-[transform,opacity] cursor-pointer active:scale-[0.98] ml-auto"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-sm font-semibold text-white transition-all cursor-pointer ml-auto"
                 >
                   <span>{nextTopic.title} ❯</span>
                   <ChevronRight size={18} />

@@ -177,7 +177,7 @@ export default function QuizPage() {
     return (
       <div className="flex flex-col min-h-[calc(100vh-4rem)] p-6 items-center justify-center gap-8 bg-zinc-950 text-zinc-50 font-sans">
         <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 max-w-md w-full text-center shadow-xl">
-          <h2 className="text-3xl font-semibold mb-6 text-[#a3e635]">Quiz complete</h2>
+          <h2 className="text-3xl font-semibold mb-6 text-[#a855f7]">Quiz complete</h2>
           <div className="text-6xl mb-6">{score >= 4 ? '🏆' : '😅'}</div>
           <p className="text-2xl font-medium mb-2">You scored {score} / {currentQuiz.length}</p>
           <p className="text-zinc-400 mb-8">

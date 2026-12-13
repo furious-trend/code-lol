@@ -789,7 +789,7 @@ let _log = [];
                   <button 
                     onClick={handleSubmit}
                     disabled={isSubmitting || myParticipantRecord?.finished}
-                    className="bg-[#a3e635] hover:opacity-90 disabled:opacity-50 text-[#0c0d10] text-xs md:text-sm font-semibold px-4 py-2 rounded-lg transition-opacity"
+                    className="bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] disabled:opacity-50 text-white text-xs md:text-sm font-semibold px-4 py-2 rounded-lg transition-all"
                   >
                     {isSubmitting ? 'Compiling...' : 'Submit Code'}
                   </button>
@@ -891,7 +891,7 @@ let _log = [];
                         className={`h-full transition-[width] duration-300 rounded-full ${
                           p.finished 
                             ? 'bg-[#22c55e]' 
-                            : 'bg-[#a3e635]'
+                            : 'bg-[#a855f7]'
                         }`}
                         style={{ width: `${progressPct}%` }}
                       />
@@ -962,7 +962,7 @@ let _log = [];
           <div className="absolute inset-0 bg-gradient-to-b from-zinc-900 to-zinc-950 pointer-events-none"></div>
           
           <div className="z-10 flex flex-col items-center max-w-3xl w-full">
-            <h2 className="text-4xl font-semibold mb-8 text-[#a3e635] tracking-tight">
+            <h2 className="text-4xl font-semibold mb-8 text-[#a855f7] tracking-tight">
               Match Over
             </h2>
 
