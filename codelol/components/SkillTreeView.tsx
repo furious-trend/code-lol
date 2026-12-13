@@ -33,7 +33,7 @@ export default function SkillTreeView({
           <div key={group.tier} className="relative">
             {/* Tier Header */}
             <div className="sticky top-0 z-10 bg-zinc-950/80 backdrop-blur-md py-4 mb-8 text-center border-b border-zinc-800">
-              <h2 className="text-3xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-zinc-200 to-zinc-500">
+              <h2 className="text-2xl font-semibold tracking-tight text-[#f4f4f6]">
                 {group.tier}
               </h2>
             </div>

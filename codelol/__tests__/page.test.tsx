@@ -21,15 +21,15 @@ test('renders Learn option on the home page', async () => {
   render(page)
   
   // Look for the primary hero CTA
-  const firstLessonLink = screen.getByRole('link', { name: /Start Your First Lesson/i })
+  const firstLessonLink = screen.getByRole('link', { name: /Start learning/i })
   expect(firstLessonLink).toBeDefined()
   expect(firstLessonLink.getAttribute('href')).toBe('/learn')
 
   // Look for the heading of the card
-  const learnHeading = screen.getByRole('heading', { name: /Learn/i })
+  const learnHeading = screen.getByRole('heading', { name: /^Learn$/i })
   expect(learnHeading).toBeDefined()
   
   // Look for the link
-  const learnLink = screen.getByRole('link', { name: /Learn.*Guides to master coding/i })
+  const learnLink = screen.getByRole('link', { name: /Learn.*Structured chapters/i })
   expect(learnLink).toBeDefined()
 })

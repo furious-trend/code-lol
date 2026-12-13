@@ -87,11 +87,9 @@ export function LibrarySidebar({
       {/* Sidebar Header */}
       <div className="p-4 border-b border-zinc-800/80 bg-zinc-900/60 backdrop-blur">
         <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2 font-bold text-zinc-100 text-base tracking-tight">
-            <span className="text-xl">{langInfo.icon}</span>
-            <span className="bg-gradient-to-r from-zinc-100 to-zinc-300 bg-clip-text text-transparent">
-              {langInfo.title}
-            </span>
+          <div className="flex items-center gap-2 font-semibold text-[#f4f4f6] text-base tracking-tight">
+            <span className="text-lg">{langInfo.icon}</span>
+            <span>{langInfo.title}</span>
           </div>
           {onCloseMobile && (
             <button

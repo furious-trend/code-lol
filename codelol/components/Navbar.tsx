@@ -1,6 +1,6 @@
 // agent-notes: { ctx: "Navbar with localized navigation links, animated mobile drawer, user progress, and auth controls", deps: ["@/lib/supabase/server", "next/link", "@/components/NavbarClientLinks"], state: active, last: "sato@2026-10-31" }
 import Link from 'next/link'
-import Image from 'next/image'
+import { Settings } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -49,50 +49,43 @@ export default async function Navbar() {
   }
 
   return (
-    <nav className="w-full h-16 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-xl sticky top-0 z-50 flex items-center justify-between px-4 sm:px-6 shadow-sm">
+    <nav className="w-full h-16 border-b border-white/[0.08] bg-[#0c0d10]/95 backdrop-blur-md sticky top-0 z-50 flex items-center justify-between px-4 sm:px-6">
       <div className="flex items-center gap-6">
-        <Link href="/" className="font-extrabold text-xl tracking-tight flex items-center gap-2.5 group">
-          <Image
-            src="/logo.png"
-            alt="CodeLOL Logo"
-            width={36}
-            height={36}
-            className="rounded-full shadow-[0_0_15px_rgba(168,85,247,0.35)] group-hover:scale-105 transition-transform"
-            priority
-          />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-amber-300 font-black">
-            CodeLOL
+        <Link href="/" className="font-semibold text-base tracking-tight flex items-center gap-2.5 text-[#f4f4f6]">
+          <span className="w-7 h-7 rounded-lg bg-[#191c23] border border-white/[0.14] flex items-center justify-center font-mono text-xs font-semibold text-[#a3e635]">
+            &gt;_
           </span>
+          <span>CodeLOL</span>
         </Link>
         {/* Nav links: visible to all users */}
         <NavbarClientLinks navLinks={navLinks} activeLang={activeLang} />
       </div>
-      <div className="flex items-center gap-3 sm:gap-4 text-zinc-300">
+      <div className="flex items-center gap-3 sm:gap-4 text-[#a1a6b3]">
         {/* Language switcher for all users */}
         <LanguageSwitcher />
         {user && <UserProgress />}
         <Link 
           href="/settings" 
-          className="px-2.5 py-1.5 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800/60 border border-transparent hover:border-zinc-800 transition-all text-sm flex items-center gap-1.5" 
+          className="px-2.5 py-1.5 rounded-lg text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] transition-colors text-sm flex items-center gap-1.5" 
           title="Settings"
           aria-label="Settings"
         >
-          <span role="img" aria-hidden="true">⚙️</span>
-          <span className="hidden md:inline text-xs font-semibold">Settings</span>
+          <Settings size={16} strokeWidth={1.5} aria-hidden="true" />
+          <span className="hidden md:inline text-xs font-medium">Settings</span>
         </Link>
 
         {user ? (
           <>
             <Notifications />
-            <span className="text-xs font-semibold text-zinc-400 hidden xl:inline-block max-w-[160px] truncate">{user.email}</span>
+            <span className="text-xs font-medium text-[#a1a6b3] hidden xl:inline-block max-w-[160px] truncate">{user.email}</span>
             <form action={handleLogout}>
-              <button className="text-xs sm:text-sm bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 px-3.5 py-1.5 rounded-xl transition-all font-semibold hover:border-zinc-700">
+              <button className="text-xs sm:text-sm bg-[#13151a] hover:bg-[#191c23] border border-white/[0.08] text-[#f4f4f6] px-3.5 py-1.5 rounded-lg transition-colors font-medium">
                 Log out
               </button>
             </form>
           </>
         ) : (
-          <Link href="/login" className="text-xs sm:text-sm bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold px-4 py-2 rounded-xl transition-all shadow-md shadow-blue-600/20 active:scale-95">
+          <Link href="/login" className="text-xs sm:text-sm bg-[#13151a] hover:bg-[#191c23] border border-white/[0.14] text-[#f4f4f6] font-medium px-3.5 py-1.5 rounded-lg transition-colors">
             Log in
           </Link>
         )}

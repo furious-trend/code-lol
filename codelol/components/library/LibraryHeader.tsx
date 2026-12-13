@@ -61,11 +61,11 @@ export function LibraryHeader({
                 type="button"
                 onClick={() => onLanguageChange(lang.id)}
                 className={`
-                  flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex-shrink-0
+                  flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer flex-shrink-0
                   ${
                     isActive
-                      ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-900/50 scale-102 ring-1 ring-violet-400/50'
-                      : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900 bg-zinc-900/50 border border-zinc-800/60'
+                      ? 'bg-[#a3e635] text-[#0c0d10] font-semibold'
+                      : 'text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] bg-[#13151a] border border-white/[0.08]'
                   }
                 `}
               >

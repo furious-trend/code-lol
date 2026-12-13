@@ -42,27 +42,27 @@ export function ResumeLearningBanner() {
     <div className="w-full max-w-2xl mx-auto px-2 animate-in fade-in slide-in-from-top-3 duration-500">
       <Link
         href={lastItem.url}
-        className="group flex items-center justify-between gap-3 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-violet-950/70 via-zinc-900/90 to-indigo-950/70 border border-violet-500/40 hover:border-violet-400 text-zinc-100 shadow-lg shadow-violet-950/30 transition-all hover:scale-[1.01] hover:shadow-violet-900/40 cursor-pointer"
+        className="group flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#13151a] border border-white/[0.10] hover:border-[#a3e635]/50 hover:bg-[#191c23] text-[#f4f4f6] transition-colors cursor-pointer"
         aria-label={`Resume learning: ${lastItem.title}`}
       >
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="w-9 h-9 rounded-xl bg-violet-600/20 border border-violet-500/40 flex items-center justify-center text-violet-400 shrink-0 group-hover:scale-110 transition-transform">
-            <Sparkles size={18} className="text-violet-400" />
+          <div className="w-8 h-8 rounded-lg bg-[#191c23] border border-white/[0.10] flex items-center justify-center text-[#a3e635] shrink-0">
+            <Sparkles size={16} strokeWidth={1.5} className="text-[#a3e635]" />
           </div>
           <div className="text-left truncate">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-violet-400 font-bold flex items-center gap-1.5">
+            <div className="text-[11px] font-mono text-[#a1a6b3] flex items-center gap-1.5">
               <span>Continue where you left off</span>
-              <span className="text-zinc-500">•</span>
-              <span className="text-zinc-300 font-semibold">{lastItem.language.toUpperCase()}</span>
+              <span className="text-[#6c7280]">·</span>
+              <span className="text-[#f4f4f6] font-medium">{lastItem.language.toUpperCase()}</span>
             </div>
-            <div className="text-sm font-bold text-white truncate group-hover:text-violet-200 transition-colors">
+            <div className="text-sm font-semibold text-[#f4f4f6] truncate">
               {lastItem.title}
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 text-xs font-bold text-violet-400 group-hover:text-violet-300 shrink-0">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-[#a3e635] shrink-0">
           <span className="hidden sm:inline">Resume</span>
-          <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+          <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
         </div>
       </Link>
     </div>

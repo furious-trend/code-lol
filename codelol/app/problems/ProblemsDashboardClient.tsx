@@ -169,12 +169,12 @@ export default function ProblemsDashboardClient({
     <div className="min-h-screen bg-zinc-950 p-4 sm:p-6 md:p-12 font-sans selection:bg-pink-500/30 text-zinc-100">
       <div className="max-w-6xl mx-auto space-y-10">
         {/* Header */}
-        <header className="text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-violet-500/10 to-indigo-500/10 border border-violet-500/20 text-xs font-bold text-violet-400">
-            <Sparkles size={14} /> Curriculum-Aligned Coding Challenges
+        <header className="text-center space-y-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#13151a] border border-white/[0.10] text-xs font-mono text-[#a3e635]">
+            <Sparkles size={14} /> Curriculum-aligned coding challenges
           </div>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-br from-green-400 via-cyan-400 to-blue-600 animate-in fade-in slide-in-from-top-4 duration-500">
-            Solve & Conquer.
+          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-[#f4f4f6]">
+            Solve &amp; Conquer
           </h1>
           <p className="text-zinc-400 text-base md:text-lg max-w-2xl mx-auto">
             Test your programming powers. Conquer challenges aligned with your curriculum and achieve 100% module mastery!
@@ -245,7 +245,7 @@ export default function ProblemsDashboardClient({
           <div className="flex flex-col gap-1">
             <span className="text-zinc-300 text-xs font-bold uppercase tracking-wider">Complete Ratio</span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-purple-400">{stats.percent}%</span>
+              <span className="text-2xl sm:text-3xl font-semibold text-[#a3e635] tabular-nums">{stats.percent}%</span>
             </div>
             <span className="text-zinc-400 text-xs">Both lesson & challenge done</span>
           </div>

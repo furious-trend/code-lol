@@ -40,35 +40,33 @@ export function DailyJokeCard({ initialJoke }: DailyJokeCardProps) {
   };
 
   return (
-    <div className="bg-zinc-900/90 border border-zinc-800/90 rounded-3xl p-6 sm:p-8 flex flex-col justify-between hover:border-yellow-500/50 transition-all col-span-1 md:col-span-2 lg:col-span-1 shadow-xl shadow-yellow-500/5 relative overflow-hidden group backdrop-blur-xl">
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-yellow-400 via-amber-500 to-orange-500"></div>
-      
+    <div className="bg-[#13151a] border border-white/[0.08] rounded-xl p-6 flex flex-col justify-between gap-4 col-span-1 md:col-span-2 lg:col-span-1">
       <div>
-        <div className="flex items-center justify-between mb-4">
-          <span className="text-yellow-400 font-extrabold uppercase tracking-widest text-xs flex items-center gap-1.5">
-            <span className="text-sm">💡</span> Joke of the Day
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-medium text-[#a1a6b3]">
+            Daily dev humor
           </span>
-          <div className="flex items-center gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity">
+          <div className="flex items-center gap-1">
             <button
               onClick={handleShuffle}
               type="button"
-              className="p-1.5 rounded-lg bg-zinc-800/70 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-all text-xs flex items-center gap-1"
+              className="px-2 py-1 rounded-md text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] transition-colors text-xs flex items-center gap-1 cursor-pointer"
               title="Shuffle joke"
             >
               <svg className={`w-3.5 h-3.5 ${isShuffling ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
               <span className="hidden sm:inline">Shuffle</span>
             </button>
             <button
               onClick={handleCopy}
               type="button"
-              className="p-1.5 rounded-lg bg-zinc-800/70 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-all text-xs"
+              className="p-1.5 rounded-md text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] transition-colors text-xs cursor-pointer"
               title="Copy joke"
             >
-              {copied ? '✓' : (
+              {copied ? 'Copied' : (
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                 </svg>
               )}
             </button>
@@ -78,13 +76,13 @@ export function DailyJokeCard({ initialJoke }: DailyJokeCardProps) {
         <AnimatePresence mode="wait">
           <motion.p
             key={currentJoke}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.18 }}
-            className="text-lg sm:text-xl font-medium leading-relaxed text-zinc-100"
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.15 }}
+            className="text-[15px] leading-relaxed text-[#f4f4f6]"
           >
-            &quot;{currentJoke}&quot;
+            {currentJoke}
           </motion.p>
         </AnimatePresence>
       </div>

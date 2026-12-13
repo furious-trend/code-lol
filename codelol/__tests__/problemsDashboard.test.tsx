@@ -71,7 +71,7 @@ describe('ProblemsDashboardClient', () => {
     const completedProblems = ['two-sum'];
     render(<ProblemsDashboardClient initialCompletedProblems={completedProblems} />);
     
-    expect(screen.getByText('Solve & Conquer.')).toBeTruthy();
+    expect(screen.getByText('Solve & Conquer')).toBeTruthy();
     expect(screen.getByText(/Curriculum Problems/)).toBeTruthy();
     expect(screen.getByText('Syntax Basics')).toBeTruthy();
     expect(screen.getByText('Intermediate Topics')).toBeTruthy();

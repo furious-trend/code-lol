@@ -51,31 +51,23 @@ export function HomeProgressHub({
   }, [initialStreak, initialProblemsCompleted]);
 
   return (
-    <div className="bg-zinc-900/90 border border-zinc-800/90 rounded-3xl p-6 sm:p-8 shadow-xl col-span-1 md:col-span-2 relative overflow-hidden backdrop-blur-xl group hover:border-zinc-700 transition-all">
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 via-cyan-400 to-emerald-400"></div>
-      <div className="h-full flex flex-col justify-center gap-6">
-        <div className="flex items-center justify-between">
-          <h3 className="text-blue-400 font-extrabold uppercase tracking-widest text-xs flex items-center gap-1.5">
-            <span>📊</span> Your Progress Hub
-          </h3>
-          <span className="text-xs text-zinc-500 font-mono">Synced live</span>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="bg-zinc-950/80 rounded-2xl p-6 flex flex-col items-center justify-center border border-zinc-800 relative group overflow-hidden shadow-inner">
-            <span className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br from-orange-400 to-red-500 z-10">
-              {streak}
-            </span>
-            <span className="text-zinc-400 font-medium mt-2 z-10 flex items-center gap-1">
-              Day Streak {streak > 0 && <span className="animate-pulse">🔥</span>}
-            </span>
-          </div>
-          <div className="bg-zinc-950/80 rounded-2xl p-6 flex flex-col items-center justify-center border border-zinc-800 shadow-inner">
-            <span className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br from-green-400 to-emerald-500">
-              {problemsCompleted}
-            </span>
-            <span className="text-zinc-400 font-medium mt-2 text-center">Problems Completed 🏆</span>
-          </div>
-        </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 col-span-1 md:col-span-2">
+      <div className="bg-[#13151a] border border-white/[0.08] rounded-xl p-6 flex flex-col justify-between">
+        <span className="text-xs font-medium text-[#a1a6b3]">Day streak</span>
+        <span className="text-4xl font-semibold text-[#f4f4f6] tabular-nums tracking-tight mt-3 mb-1">
+          {streak}
+        </span>
+        <span className="text-xs font-mono text-[#6c7280]">
+          {streak > 0 ? 'Active today' : 'Start today'}
+        </span>
+      </div>
+
+      <div className="bg-[#13151a] border border-white/[0.08] rounded-xl p-6 flex flex-col justify-between">
+        <span className="text-xs font-medium text-[#a1a6b3]">Problems completed</span>
+        <span className="text-4xl font-semibold text-[#f4f4f6] tabular-nums tracking-tight mt-3 mb-1">
+          {problemsCompleted}
+        </span>
+        <span className="text-xs font-mono text-[#6c7280]">Across 8 languages</span>
       </div>
     </div>
   );

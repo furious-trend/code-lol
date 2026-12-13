@@ -254,7 +254,7 @@ function LoginForm() {
             className="w-16 h-16 rounded-full shadow-[0_0_25px_rgba(168,85,247,0.45)] mb-3"
             priority
           />
-          <h1 className="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-blue-400 via-teal-300 to-emerald-400 text-center relative z-10">
+          <h1 className="text-3xl font-semibold text-[#f4f4f6] text-center relative z-10">
             CodeLOL
           </h1>
           <p className="text-xs text-zinc-400 mt-1 font-medium">

@@ -47,8 +47,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col text-zinc-50 relative bg-zinc-950">
-        <div data-testid="scanline-overlay" className="pointer-events-none fixed inset-0 z-50 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:18px_18px] opacity-35" />
+      <body className="min-h-full flex flex-col text-[#f4f4f6] relative bg-[#0c0d10]">
         <ConditionalLayout>
           <Navbar />
         </ConditionalLayout>

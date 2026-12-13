@@ -615,7 +615,7 @@ let _log = [];
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-indigo-900/20 via-zinc-950 to-zinc-950 pointer-events-none"></div>
           
           <div className="z-10 flex flex-col items-center text-center max-w-2xl w-full">
-            <h2 className="text-4xl md:text-6xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-br from-indigo-400 to-purple-500 tracking-tight">
+            <h2 className="text-4xl md:text-5xl font-semibold mb-4 text-[#f4f4f6] tracking-tight">
               Waiting for combatants...
             </h2>
             <p className="text-zinc-400 text-lg mb-12">Share room code <strong className="text-white font-mono bg-zinc-800 px-2 py-1 rounded">{battle.room_code}</strong> with your friends to join.</p>
@@ -789,9 +789,9 @@ let _log = [];
                   <button 
                     onClick={handleSubmit}
                     disabled={isSubmitting || myParticipantRecord?.finished}
-                    className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 text-white text-xs md:text-sm font-bold px-4 py-2 rounded-xl transition-all shadow-[0_0_15px_rgba(99,102,241,0.3)] hover:shadow-[0_0_20px_rgba(99,102,241,0.5)] active:scale-95"
+                    className="bg-[#a3e635] hover:opacity-90 disabled:opacity-50 text-[#0c0d10] text-xs md:text-sm font-semibold px-4 py-2 rounded-lg transition-opacity"
                   >
-                    {isSubmitting ? '⏳ Compiling... please wait' : 'Submit Code 🚀'}
+                    {isSubmitting ? 'Compiling...' : 'Submit Code'}
                   </button>
                 </div>
               </div>
@@ -888,10 +888,10 @@ let _log = [];
                     {/* Progress bar */}
                     <div className="w-full h-2 bg-zinc-950 rounded-full overflow-hidden p-0.5 border border-zinc-800/60">
                       <div 
-                        className={`h-full transition-all duration-500 rounded-full ${
+                        className={`h-full transition-[width] duration-300 rounded-full ${
                           p.finished 
-                            ? 'bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_10px_rgba(16,185,129,0.5)]' 
-                            : 'bg-gradient-to-r from-indigo-500 to-purple-500 shadow-[0_0_8px_rgba(99,102,241,0.4)]'
+                            ? 'bg-[#22c55e]' 
+                            : 'bg-[#a3e635]'
                         }`}
                         style={{ width: `${progressPct}%` }}
                       />
@@ -962,7 +962,7 @@ let _log = [];
           <div className="absolute inset-0 bg-gradient-to-b from-zinc-900 to-zinc-950 pointer-events-none"></div>
           
           <div className="z-10 flex flex-col items-center max-w-3xl w-full">
-            <h2 className="text-5xl font-black mb-8 text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500 uppercase tracking-widest drop-shadow-lg">
+            <h2 className="text-4xl font-semibold mb-8 text-[#a3e635] tracking-tight">
               Match Over
             </h2>
 

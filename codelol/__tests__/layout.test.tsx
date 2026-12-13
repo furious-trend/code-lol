@@ -20,7 +20,7 @@ vi.mock('@/components/ConditionalLayout', () => ({
 }));
 
 describe('RootLayout', () => {
-  it('renders children, Navbar, AmbientJoke, and the scanline overlay', () => {
+  it('renders children, Navbar, and AmbientJoke without decorative scanline overlay', () => {
     const originalError = console.error;
     console.error = (...args: any[]) => {
       if (typeof args[0] === 'string' && args[0].includes('cannot be a child of')) return;
@@ -34,13 +34,11 @@ describe('RootLayout', () => {
         </RootLayout>
       );
 
-      // Verify children are rendered
+      // Verify children, Navbar, and AmbientJoke are rendered
       expect(screen.getByTestId('mock-children')).toBeDefined();
-      
-      // Verify scanline overlay is present by its data-testid
-      const scanline = screen.getByTestId('scanline-overlay');
-      expect(scanline).toBeDefined();
-      expect(scanline.className).toContain('bg-[radial-gradient');
+      expect(screen.getByTestId('mock-navbar')).toBeDefined();
+      expect(screen.getByTestId('mock-ambient-joke')).toBeDefined();
+      expect(screen.queryByTestId('scanline-overlay')).toBeNull();
     } finally {
       console.error = originalError;
     }

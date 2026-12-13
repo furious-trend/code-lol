@@ -139,7 +139,7 @@ export default function QuizPage() {
     return (
       <div className="flex flex-col min-h-[calc(100vh-4rem)] p-6 items-center py-12 gap-12 bg-zinc-950 text-zinc-50 font-sans">
         <div className="text-center">
-          <h1 className="text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">Quiz Zone</h1>
+          <h1 className="text-4xl font-semibold mb-3 text-[#f4f4f6]">Quiz Zone</h1>
           <p className="text-zinc-400 text-lg max-w-xl mx-auto">Select a topic to test your knowledge. Topics are grouped by difficulty tier.</p>
         </div>
         
@@ -177,7 +177,7 @@ export default function QuizPage() {
     return (
       <div className="flex flex-col min-h-[calc(100vh-4rem)] p-6 items-center justify-center gap-8 bg-zinc-950 text-zinc-50 font-sans">
         <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 max-w-md w-full text-center shadow-xl">
-          <h2 className="text-4xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600">Quiz Complete!</h2>
+          <h2 className="text-3xl font-semibold mb-6 text-[#a3e635]">Quiz complete</h2>
           <div className="text-6xl mb-6">{score >= 4 ? '🏆' : '😅'}</div>
           <p className="text-2xl font-medium mb-2">You scored {score} / {currentQuiz.length}</p>
           <p className="text-zinc-400 mb-8">

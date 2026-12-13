@@ -176,8 +176,8 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
         animate={{ opacity: 1, scale: 1 }}
         className="relative z-10 w-full max-w-2xl bg-zinc-900/40 backdrop-blur-2xl border border-zinc-800/50 rounded-3xl p-8 shadow-2xl"
       >
-        <h1 className="text-3xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-white to-zinc-400">
-          Settings Profile
+        <h1 className="text-2xl font-semibold mb-8 text-[#f4f4f6]">
+          Settings
         </h1>
 
         <div className="space-y-8">

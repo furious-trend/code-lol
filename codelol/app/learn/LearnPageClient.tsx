@@ -349,16 +349,16 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
 
   if (showTierComplete) {
     return (
-      <div className="flex h-[calc(100vh-4rem)] flex-col items-center justify-center bg-zinc-950 text-white gap-8 text-center px-4">
-        <h1 className="text-5xl md:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-yellow-500 animate-bounce">
-          🎉 TIER COMPLETE! 🎉
+      <div className="flex h-[calc(100vh-4rem)] flex-col items-center justify-center bg-[#0c0d10] text-[#f4f4f6] gap-6 text-center px-4">
+        <h1 className="text-4xl md:text-6xl font-semibold tracking-tight text-[#a3e635]">
+          Tier complete
         </h1>
-        <p className="text-2xl text-zinc-300">You crushed {lesson.tier}! Ready for the next challenge?</p>
+        <p className="text-xl text-[#a1a6b3]">You finished {lesson.tier}. Ready for the next set?</p>
         <button 
           onClick={() => { setShowTierComplete(false); setCurrentLevel(currentLevel + 1); }}
-          className="mt-8 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 py-4 px-12 rounded-full font-bold text-xl transition-transform hover:scale-110 shadow-[0_0_40px_rgba(168,85,247,0.4)]"
+          className="mt-4 bg-[#a3e635] hover:opacity-90 text-[#0c0d10] py-3 px-8 rounded-lg font-semibold text-base transition-opacity"
         >
-          Bring It On! 🚀
+          Continue
         </button>
       </div>
     );
@@ -366,13 +366,13 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
 
   return (
     <div className="flex flex-col flex-1 p-4 md:p-6 gap-6 font-sans w-full mx-auto overflow-y-auto">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-800 pb-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/[0.08] pb-4">
         <div className="flex items-center gap-4">
-          <h1 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">
+          <h1 className="text-2xl font-semibold text-[#f4f4f6] tabular-nums">
             Level {currentLevel} of {allLessons.length}
           </h1>
-          <div className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${getTierColor(lesson.tier)}`}>
-            {lesson.tier} 🔥
+          <div className={`px-3 py-1 rounded-md text-xs font-medium border ${getTierColor(lesson.tier)}`}>
+            {lesson.tier}
           </div>
         </div>
         <div className="flex items-center gap-2">

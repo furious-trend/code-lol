@@ -269,7 +269,7 @@ export default function Leaderboard() {
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-4 shadow-[0_0_15px_rgba(245,158,11,0.2)]">
             <span>🏆</span> Hall of Champions
           </div>
-          <h1 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-amber-200 uppercase tracking-widest filter drop-shadow-md">
+          <h1 className="text-3xl md:text-5xl font-semibold text-[#f4f4f6] tracking-tight">
             Arena Leaderboard
           </h1>
           <p className="text-zinc-400 text-sm md:text-base mt-2 max-w-lg mx-auto">
@@ -394,7 +394,7 @@ export default function Leaderboard() {
                     <h3 className="font-extrabold text-white text-base md:text-xl truncate max-w-full mt-1">
                       {globalUsers[0].display_name}
                     </h3>
-                    <div className="mt-2 text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-400 font-black text-xl md:text-3xl">
+                    <div className="mt-2 text-[#a3e635] font-semibold tabular-nums text-xl md:text-3xl">
                       {globalUsers[0].rank_points || 0}
                     </div>
                     <span className="text-[10px] font-mono uppercase tracking-wider text-amber-500/80">Points</span>
@@ -458,7 +458,7 @@ export default function Leaderboard() {
                         </div>
                         
                         <div className="flex flex-col items-end">
-                          <span className="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-teal-300 to-emerald-400">
+                          <span className="text-xl md:text-2xl font-semibold text-[#f4f4f6] tabular-nums">
                             {user.rank_points || 0}
                           </span>
                           <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest font-mono">Points</span>

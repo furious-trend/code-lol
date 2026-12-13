@@ -240,7 +240,7 @@ export default function Onboarding() {
             </div>
           </div>
 
-          <h1 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 text-center">
+          <h1 className="text-2xl font-semibold text-[#f4f4f6] text-center">
             {step === 1 ? 'Choose Username' : step === 2 ? 'Pick Your Vibe' : 'Choose Your Language'}
           </h1>
           <p className="text-zinc-400 mt-1 text-xs text-center font-medium">
@@ -422,7 +422,7 @@ export default function Onboarding() {
             disabled={loading || checkingUsername}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="flex-1 h-12 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-bold shadow-lg shadow-purple-500/20 disabled:opacity-70 flex items-center justify-center transition-all overflow-hidden"
+            className="flex-1 h-11 bg-[#a3e635] hover:opacity-90 text-[#0c0d10] rounded-lg font-semibold disabled:opacity-50 flex items-center justify-center transition-opacity overflow-hidden"
           >
             <AnimatePresence mode="wait">
               {loading || checkingUsername ? (

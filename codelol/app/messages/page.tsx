@@ -61,7 +61,7 @@ export default function MessagesPage() {
   return (
     <div className="flex flex-col min-h-screen bg-zinc-950 text-zinc-50 font-sans p-4 md:p-8">
       <div className="max-w-6xl mx-auto w-full h-[calc(100vh-8rem)] flex flex-col">
-        <h1 className="text-3xl md:text-4xl font-extrabold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-600">
+        <h1 className="text-3xl md:text-4xl font-semibold mb-6 text-[#f4f4f6]">
           Messages
         </h1>
 

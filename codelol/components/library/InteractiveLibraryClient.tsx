@@ -274,11 +274,11 @@ export default function InteractiveLibraryClient({
                 onClick={() => nextTopic && handleSelectTopic(nextTopic.id)}
                 disabled={!nextTopic}
                 className={`
-                  inline-flex items-center gap-1 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all
+                  inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-[transform,opacity]
                   ${
                     nextTopic
-                      ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:from-violet-500 hover:to-indigo-500 shadow-md shadow-violet-950/40 border border-violet-400/20 cursor-pointer active:scale-95'
-                      : 'opacity-40 text-zinc-600 cursor-not-allowed'
+                      ? 'bg-[#a3e635] text-[#0c0d10] hover:opacity-90 cursor-pointer active:scale-[0.98]'
+                      : 'opacity-40 text-[#6c7280] cursor-not-allowed'
                   }
                 `}
               >
@@ -387,7 +387,7 @@ export default function InteractiveLibraryClient({
 
                 {activeTopic.keyPoints && activeTopic.keyPoints.length > 0 && (
                   <div className="pt-3 border-t border-zinc-800/70">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 mb-2">
+                    <h2 className="text-xs font-semibold text-[#a3e635] mb-2">
                       {humorPref === 'tamil'
                         ? tamilStyle === 'tanglish'
                           ? 'Mukkiya Kurippugal & Syntax Rules'
@@ -524,7 +524,7 @@ export default function InteractiveLibraryClient({
                 <button
                   type="button"
                   onClick={() => handleSelectTopic(nextTopic.id)}
-                  className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-lg shadow-violet-950/40 text-sm font-bold text-white transition-all cursor-pointer active:scale-95 ml-auto border border-violet-400/20"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#a3e635] hover:opacity-90 text-sm font-semibold text-[#0c0d10] transition-[transform,opacity] cursor-pointer active:scale-[0.98] ml-auto"
                 >
                   <span>{nextTopic.title} ❯</span>
                   <ChevronRight size={18} />

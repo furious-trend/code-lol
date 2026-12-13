@@ -86,10 +86,10 @@ export default function BattleLobbyPage() {
 
       {/* Hero Badge */}
       <div className="text-center mb-8 relative z-10">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 text-xs font-semibold uppercase tracking-wider mb-3 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
-          <span>⚔️</span> Realtime Multiplayer Arena
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#13151a] border border-white/[0.10] text-[#a3e635] text-xs font-mono mb-3">
+          <span>Realtime Multiplayer Arena</span>
         </div>
-        <h1 className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 tracking-tight">
+        <h1 className="text-3xl md:text-5xl font-semibold text-[#f4f4f6] tracking-tight">
           Battle Arena
         </h1>
         <p className="text-zinc-400 text-sm md:text-base mt-2 max-w-md mx-auto">
@@ -200,9 +200,9 @@ export default function BattleLobbyPage() {
               <button
                 type="submit"
                 disabled={isCreating}
-                className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white py-3.5 rounded-xl font-bold text-base transition-all shadow-[0_0_20px_rgba(79,70,229,0.3)] hover:shadow-[0_0_30px_rgba(79,70,229,0.5)] disabled:opacity-50 active:scale-95"
+                className="w-full bg-[#a3e635] hover:opacity-90 text-[#0c0d10] py-3 rounded-lg font-semibold text-base transition-opacity disabled:opacity-50"
               >
-                {isCreating ? 'Generating Room...' : 'Host Battle ⚔️'}
+                {isCreating ? 'Generating Room...' : 'Host Battle'}
               </button>
             </div>
           </form>

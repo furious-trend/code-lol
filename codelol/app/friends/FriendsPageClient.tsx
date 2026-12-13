@@ -130,7 +130,7 @@ export default function FriendsPageClient({
   return (
     <div className="flex flex-col min-h-screen bg-zinc-950 text-zinc-50 font-sans p-6 md:p-12">
       <div className="max-w-4xl mx-auto w-full">
-        <h1 className="text-4xl md:text-5xl font-extrabold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">
+        <h1 className="text-3xl md:text-4xl font-semibold mb-8 text-[#f4f4f6]">
           Friends
         </h1>
 
@@ -184,8 +184,8 @@ export default function FriendsPageClient({
             </div>
 
             {pendingRequests.length > 0 && (
-              <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-xl border-t-4 border-t-orange-500">
-                <h2 className="text-2xl font-bold mb-4 text-orange-400">Friend Requests</h2>
+              <div className="bg-[#13151a] border border-white/[0.08] rounded-xl p-6">
+                <h2 className="text-xl font-semibold mb-4 text-[#f4f4f6]">Friend Requests</h2>
                 <div className="space-y-4">
                   {pendingRequests.map((req) => (
                     <div key={req.id} className="flex flex-col sm:flex-row sm:items-center justify-between bg-zinc-950 p-4 rounded-xl border border-zinc-800 gap-4">

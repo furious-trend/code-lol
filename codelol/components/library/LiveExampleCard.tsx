@@ -84,10 +84,10 @@ export function LiveExampleCard({
         <button
           type="button"
           onClick={onTryItYourself}
-          className="ml-auto inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 active:scale-95 shadow-lg shadow-violet-900/40 border border-violet-400/20 transition-all cursor-pointer"
+          className="ml-auto inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-[#0c0d10] bg-[#a3e635] hover:opacity-90 active:scale-[0.98] transition-[transform,opacity] cursor-pointer"
         >
           <span>Try It Live</span>
-          <span className="text-base font-black">»</span>
+          <span>→</span>
         </button>
       </div>
     </div>

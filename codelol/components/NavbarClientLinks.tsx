@@ -42,18 +42,18 @@ export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksPro
             <Link
               key={link.name}
               href={getLocalizedPath(link.path)}
-              className={`relative px-3.5 py-1.5 rounded-xl transition-all duration-200 text-sm font-semibold ${
+              className={`relative px-3 py-1.5 rounded-lg transition-colors text-sm font-medium ${
                 active
-                  ? 'text-white bg-zinc-800/90 shadow-[0_0_15px_rgba(139,92,246,0.25)] ring-1 ring-purple-500/40'
-                  : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/60'
+                  ? 'text-[#f4f4f6] bg-[#191c23] border border-white/[0.10]'
+                  : 'text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#13151a]'
               }`}
             >
               {link.name}
               {active && (
                 <motion.span
                   layoutId="activeNavIndicator"
-                  className="absolute bottom-0 left-2 right-2 h-0.5 bg-gradient-to-r from-purple-400 via-pink-400 to-amber-400 rounded-full"
-                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                  className="absolute bottom-0 left-2 right-2 h-0.5 bg-[#a3e635] rounded-full"
+                  transition={{ duration: 0.16, ease: 'easeOut' }}
                 />
               )}
             </Link>
@@ -66,7 +66,7 @@ export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksPro
         <button
           type="button"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
-          className="p-2 rounded-xl bg-zinc-900/80 border border-zinc-800 text-zinc-300 hover:text-white transition-all focus:outline-none focus:ring-1 focus:ring-purple-500/50"
+          className="p-2 rounded-lg bg-[#13151a] border border-white/[0.08] text-[#a1a6b3] hover:text-[#f4f4f6] transition-colors focus:outline-none focus:ring-2 focus:ring-[#a3e635]/60"
           aria-label="Toggle navigation menu"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -94,14 +94,14 @@ export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksPro
                     key={link.name}
                     href={getLocalizedPath(link.path)}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`px-3.5 py-2 text-sm font-medium rounded-xl transition-all flex items-center justify-between ${
+                    className={`px-3.5 py-2 text-sm font-medium rounded-lg transition-colors flex items-center justify-between ${
                       active
-                        ? 'bg-gradient-to-r from-purple-900/40 to-indigo-900/40 text-white font-bold border border-purple-500/30'
-                        : 'text-zinc-300 hover:text-white hover:bg-zinc-800/70'
+                        ? 'bg-[#191c23] text-[#f4f4f6] font-semibold border border-white/[0.12]'
+                        : 'text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#13151a]'
                     }`}
                   >
                     <span>{link.name}</span>
-                    {active && <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />}
+                    {active && <span className="w-1.5 h-1.5 rounded-full bg-[#a3e635]" />}
                   </Link>
                 );
               })}

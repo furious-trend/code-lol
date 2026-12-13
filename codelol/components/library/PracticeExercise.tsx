@@ -120,11 +120,11 @@ export function PracticeExercise({ quiz, onCorrect, className = '' }: PracticeEx
             type="submit"
             disabled={selectedOption === null || (submitted && isCorrect)}
             className={`
-              px-6 py-2.5 rounded-xl font-bold text-sm text-white transition-all
+              px-5 py-2 rounded-lg font-semibold text-sm transition-[transform,opacity]
               ${
                 selectedOption === null || (submitted && isCorrect)
-                  ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-lg shadow-violet-900/40 cursor-pointer active:scale-95'
+                  ? 'bg-[#191c23] text-[#6c7280] cursor-not-allowed'
+                  : 'bg-[#a3e635] text-[#0c0d10] hover:opacity-90 cursor-pointer active:scale-[0.98]'
               }
             `}
           >
