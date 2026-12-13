@@ -26,9 +26,7 @@ const languageProblemMap: Record<SupportedProblemLanguage, ModuleProblem[]> = {
   java: mergeWithLearnConceptProblems('java', javaModuleProblems),
   sql: mergeWithLearnConceptProblems('sql', []),
   typescript: mergeWithLearnConceptProblems('typescript', []),
-  go: mergeWithLearnConceptProblems('go', []),
   rust: mergeWithLearnConceptProblems('rust', []),
-  lua: mergeWithLearnConceptProblems('lua', []),
 };
 
 export function getModuleProblems(language: string = 'python'): ModuleProblem[] {
@@ -118,9 +116,7 @@ export const SUPPORTED_PROBLEM_LANGUAGES: SupportedProblemLanguage[] = [
   'java',
   'sql',
   'typescript',
-  'go',
   'rust',
-  'lua',
 ];
 
 export function resolveActiveLanguage(

@@ -34,9 +34,7 @@ import { sqlExpertLessons } from "./expert-sql";
 import { sqlInterviewLessons } from "./interview-sql";
 
 import { typescriptAllLessons } from "./typescript";
-import { goAllLessons } from "./go";
 import { rustAllLessons } from "./rust";
-import { luaAllLessons } from "./lua";
 
 // Default export (JS)
 export const allLessons: Lesson[] = [
@@ -153,9 +151,7 @@ export {
   sqlExpertLessons,
   sqlInterviewLessons,
   typescriptAllLessons,
-  goAllLessons,
-  rustAllLessons,
-  luaAllLessons
+  rustAllLessons
 };
 
 export const getLessonCategories = (lang: string = 'javascript') => {
@@ -188,15 +184,8 @@ export const getLessonCategories = (lang: string = 'javascript') => {
     ];
   }
 
-  if (['typescript', 'go', 'rust', 'lua'].includes(lang)) {
-    const src =
-      lang === 'typescript'
-        ? typescriptAllLessons
-        : lang === 'go'
-        ? goAllLessons
-        : lang === 'rust'
-        ? rustAllLessons
-        : luaAllLessons;
+  if (['typescript', 'rust'].includes(lang)) {
+    const src = lang === 'typescript' ? typescriptAllLessons : rustAllLessons;
     return [
       { id: 'beginner', name: 'Beginner', sticker: '🟢', lessons: src.filter((l) => l.tier === 'Beginner') },
       { id: 'intermediate', name: 'Intermediate', sticker: '🟡', lessons: src.filter((l) => l.tier === 'Intermediate') },
@@ -248,9 +237,7 @@ export const getAllLessons = (lang: string = "javascript") => {
   if (lang === "java") return javaAllLessons;
   if (lang === "sql") return sqlAllLessons;
   if (lang === "typescript") return typescriptAllLessons;
-  if (lang === "go") return goAllLessons;
   if (lang === "rust") return rustAllLessons;
-  if (lang === "lua") return luaAllLessons;
   return allLessons;
 };
 

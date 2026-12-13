@@ -164,9 +164,7 @@ export default function BattleLobbyPage() {
                   <option value="c">C (GCC)</option>
                   <option value="cpp">C++ (G++)</option>
                   <option value="java">Java 17</option>
-                  <option value="go">Go (Golang)</option>
                   <option value="rust">Rust</option>
-                  <option value="lua">Lua</option>
                   <option value="sql">SQL (SQLite)</option>
                 </select>
               </div>

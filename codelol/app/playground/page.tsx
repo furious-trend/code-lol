@@ -217,9 +217,7 @@ function PlaygroundContent() {
             <option value="c">C</option>
             <option value="cpp">C++</option>
             <option value="java">Java</option>
-            <option value="go">Go</option>
             <option value="rust">Rust</option>
-            <option value="lua">Lua</option>
             <option value="sql">SQL</option>
           </select>
           

@@ -53,7 +53,7 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
       if (storedHumor === 'tamil' || storedHumor === 'general') setHumorPref(storedHumor);
       
       const storedLang = localStorage.getItem('guest_lang');
-      if (storedLang && ['python', 'javascript', 'typescript', 'c', 'cpp', 'java', 'go', 'rust', 'lua', 'sql'].includes(storedLang)) {
+      if (storedLang && ['python', 'javascript', 'typescript', 'c', 'cpp', 'java', 'rust', 'sql'].includes(storedLang)) {
         setLangPref(storedLang);
       }
 
@@ -337,17 +337,6 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
                 <div className="text-sm text-zinc-500">Typed JavaScript</div>
               </button>
               <button
-                onClick={() => setLangPref('go')}
-                className={`p-4 rounded-xl border text-left transition-all ${
-                  langPref === 'go'
-                    ? 'border-teal-500 bg-teal-500/10'
-                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
-                }`}
-              >
-                <div className="font-semibold mb-1">Go</div>
-                <div className="text-sm text-zinc-500">Cloud & Concurrency</div>
-              </button>
-              <button
                 onClick={() => setLangPref('rust')}
                 className={`p-4 rounded-xl border text-left transition-all ${
                   langPref === 'rust'
@@ -357,17 +346,6 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
               >
                 <div className="font-semibold mb-1">Rust</div>
                 <div className="text-sm text-zinc-500">Memory Safety & Speed</div>
-              </button>
-              <button
-                onClick={() => setLangPref('lua')}
-                className={`p-4 rounded-xl border text-left transition-all ${
-                  langPref === 'lua'
-                    ? 'border-violet-500 bg-violet-500/10'
-                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
-                }`}
-              >
-                <div className="font-semibold mb-1">Lua</div>
-                <div className="text-sm text-zinc-500">Game & Embedded Scripts</div>
               </button>
             </div>
           </section>

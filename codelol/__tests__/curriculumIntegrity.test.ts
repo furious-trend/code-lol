@@ -12,9 +12,7 @@ const LANGUAGES: SupportedTutorialLanguage[] = [
   'c',
   'cpp',
   'java',
-  'go',
   'rust',
-  'lua',
   'sql',
 ];
 

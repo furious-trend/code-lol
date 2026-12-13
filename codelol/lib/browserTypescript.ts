@@ -8,16 +8,23 @@ import { executeSandboxedJs, type ExecutionResult } from './executor';
 export function transpileSimpleTsToJs(tsCode: string): string {
   let js = tsCode;
 
-  // Strip `interface Name { ... }` and `type Name = ...;` declarations
-  js = js.replace(/^\s*(?:export\s+)?interface\s+[A-Za-z_][A-Za-z0-9_<>,\s]*\{[\s\S]*?\}/gm, '');
-  js = js.replace(/^\s*(?:export\s+)?type\s+[A-Za-z_][A-Za-z0-9_<>,\s]*=\s*[^;]+;/gm, '');
+  // Strip `import type ...` and `export type ...` and `declare ...;`
+  js = js.replace(/^\s*(?:import|export)\s+type\s+[^;]+;\s*$/gm, '');
+  js = js.replace(/^\s*declare\s+[^;]+;\s*$/gm, '');
+
+  // Strip function overload-only signatures (no body, ending with `;`)
+  js = js.replace(/^\s*(?:export\s+)?function\s+[A-Za-z_][A-Za-z0-9_]*\s*(?:<[^>]*>)?\s*\([^)]*\)\s*:\s*[^;{]+;\s*$/gm, '');
+
+  // Strip `interface Name { ... }` and `type Name = ...;` declarations (including multiline type aliases)
+  js = js.replace(/^\s*(?:export\s+)?interface\s+[A-Za-z_][A-Za-z0-9_<>,\s]*(?:extends\s+[^{]+)?\{[\s\S]*?\}/gm, '');
+  js = js.replace(/^\s*(?:export\s+)?type\s+[A-Za-z_][A-Za-z0-9_<>,\s]*=\s*[\s\S]*?;/gm, '');
 
   // Strip class field type-only declarations like `public name: string;` or `score: number;`
-  js = js.replace(/^\s*(?:public|private|protected|readonly)\s+[A-Za-z_][A-Za-z0-9_]*\s*:\s*[^;=]+;\s*$/gm, '');
+  js = js.replace(/^\s*(?:public|private|protected|readonly)\s+[A-Za-z_][A-Za-z0-9_#]*\s*\??\s*:\s*[^;=]+;\s*$/gm, '');
 
-  // Convert simple `enum Name { A, B }` or `enum Name { A = "a" }`
+  // Convert simple `enum Name { A, B }` or `const enum Name { A = "a" }`
   js = js.replace(
-    /\b(?:export\s+)?enum\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{([^}]*)\}/g,
+    /\b(?:export\s+)?(?:const\s+)?enum\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{([^}]*)\}/g,
     (_m, name: string, body: string) => {
       let autoIdx = 0;
       const entries = body
@@ -63,31 +70,40 @@ export function transpileSimpleTsToJs(tsCode: string): string {
   // Strip access modifiers & readonly in classes/constructors
   js = js.replace(/\b(?:public|private|protected|readonly)\s+/g, '');
 
-  // Strip generic type parameters on functions/classes/calls like `<T>` or `<string>`
-  js = js.replace(/(\bfunction\s+[A-Za-z_][A-Za-z0-9_]*)\s*<[^>()]+>/g, '$1');
-  js = js.replace(/(\bclass\s+[A-Za-z_][A-Za-z0-9_]*)\s*<[^>{]+>/g, '$1');
+  // Strip generic type parameters on functions/classes/methods/constructors/calls
+  js = js.replace(/(\bfunction\s+[A-Za-z_][A-Za-z0-9_]*)\s*<(?:[^<>]|<[^<>]*>)*>/g, '$1');
+  js = js.replace(/(\bclass\s+[A-Za-z_][A-Za-z0-9_]*)\s*<(?:[^<>]|<[^<>]*>)*>/g, '$1');
+  js = js.replace(/(\bnew\s+[A-Za-z_][A-Za-z0-9_]*)\s*<(?:[^<>]|<[^<>]*>)*>(?=\s*\()/g, '$1');
+  js = js.replace(/(\b[A-Za-z_][A-Za-z0-9_]*)\s*<[A-Za-z0-9_,\s\[\]|&'"]+>(?=\s*\()/g, '$1');
+  js = js.replace(/(\b[A-Za-z_][A-Za-z0-9_]*)\s*<[A-Za-z_][A-Za-z0-9_]*\s+extends\s+[^>()]+>(?=\s*\()/g, '$1');
 
   // Strip `implements ...` on classes
   js = js.replace(/\s+implements\s+[A-Za-z0-9_<>,\s]+(?=\{)/g, ' ');
 
   // Strip return type annotations on functions/methods/arrow functions: `): Type {` or `): Type =>`
-  js = js.replace(/\)\s*:\s*[A-Za-z0-9_<>\[\]|&\s{},?]+(?=\s*(?:\{|=>))/g, ')');
+  js = js.replace(/\)\s*:\s*[A-Za-z0-9_<>\[\]|&\s{},?'"`]+(?=\s*(?:\{|=>))/g, ')');
 
-  // Strip parameter type annotations inside function/constructor/arrow param lists only
-  js = js.replace(/\(([^)]*)\)(?=\s*(?:\{|=>))/g, (_m, params: string) => {
-    const cleaned = params.replace(/([A-Za-z_][A-Za-z0-9_]*)\s*\??\s*:\s*[^,)=]+/g, '$1');
+  // Strip `catch (err: unknown)` -> `catch (err)`
+  js = js.replace(/\bcatch\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*[^)]+\)/g, 'catch ($1)');
+
+  // Strip parameter type annotations inside function/constructor/arrow param lists (including nested callback types)
+  js = js.replace(/\(((?:[^()]|\([^()]*\))*)\)(?=\s*(?:\{|=>))/g, (_m, params: string) => {
+    let cleaned = params.replace(/([A-Za-z_][A-Za-z0-9_]*)\s*\??\s*:\s*\([^)]*\)\s*=>\s*[^,)]+/g, '$1');
+    cleaned = cleaned.replace(/(\.\.\.)?([A-Za-z_][A-Za-z0-9_]*)\s*\??\s*:\s*[^,)=]+/g, '$1$2');
     return `(${cleaned})`;
   });
 
   // Strip variable type annotations: `let x: number = 5` -> `let x = 5`
-  js = js.replace(/\b(let|const|var)\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*[^=;]+(?==|;)/g, '$1 $2 ');
+  js = js.replace(/\b(let|const|var)\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*[^=;\n]+(?==|;)/g, '$1 $2 ');
 
-  // Strip class field type annotations with initializers: `static count: number = 0;` -> `static count = 0;`
-  js = js.replace(/^(\s*(?:static\s+)?[A-Za-z_][A-Za-z0-9_]*)\s*:\s*[^=;]+(?==(?!=|>))/gm, '$1 ');
+  // Strip class field type annotations with initializers (single-line only so `default:` never spans lines)
+  js = js.replace(/(^|\{)[ \t]*((?:static\s+)?[A-Za-z_][A-Za-z0-9_#]*)[ \t]*:[ \t]*(?:[^=;\n]|=>)+(?==(?!=|>))/gm, '$1 $2 ');
 
-  // Strip `as Type` assertions and non-null `!` on identifiers/properties before `.` or `;`
-  js = js.replace(/\s+as\s+[A-Za-z_][A-Za-z0-9_<>\[\]|&\s]*/g, '');
+  // Strip `as Type`, `as { ... }`, `satisfies Type`, and non-null `!` on identifiers/properties
+  js = js.replace(/\s+(?:as|satisfies)\s*\{[^}]*\}/g, '');
+  js = js.replace(/\s+(?:as|satisfies)\s+[A-Za-z_][A-Za-z0-9_<>\[\]|&\s]*/g, '');
   js = js.replace(/([A-Za-z_][A-Za-z0-9_]*)!\./g, '$1.');
+  js = js.replace(/([A-Za-z_][A-Za-z0-9_]*)!(?=[;,\)\s])/g, '$1');
 
   return js;
 }

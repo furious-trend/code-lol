@@ -4,9 +4,7 @@ import { executeBrowserCpp } from './browserCpp';
 import { executeBrowserJava } from './browserJava';
 import { executeBrowserSql } from './browserSql';
 import { executeBrowserTypeScript } from './browserTypescript';
-import { executeBrowserGo } from './browserGo';
 import { executeBrowserRust } from './browserRust';
-import { executeBrowserLua } from './browserLua';
 
 export interface VerificationResult {
   id: string;
@@ -240,18 +238,12 @@ export async function executeCode(
     return executeBrowserSql(code);
   }
 
-  // TypeScript, Go, Rust, and Lua execute 100% in-browser
+  // TypeScript and Rust execute 100% in-browser
   if (normLang === 'typescript' || normLang === 'ts') {
     return executeBrowserTypeScript(code, assertions);
   }
-  if (normLang === 'go' || normLang === 'golang') {
-    return executeBrowserGo(code);
-  }
   if (normLang === 'rust' || normLang === 'rs') {
     return executeBrowserRust(code);
-  }
-  if (normLang === 'lua') {
-    return executeBrowserLua(code);
   }
 
   // Fallback for any other server-side language

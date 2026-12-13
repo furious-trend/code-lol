@@ -8,9 +8,7 @@ export type SupportedProblemLanguage =
   | 'java'
   | 'sql'
   | 'typescript'
-  | 'go'
-  | 'rust'
-  | 'lua';
+  | 'rust';
 
 export type ProblemTier = 'beginner' | 'intermediate' | 'advanced' | 'expert';
 

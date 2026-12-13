@@ -7,9 +7,7 @@ import {
   javaAllLessons,
   sqlAllLessons,
   typescriptAllLessons,
-  goAllLessons,
   rustAllLessons,
-  luaAllLessons,
 } from './index';
 import { getCsExtensionLessons } from './csExtensions';
 
@@ -21,9 +19,7 @@ export type SupportedTutorialLanguage =
   | 'java'
   | 'sql'
   | 'typescript'
-  | 'go'
-  | 'rust'
-  | 'lua';
+  | 'rust';
 
 export interface UnifiedTopic {
   id: string;
@@ -117,7 +113,7 @@ function buildOriginalDeepDive(params: {
 }
 
 function buildActiveStarterCode(lang: SupportedTutorialLanguage, title: string, solutionCode: string): string {
-  const comment = lang === 'python' ? '#' : lang === 'sql' || lang === 'lua' ? '--' : '//';
+  const comment = lang === 'python' ? '#' : lang === 'sql' ? '--' : '//';
   const lines = solutionCode.split('\n');
   if (lines.length <= 1) {
     return `${comment} TODO: Complete "${title}"\n${comment} Hint: Check the concept explanation and expected output.`;
@@ -251,9 +247,7 @@ function buildTamilExampleFunnyNote(lang: SupportedTutorialLanguage, title: stri
     java: 'டிப்ஸ்: Java-ல் class பெயரும் curly braces {}-ம் சரியா இருந்தா code சூப்பரா ஓடும்!',
     sql: 'டிப்ஸ்: SQL-ல் UPDATE/DELETE போடும்போது WHERE clause மறக்காதீங்க—இல்லேன்னா மொத்த table-ம் மாறிடும்!',
     typescript: 'டிப்ஸ்: TypeScript-ல் type annotations சரியா போட்டா compile பண்ணும்போதே பிழை தெரிஞ்சுடும்!',
-    go: 'டிப்ஸ்: Go-வில் unused variables இருந்தா compiler விடாது—தேவையில்லாததை _ போட்டு ignore பண்ணுங்க!',
     rust: 'டிப்ஸ்: Rust-ல் variable மாற்றணும்னா let mut போட மறக்காதீங்க!',
-    lua: 'டிப்ஸ்: Lua-வில் block முடிக்க end போட மறக்காதீங்க—curlys கிடையாது!',
   };
   return `"${title}" example-ஐ மாற்றி try பண்ணுங்க! ${tamilQuips[lang]}`;
 }
@@ -335,9 +329,7 @@ function buildTanglishExampleFunnyNote(lang: SupportedTutorialLanguage, title: s
     java: 'Pro tip: Java-la class name-um curly braces {}-um sariya irundha code super-ah odum!',
     sql: 'Pro tip: SQL-la UPDATE/DELETE podumbodhu WHERE clause marakkadha—illana full table-um gaali!',
     typescript: 'Pro tip: TypeScript-la type annotations sariya potta run panradhukku munnadiye bug pidichidalam!',
-    go: 'Pro tip: Go-la unused variable vecha compiler kovam aagum—theva illadhatha _ pottu ignore pannu!',
     rust: 'Pro tip: Rust-la value maathanumna let mut podunga, illana compiler gate podum!',
-    lua: 'Pro tip: Lua-la curly braces illa—if, for, function ellaam end pottu mudikkanum!',
   };
   return `"${title}" example-a edit panni try pannu! ${quips[lang]}`;
 }
@@ -351,9 +343,7 @@ function buildExampleFunnyNote(lang: SupportedTutorialLanguage, title: string, f
     java: 'Pro tip: Java loves clear types and matching curly braces—keep both happy and your code flies.',
     sql: 'Pro tip: Always test your WHERE clause with SELECT before running UPDATE or DELETE—your future self will thank you.',
     typescript: 'Pro tip: TypeScript catches type typos before your code even runs—trust the squiggly lines!',
-    go: 'Pro tip: Go keeps things minimal—no semicolons, and unused variables are compile errors.',
     rust: 'Pro tip: Rust variables are immutable by default—reach for `let mut` only when you truly need mutation.',
-    lua: 'Pro tip: Lua blocks close with `end` instead of `}`, and `..` joins strings together!',
   };
 
   if (funnyLine) {
@@ -585,12 +575,8 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
       ? sqlAllLessons
       : lang === 'typescript'
       ? typescriptAllLessons
-      : lang === 'go'
-      ? goAllLessons
       : lang === 'rust'
       ? rustAllLessons
-      : lang === 'lua'
-      ? luaAllLessons
       : jsLessons;
   const rawLessons = [...baseLessons, ...getCsExtensionLessons(lang)];
 
@@ -602,9 +588,7 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
     java: '☕',
     sql: '🗄️',
     typescript: '🟦',
-    go: '🐹',
     rust: '🦀',
-    lua: '🌙',
   };
 
   const langLabelMap: Record<SupportedTutorialLanguage, string> = {
@@ -615,9 +599,7 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
     java: 'Java',
     sql: 'SQL',
     typescript: 'TypeScript',
-    go: 'Go',
     rust: 'Rust',
-    lua: 'Lua',
   };
 
   const standardTopics: UnifiedTopic[] = rawLessons.map((l) => {
