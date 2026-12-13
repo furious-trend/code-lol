@@ -47,7 +47,6 @@ export function HomeHeroClient({ resumeBanner }: { resumeBanner: React.ReactNode
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2 font-mono text-xs tabular-nums text-zinc-400">
-        <span className="px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800">555 Lessons</span>
         <span className="px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800">700+ Problems</span>
         <span className="px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800">8 Languages</span>
         <a

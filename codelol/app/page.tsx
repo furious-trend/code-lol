@@ -70,7 +70,6 @@ export default async function Home() {
                 <BookOpen size={18} strokeWidth={1.75} className="text-violet-400" aria-hidden="true" />
                 <h3 className="text-base font-bold text-zinc-100 group-hover:text-violet-300 transition-colors">Learn</h3>
               </div>
-              <span className="text-xs font-mono text-violet-300/80 tabular-nums">555 lessons</span>
             </div>
             <p className="text-sm text-zinc-400 leading-relaxed">
               Structured chapters across Python, JS, TypeScript, Rust, C, C++, Java, and SQL with English &amp; Tamil explanations.

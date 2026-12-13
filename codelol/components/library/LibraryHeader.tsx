@@ -52,29 +52,15 @@ export function LibraryHeader({
           <span>Index</span>
         </button>
 
-        <div className="flex items-center gap-1.5 flex-nowrap">
-          {LIBRARY_LANGUAGES.map((lang) => {
-            const isActive = activeLanguage === lang.id;
-            return (
-              <button
-                key={lang.id}
-                type="button"
-                onClick={() => onLanguageChange(lang.id)}
-                className={`
-                  flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer flex-shrink-0
-                  ${
-                    isActive
-                      ? 'bg-[#a855f7] text-white font-semibold'
-                      : 'text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] bg-[#13151a] border border-white/[0.08]'
-                  }
-                `}
-              >
-                <span>{lang.icon}</span>
-                <span>{lang.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        {(() => {
+          const currentLang = LIBRARY_LANGUAGES.find((l) => l.id === activeLanguage) || LIBRARY_LANGUAGES[0];
+          return (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#13151a] border border-white/[0.08] text-xs sm:text-sm font-semibold text-[#f4f4f6]">
+              <span>{currentLang.icon}</span>
+              <span>{currentLang.label}</span>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Right: Humor Selector & Progress Counter */}
