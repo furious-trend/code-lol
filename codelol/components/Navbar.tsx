@@ -50,15 +50,15 @@ export default async function Navbar() {
   }
 
   return (
-    <nav className="w-full h-16 border-b border-white/[0.08] bg-[#0c0d10]/95 backdrop-blur-md sticky top-0 z-50 flex items-center justify-between px-4 sm:px-6">
-      <div className="flex items-center gap-6">
-        <Link href="/" className="font-bold text-lg tracking-tight flex items-center gap-2.5">
+    <nav className="w-full h-16 border-b border-white/[0.08] bg-[#0c0d10]/95 backdrop-blur-md sticky top-0 z-50 flex items-center justify-between px-3 sm:px-6 gap-2">
+      <div className="flex items-center gap-2 sm:gap-6 min-w-0">
+        <Link href="/" className="font-bold text-base sm:text-lg tracking-tight flex items-center gap-2 shrink-0">
           <Image
             src="/logo.png"
             alt="CodeLOL Logo"
             width={34}
             height={34}
-            className="rounded-full shadow-[0_0_16px_rgba(168,85,247,0.4)]"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full shadow-[0_0_16px_rgba(168,85,247,0.4)]"
             priority
           />
           <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400 bg-clip-text text-transparent font-extrabold">
@@ -68,13 +68,13 @@ export default async function Navbar() {
         {/* Nav links: visible to all users */}
         <NavbarClientLinks navLinks={navLinks} activeLang={activeLang} />
       </div>
-      <div className="flex items-center gap-3 sm:gap-4 text-[#a1a6b3]">
+      <div className="flex items-center gap-1.5 sm:gap-3 text-[#a1a6b3] shrink-0">
         {/* Language switcher for all users */}
         <LanguageSwitcher />
-        {user && <UserProgress />}
+        {user && <div className="hidden sm:block"><UserProgress /></div>}
         <Link 
           href="/settings" 
-          className="px-2.5 py-1.5 rounded-lg text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] transition-colors text-sm flex items-center gap-1.5" 
+          className="p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] transition-colors text-sm flex items-center gap-1.5" 
           title="Settings"
           aria-label="Settings"
         >
@@ -87,13 +87,13 @@ export default async function Navbar() {
             <Notifications />
             <span className="text-xs font-medium text-[#a1a6b3] hidden xl:inline-block max-w-[160px] truncate">{user.email}</span>
             <form action={handleLogout}>
-              <button className="text-xs sm:text-sm bg-[#13151a] hover:bg-[#191c23] border border-white/[0.08] text-[#f4f4f6] px-3.5 py-1.5 rounded-lg transition-colors font-medium">
+              <button className="text-xs sm:text-sm bg-[#13151a] hover:bg-[#191c23] border border-white/[0.08] text-[#f4f4f6] px-2.5 sm:px-3.5 py-1.5 rounded-lg transition-colors font-medium whitespace-nowrap">
                 Log out
               </button>
             </form>
           </>
         ) : (
-          <Link href="/login" className="text-xs sm:text-sm bg-[#13151a] hover:bg-[#191c23] border border-white/[0.14] text-[#f4f4f6] font-medium px-3.5 py-1.5 rounded-lg transition-colors">
+          <Link href="/login" className="text-xs sm:text-sm bg-[#13151a] hover:bg-[#191c23] border border-white/[0.14] text-[#f4f4f6] font-medium px-2.5 sm:px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap">
             Log in
           </Link>
         )}

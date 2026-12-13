@@ -94,13 +94,15 @@ export function LanguageSwitcher() {
       <select 
         value={activeLang}
         onChange={handleChange}
-        className="bg-zinc-900 border border-zinc-700 rounded-lg py-1 px-2 text-sm text-zinc-300 focus:outline-none focus:border-pink-500 cursor-pointer"
+        className="bg-[#13151a] border border-white/[0.12] rounded-lg py-1 px-1.5 sm:px-2 text-xs sm:text-sm text-[#f4f4f6] focus:outline-none focus:border-[#a855f7] cursor-pointer max-w-[104px] sm:max-w-none"
       >
         <option value="javascript">JavaScript</option>
+        <option value="typescript">TypeScript</option>
         <option value="python">Python</option>
         <option value="c">C</option>
         <option value="cpp">C++</option>
         <option value="java">Java</option>
+        <option value="rust">Rust</option>
         <option value="sql">SQL</option>
       </select>
     </div>

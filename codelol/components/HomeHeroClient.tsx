@@ -25,7 +25,7 @@ export function HomeHeroClient({ resumeBanner }: { resumeBanner: React.ReactNode
 
       {resumeBanner}
 
-      <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
+      <div className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 mt-2">
         <Link
           href="/learn"
           className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 border-b-[3px] border-purple-950 active:border-b-0 active:translate-y-[2px] text-white font-semibold py-3 px-6 rounded-xl transition-all text-sm sm:text-base shadow-lg shadow-purple-500/25"

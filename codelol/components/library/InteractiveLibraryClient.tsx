@@ -240,9 +240,9 @@ export default function InteractiveLibraryClient({
           onCloseMobile={() => setIsMobileSidebarOpen(false)}
         />
 
-        <main className="flex-1 min-w-0 px-4 sm:px-8 py-8 max-w-4xl mx-auto">
+        <main className="flex-1 min-w-0 px-4 sm:px-8 py-5 sm:py-8 max-w-4xl mx-auto w-full">
           {/* Breadcrumbs & Previous/Next Buttons */}
-          <div className="flex items-center justify-between pb-6 mb-6 border-b border-zinc-800/80 gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 sm:pb-6 mb-5 sm:mb-6 border-b border-zinc-800/80 gap-3">
             <div className="text-xs sm:text-sm text-zinc-400 truncate">
               <span className="text-violet-400 font-bold uppercase tracking-wider">{activeLang}</span>
               <span className="mx-2 text-zinc-600">/</span>
