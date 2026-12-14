@@ -5,12 +5,11 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBattle } from '@/hooks/useBattle';
-import { startBattle, updateParticipantProgress, finishBattle, sendBattleInvite, joinBattle } from '@/lib/battles';
-import { getFriends, FriendRequest } from '@/lib/friends';
+import { startBattle, updateParticipantProgress, finishBattle, joinBattle } from '@/lib/battles';
 import { problems } from '@/lib/problems';
 import { ARENA_PROBLEMS, ArenaDsaLanguage } from '@/lib/practice/arenaProblems';
 import { executeCode } from '@/lib/executor';
-import { MessageSquare, Send, UserPlus, Copy, Check } from 'lucide-react';
+import { MessageSquare, Send, Share2, Copy, Check } from 'lucide-react';
 import { Bugsy } from '@/components/Bugsy';
 import Link from 'next/link';
 import Confetti from 'react-confetti';
@@ -54,9 +53,7 @@ export default function BattleRoomPage() {
   const chatEndRef = useRef<HTMLDivElement>(null);
   const chatSeqRef = useRef(0);
 
-  // Friends invite state for waiting room
-  const [friends, setFriends] = useState<FriendRequest[]>([]);
-  const [invitedFriendIds, setInvitedFriendIds] = useState<Set<string>>(new Set());
+  // Room invite link copy state for waiting room
   const [copiedInvite, setCopiedInvite] = useState(false);
 
   useEffect(() => {
@@ -116,26 +113,13 @@ export default function BattleRoomPage() {
     }
   }, [battle?.language, arenaProblem?.category]);
 
-  // Load friends for waiting room battle invites & auto-join if invited via link
+  // Auto-join waiting room if arriving via invite link
   useEffect(() => {
     if (!battle || battle.status !== 'waiting') return;
-    let active = true;
-    getFriends().then((list) => {
-      if (active) setFriends(list);
-    });
     if (currentUserId && !myParticipantRecord && participants.length < battle.max_players) {
       void joinBattle(battle.room_code);
     }
-    return () => {
-      active = false;
-    };
   }, [battle, currentUserId, myParticipantRecord, participants.length]);
-
-  const handleCallFriendToBattle = async (friendId: string) => {
-    if (!battle) return;
-    setInvitedFriendIds((prev) => new Set(prev).add(friendId));
-    await sendBattleInvite(friendId, battle.room_code, problem?.title || battle.problem_id);
-  };
 
   const handleCopyInviteLink = async () => {
     if (!battle || typeof window === 'undefined') return;
@@ -660,11 +644,11 @@ let _log = [];
               </div>
             )}
 
-            {/* Call Friends to Battle (Waiting Room) */}
+            {/* Share Battle Room Link (Waiting Room) */}
             <div className="mt-8 w-full max-w-md bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 text-left">
-              <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-300 uppercase tracking-wider">
-                  <UserPlus size={13} className="text-emerald-400" /> Call Friends to Battle
+                  <Share2 size={13} className="text-emerald-400" /> Invite Players
                 </span>
                 <button
                   type="button"
@@ -675,43 +659,9 @@ let _log = [];
                   <span>{copiedInvite ? 'Copied Link' : 'Copy Link'}</span>
                 </button>
               </div>
-              {friends.length === 0 ? (
-                <p className="text-xs text-zinc-500">
-                  Add friends on the <Link href="/friends" className="text-indigo-400 underline">Friends</Link> page or share the room code <strong className="text-zinc-300">{battle.room_code}</strong>.
-                </p>
-              ) : (
-                <div className="max-h-32 overflow-y-auto space-y-2 pr-1">
-                  {friends.map((f) => {
-                    const fid = f.profiles?.id;
-                    if (!fid) return null;
-                    const alreadyInRoom = participants.some((p) => p.user_id === fid);
-                    const wasCalled = invitedFriendIds.has(fid);
-                    return (
-                      <div key={f.id} className="flex items-center justify-between bg-zinc-950/70 border border-zinc-800/80 rounded-xl px-3 py-2 text-xs">
-                        <span className="font-bold text-zinc-200 truncate">
-                          {f.profiles?.display_name || 'Friend'}
-                        </span>
-                        {alreadyInRoom ? (
-                          <span className="text-emerald-400 font-bold">In Room ✓</span>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={wasCalled}
-                            onClick={() => handleCallFriendToBattle(fid)}
-                            className={`px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
-                              wasCalled
-                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                                : 'bg-indigo-600 hover:bg-indigo-500 text-white'
-                            }`}
-                          >
-                            {wasCalled ? 'Called ✓' : 'Call ⚔️'}
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+              <p className="text-xs text-zinc-400">
+                Share the invite link or room code <strong className="text-zinc-200 font-mono">{battle.room_code}</strong> to battle up to {battle.max_players} players.
+              </p>
             </div>
 
             {/* Ephemeral Waiting Room Chat (disappears when match finishes) */}

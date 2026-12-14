@@ -18,7 +18,6 @@ const QUICK_ROUTES = [
   { label: 'Battle Arena', group: 'Workspaces', href: '/battle', keywords: 'battle multiplayer 1v1' },
   { label: 'Leaderboard', group: 'Workspaces', href: '/leaderboard', keywords: 'ranks leaderboard' },
   { label: 'Playground', group: 'Workspaces', href: '/playground', keywords: 'playground sandbox' },
-  { label: 'Friends', group: 'Workspaces', href: '/friends', keywords: 'friends social' },
   { label: 'Settings', group: 'Account', href: '/settings', keywords: 'settings profile humor' },
 ];
 

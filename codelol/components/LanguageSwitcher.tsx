@@ -55,7 +55,7 @@ export function LanguageSwitcher() {
   const handleChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newLang = e.target.value;
     setActiveLang(newLang);
-    
+
     // 1. Synchronize cookie for Server Components
     setClientLanguageCookie(newLang);
 
@@ -71,7 +71,7 @@ export function LanguageSwitcher() {
     } catch {
       // Non-blocking
     }
-    
+
     // 4. Update URL with searchParams
     const url = new URL(window.location.href);
     url.searchParams.set('lang', newLang);
@@ -91,7 +91,7 @@ export function LanguageSwitcher() {
   return (
     <div className="flex items-center gap-1.5 shrink-0">
       <span className="text-zinc-400 text-xs font-medium hidden md:inline-block">Lang:</span>
-      <select 
+      <select
         value={activeLang}
         onChange={handleChange}
         aria-label="Select programming language"

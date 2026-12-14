@@ -16,7 +16,6 @@ export const navLinks = [
   { name: 'Problems', path: '/problems' },
   { name: 'Battle', path: '/battle' },
   { name: 'Leaderboard', path: '/leaderboard' },
-  { name: 'Friends', path: '/friends' },
   { name: 'Playground', path: '/playground' },
 ]
 

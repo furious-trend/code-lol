@@ -53,9 +53,7 @@ export async function proxy(request: NextRequest) {
     // Protected routes requiring authentication
     const isProtectedRoute =
       path.startsWith('/battle') ||
-      path.startsWith('/friends') ||
       path.startsWith('/settings') ||
-      path.startsWith('/messages') ||
       path.startsWith('/stats') ||
       path === '/onboarding' ||
       path.startsWith('/onboarding/');

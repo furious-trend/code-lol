@@ -4,9 +4,7 @@
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
-import { acceptFriendRequest } from '@/lib/friends';
 import { joinBattle } from '@/lib/battles';
-import Link from 'next/link';
 
 export interface Notification {
   id: string;
@@ -183,41 +181,6 @@ export function Notifications() {
     return (senderId && senderNames[senderId]) || notif.payload?.sender_name || notif.payload?.display_name || notif.payload?.username;
   };
 
-  const isMessageNotif = (notif: Notification) => {
-    return (
-      notif.type === 'message' || 
-      notif.type === 'direct_message' || 
-      notif.payload?.type === 'message' || 
-      notif.payload?.message_type === 'direct_message' ||
-      notif.title?.toLowerCase().includes('message')
-    );
-  };
-
-  const handleAcceptFriend = async (notif: Notification) => {
-    const senderId = getSenderId(notif);
-    if (senderId) {
-      const { data: userData } = await supabase.auth.getUser();
-      const currentUserId = userData.user?.id || notif.user_id;
-
-      // Find the request ID by querying pending requests from this friend
-      const { data: pending } = await supabase
-        .from('friendships')
-        .select('id')
-        .eq('friend_id', currentUserId)
-        .eq('user_id', senderId)
-        .eq('status', 'pending')
-        .maybeSingle();
-        
-      if (pending) {
-        await acceptFriendRequest(pending.id);
-      }
-      await markAsRead(notif.id);
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('codelol-friends-update'));
-      }
-    }
-  };
-
   const unreadCount = notifications.filter(n => !n.is_read).length;
 
   return (
@@ -263,49 +226,16 @@ export function Notifications() {
               {notifications.length > 0 ? (
                 notifications.map(notif => {
                   const senderName = getSenderName(notif);
-                  const senderId = getSenderId(notif);
-                  const isMsg = isMessageNotif(notif);
 
                   return (
                     <div key={notif.id} className={`bg-zinc-800/50 p-3 rounded-xl border mb-2 ${notif.is_read ? 'border-zinc-800/30 opacity-70' : 'border-zinc-700/50'}`}>
                       <p className="text-sm font-medium text-white mb-1">
-                        {notif.type === 'friend_request'
-                          ? `Friend request from ${senderName || 'A coder'}`
-                          : isMsg
-                          ? `💬 Message from ${senderName || 'A friend'}`
-                          : (notif.type === 'battle_invite' || notif.title?.toLowerCase().includes('invite'))
+                        {(notif.type === 'battle_invite' || notif.title?.toLowerCase().includes('invite'))
                           ? `Battle invite from ${senderName || 'A player'}`
                           : notif.title}
                       </p>
 
-                      {isMsg && (notif.payload?.preview || notif.payload?.content) && (
-                        <p className="text-xs text-zinc-400 italic mb-2 line-clamp-2">
-                          &quot;{notif.payload?.preview || notif.payload?.content}&quot;
-                        </p>
-                      )}
-                      
-                      {isMsg ? (
-                        <div className="flex gap-2 mt-2">
-                          <Link
-                            href={senderId ? `/messages?friend=${senderId}` : '/messages'}
-                            onClick={() => {
-                              markAsRead(notif.id);
-                              setIsOpen(false);
-                            }}
-                            className="flex-1 text-center bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold py-1.5 rounded-lg transition-colors"
-                          >
-                            Reply
-                          </Link>
-                          {!notif.is_read && (
-                            <button
-                              onClick={() => markAsRead(notif.id)}
-                              className="flex-1 bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-bold py-1.5 rounded-lg transition-colors"
-                            >
-                              Dismiss
-                            </button>
-                          )}
-                        </div>
-                      ) : (notif.type === 'battle_invite' || notif.payload?.room_code) && !notif.is_read ? (
+                      {(notif.type === 'battle_invite' || notif.payload?.room_code) && !notif.is_read ? (
                         <div className="flex flex-col gap-2 mt-2">
                           {notif.payload?.problem_title && (
                             <p className="text-[11px] text-indigo-300 font-medium">
@@ -334,21 +264,6 @@ export function Notifications() {
                               Dismiss
                             </button>
                           </div>
-                        </div>
-                      ) : notif.type === 'friend_request' && !notif.is_read ? (
-                        <div className="flex gap-2 mt-2">
-                          <button
-                            onClick={() => handleAcceptFriend(notif)}
-                            className="flex-1 bg-green-500 hover:bg-green-400 text-white text-xs font-bold py-1.5 rounded-lg transition-colors"
-                          >
-                            Accept
-                          </button>
-                          <button
-                            onClick={() => markAsRead(notif.id)}
-                            className="flex-1 bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-bold py-1.5 rounded-lg transition-colors"
-                          >
-                            Dismiss
-                          </button>
                         </div>
                       ) : !notif.is_read && (
                         <button
