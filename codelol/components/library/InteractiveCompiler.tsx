@@ -49,6 +49,7 @@ export function InteractiveCompiler({
   const [isCopied, setIsCopied] = useState(false);
   const [matchedExpected, setMatchedExpected] = useState<boolean | null>(null);
   const [activeHumorPref, setActiveHumorPref] = useState<'general' | 'tamil'>(humorPref);
+  const [isOutputExpanded, setIsOutputExpanded] = useState(false);
 
   useEffect(() => {
     setActiveHumorPref(humorPref);
@@ -218,24 +219,37 @@ export function InteractiveCompiler({
             <span>Terminal Output</span>
           </div>
 
-          {matchedExpected !== null && (
-            <div className="flex items-center gap-1.5 text-xs font-semibold">
-              {matchedExpected ? (
-                <span className="text-cyan-400 flex items-center gap-1">
-                  <CheckCircle2 size={13} /> Output matches expected!
-                </span>
-              ) : (
-                <span className="text-amber-400">Custom output generated</span>
-              )}
-            </div>
-          )}
+          <div className="flex items-center gap-2 ml-auto">
+            {matchedExpected !== null && (
+              <div className="flex items-center gap-1.5 text-xs font-semibold">
+                {matchedExpected ? (
+                  <span className="text-cyan-400 flex items-center gap-1">
+                    <CheckCircle2 size={13} /> Output matches expected!
+                  </span>
+                ) : (
+                  <span className="text-amber-400">Custom output generated</span>
+                )}
+              </div>
+            )}
+            {(error || output) && (
+              <button
+                type="button"
+                onClick={() => setIsOutputExpanded((prev) => !prev)}
+                className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[11px] font-mono cursor-pointer transition-colors"
+              >
+                {isOutputExpanded ? 'Minimize' : 'Expand'}
+              </button>
+            )}
+          </div>
         </div>
 
         <div 
           role="region"
           aria-live="polite"
           aria-label="Terminal output"
-          className="p-4 min-h-[100px] max-h-[220px] overflow-y-auto text-xs sm:text-sm select-text custom-scrollbar"
+          className={`p-4 min-h-[96px] overflow-y-auto text-xs sm:text-sm select-text custom-scrollbar ${
+            isOutputExpanded ? 'max-h-[380px]' : 'max-h-[140px]'
+          }`}
         >
           {error ? (
             <div className="space-y-3">

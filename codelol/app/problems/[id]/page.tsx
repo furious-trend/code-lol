@@ -1184,16 +1184,16 @@ return (async () => {
                   </div>
                 )}
               </div>
-              <ul className="space-y-2 mt-4">
+              <ul className="space-y-2 mt-4 max-h-40 overflow-y-auto pr-1 custom-scrollbar">
                 {testResults.log.map((l, i) => (
-                  <li key={i} className={`font-mono text-sm p-3 rounded-lg border ${l.includes('PASS') ? 'bg-green-400/5 border-green-500/20 text-green-300' : 'bg-red-400/5 border-red-500/20 text-red-300'}`}>
+                  <li key={i} className={`font-mono text-xs sm:text-sm p-3 rounded-lg border ${l.includes('PASS') ? 'bg-green-400/5 border-green-500/20 text-green-300' : 'bg-red-400/5 border-red-500/20 text-red-300'}`}>
                     {l}
                   </li>
                 ))}
               </ul>
             </div>
           ) : rawOutput ? (
-            <div className="text-red-400 font-mono text-sm whitespace-pre-wrap bg-red-400/5 border border-red-500/20 p-6 rounded-xl">
+            <div className="text-red-400 font-mono text-xs sm:text-sm whitespace-pre-wrap break-words bg-red-400/5 border border-red-500/20 p-4 rounded-xl max-h-40 overflow-y-auto custom-scrollbar">
               {rawOutput}
             </div>
           ) : (

@@ -72,9 +72,9 @@ export function RoastCard({ roast, fix, gifUrl, output, language = 'javascript',
         
         <div className="flex-1 p-5 overflow-y-auto flex flex-col gap-5">
           {output && (
-            <div className="mt-2 p-3 bg-black border-2 border-amber-500/20 rounded-xl overflow-x-auto">
-              <span className="text-[10px] text-amber-400 font-mono uppercase block mb-1">Execution Output</span>
-              <pre className="text-sm text-zinc-300 font-mono whitespace-pre-wrap">{output}</pre>
+            <div className="mt-2 p-3 bg-black border border-amber-500/20 rounded-xl">
+              <span className="text-[10px] text-amber-400 font-mono uppercase block mb-1">Execution Output (scroll to see more)</span>
+              <pre className="text-xs sm:text-sm text-zinc-300 font-mono whitespace-pre-wrap break-words max-h-36 overflow-y-auto custom-scrollbar">{output}</pre>
             </div>
           )}
 
