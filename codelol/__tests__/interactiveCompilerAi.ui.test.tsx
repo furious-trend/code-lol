@@ -23,10 +23,11 @@ vi.mock('@/hooks/useMemeSound', () => ({
   useMemeSound: () => ({ playMemeSound: mockPlayMemeSound }),
 }));
 
-// Mock executor
-const mockExecuteCode = vi.fn();
-vi.mock('@/lib/executor', () => ({
-  executeCode: mockExecuteCode,
+// Mock runCode
+const mockRunCode = vi.fn();
+vi.mock('@/lib/runCode', () => ({
+  runCode: mockRunCode,
+  normalizeOutput: (s: string) => s.replace(/\r\n/g, '\n').trim(),
 }));
 
 // Monaco Editor mock
@@ -71,7 +72,13 @@ vi.mock('@/components/AiRoastControls', () => ({
 
 describe('InteractiveCompiler AI integration', () => {
   beforeEach(() => {
-    mockExecuteCode.mockResolvedValue({ output: 'Hello World', error: null });
+    mockRunCode.mockResolvedValue({
+      stdout: 'Hello World',
+      stderr: '',
+      exitCode: 0,
+      runtimeMs: 10,
+      engine: 'browser',
+    });
     mockHandleRoast.mockResolvedValue(undefined);
     mockPlayMemeSound.mockReturnValue(undefined);
     mockClearRoast.mockReturnValue(undefined);
@@ -114,7 +121,13 @@ describe('InteractiveCompiler AI integration', () => {
   });
 
   it('passes expected, actual, and error info to handleRoast on failure', async () => {
-    mockExecuteCode.mockResolvedValue({ output: '', error: 'SyntaxError: Unexpected token' });
+    mockRunCode.mockResolvedValue({
+      stdout: '',
+      stderr: 'SyntaxError: Unexpected token',
+      exitCode: 1,
+      runtimeMs: 5,
+      engine: 'browser',
+    });
 
     const { InteractiveCompiler } = await import('@/components/library/InteractiveCompiler');
     render(
@@ -141,7 +154,13 @@ describe('InteractiveCompiler AI integration', () => {
   });
 
   it('passes isSuccess=true to handleRoast when output matches expected', async () => {
-    mockExecuteCode.mockResolvedValue({ output: 'Hello World', error: null });
+    mockRunCode.mockResolvedValue({
+      stdout: 'Hello World',
+      stderr: '',
+      exitCode: 0,
+      runtimeMs: 8,
+      engine: 'browser',
+    });
 
     const { InteractiveCompiler } = await import('@/components/library/InteractiveCompiler');
     render(

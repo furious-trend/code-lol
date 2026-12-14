@@ -11,6 +11,9 @@ import { RoastCard } from '@/components/RoastCard';
 import { AiRoastControls } from '@/components/AiRoastControls';
 import { useMemeSound } from '@/hooks/useMemeSound';
 import { executeCode } from '@/lib/executor';
+import { runTestSuite, runCode, normalizeOutput } from '@/lib/runCode';
+import { DSA_LANGUAGE_LIST, LANGUAGES, normalizeSupportedLanguage } from '@/lib/languages';
+import type { TestCase, TestCaseResult } from '@/lib/executors/types';
 import { saveProblemCompletion } from '@/lib/progress';
 import { getRandomLoadingMessage, getRandomSuccessMessage, getRandomNudgeMessage } from '@/lib/funnyCopy';
 import { MilestoneCelebration } from '@/components/MilestoneCelebration';
@@ -104,6 +107,9 @@ export default function ProblemSolverPage() {
     syntaxClue: 'Check parameter types and return requirements.'
   };
 
+  const [suiteResults, setSuiteResults] = useState<TestCaseResult[] | null>(null);
+  const [isRunningSamples, setIsRunningSamples] = useState(false);
+
   // Reset state when switching between problems
   useEffect(() => {
     setIsSolved(false);
@@ -113,6 +119,7 @@ export default function ProblemSolverPage() {
     setShowHint2(false);
     setShowForfeitModal(false);
     setTestResults(null);
+    setSuiteResults(null);
     setRawOutput('');
     clearRoast();
   }, [id]);
@@ -238,8 +245,9 @@ export default function ProblemSolverPage() {
 
       if (typeof window !== 'undefined') {
         try {
-          const draftKey = `draft_problem_${id}_${activeLang}`;
-          const savedDraft = localStorage.getItem(draftKey);
+          const primaryKey = `codelol:problem:${id}:${activeLang}`;
+          const legacyKey = `draft_problem_${id}_${activeLang}`;
+          const savedDraft = localStorage.getItem(primaryKey) || localStorage.getItem(legacyKey);
           if (savedDraft && savedDraft.trim().length > 0) {
             setCode(savedDraft);
             return;
@@ -280,10 +288,12 @@ export default function ProblemSolverPage() {
     setCode(defaultStarter);
     if (typeof window !== 'undefined') {
       try {
+        localStorage.removeItem(`codelol:problem:${id}:${activeLang}`);
         localStorage.removeItem(`draft_problem_${id}_${activeLang}`);
       } catch {}
     }
     setTestResults(null);
+    setSuiteResults(null);
     setRawOutput('');
   };
 
@@ -336,7 +346,7 @@ export default function ProblemSolverPage() {
     setCode(newCode);
     if (typeof window !== 'undefined') {
       try {
-        localStorage.setItem(`draft_problem_${id}_${activeLang}`, newCode);
+        localStorage.setItem(`codelol:problem:${id}:${activeLang}`, newCode);
       } catch {}
     }
   };
@@ -439,11 +449,88 @@ export default function ProblemSolverPage() {
     }
   };
 
+  const handleRunSampleTests = async () => {
+    setMobileTab('output');
+    setIsRunningSamples(true);
+    setLoadingMsg(getRandomLoadingMessage());
+    setTestResults(null);
+    setSuiteResults(null);
+    setRawOutput('');
+    clearRoast();
+
+    const stdinTests = (problem as { stdinTestCases?: TestCase[] })?.stdinTestCases;
+    const expectedOutput = (problem as { expectedOutput?: string })?.expectedOutput;
+    const normalizedLang = normalizeSupportedLanguage(activeLang);
+
+    try {
+      if (Array.isArray(stdinTests) && stdinTests.length > 0) {
+        const sampleTests = stdinTests.filter((t) => !t.isHidden).slice(0, 3);
+        const suite = await runTestSuite({
+          language: normalizedLang,
+          code,
+          testCases: sampleTests.length > 0 ? sampleTests : stdinTests.slice(0, 2),
+          failFast: false,
+        });
+        setSuiteResults(suite.results);
+        setTestResults({
+          passed: suite.passedCount,
+          total: suite.totalCount,
+          log: suite.results.map((r, i) =>
+            r.passed
+              ? `Sample ${i + 1}: PASS (${r.runtimeMs}ms)`
+              : `Sample ${i + 1}: FAIL (Expected ${JSON.stringify(r.expectedOutput)}, got ${JSON.stringify(r.actualOutput)})`
+          ),
+        });
+        return;
+      }
+
+      if (expectedOutput !== undefined && expectedOutput !== null) {
+        const res = await runCode({ language: normalizedLang, code });
+        if (res.exitCode !== 0 || res.timedOut) {
+          setRawOutput(res.stderr || res.stdout || 'Execution failed');
+          return;
+        }
+        const actual = normalizeOutput(res.stdout);
+        const expected = normalizeOutput(String(expectedOutput));
+        const passed = actual === expected;
+        setSuiteResults([
+          {
+            index: 0,
+            passed,
+            input: '',
+            expectedOutput: String(expectedOutput).trim(),
+            actualOutput: res.stdout.trim(),
+            stderr: res.stderr,
+            runtimeMs: res.runtimeMs,
+          },
+        ]);
+        setTestResults({
+          passed: passed ? 1 : 0,
+          total: 1,
+          log: [
+            passed
+              ? `Sample 1: PASS (${res.runtimeMs}ms)`
+              : `Sample 1: FAIL (Expected "${expected}", got "${actual}")`,
+          ],
+        });
+        return;
+      }
+
+      // Fall back to standard submission runner for function-harness problems
+      await handleSubmit();
+    } catch {
+      setRawOutput('Failed to run sample tests.');
+    } finally {
+      setIsRunningSamples(false);
+    }
+  };
+
   const handleSubmit = async () => {
     setMobileTab('output');
     setIsSubmitting(true);
     setLoadingMsg(getRandomLoadingMessage());
     setTestResults(null);
+    setSuiteResults(null);
     setRawOutput('');
     clearRoast();
 
@@ -809,14 +896,17 @@ return (async () => {
                   }
                   router.refresh();
                 }}
-                className="bg-zinc-900 border border-zinc-800 rounded-lg p-2 text-sm text-zinc-400 focus:outline-none focus:border-blue-500 cursor-pointer ml-auto"
+                className="bg-zinc-900 border border-zinc-800 rounded-lg p-2 text-sm text-zinc-200 focus:outline-none focus:border-blue-500 cursor-pointer ml-auto"
               >
-                <option value="javascript">JavaScript</option>
-                <option value="python">Python</option>
-                <option value="c">C</option>
-                <option value="cpp">C++</option>
-                <option value="java">Java</option>
-                <option value="sql">SQL</option>
+                {activeLang === 'sql' ? (
+                  <option value="sql">SQL (SQLite)</option>
+                ) : (
+                  DSA_LANGUAGE_LIST.map((lang) => (
+                    <option key={lang.id} value={lang.id}>
+                      {lang.label}
+                    </option>
+                  ))
+                )}
               </select>
             </div>
 
@@ -1191,6 +1281,31 @@ return (async () => {
                   </li>
                 ))}
               </ul>
+              {suiteResults && suiteResults.length > 0 && (
+                <div className="space-y-2 pt-2">
+                  {suiteResults.map((res, idx) => (
+                    <div
+                      key={res.index ?? idx}
+                      className={`p-3 rounded-lg border text-xs font-mono ${
+                        res.passed
+                          ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-200'
+                          : 'bg-red-500/5 border-red-500/20 text-red-200'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-bold">Case {idx + 1}: {res.passed ? 'PASS' : 'FAIL'}</span>
+                        <span className="text-zinc-400">{res.runtimeMs}ms</span>
+                      </div>
+                      {!res.passed && (
+                        <div className="text-zinc-300 space-y-0.5">
+                          <div>Expected: {res.expectedOutput}</div>
+                          <div>Got: {res.actualOutput || res.stderr || '(empty)'}</div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ) : rawOutput ? (
             <div className="text-red-400 font-mono text-xs sm:text-sm whitespace-pre-wrap break-words bg-red-400/5 border border-red-500/20 p-4 rounded-xl max-h-40 overflow-y-auto custom-scrollbar">
@@ -1248,7 +1363,7 @@ return (async () => {
             <div className="flex items-center gap-3">
               <h3 className="font-bold text-zinc-400 font-mono text-xs flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                {activeLang === 'python' ? 'main.py' : activeLang === 'c' ? 'main.c' : activeLang === 'cpp' ? 'main.cpp' : activeLang === 'java' ? 'Main.java' : activeLang === 'sql' ? 'query.sql' : 'index.js'}
+                {activeLang === 'javascript' ? 'index.js' : LANGUAGES[normalizeSupportedLanguage(activeLang)].fileName}
               </h3>
               <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">
                 <kbd className="text-zinc-400">Ctrl</kbd>+<kbd className="text-zinc-400">Enter</kbd> to Run
@@ -1265,11 +1380,20 @@ return (async () => {
                 <span>↺</span>
                 <span>Reset</span>
               </button>
+              <button
+                type="button"
+                onClick={handleRunSampleTests}
+                disabled={isSubmitting || isRunningSamples || isRoasting}
+                className="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition-colors flex items-center gap-1.5 border border-zinc-700 disabled:opacity-50 cursor-pointer"
+                aria-label="Run sample tests"
+              >
+                {isRunningSamples ? 'Running...' : 'Run Sample Tests'}
+              </button>
               <motion.button 
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 420, damping: 30 }}
                 onClick={handleSubmit}
-                disabled={isSubmitting || isRoasting}
+                disabled={isSubmitting || isRunningSamples || isRoasting}
                 className="bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white font-semibold py-2 px-4 sm:px-5 rounded-lg text-xs sm:text-sm transition-all flex items-center gap-2 disabled:opacity-50"
                 aria-label="Run automated test cases and roast"
               >

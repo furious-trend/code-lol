@@ -2,7 +2,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import PlaygroundPage from '../app/playground/page';
-import * as executor from '@/lib/executor';
+import * as runCodeModule from '@/lib/runCode';
 
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
@@ -66,8 +66,9 @@ vi.mock('@/hooks/useRoast', () => ({
   }),
 }));
 
-vi.mock('@/lib/executor', () => ({
-  executeCode: vi.fn(),
+vi.mock('@/lib/runCode', () => ({
+  runCode: vi.fn(),
+  normalizeOutput: (s: string) => s.replace(/\r\n/g, '\n').trim(),
 }));
 
 describe('PlaygroundPage fixes', () => {
@@ -89,9 +90,12 @@ describe('PlaygroundPage fixes', () => {
   });
 
   it('renders Beginner Tip outside the absolute roast status overlay container so errors never overlap tips', async () => {
-    (executor.executeCode as any).mockResolvedValueOnce({
-      output: '',
-      error: 'ReferenceError: myVar is not defined',
+    (runCodeModule.runCode as any).mockResolvedValueOnce({
+      stdout: '',
+      stderr: 'ReferenceError: myVar is not defined',
+      exitCode: 1,
+      runtimeMs: 4,
+      engine: 'browser',
     });
 
     render(<PlaygroundPage />);

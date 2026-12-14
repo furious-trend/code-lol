@@ -1,10 +1,10 @@
 // agent-notes: { ctx: "Interactive multi-language Playground with drafts, beginner error tips, and AI roasts", deps: ["@monaco-editor/react", "@/lib/executor", "@/lib/beginnerErrors", "@/hooks/useRoast"], state: "active", last: "sato@2026-11-26" }
 'use client'
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import Editor from '@monaco-editor/react';
+import Editor, { type OnMount } from '@monaco-editor/react';
 import { getAllLessons } from '@/lib/lessons/index';
 
 
@@ -13,55 +13,53 @@ import { RoastCard } from '@/components/RoastCard';
 import { AiRoastControls } from '@/components/AiRoastControls';
 import { Bugsy } from '@/components/Bugsy';
 import { useMemeSound } from '@/hooks/useMemeSound';
-import { executeCode } from '@/lib/executor';
+import { runCode } from '@/lib/runCode';
+import { LANGUAGES, LANGUAGE_LIST, normalizeSupportedLanguage } from '@/lib/languages';
+import type { ExecutionResult, ExecutionStatus, SupportedLanguage } from '@/lib/executors/types';
+import { defineCodeLolMonacoTheme } from '@/lib/monacoTheme';
 import { getRandomLoadingMessage, getRandomEmptyMessage } from '@/lib/funnyCopy';
 import { createClient } from '@/lib/supabase/client';
 import { translateBeginnerError } from '@/lib/beginnerErrors';
 
-const STARTER_CODE: Record<string, string> = {
-  javascript: '// Write your code here\nconsole.log("Hello, World!");',
-  typescript: '// Write your TypeScript code here\nconst msg: string = "Hello, TypeScript!";\nconsole.log(msg);',
-  python: '# Write your code here\nprint("Hello, World!")',
-  c: '#include <stdio.h>\n\nint main() {\n    printf("Hello, World!\\n");\n    return 0;\n}',
-  cpp: '#include <iostream>\n\nint main() {\n    std::cout << "Hello, World!" << std::endl;\n    return 0;\n}',
-  java: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, World!");\n    }\n}',
-  go: 'package main\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello, Go!")\n}',
-  rust: 'fn main() {\n    println!("Hello, Rust!");\n}',
-  lua: '-- Write your Lua code here\nprint("Hello, Lua!")',
-  sql: "-- Write your SQLite query here\nSELECT 'Hello, SQL!' AS message;"
-};
-
-const FILE_EXT: Record<string, string> = {
-  javascript: 'main.js',
-  typescript: 'main.ts',
-  python: 'main.py',
-  c: 'main.c',
-  cpp: 'main.cpp',
-  java: 'Main.java',
-  go: 'main.go',
-  rust: 'main.rs',
-  lua: 'main.lua',
-  sql: 'query.sql'
-};
+function getDraftKey(lang: SupportedLanguage): string {
+  return `codelol:playground:draft:${lang}`;
+}
 
 /** Returns saved localStorage draft for the given language or falls back to its starter template. */
-function resolvePlaygroundCode(lang: string): string {
+function resolvePlaygroundCode(lang: SupportedLanguage): string {
   if (typeof window !== 'undefined') {
     try {
-      const saved = localStorage.getItem(`draft_playground_${lang}`);
+      const saved = localStorage.getItem(getDraftKey(lang)) || localStorage.getItem(`draft_playground_${lang}`);
       if (saved && saved.trim().length > 0) return saved;
     } catch {}
   }
-  return STARTER_CODE[lang] || STARTER_CODE['javascript'];
+  return LANGUAGES[lang].defaultStarterCode;
+}
+
+function formatStatusLabel(status: ExecutionStatus, lang: SupportedLanguage): string {
+  switch (status) {
+    case 'loading_engine':
+      return lang === 'python' ? 'Warming Python WASM runtime...' : 'Loading runtime...';
+    case 'running':
+      return `Running ${LANGUAGES[lang].label}...`;
+    case 'ready':
+      return 'Completed';
+    default:
+      return '';
+  }
 }
 
 function PlaygroundContent() {
   const searchParams = useSearchParams();
   const snippetId = searchParams.get('snippet');
   
-  const [language, setLanguage] = useState<string>('javascript');
+  const [language, setLanguage] = useState<SupportedLanguage>('javascript');
   const [code, setCode] = useState(() => resolvePlaygroundCode('javascript'));
+  const [stdin, setStdin] = useState('');
+  const [showStdin, setShowStdin] = useState(false);
   const [output, setOutput] = useState('');
+  const [execResult, setExecResult] = useState<ExecutionResult | null>(null);
+  const [execStatus, setExecStatus] = useState<ExecutionStatus>('ready');
   const [mobileTab, setMobileTab] = useState<'editor' | 'output'>('editor');
   const [isRunning, setIsRunning] = useState(false);
   const [lastRunSuccess, setLastRunSuccess] = useState<boolean | null>(null);
@@ -70,19 +68,23 @@ function PlaygroundContent() {
   const { isRoasting, roastStatus, roastData, roastError, handleRoast, clearRoast } = useRoast();
   const { playMemeSound } = useMemeSound();
   const [humorPref, setHumorPref] = useState<'general' | 'tamil'>('general');
-  const [learningLanguage, setLearningLanguage] = useState<string>('javascript');
+  const [learningLanguage, setLearningLanguage] = useState<SupportedLanguage>('javascript');
+  const runActionRef = useRef<() => void>(() => {});
 
   const beginnerTip = translateBeginnerError(output || roastError, language);
 
   const handleResetCode = () => {
-    const defaultCode = STARTER_CODE[language] || STARTER_CODE['javascript'];
+    const defaultCode = LANGUAGES[language].defaultStarterCode;
     setCode(defaultCode);
     if (typeof window !== 'undefined') {
       try {
+        localStorage.removeItem(getDraftKey(language));
         localStorage.removeItem(`draft_playground_${language}`);
       } catch {}
     }
     setOutput('');
+    setExecResult(null);
+    setExecStatus('ready');
     clearRoast();
   };
 
@@ -100,10 +102,11 @@ function PlaygroundContent() {
           setHumorPref(profile.humor_preference as 'general' | 'tamil');
         }
         if (profile?.learning_language) {
-          setLearningLanguage(profile.learning_language);
+          const normalized = normalizeSupportedLanguage(profile.learning_language);
+          setLearningLanguage(normalized);
           if (!snippetId) {
-            setLanguage(profile.learning_language);
-            setCode(resolvePlaygroundCode(profile.learning_language));
+            setLanguage(normalized);
+            setCode(resolvePlaygroundCode(normalized));
           }
         }
       } else {
@@ -114,10 +117,11 @@ function PlaygroundContent() {
         }
         const storedLang = localStorage.getItem('guest_lang');
         if (storedLang) {
-          setLearningLanguage(storedLang);
+          const normalized = normalizeSupportedLanguage(storedLang);
+          setLearningLanguage(normalized);
           if (!snippetId) {
-            setLanguage(storedLang);
-            setCode(resolvePlaygroundCode(storedLang));
+            setLanguage(normalized);
+            setCode(resolvePlaygroundCode(normalized));
           }
         }
       }
@@ -149,18 +153,24 @@ function PlaygroundContent() {
   const handleRunAndRoast = async () => {
     setMobileTab('output');
     setIsRunning(true);
+    setExecResult(null);
+    setExecStatus('running');
     setLoadingMsg(getRandomLoadingMessage());
     setOutput('Running...');
     clearRoast();
     
     try {
-       
-      const data = await executeCode(language, code);
+      const result = await runCode({
+        language,
+        code,
+        stdin,
+        onStatusChange: (status) => setExecStatus(status),
+      });
+      setExecResult(result);
 
-      if (!data.error) {
-        const result = data.output || '';
+      if (result.exitCode === 0 && !result.timedOut) {
         setLastRunSuccess(true);
-        const finalOutput = result || 'Code ran successfully with no output.';
+        const finalOutput = result.stdout || 'Code ran successfully with no output.';
         setOutput(finalOutput);
         
         // Wait for roast and GIF to fully load
@@ -170,7 +180,8 @@ function PlaygroundContent() {
         
       } else {
         setLastRunSuccess(false);
-        const errorOutput = `Error: ${data.error}`;
+        const errText = result.stderr || result.stdout || 'Execution failed.';
+        const errorOutput = errText.startsWith('Error') ? errText : `Error: ${errText}`;
         setOutput(errorOutput);
         
         // Wait for roast and GIF to fully load
@@ -180,6 +191,7 @@ function PlaygroundContent() {
       }
     } catch {
       setLastRunSuccess(false);
+      setExecStatus('ready');
       setOutput('Failed to execute code. Check your connection or try again later.');
       // Wait for roast and GIF to fully load
       await handleRoast(code, 'Failed to execute code.', false, '', humorPref, language);
@@ -188,6 +200,14 @@ function PlaygroundContent() {
     } finally {
       setIsRunning(false);
     }
+  };
+
+  runActionRef.current = handleRunAndRoast;
+
+  const handleEditorMount: OnMount = (editor, monaco) => {
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+      runActionRef.current();
+    });
   };
 
   return (
@@ -203,22 +223,24 @@ function PlaygroundContent() {
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <select 
             value={language}
+            aria-label="Programming Language"
             onChange={(e) => {
-              const newLang = e.target.value;
+              const newLang = normalizeSupportedLanguage(e.target.value);
               setLanguage(newLang);
               setLearningLanguage(newLang);
               setCode(resolvePlaygroundCode(newLang));
+              setOutput('');
+              setExecResult(null);
+              setExecStatus('ready');
+              clearRoast();
             }}
-            className="flex-1 sm:flex-none bg-zinc-900 border border-zinc-800 rounded-lg p-2 text-sm text-zinc-400 focus:outline-none focus:border-purple-500 cursor-pointer min-w-[110px]"
+            className="flex-1 sm:flex-none bg-zinc-900 border border-zinc-800 rounded-lg p-2 text-sm text-zinc-200 focus:outline-none focus:border-purple-500 cursor-pointer min-w-[130px]"
           >
-            <option value="javascript">JavaScript</option>
-            <option value="typescript">TypeScript</option>
-            <option value="python">Python</option>
-            <option value="c">C</option>
-            <option value="cpp">C++</option>
-            <option value="java">Java</option>
-            <option value="rust">Rust</option>
-            <option value="sql">SQL</option>
+            {LANGUAGE_LIST.map((lang) => (
+              <option key={lang.id} value={lang.id}>
+                {lang.label}
+              </option>
+            ))}
           </select>
           
           <select 
@@ -298,26 +320,61 @@ function PlaygroundContent() {
         
         {/* Editor Area */}
         <div className={`flex-1 border border-zinc-800 rounded-xl overflow-hidden bg-zinc-900 shadow-lg flex-col min-h-[300px] ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
-          <div className="bg-zinc-900 border-b border-zinc-800 p-2 px-4 flex items-center">
-            <div className="flex gap-2">
-              <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-              <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-              <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
+          <div className="bg-zinc-900 border-b border-zinc-800 p-2 px-4 flex items-center justify-between gap-2">
+            <div className="flex items-center">
+              <div className="flex gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
+                <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
+              </div>
+              <span className="ml-4 text-xs font-mono text-zinc-400">{LANGUAGES[language].fileName}</span>
             </div>
-            <span className="ml-4 text-xs font-mono text-zinc-500">{FILE_EXT[language] || 'main.js'}</span>
+            <div className="flex items-center gap-2">
+              {language !== 'sql' && (
+                <button
+                  type="button"
+                  onClick={() => setShowStdin((prev) => !prev)}
+                  className={`px-2 py-1 rounded text-[11px] font-semibold border transition-colors ${
+                    showStdin || stdin.length > 0
+                      ? 'bg-purple-500/15 border-purple-500/40 text-purple-300'
+                      : 'bg-zinc-800/80 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  {showStdin ? 'Hide Stdin' : 'Custom Input (stdin)'}
+                </button>
+              )}
+              <span className="hidden sm:inline text-[11px] font-mono text-zinc-500">Ctrl+Enter</span>
+            </div>
           </div>
+          {showStdin && language !== 'sql' && (
+            <div className="border-b border-zinc-800 bg-zinc-950/70 px-4 py-2.5">
+              <label htmlFor="playground-stdin" className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
+                Standard Input (stdin)
+              </label>
+              <textarea
+                id="playground-stdin"
+                value={stdin}
+                onChange={(e) => setStdin(e.target.value)}
+                rows={2}
+                placeholder="Enter input lines passed to your program..."
+                className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-200 focus:outline-none focus:border-purple-500 resize-y"
+              />
+            </div>
+          )}
           <div className="flex-1 relative">
             <Editor
               height="100%"
-              language={language}
-              theme="vs-dark"
+              language={LANGUAGES[language].monacoId}
+              theme="codelol-dark"
+              beforeMount={(monaco) => defineCodeLolMonacoTheme(monaco)}
+              onMount={handleEditorMount}
               value={code}
               onChange={(value) => {
                 const val = value || '';
                 setCode(val);
                 if (typeof window !== 'undefined') {
                   try {
-                    localStorage.setItem(`draft_playground_${language}`, val);
+                    localStorage.setItem(getDraftKey(language), val);
                   } catch {}
                 }
               }}
@@ -354,6 +411,55 @@ function PlaygroundContent() {
             language={language}
             showAiMode={false}
           />
+          {(execResult || execStatus !== 'ready') && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-[11px] font-mono text-zinc-300 shrink-0">
+              <span className="flex items-center gap-1.5">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    execResult && execResult.exitCode !== 0
+                      ? 'bg-red-400'
+                      : isRunning
+                        ? 'bg-purple-400 animate-pulse'
+                        : 'bg-emerald-400'
+                  }`}
+                />
+                {formatStatusLabel(execStatus, language)}
+              </span>
+              {execResult && (
+                <span className="text-zinc-400">
+                  {execResult.engine} · {execResult.runtimeMs}ms
+                </span>
+              )}
+            </div>
+          )}
+          {execResult?.sqlTables && execResult.sqlTables.length > 0 && (
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/90 p-3 space-y-3 max-h-56 overflow-auto shrink-0">
+              {execResult.sqlTables.map((table, idx) => (
+                <div key={idx} className="overflow-x-auto">
+                  <table className="w-full text-left text-xs font-mono border-collapse">
+                    <thead>
+                      <tr className="border-b border-zinc-700 text-purple-300">
+                        {table.columns.map((col, cIdx) => (
+                          <th key={cIdx} className="py-1.5 px-2 font-semibold">{col}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {table.values.map((row, rIdx) => (
+                        <tr key={rIdx} className="border-b border-zinc-800/70 text-zinc-200">
+                          {row.map((cell, cellIdx) => (
+                            <td key={cellIdx} className="py-1 px-2 whitespace-nowrap">
+                              {cell === null ? <span className="text-zinc-500 italic">NULL</span> : String(cell)}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ))}
+            </div>
+          )}
           {/* Beginner Friendly Guidance Tip */}
           {beginnerTip && (
             <div data-testid="playground-beginner-tip" className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-start gap-2.5 shadow-sm shrink-0">

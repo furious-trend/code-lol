@@ -1,138 +1,235 @@
-// agent-notes: { ctx: "Self-hosted compiler API route for Python, C, C++, and Java execution with client-side JS enforcement", deps: ["next/server", "@/lib/supabase/server", "@/lib/rateLimit", "@/lib/localCompiler"], state: active, last: "antigravity@2026-12-09" }
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
-import { checkRateLimit } from '@/lib/rateLimit';
-import { runLocalCompiler } from '@/lib/localCompiler';
+import type { ExecutionResult, SupportedLanguage } from '@/lib/executors/types';
 
-const COMPILER_MAP: Record<string, string> = {
-  // Python
-  'python': 'python-3.14',
-  'python-3.14': 'python-3.14',
-  'py': 'python-3.14',
+const CLIENT_SIDE_LANGUAGES = new Set([
+  'python',
+  'py',
+  'python3',
+  'javascript',
+  'js',
+  'typescript',
+  'ts',
+  'sql',
+  'sqlite',
+]);
 
-  // C
-  'c': 'gcc-15',
-  'gcc-15': 'gcc-15',
-
-  // C++
-  'cpp': 'g++-15',
-  'c++': 'g++-15',
-  'g++-15': 'g++-15',
-
-  // Java
-  'java': 'openjdk-25',
-  'openjdk-25': 'openjdk-25',
+export const SERVER_COMPILER_MAP: Record<
+  Extract<SupportedLanguage, 'c' | 'cpp' | 'java' | 'rust'>,
+  { onlineCompilerId: string; pistonLang: string; pistonVersion: string }
+> = {
+  c: { onlineCompilerId: 'c-gcc', pistonLang: 'c', pistonVersion: '10.2.0' },
+  cpp: { onlineCompilerId: 'cpp-gcc', pistonLang: 'cpp', pistonVersion: '10.2.0' },
+  java: { onlineCompilerId: 'java-openjdk', pistonLang: 'java', pistonVersion: '15.0.2' },
+  rust: { onlineCompilerId: 'rust', pistonLang: 'rust', pistonVersion: '1.68.2' },
 };
 
+const RETRY_DELAYS_MS = [800, 1600];
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchWithRetry(
+  url: string,
+  init: RequestInit
+): Promise<Response> {
+  let lastRes: Response | null = null;
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+    const res = await fetch(url, {
+      ...init,
+      signal: AbortSignal.timeout(15000),
+    });
+    if (res.status !== 429 && res.status !== 503) {
+      return res;
+    }
+    lastRes = res;
+    if (attempt < RETRY_DELAYS_MS.length) {
+      await sleep(RETRY_DELAYS_MS[attempt]);
+    }
+  }
+  return lastRes as Response;
+}
+
 export async function POST(request: Request) {
+  const t0 = performance.now();
+
+  let body: Record<string, unknown>;
   try {
-    // 1. Supabase server auth verification
-    const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 });
+  }
 
-    if (!user || authError) {
-      return NextResponse.json(
-        { error: 'Unauthorized. Please log in to run code.' },
-        { status: 401 }
-      );
+  const rawLang = typeof body?.language === 'string' ? body.language.toLowerCase().trim() : '';
+  if (!rawLang) {
+    return NextResponse.json({ error: 'Language is required' }, { status: 400 });
+  }
+
+  if (CLIENT_SIDE_LANGUAGES.has(rawLang)) {
+    return NextResponse.json(
+      { error: 'Client-side language must run in browser' },
+      { status: 400 }
+    );
+  }
+
+  const normalizedLang = (rawLang === 'c++' ? 'cpp' : rawLang === 'rs' ? 'rust' : rawLang) as keyof typeof SERVER_COMPILER_MAP;
+  const compilerConfig = SERVER_COMPILER_MAP[normalizedLang];
+  if (!compilerConfig) {
+    return NextResponse.json(
+      { error: `Unsupported server language: ${rawLang}` },
+      { status: 400 }
+    );
+  }
+
+  const code = body?.code;
+  if (typeof code !== 'string' || code.trim().length === 0) {
+    return NextResponse.json({ error: 'Code is required' }, { status: 400 });
+  }
+  if (code.length > 20000) {
+    return NextResponse.json(
+      { error: 'Code exceeds 20000 character limit' },
+      { status: 413 }
+    );
+  }
+
+  const stdin = typeof body?.stdin === 'string' ? body.stdin : '';
+  if (stdin.length > 10000) {
+    return NextResponse.json(
+      { error: 'stdin exceeds 10000 character limit' },
+      { status: 413 }
+    );
+  }
+
+  const onlineCompilerKey = process.env.ONLINECOMPILER_API_KEY;
+  const pistonUrl = process.env.PISTON_API_URL;
+
+  try {
+    if (onlineCompilerKey) {
+      const res = await fetchWithRetry('https://api.onlinecompiler.io/api/v2/run-code/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: onlineCompilerKey,
+        },
+        body: JSON.stringify({
+          compiler: compilerConfig.onlineCompilerId,
+          code,
+          input: stdin,
+        }),
+      });
+
+      if (res.status === 429 || res.status === 503) {
+        return NextResponse.json(
+          {
+            stdout: '',
+            stderr: 'Compiler busy, please try again in a moment',
+            exitCode: 1,
+            runtimeMs: Math.max(1, Math.round(performance.now() - t0)),
+            engine: 'server',
+          } satisfies ExecutionResult,
+          { status: 429 }
+        );
+      }
+
+      const data = (await res.json()) as {
+        output?: string;
+        stdout?: string;
+        error?: string;
+        stderr?: string;
+        compiler_error?: string;
+        exit_code?: number;
+        status?: string;
+      };
+
+      const stdout = String(data.stdout ?? data.output ?? '');
+      const stderr = [data.compiler_error, data.stderr, data.error]
+        .filter((s) => typeof s === 'string' && s.trim().length > 0)
+        .join('\n')
+        .trim();
+      const exitCode =
+        typeof data.exit_code === 'number'
+          ? data.exit_code
+          : stderr
+          ? 1
+          : 0;
+
+      const result: ExecutionResult = {
+        stdout,
+        stderr,
+        exitCode,
+        runtimeMs: Math.max(1, Math.round(performance.now() - t0)),
+        engine: 'server',
+      };
+      return NextResponse.json(result);
     }
 
-    // 2. Parse and enforce body bounds
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json(
-        { error: 'Invalid JSON payload.' },
-        { status: 400 }
-      );
-    }
+    if (pistonUrl) {
+      const res = await fetchWithRetry(pistonUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          language: compilerConfig.pistonLang,
+          version: compilerConfig.pistonVersion,
+          files: [{ content: code }],
+          stdin,
+        }),
+      });
 
-    const { language, code, assertions } = body || {};
+      if (res.status === 429 || res.status === 503) {
+        return NextResponse.json(
+          {
+            stdout: '',
+            stderr: 'Compiler busy, please try again in a moment',
+            exitCode: 1,
+            runtimeMs: Math.max(1, Math.round(performance.now() - t0)),
+            engine: 'server',
+          } satisfies ExecutionResult,
+          { status: 429 }
+        );
+      }
 
-    if (!language || typeof language !== 'string') {
-      return NextResponse.json(
-        { error: 'Language is required.' },
-        { status: 400 }
-      );
-    }
+      const data = (await res.json()) as {
+        compile?: { stdout?: string; stderr?: string; code?: number };
+        run?: { stdout?: string; stderr?: string; code?: number };
+      };
 
-    const normalizedLang = language.toLowerCase();
-    if (normalizedLang === 'javascript' || normalizedLang === 'js') {
-      return NextResponse.json(
-        { error: 'JavaScript must execute client-side in the browser.' },
-        { status: 400 }
-      );
-    }
+      const stderr = [data.compile?.stderr, data.run?.stderr]
+        .filter((s) => typeof s === 'string' && s.trim().length > 0)
+        .join('\n')
+        .trim();
+      const stdout = String(data.run?.stdout ?? '');
+      const exitCode =
+        data.compile?.code && data.compile.code !== 0
+          ? data.compile.code
+          : data.run?.code ?? (stderr ? 1 : 0);
 
-    const compiler = COMPILER_MAP[normalizedLang];
-    if (!compiler) {
-      return NextResponse.json(
-        { error: `Language '${language}' is not supported.` },
-        { status: 400 }
-      );
-    }
-
-    if (code === undefined || code === null || typeof code !== 'string') {
-      return NextResponse.json(
-        { error: 'Code string is required.' },
-        { status: 400 }
-      );
-    }
-
-    // Enforce body bounds: max 20,000 characters (~20KB)
-    if (code.length > 20000) {
-      return NextResponse.json(
-        { error: 'Code exceeds maximum allowed size (20KB limit).' },
-        { status: 400 }
-      );
-    }
-
-    // Bounds on assertions
-    if (assertions !== undefined && !Array.isArray(assertions)) {
-      return NextResponse.json(
-        { error: 'Assertions must be an array.' },
-        { status: 400 }
-      );
-    }
-
-    if (Array.isArray(assertions) && assertions.length > 20) {
-      return NextResponse.json(
-        { error: 'Too many assertions (maximum 20 allowed).' },
-        { status: 400 }
-      );
-    }
-
-    // 3. DB-backed rate limiting (10 per minute)
-    const rateLimit = await checkRateLimit(supabase, '/api/run', 10, 60);
-    if (!rateLimit.allowed) {
-      return NextResponse.json(
-        { error: rateLimit.error || 'Too many requests. Please wait a moment before running code again 🐢' },
-        { status: 429 }
-      );
-    }
-
-    // 4. Execute locally on this website's server (no external compiler API)
-    const result = await runLocalCompiler(normalizedLang, code, assertions);
-
-    if (result.timedOut) {
-      return NextResponse.json(
-        { error: result.error || 'Compilation timed out. Try simpler code.' },
-        { status: 504 }
-      );
+      const result: ExecutionResult = {
+        stdout,
+        stderr,
+        exitCode,
+        runtimeMs: Math.max(1, Math.round(performance.now() - t0)),
+        engine: 'server',
+      };
+      return NextResponse.json(result);
     }
 
     return NextResponse.json(
       {
-        output: result.output,
-        error: result.error || '',
-        verificationResults: result.verificationResults ?? [],
+        error: 'No server compiler configured (set ONLINECOMPILER_API_KEY or PISTON_API_URL)',
+        no_server_compiler: true,
       },
-      { status: 200 }
+      { status: 503 }
     );
-  } catch {
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Server execution failed';
     return NextResponse.json(
-      { error: 'Failed to parse request or internal error.' },
+      {
+        stdout: '',
+        stderr: msg,
+        exitCode: 1,
+        runtimeMs: Math.max(1, Math.round(performance.now() - t0)),
+        engine: 'server',
+      } satisfies ExecutionResult,
       { status: 500 }
     );
   }

@@ -1,142 +1,77 @@
-// agent-notes: { ctx: "Unit tests for /api/run route covering auth, body bounds, rate limiting, and execution", deps: ["@/app/api/run/route"], state: active, last: "tara@2026-10-16" }
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { POST } from '../app/api/run/route';
-import { createClient } from '@/lib/supabase/server';
-import { checkRateLimit } from '@/lib/rateLimit';
-import { runLocalCompiler } from '@/lib/localCompiler';
 
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: vi.fn(),
-}));
-
-vi.mock('@/lib/rateLimit', () => ({
-  checkRateLimit: vi.fn(),
-}));
-
-vi.mock('@/lib/localCompiler', () => ({
-  runLocalCompiler: vi.fn(),
-}));
+function makeRequest(body: unknown) {
+  return new Request('http://localhost/api/run', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
 
 describe('/api/run route', () => {
-  const originalEnv = process.env.ONLINECOMPILER_API_KEY;
+  const origEnv = { ...process.env };
+  const origFetch = globalThis.fetch;
 
   beforeEach(() => {
-    vi.clearAllMocks();
-    process.env.ONLINECOMPILER_API_KEY = 'test-api-key';
+    process.env = { ...origEnv };
+    delete process.env.ONLINECOMPILER_API_KEY;
+    delete process.env.PISTON_API_URL;
   });
 
   afterEach(() => {
-    process.env.ONLINECOMPILER_API_KEY = originalEnv;
+    process.env = origEnv;
+    globalThis.fetch = origFetch;
+    vi.restoreAllMocks();
   });
 
-  const createRequest = (body: any) => {
-    return new Request('http://localhost:3000/api/run', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-  };
-
-  it('returns 401 when user is not authenticated', async () => {
-    (createClient as any).mockResolvedValue({
-      auth: {
-        getUser: vi.fn().mockResolvedValue({ data: { user: null }, error: new Error('No session') }),
-      },
-    });
-
-    const req = createRequest({ language: 'python', code: 'print(1)' });
-    const res = await POST(req);
-
-    expect(res.status).toBe(401);
-    const data = await res.json();
-    expect(data.error).toContain('Unauthorized');
-  });
-
-  it('returns 400 when language is javascript indicating client-side execution', async () => {
-    (createClient as any).mockResolvedValue({
-      auth: {
-        getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'user-123' } }, error: null }),
-      },
-    });
-
-    const req = createRequest({ language: 'javascript', code: 'console.log(1)' });
-    const res = await POST(req);
-
-    expect(res.status).toBe(400);
-    const data = await res.json();
-    expect(data.error).toContain('JavaScript must execute client-side in the browser');
+  it('returns 400 for client-side languages like javascript and python', async () => {
+    for (const lang of ['javascript', 'python', 'typescript', 'sql']) {
+      const res = await POST(makeRequest({ language: lang, code: 'x = 1' }));
+      expect(res.status).toBe(400);
+      const data = await res.json();
+      expect(data.error).toContain('Client-side language');
+    }
   });
 
   it('returns 400 when language is missing or unsupported', async () => {
-    (createClient as any).mockResolvedValue({
-      auth: {
-        getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'user-123' } }, error: null }),
-      },
-    });
-
-    const req = createRequest({ language: 'brainfuck', code: '+++++' });
-    const res = await POST(req);
-
+    const res = await POST(makeRequest({ language: 'brainfuck', code: '+++' }));
     expect(res.status).toBe(400);
     const data = await res.json();
-    expect(data.error).toContain('not supported');
+    expect(data.error).toContain('Unsupported server language');
   });
 
-  it('returns 400 when code exceeds 20,000 character limit', async () => {
-    (createClient as any).mockResolvedValue({
-      auth: {
-        getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'user-123' } }, error: null }),
-      },
-    });
+  it('returns 413 when code exceeds 20,000 characters', async () => {
+    const res = await POST(makeRequest({ language: 'c', code: 'a'.repeat(20_001) }));
+    expect(res.status).toBe(413);
+  });
 
-    const longCode = 'a'.repeat(20005);
-    const req = createRequest({ language: 'python', code: longCode });
-    const res = await POST(req);
+  it('returns 413 when stdin exceeds 10,000 characters', async () => {
+    const res = await POST(makeRequest({ language: 'cpp', code: 'int main(){}', stdin: 'b'.repeat(10_001) }));
+    expect(res.status).toBe(413);
+  });
 
-    expect(res.status).toBe(400);
+  it('returns 503 with no_server_compiler when no cloud compiler is configured', async () => {
+    const res = await POST(makeRequest({ language: 'c', code: 'int main(){return 0;}' }));
+    expect(res.status).toBe(503);
     const data = await res.json();
-    expect(data.error).toContain('exceeds maximum allowed size');
+    expect(data.no_server_compiler).toBe(true);
   });
 
-  it('returns 429 when rate limit is exceeded', async () => {
-    (createClient as any).mockResolvedValue({
-      auth: {
-        getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'user-123' } }, error: null }),
-      },
-    });
-    (checkRateLimit as any).mockResolvedValue({
-      allowed: false,
-      success: false,
-      error: 'Rate limit exceeded 🐢',
-    });
+  it('executes via OnlineCompiler.io when ONLINECOMPILER_API_KEY is configured', async () => {
+    process.env.ONLINECOMPILER_API_KEY = 'test-key';
+    globalThis.fetch = vi.fn().mockResolvedValueOnce(
+      new Response(JSON.stringify({ output: 'Hello World\n', error: '', exit_code: 0 }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    ) as unknown as typeof fetch;
 
-    const req = createRequest({ language: 'python', code: 'print("hello")' });
-    const res = await POST(req);
-
-    expect(res.status).toBe(429);
-    const data = await res.json();
-    expect(data.error).toContain('Rate limit exceeded');
-  });
-
-  it('executes locally via runLocalCompiler and returns output when authorized and within bounds', async () => {
-    (createClient as any).mockResolvedValue({
-      auth: {
-        getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'user-123' } }, error: null }),
-      },
-    });
-    (checkRateLimit as any).mockResolvedValue({ allowed: true, success: true });
-    (runLocalCompiler as any).mockResolvedValue({
-      output: 'Hello World\n',
-      error: '',
-      verificationResults: [],
-    });
-
-    const req = createRequest({ language: 'python', code: 'print("Hello World")' });
-    const res = await POST(req);
-
+    const res = await POST(makeRequest({ language: 'cpp', code: '#include <iostream>\nint main(){}' }));
     expect(res.status).toBe(200);
     const data = await res.json();
-    expect(data.output).toBe('Hello World\n');
-    expect(runLocalCompiler).toHaveBeenCalledWith('python', 'print("Hello World")', undefined);
+    expect(data.stdout).toBe('Hello World\n');
+    expect(data.exitCode).toBe(0);
+    expect(data.engine).toBe('server');
   });
 });

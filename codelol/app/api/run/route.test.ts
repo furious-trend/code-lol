@@ -1,98 +1,75 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { POST } from './route';
-import { createClient } from '@/lib/supabase/server';
-import { checkRateLimit } from '@/lib/rateLimit';
-import { runLocalCompiler } from '@/lib/localCompiler';
 
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: vi.fn(),
-}));
+function makeRequest(body: unknown) {
+  return new Request('http://localhost/api/run', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
 
-vi.mock('@/lib/rateLimit', () => ({
-  checkRateLimit: vi.fn(),
-}));
+describe('POST /api/run (hybrid server compiler)', () => {
+  const origEnv = { ...process.env };
+  const origFetch = globalThis.fetch;
 
-vi.mock('@/lib/localCompiler', () => ({
-  runLocalCompiler: vi.fn(),
-}));
-
-describe('POST /api/run (self-hosted local compiler)', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    (createClient as any).mockResolvedValue({
-      auth: {
-        getUser: vi.fn().mockResolvedValue({
-          data: { user: { id: 'test-user-id' } },
-          error: null,
-        }),
-      },
-    });
-    (checkRateLimit as any).mockResolvedValue({ allowed: true, success: true });
+    process.env = { ...origEnv };
+    delete process.env.ONLINECOMPILER_API_KEY;
+    delete process.env.PISTON_API_URL;
   });
 
-  it('should return 400 for javascript requests indicating client-side execution', async () => {
-    const req = new Request('http://localhost/api/run', {
-      method: 'POST',
-      body: JSON.stringify({ language: 'javascript', code: 'console.log("hello js")' }),
-    });
-    const res = await POST(req);
+  afterEach(() => {
+    process.env = origEnv;
+    globalThis.fetch = origFetch;
+    vi.restoreAllMocks();
+  });
+
+  it('returns 400 for javascript requests indicating client-side execution', async () => {
+    const res = await POST(makeRequest({ language: 'javascript', code: 'console.log(1)' }));
     expect(res.status).toBe(400);
     const data = await res.json();
-    expect(data.error).toContain('JavaScript must execute client-side in the browser');
-    expect(runLocalCompiler).not.toHaveBeenCalled();
+    expect(data.error).toContain('Client-side language');
   });
 
-  it('should execute python locally on the website server and return output', async () => {
-    (runLocalCompiler as any).mockResolvedValueOnce({
-      output: 'hello python',
-      error: '',
-      verificationResults: [],
-    });
+  it('returns 400 for python requests indicating client-side execution', async () => {
+    const res = await POST(makeRequest({ language: 'python', code: 'print(1)' }));
+    expect(res.status).toBe(400);
+    const data = await res.json();
+    expect(data.error).toContain('Client-side language');
+  });
 
-    const req = new Request('http://localhost/api/run', {
-      method: 'POST',
-      body: JSON.stringify({ language: 'python', code: 'print("hello python")' }),
-    });
-    const res = await POST(req);
+  it('returns compiler/runtime errors cleanly with 200 when OnlineCompiler returns non-zero exit_code', async () => {
+    process.env.ONLINECOMPILER_API_KEY = 'test-key';
+    globalThis.fetch = vi.fn().mockResolvedValueOnce(
+      new Response(JSON.stringify({ output: '', error: 'error: expected ;', exit_code: 1 }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    ) as unknown as typeof fetch;
+
+    const res = await POST(makeRequest({ language: 'c', code: 'int main() { return 0 }' }));
     expect(res.status).toBe(200);
     const data = await res.json();
-
-    expect(runLocalCompiler).toHaveBeenCalledWith('python', 'print("hello python")', undefined);
-    expect(data.output).toBe('hello python');
-    expect(data.error).toBe('');
+    expect(data.exitCode).toBe(1);
+    expect(data.stderr).toContain('expected ;');
   });
 
-  it('should return compiler/runtime errors cleanly with 200', async () => {
-    (runLocalCompiler as any).mockResolvedValueOnce({
-      output: '',
-      error: 'SyntaxError: invalid syntax',
-      verificationResults: [],
-    });
+  it('executes via Piston when PISTON_API_URL is configured and OnlineCompiler key is absent', async () => {
+    process.env.PISTON_API_URL = 'https://emkc.org/api/v2/piston/execute';
+    globalThis.fetch = vi.fn().mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          run: { stdout: '42\n', stderr: '', code: 0 },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    ) as unknown as typeof fetch;
 
-    const req = new Request('http://localhost/api/run', {
-      method: 'POST',
-      body: JSON.stringify({ language: 'c', code: 'int main() { broken }' }),
-    });
-    const res = await POST(req);
+    const res = await POST(makeRequest({ language: 'rust', code: 'fn main() { println!("42"); }' }));
     expect(res.status).toBe(200);
     const data = await res.json();
-    expect(data.error).toContain('SyntaxError');
-  });
-
-  it('should return 504 if local execution times out', async () => {
-    (runLocalCompiler as any).mockResolvedValueOnce({
-      output: '',
-      error: 'Compilation timed out. Try simpler code.',
-      timedOut: true,
-    });
-
-    const req = new Request('http://localhost/api/run', {
-      method: 'POST',
-      body: JSON.stringify({ language: 'cpp', code: 'while(true) {}' }),
-    });
-    const res = await POST(req);
-    expect(res.status).toBe(504);
-    const data = await res.json();
-    expect(data.error).toBe('Compilation timed out. Try simpler code.');
+    expect(data.stdout).toBe('42\n');
+    expect(data.exitCode).toBe(0);
   });
 });

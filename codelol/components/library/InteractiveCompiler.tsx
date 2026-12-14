@@ -3,17 +3,21 @@
 
 import React, { useState, useEffect } from 'react';
 import Editor from '@monaco-editor/react';
-import { executeCode } from '@/lib/executor';
+import { runCode, normalizeOutput } from '@/lib/runCode';
+import { LANGUAGES, normalizeSupportedLanguage } from '@/lib/languages';
+import type { ExecutionResult, ExecutionStatus } from '@/lib/executors/types';
+import { defineCodeLolMonacoTheme } from '@/lib/monacoTheme';
 import { useMemeSound } from '@/hooks/useMemeSound';
 import { useRoast } from '@/hooks/useRoast';
 import { RoastCard } from '@/components/RoastCard';
 import { AiRoastControls } from '@/components/AiRoastControls';
 import { Bugsy } from '@/components/Bugsy';
-import { Play, RotateCcw, Copy, Check, Terminal, CheckCircle2, Lightbulb } from 'lucide-react';
+import { Play, RotateCcw, Copy, Check, Terminal, CheckCircle2, Lightbulb, Eye } from 'lucide-react';
 import { translateBeginnerError } from '@/lib/beginnerErrors';
 
 interface InteractiveCompilerProps {
   initialCode: string;
+  solutionCode?: string;
   language: string;
   expectedOutput?: string;
   humorPref?: 'general' | 'tamil';
@@ -35,6 +39,7 @@ const monacoLangMap: Record<string, string> = {
 
 export function InteractiveCompiler({
   initialCode,
+  solutionCode,
   language,
   expectedOutput,
   humorPref = 'general',
@@ -43,6 +48,9 @@ export function InteractiveCompiler({
   className = '',
 }: InteractiveCompilerProps) {
   const [code, setCode] = useState(initialCode);
+  const [execResult, setExecResult] = useState<ExecutionResult | null>(null);
+  const [execStatus, setExecStatus] = useState<ExecutionStatus>('ready');
+  const [showingSolution, setShowingSolution] = useState(false);
   const [output, setOutput] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isRunning, setIsRunning] = useState(false);
@@ -63,6 +71,9 @@ export function InteractiveCompiler({
     setOutput('');
     setError(null);
     setMatchedExpected(null);
+    setExecResult(null);
+    setExecStatus('ready');
+    setShowingSolution(false);
     clearRoast();
   }, [initialCode, language, clearRoast]);
 
@@ -70,25 +81,35 @@ export function InteractiveCompiler({
     setIsRunning(true);
     setError(null);
     setOutput('');
+    setExecResult(null);
+    setExecStatus('running');
     clearRoast();
 
-    try {
-      const res = await executeCode(language, code);
+    const normalizedLang = normalizeSupportedLanguage(language);
 
-      if (res.error) {
-        setError(res.error);
-        setOutput(res.output || '');
+    try {
+      const res = await runCode({
+        language: normalizedLang,
+        code,
+        onStatusChange: (status) => setExecStatus(status),
+      });
+      setExecResult(res);
+
+      if (res.exitCode !== 0 || res.timedOut) {
+        const errText = res.stderr || res.stdout || 'Execution failed';
+        setError(errText);
+        setOutput(res.stdout || '');
         playMemeSound(false, activeHumorPref);
-        void handleRoast(code, res.error, false, '', activeHumorPref, language);
+        void handleRoast(code, errText, false, '', activeHumorPref, language);
       } else {
-        const out = res.output || '(Execution completed with no standard output)';
+        const out = res.stdout || '(Execution completed with no standard output)';
         setOutput(out);
 
         let matches = false;
         if (expectedOutput && expectedOutput.trim()) {
-          const normOut = out.trim();
-          const normExp = expectedOutput.trim();
-          matches = normOut.includes(normExp) || normExp.includes(normOut);
+          const normOut = normalizeOutput(out);
+          const normExp = normalizeOutput(expectedOutput);
+          matches = normOut === normExp || normOut.includes(normExp) || normExp.includes(normOut);
           setMatchedExpected(matches);
         }
 
@@ -99,6 +120,7 @@ export function InteractiveCompiler({
     } catch (err: any) {
       const msg = err?.message || 'Execution error';
       setError(msg);
+      setExecStatus('ready');
       playMemeSound(false, activeHumorPref);
     } finally {
       setIsRunning(false);
@@ -110,7 +132,21 @@ export function InteractiveCompiler({
     setOutput('');
     setError(null);
     setMatchedExpected(null);
+    setExecResult(null);
+    setExecStatus('ready');
+    setShowingSolution(false);
     clearRoast();
+  };
+
+  const handleToggleSolution = () => {
+    if (!solutionCode) return;
+    if (showingSolution) {
+      setCode(initialCode);
+      setShowingSolution(false);
+    } else {
+      setCode(solutionCode);
+      setShowingSolution(true);
+    }
   };
 
   const handleCopy = async () => {
@@ -151,6 +187,22 @@ export function InteractiveCompiler({
             {isCopied ? <Check size={13} className="text-cyan-400" /> : <Copy size={13} />}
             <span className="hidden sm:inline">{isCopied ? 'Copied' : 'Copy'}</span>
           </button>
+
+          {solutionCode && (
+            <button
+              type="button"
+              onClick={handleToggleSolution}
+              className={`flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg transition-colors cursor-pointer ${
+                showingSolution
+                  ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+                  : 'text-zinc-400 hover:text-zinc-200 bg-zinc-800/80 hover:bg-zinc-800'
+              }`}
+              title={showingSolution ? 'Back to Starter Code' : 'Reveal Solution'}
+            >
+              <Eye size={13} />
+              <span className="hidden sm:inline">{showingSolution ? 'Starter' : 'Reveal Solution'}</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -194,8 +246,9 @@ export function InteractiveCompiler({
       <div className="h-[280px] sm:h-[320px] relative bg-zinc-950">
         <Editor
           height="100%"
-          language={monacoLangMap[language.toLowerCase()] || 'javascript'}
-          theme="vs-dark"
+          language={monacoLangMap[language.toLowerCase()] || LANGUAGES[normalizeSupportedLanguage(language)].monacoId}
+          beforeMount={(monaco) => defineCodeLolMonacoTheme(monaco)}
+          theme="codelol-dark"
           value={code}
           onChange={(val) => setCode(val || '')}
           options={{
@@ -230,6 +283,16 @@ export function InteractiveCompiler({
                   <span className="text-amber-400">Custom output generated</span>
                 )}
               </div>
+            )}
+            {execResult && (
+              <span className="text-[11px] font-mono text-zinc-500">
+                {execResult.engine} · {execResult.runtimeMs}ms
+              </span>
+            )}
+            {execStatus === 'loading_engine' && (
+              <span className="text-[11px] font-mono text-purple-300 animate-pulse">
+                Warming runtime...
+              </span>
             )}
             {(error || output) && (
               <button
@@ -271,9 +334,37 @@ export function InteractiveCompiler({
               </pre>
             </div>
           ) : output ? (
-            <pre className="text-cyan-300 whitespace-pre-wrap break-words leading-relaxed">
-              {output}
-            </pre>
+            <div className="space-y-3">
+              {execResult?.sqlTables && execResult.sqlTables.length > 0 && (
+                <div className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-900/80 p-2">
+                  {execResult.sqlTables.map((table, idx) => (
+                    <table key={idx} className="w-full text-left text-xs font-mono border-collapse">
+                      <thead>
+                        <tr className="border-b border-zinc-700 text-purple-300">
+                          {table.columns.map((col, cIdx) => (
+                            <th key={cIdx} className="py-1 px-2 font-semibold">{col}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {table.values.map((row, rIdx) => (
+                          <tr key={rIdx} className="border-b border-zinc-800/60 text-zinc-200">
+                            {row.map((cell, cellIdx) => (
+                              <td key={cellIdx} className="py-1 px-2 whitespace-nowrap">
+                                {cell === null ? <span className="text-zinc-500 italic">NULL</span> : String(cell)}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ))}
+                </div>
+              )}
+              <pre className="text-cyan-300 whitespace-pre-wrap break-words leading-relaxed">
+                {output}
+              </pre>
+            </div>
           ) : (
             <p className="text-zinc-600 italic">
               Click &apos;Run Code ❯&apos; to compile and see live terminal output.
