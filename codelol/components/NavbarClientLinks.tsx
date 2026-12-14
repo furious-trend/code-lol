@@ -36,15 +36,15 @@ export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksPro
 
   return (
     <>
-      {/* Desktop Navigation */}
-      <div className="hidden md:flex items-center gap-1.5 text-sm font-medium">
+      {/* Desktop Navigation (lg+ only so minimized windows < 1024px never crowd) */}
+      <div className="hidden lg:flex items-center gap-0.5 xl:gap-1.5 text-sm font-medium">
         {navLinks.map((link) => {
           const active = isLinkActive(link.path);
           return (
             <Link
               key={link.name}
               href={getLocalizedPath(link.path)}
-              className={`relative px-3 py-1.5 rounded-lg transition-colors text-sm font-medium ${
+              className={`relative px-2.5 xl:px-3 py-1.5 rounded-lg transition-colors text-xs xl:text-sm font-medium whitespace-nowrap ${
                 active
                   ? 'text-[#f4f4f6] bg-[#191c23] border border-white/[0.10]'
                   : 'text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#13151a]'

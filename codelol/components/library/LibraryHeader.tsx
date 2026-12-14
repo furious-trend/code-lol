@@ -45,7 +45,7 @@ export function LibraryHeader({
         <button
           type="button"
           onClick={onToggleMobileSidebar}
-          className="md:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-300 hover:text-white flex-shrink-0 cursor-pointer"
+          className="lg:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-300 hover:text-white flex-shrink-0 cursor-pointer"
           aria-label="Toggle library menu"
         >
           <Menu size={15} />

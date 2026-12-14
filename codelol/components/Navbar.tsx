@@ -50,8 +50,8 @@ export default async function Navbar() {
   }
 
   return (
-    <nav className="w-full h-16 border-b border-white/[0.08] bg-[#0c0d10]/95 backdrop-blur-md sticky top-0 z-50 flex items-center justify-between px-2.5 sm:px-6 gap-1.5">
-      <div className="flex items-center gap-2 sm:gap-6 min-w-0">
+    <nav className="w-full max-w-full overflow-x-clip h-16 border-b border-white/[0.08] bg-[#0c0d10]/95 backdrop-blur-md sticky top-0 z-50 flex items-center justify-between px-2.5 sm:px-5 lg:px-6 gap-1.5">
+      <div className="flex items-center gap-2 sm:gap-4 lg:gap-5 min-w-0">
         <Link href="/" className="font-bold text-sm sm:text-lg tracking-tight flex items-center gap-1.5 sm:gap-2 shrink-0">
           <Image
             src="/logo.png"

@@ -59,11 +59,11 @@ export default async function Home() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
           {/* Learn Tracks: Large col-span-4 */}
           <Link
             href="/learn"
-            className="md:col-span-4 group bg-zinc-900/90 border border-zinc-800 hover:border-violet-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-4"
+            className="sm:col-span-2 lg:col-span-4 group bg-zinc-900/90 border border-zinc-800 hover:border-violet-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-4"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -86,7 +86,7 @@ export default async function Home() {
           {/* Battle Arena: col-span-2 */}
           <Link
             href="/battle"
-            className="md:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-rose-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-3"
+            className="sm:col-span-1 lg:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-rose-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-3"
           >
             <div className="flex items-center justify-between">
               <Swords size={18} strokeWidth={1.75} className="text-rose-400" aria-hidden="true" />
@@ -106,7 +106,7 @@ export default async function Home() {
           {/* 700+ Problems: col-span-2 */}
           <Link
             href="/problems"
-            className="md:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-cyan-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-3"
+            className="sm:col-span-1 lg:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-cyan-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-3"
           >
             <div className="flex items-center justify-between">
               <Code2 size={18} strokeWidth={1.75} className="text-cyan-400" aria-hidden="true" />
@@ -134,7 +134,7 @@ export default async function Home() {
           {/* Practice, Ranks, Playground */}
           <Link
             href="/practice"
-            className="md:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-sky-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col gap-2"
+            className="sm:col-span-1 lg:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-sky-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col gap-2"
           >
             <PenLine size={18} strokeWidth={1.75} className="text-sky-400" aria-hidden="true" />
             <h3 className="text-sm font-bold text-zinc-100 group-hover:text-sky-300 transition-colors">Practice</h3>
@@ -143,7 +143,7 @@ export default async function Home() {
 
           <Link
             href="/leaderboard"
-            className="md:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-amber-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col gap-2"
+            className="sm:col-span-1 lg:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-amber-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col gap-2"
           >
             <Trophy size={18} strokeWidth={1.75} className="text-amber-400" aria-hidden="true" />
             <h3 className="text-sm font-bold text-zinc-100 group-hover:text-amber-300 transition-colors">Ranks</h3>
@@ -152,7 +152,7 @@ export default async function Home() {
 
           <Link
             href="/playground"
-            className="md:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-emerald-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col gap-2"
+            className="sm:col-span-1 lg:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-emerald-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col gap-2"
           >
             <Terminal size={18} strokeWidth={1.75} className="text-emerald-400" aria-hidden="true" />
             <h3 className="text-sm font-bold text-zinc-100 group-hover:text-emerald-300 transition-colors">Playground</h3>

@@ -80,7 +80,7 @@ export function LibrarySidebar({
     <aside
       className={`
         w-72 sm:w-80 flex-shrink-0 bg-zinc-950/95 border-r border-zinc-800/80 flex flex-col h-[calc(100vh-4rem)] sticky top-16 z-30 transition-all duration-300
-        ${isOpenMobile ? 'fixed inset-y-0 left-0 top-16 z-50 flex shadow-2xl' : 'hidden md:flex'}
+        ${isOpenMobile ? 'fixed inset-y-0 left-0 top-16 z-50 flex shadow-2xl' : 'hidden lg:flex'}
         ${className}
       `}
     >
@@ -94,7 +94,7 @@ export function LibrarySidebar({
           {onCloseMobile && (
             <button
               onClick={onCloseMobile}
-              className="md:hidden text-zinc-400 hover:text-white p-1 rounded-md"
+              className="lg:hidden text-zinc-400 hover:text-white p-1 rounded-md"
               aria-label="Close navigation"
             >
               <X size={18} />

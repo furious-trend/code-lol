@@ -40,7 +40,7 @@ export function DailyJokeCard({ initialJoke }: DailyJokeCardProps) {
   };
 
   return (
-    <div className="md:col-span-2 bg-[#13151a] border border-white/[0.08] hover:border-[#a855f7]/35 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+    <div className="sm:col-span-1 lg:col-span-2 bg-[#13151a] border border-white/[0.08] hover:border-[#a855f7]/35 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
       <div>
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-mono uppercase tracking-wider text-[#d8b4fe]">
