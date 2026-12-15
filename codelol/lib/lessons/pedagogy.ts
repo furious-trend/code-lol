@@ -913,6 +913,78 @@ const JS_RUNNABLE_CODE_OVERRIDES: Record<string, { code: string; expectedOutput:
     code: `function merge(left, right) {\n  const res = [];\n  let i = 0, j = 0;\n  while (i < left.length && j < right.length) {\n    res.push(left[i] <= right[j] ? left[i++] : right[j++]);\n  }\n  return [...res, ...left.slice(i), ...right.slice(j)];\n}\nfunction mergeSort(arr) {\n  if (arr.length <= 1) return arr;\n  const mid = Math.floor(arr.length / 2);\n  return merge(mergeSort(arr.slice(0, mid)), mergeSort(arr.slice(mid)));\n}\n\nconsole.log("Sorted:", JSON.stringify(mergeSort([38, 27, 43, 3, 9, 82, 10])));`,
     expectedOutput: 'Sorted: [3,9,10,27,38,43,82]',
   },
+  'Depth First Search (DFS)': {
+    code: `class Node { constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; } }\nfunction dfs(node, out = []) {\n  if (!node) return out;\n  out.push(node.val);\n  dfs(node.left, out);\n  dfs(node.right, out);\n  return out;\n}\nconst tree = new Node(1, new Node(2, new Node(4)), new Node(3));\nconsole.log("DFS Pre-order:", dfs(tree).join(" -> "));`,
+    expectedOutput: 'DFS Pre-order: 1 -> 2 -> 4 -> 3',
+  },
+  'Breadth First Search (BFS)': {
+    code: `class Node { constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; } }\nfunction bfs(root) {\n  const queue = [root], out = [];\n  while (queue.length) {\n    const node = queue.shift();\n    out.push(node.val);\n    if (node.left) queue.push(node.left);\n    if (node.right) queue.push(node.right);\n  }\n  return out;\n}\nconst tree = new Node(1, new Node(2, new Node(4)), new Node(3));\nconsole.log("BFS Level-order:", bfs(tree).join(" -> "));`,
+    expectedOutput: 'BFS Level-order: 1 -> 2 -> 3 -> 4',
+  },
+  'Graph Traversal': {
+    code: `const graph = { Alice: ["Bob", "Charlie"], Bob: ["Alice"], Charlie: ["Alice"] };\nconst visited = new Set();\nfunction dfsGraph(node) {\n  if (visited.has(node)) return;\n  visited.add(node);\n  for (const neighbor of graph[node]) dfsGraph(neighbor);\n}\ndfsGraph("Alice");\nconsole.log("Visited:", [...visited].join(", "));`,
+    expectedOutput: 'Visited: Alice, Bob, Charlie',
+  },
+  'Quick Sort': {
+    code: `function quickSort(arr) {\n  if (arr.length <= 1) return arr;\n  const pivot = arr[arr.length - 1];\n  const left = arr.slice(0, -1).filter(x => x <= pivot);\n  const right = arr.slice(0, -1).filter(x => x > pivot);\n  return [...quickSort(left), pivot, ...quickSort(right)];\n}\nconsole.log("QuickSort:", JSON.stringify(quickSort([10, 7, 8, 9, 1, 5])));`,
+    expectedOutput: 'QuickSort: [1,5,7,8,9,10]',
+  },
+  'Advanced Recursion': {
+    code: `function subsets(nums) {\n  const res = [];\n  function backtrack(i, path) {\n    if (i === nums.length) { res.push([...path]); return; }\n    backtrack(i + 1, path);\n    path.push(nums[i]);\n    backtrack(i + 1, path);\n    path.pop();\n  }\n  backtrack(0, []);\n  return res;\n}\nconsole.log("Subsets of [1,2]:", JSON.stringify(subsets([1, 2])));`,
+    expectedOutput: 'Subsets of [1,2]: [[],[2],[1],[1,2]]',
+  },
+  'N-Queens Problem': {
+    code: `function solveNQueens(n) {\n  let solutions = 0;\n  const cols = new Set(), diag1 = new Set(), diag2 = new Set();\n  function place(r) {\n    if (r === n) { solutions++; return; }\n    for (let c = 0; c < n; c++) {\n      if (cols.has(c) || diag1.has(r - c) || diag2.has(r + c)) continue;\n      cols.add(c); diag1.add(r - c); diag2.add(r + c);\n      place(r + 1);\n      cols.delete(c); diag1.delete(r - c); diag2.delete(r + c);\n    }\n  }\n  place(0);\n  return solutions;\n}\nconsole.log("4-Queens solutions:", solveNQueens(4));`,
+    expectedOutput: '4-Queens solutions: 2',
+  },
+  'Heaps & Priority Queues': {
+    code: `class MinHeap {\n  constructor() { this.h = []; }\n  push(v) {\n    this.h.push(v);\n    let i = this.h.length - 1;\n    while (i > 0) {\n      const p = Math.floor((i - 1) / 2);\n      if (this.h[p] <= this.h[i]) break;\n      [this.h[p], this.h[i]] = [this.h[i], this.h[p]];\n      i = p;\n    }\n  }\n  peek() { return this.h[0]; }\n}\nconst pq = new MinHeap();\n[20, 5, 15, 3].forEach(x => pq.push(x));\nconsole.log("Min element:", pq.peek());`,
+    expectedOutput: 'Min element: 3',
+  },
+  'Heap Sort': {
+    code: `function heapify(arr, n, i) {\n  let largest = i, l = 2 * i + 1, r = 2 * i + 2;\n  if (l < n && arr[l] > arr[largest]) largest = l;\n  if (r < n && arr[r] > arr[largest]) largest = r;\n  if (largest !== i) {\n    [arr[i], arr[largest]] = [arr[largest], arr[i]];\n    heapify(arr, n, largest);\n  }\n}\nfunction heapSort(arr) {\n  const n = arr.length;\n  for (let i = Math.floor(n / 2) - 1; i >= 0; i--) heapify(arr, n, i);\n  for (let i = n - 1; i > 0; i--) {\n    [arr[0], arr[i]] = [arr[i], arr[0]];\n    heapify(arr, i, 0);\n  }\n  return arr;\n}\nconsole.log("HeapSort:", JSON.stringify(heapSort([12, 11, 13, 5, 6, 7])));`,
+    expectedOutput: 'HeapSort: [5,6,7,11,12,13]',
+  },
+  'Tries (Prefix Trees)': {
+    code: `class Trie {\n  constructor() { this.root = {}; }\n  insert(word) {\n    let node = this.root;\n    for (const ch of word) node = node[ch] = node[ch] || {};\n    node.end = true;\n  }\n  startsWith(prefix) {\n    let node = this.root;\n    for (const ch of prefix) { if (!node[ch]) return false; node = node[ch]; }\n    return true;\n  }\n}\nconst trie = new Trie();\ntrie.insert("apple");\nconsole.log("startsWith app:", trie.startsWith("app"), "| startsWith bat:", trie.startsWith("bat"));`,
+    expectedOutput: 'startsWith app: true | startsWith bat: false',
+  },
+  'DP: 1D': {
+    code: `function climbStairs(n) {\n  if (n <= 2) return n;\n  let a = 1, b = 2;\n  for (let i = 3; i <= n; i++) [a, b] = [b, a + b];\n  return b;\n}\nconsole.log("Ways for 5 stairs:", climbStairs(5));`,
+    expectedOutput: 'Ways for 5 stairs: 8',
+  },
+  'DP: 2D': {
+    code: `function uniquePaths(m, n) {\n  const dp = Array.from({ length: m }, () => Array(n).fill(1));\n  for (let r = 1; r < m; r++) {\n    for (let c = 1; c < n; c++) dp[r][c] = dp[r - 1][c] + dp[r][c - 1];\n  }\n  return dp[m - 1][n - 1];\n}\nconsole.log("3x3 Grid Paths:", uniquePaths(3, 3));`,
+    expectedOutput: '3x3 Grid Paths: 6',
+  },
+  'DP: LCS': {
+    code: `function lcs(a, b) {\n  const dp = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));\n  for (let i = 1; i <= a.length; i++) {\n    for (let j = 1; j <= b.length; j++) {\n      dp[i][j] = a[i - 1] === b[j - 1] ? 1 + dp[i - 1][j - 1] : Math.max(dp[i - 1][j], dp[i][j - 1]);\n    }\n  }\n  return dp[a.length][b.length];\n}\nconsole.log("LCS(abcde, ace):", lcs("abcde", "ace"));`,
+    expectedOutput: 'LCS(abcde, ace): 3',
+  },
+  'Graphs: Dijkstra': {
+    code: `const graph = { A: [["B", 2], ["C", 5]], B: [["C", 1], ["D", 4]], C: [["D", 1]], D: [] };\nconst dist = { A: 0, B: Infinity, C: Infinity, D: Infinity };\nconst pq = [["A", 0]];\nwhile (pq.length) {\n  pq.sort((x, y) => x[1] - y[1]);\n  const [u, d] = pq.shift();\n  if (d > dist[u]) continue;\n  for (const [v, w] of graph[u]) {\n    if (d + w < dist[v]) { dist[v] = d + w; pq.push([v, dist[v]]); }\n  }\n}\nconsole.log("Shortest A->D:", dist.D);`,
+    expectedOutput: 'Shortest A->D: 4',
+  },
+  'Graphs: Topo Sort': {
+    code: `const adj = { A: ["C"], B: ["C"], C: ["D"], D: [] };\nconst indeg = { A: 0, B: 0, C: 2, D: 1 };\nconst q = Object.keys(indeg).filter(k => indeg[k] === 0), order = [];\nwhile (q.length) {\n  const u = q.shift();\n  order.push(u);\n  for (const v of adj[u]) if (--indeg[v] === 0) q.push(v);\n}\nconsole.log("Topo Order:", order.join(" -> "));`,
+    expectedOutput: 'Topo Order: A -> B -> C -> D',
+  },
+  'Disjoint Set': {
+    code: `class UnionFind {\n  constructor(n) { this.p = Array.from({ length: n }, (_, i) => i); }\n  find(x) { return this.p[x] === x ? x : (this.p[x] = this.find(this.p[x])); }\n  union(a, b) { this.p[this.find(a)] = this.find(b); }\n}\nconst uf = new UnionFind(4);\nuf.union(0, 1); uf.union(1, 2);\nconsole.log("0 & 2 connected:", uf.find(0) === uf.find(2), "| 0 & 3:", uf.find(0) === uf.find(3));`,
+    expectedOutput: '0 & 2 connected: true | 0 & 3: false',
+  },
+  'Minimum Spanning Trees': {
+    code: `const edges = [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 5], [2, 3, 8]].sort((a, b) => a[2] - b[2]);\nconst p = [0, 1, 2, 3];\nconst find = x => (p[x] === x ? x : (p[x] = find(p[x])));\nlet mstWeight = 0;\nfor (const [u, v, w] of edges) {\n  if (find(u) !== find(v)) { p[find(u)] = find(v); mstWeight += w; }\n}\nconsole.log("MST Total Weight:", mstWeight);`,
+    expectedOutput: 'MST Total Weight: 8',
+  },
+  'Advanced Sliding Window': {
+    code: `function longestUniqueSubstring(s) {\n  const seen = new Map();\n  let left = 0, best = 0;\n  for (let right = 0; right < s.length; right++) {\n    if (seen.has(s[right]) && seen.get(s[right]) >= left) left = seen.get(s[right]) + 1;\n    seen.set(s[right], right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\nconsole.log("Longest unique (abcabcbb):", longestUniqueSubstring("abcabcbb"));`,
+    expectedOutput: 'Longest unique (abcabcbb): 3',
+  },
+  'Advanced Bit Manipulation': {
+    code: `function countSetBits(n) {\n  let count = 0;\n  while (n > 0) { n &= (n - 1); count++; }\n  return count;\n}\nconst isPowerOfTwo = (n) => n > 0 && (n & (n - 1)) === 0;\nconsole.log("Set bits in 29:", countSetBits(29), "| 16 power of 2:", isPowerOfTwo(16));`,
+    expectedOutput: 'Set bits in 29: 4 | 16 power of 2: true',
+  },
 };
 
 export function resolveRunnableLessonExample(

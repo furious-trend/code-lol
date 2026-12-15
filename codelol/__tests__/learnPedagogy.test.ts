@@ -21,6 +21,7 @@ describe('/learn Curriculum Pedagogy & Missing Concepts', () => {
 
       for (const topic of topics) {
         expect(topic.explanation.trim().length).toBeGreaterThan(10);
+        expect(topic.codeExample).not.toMatch(/(Expert Level|Beginner Level|Intermediate Level|Interview Level)/i);
         expect((topic.extendedExplanation || '').trim().length).toBeGreaterThan(40);
         expect((topic.extendedExplanationTamil || '').trim().length).toBeGreaterThan(20);
         expect((topic.extendedExplanationTanglish || '').trim().length).toBeGreaterThan(20);
