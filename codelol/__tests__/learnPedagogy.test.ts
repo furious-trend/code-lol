@@ -86,4 +86,13 @@ describe('/learn Curriculum Pedagogy & Missing Concepts', () => {
       'Many-to-Many Junction Tables & Multi-Joins',
     ]);
   });
+
+  it('excludes non-teaching Workout/CTCI/System Design filler from JavaScript /learn and ensures every JS example prints output', () => {
+    const jsTopics = getUnifiedTopics('javascript');
+    for (const topic of jsTopics) {
+      expect(topic.title).not.toMatch(/^(Workout|Final Workout)\s*:/i);
+      expect(topic.chapter).not.toMatch(/(CTCI Framework|System Design|Logic & Math)/i);
+      expect(topic.codeExample).toMatch(/console\.log\s*\(/);
+    }
+  });
 });

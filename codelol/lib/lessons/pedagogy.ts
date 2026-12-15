@@ -847,3 +847,99 @@ export function buildMultipleWorkedExamples(params: {
   const fallback = examplesByCategory.output?.[lang] || [];
   return [firstExample, ...fallback];
 }
+
+const JS_RUNNABLE_CODE_OVERRIDES: Record<string, { code: string; expectedOutput: string }> = {
+  'Encapsulation (Private Fields)': {
+    code: `class BankAccount {\n  #balance = 0;\n  deposit(amt) { if (amt > 0) this.#balance += amt; }\n  getBalance() { return this.#balance; }\n}\n\nconst acc = new BankAccount();\nacc.deposit(250);\nconsole.log("Balance:", acc.getBalance());`,
+    expectedOutput: 'Balance: 250',
+  },
+  'String Manipulation: Anagrams': {
+    code: `const isAnagram = (a, b) =>\n  a.toLowerCase().split("").sort().join("") === b.toLowerCase().split("").sort().join("");\n\nconsole.log("listen/silent:", isAnagram("listen", "silent"));\nconsole.log("hello/world:", isAnagram("hello", "world"));`,
+    expectedOutput: 'listen/silent: true\nhello/world: false',
+  },
+  'String Manipulation: Palindromes': {
+    code: `const isPalindrome = (s) => {\n  const clean = s.toLowerCase();\n  return clean === clean.split("").reverse().join("");\n};\n\nconsole.log("racecar:", isPalindrome("racecar"));\nconsole.log("coding:", isPalindrome("coding"));`,
+    expectedOutput: 'racecar: true\ncoding: false',
+  },
+  'Space Complexity': {
+    code: `// O(1) Space: fixed number of variables\nfunction sumArray(nums) {\n  let total = 0;\n  for (const n of nums) total += n;\n  return total;\n}\n\n// O(N) Space: allocates a new array of size N\nconst doubled = [1, 2, 3].map(n => n * 2);\nconsole.log("O(1) sum:", sumArray([1, 2, 3]), "| O(N) copy:", doubled.join(","));`,
+    expectedOutput: 'O(1) sum: 6 | O(N) copy: 2,4,6',
+  },
+  'Two Pointers': {
+    code: `function hasPairWithSum(arr, target) {\n  let left = 0, right = arr.length - 1;\n  while (left < right) {\n    const sum = arr[left] + arr[right];\n    if (sum === target) return [arr[left], arr[right]];\n    if (sum < target) left++;\n    else right--;\n  }\n  return null;\n}\n\nconsole.log("Pair for 9:", JSON.stringify(hasPairWithSum([1, 2, 4, 5, 8], 9)));`,
+    expectedOutput: 'Pair for 9: [1,8]',
+  },
+  'Sliding Window': {
+    code: `function maxWindowSum(arr, k) {\n  let windowSum = 0;\n  for (let i = 0; i < k; i++) windowSum += arr[i];\n  let best = windowSum;\n  for (let i = k; i < arr.length; i++) {\n    windowSum += arr[i] - arr[i - k];\n    best = Math.max(best, windowSum);\n  }\n  return best;\n}\n\nconsole.log("Max sum (k=3):", maxWindowSum([2, 1, 5, 1, 3, 2], 3));`,
+    expectedOutput: 'Max sum (k=3): 9',
+  },
+  'Singly Linked Lists': {
+    code: `class Node {\n  constructor(val) {\n    this.val = val;\n    this.next = null;\n  }\n}\n\nconst head = new Node(10);\nhead.next = new Node(20);\nhead.next.next = new Node(30);\n\nlet curr = head, out = [];\nwhile (curr) { out.push(curr.val); curr = curr.next; }\nconsole.log("List:", out.join(" -> "));`,
+    expectedOutput: 'List: 10 -> 20 -> 30',
+  },
+  'Fast & Slow Pointers (Tortoise & Hare)': {
+    code: `class Node { constructor(val, next = null) { this.val = val; this.next = next; } }\nconst head = new Node(1, new Node(2, new Node(3, new Node(4, new Node(5)))));\n\nlet slow = head, fast = head;\nwhile (fast && fast.next) {\n  slow = slow.next;\n  fast = fast.next.next;\n}\nconsole.log("Middle node:", slow.val);`,
+    expectedOutput: 'Middle node: 3',
+  },
+  'Binary Trees': {
+    code: `class TreeNode {\n  constructor(val, left = null, right = null) {\n    this.val = val; this.left = left; this.right = right;\n  }\n}\n\nconst root = new TreeNode(1, new TreeNode(2), new TreeNode(3));\nconsole.log("Root:", root.val, "Left:", root.left.val, "Right:", root.right.val);`,
+    expectedOutput: 'Root: 1 Left: 2 Right: 3',
+  },
+  'Binary Search Trees (BST)': {
+    code: `class TreeNode { constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; } }\nfunction searchBST(root, val) {\n  if (!root) return false;\n  if (root.val === val) return true;\n  return val < root.val ? searchBST(root.left, val) : searchBST(root.right, val);\n}\n\nconst bst = new TreeNode(10, new TreeNode(5), new TreeNode(15));\nconsole.log("Found 15:", searchBST(bst, 15), "| Found 7:", searchBST(bst, 7));`,
+    expectedOutput: 'Found 15: true | Found 7: false',
+  },
+  'Graph Basics': {
+    code: `const graph = {\n  Alice: ["Bob", "Charlie"],\n  Bob: ["Alice"],\n  Charlie: ["Alice"]\n};\n\nconsole.log("Alice neighbors:", graph.Alice.join(", "));`,
+    expectedOutput: 'Alice neighbors: Bob, Charlie',
+  },
+  'Intro to Recursion': {
+    code: `function countdown(n) {\n  if (n === 0) return "Wake up!";\n  return n + " -> " + countdown(n - 1);\n}\n\nconsole.log(countdown(3));`,
+    expectedOutput: '3 -> 2 -> 1 -> Wake up!',
+  },
+  'The Call Stack': {
+    code: `function third() { return "Inside third()"; }\nfunction second() { return "second -> " + third(); }\nfunction first() { return "first -> " + second(); }\n\nconsole.log(first());`,
+    expectedOutput: 'first -> second -> Inside third()',
+  },
+  'Memoization (Top-Down)': {
+    code: `const memo = {};\nfunction fib(n) {\n  if (n <= 1) return n;\n  if (memo[n] !== undefined) return memo[n];\n  memo[n] = fib(n - 1) + fib(n - 2);\n  return memo[n];\n}\n\nconsole.log("fib(10):", fib(10));`,
+    expectedOutput: 'fib(10): 55',
+  },
+  'Tabulation (Bottom-Up)': {
+    code: `function fib(n) {\n  const dp = [0, 1];\n  for (let i = 2; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];\n  return dp[n];\n}\n\nconsole.log("fib(10):", fib(10));`,
+    expectedOutput: 'fib(10): 55',
+  },
+  'Merge Sort': {
+    code: `function merge(left, right) {\n  const res = [];\n  let i = 0, j = 0;\n  while (i < left.length && j < right.length) {\n    res.push(left[i] <= right[j] ? left[i++] : right[j++]);\n  }\n  return [...res, ...left.slice(i), ...right.slice(j)];\n}\nfunction mergeSort(arr) {\n  if (arr.length <= 1) return arr;\n  const mid = Math.floor(arr.length / 2);\n  return merge(mergeSort(arr.slice(0, mid)), mergeSort(arr.slice(mid)));\n}\n\nconsole.log("Sorted:", JSON.stringify(mergeSort([38, 27, 43, 3, 9, 82, 10])));`,
+    expectedOutput: 'Sorted: [3,9,10,27,38,43,82]',
+  },
+};
+
+export function resolveRunnableLessonExample(
+  lang: SupportedTutorialLanguage,
+  title: string,
+  codeExample: string,
+  expectedOutput: string
+): { codeExample: string; expectedOutput: string } {
+  if (lang === 'javascript' && JS_RUNNABLE_CODE_OVERRIDES[title]) {
+    return {
+      codeExample: JS_RUNNABLE_CODE_OVERRIDES[title].code,
+      expectedOutput: expectedOutput || JS_RUNNABLE_CODE_OVERRIDES[title].expectedOutput,
+    };
+  }
+  return { codeExample, expectedOutput };
+}
+
+export function shouldIncludeLessonInLearn(
+  lang: SupportedTutorialLanguage,
+  chapter: string,
+  title: string
+): boolean {
+  if (lang !== 'javascript') return true;
+  if (/^(Workout|Final Workout)\s*:/i.test(title.trim())) return false;
+  if (/(CTCI Framework|System Design|Logic & Math)/i.test(chapter)) return false;
+  if (/^(Behavioral:|Resume Tips|Whiteboard Interview|Take-Home Assignment|Salary Negotiation|System Design:)/i.test(title.trim())) {
+    return false;
+  }
+  return true;
+}

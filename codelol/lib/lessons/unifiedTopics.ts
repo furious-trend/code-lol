@@ -18,6 +18,8 @@ import {
   buildStepByStepWalkthrough,
   buildMultipleWorkedExamples,
   enrichConceptExplanation,
+  resolveRunnableLessonExample,
+  shouldIncludeLessonInLearn,
   type SyntaxBlueprint,
   type CommonMistake,
   type WalkthroughStep,
@@ -590,7 +592,9 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
       : lang === 'rust'
       ? rustAllLessons
       : jsLessons;
-  const rawLessons = [...baseLessons, ...getCsExtensionLessons(lang), ...getMissingConceptLessons(lang)];
+  const rawLessons = [...baseLessons, ...getCsExtensionLessons(lang), ...getMissingConceptLessons(lang)].filter(
+    (l) => shouldIncludeLessonInLearn(lang, l.chapter || '', l.title)
+  );
 
   const stickerMap: Record<SupportedTutorialLanguage, string> = {
     python: '🐍',
@@ -621,12 +625,15 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
       l.workoutSteps?.find((s) => s.explanation)?.explanation ||
       l.workoutSteps?.find((s) => s.memeNote)?.memeNote ||
       '';
-    const expectedOutStr =
+    const expectedOutStrRaw =
       typeof l.expectedOutput === 'string'
         ? l.expectedOutput
         : l.expectedOutput instanceof RegExp
         ? l.expectedOutput.source
         : '';
+    const resolvedEx = resolveRunnableLessonExample(lang, l.title, l.codeExample, expectedOutStrRaw);
+    const expectedOutStr = resolvedEx.expectedOutput;
+    const runnableCode = resolvedEx.codeExample;
     const funnyGeneral = l.biteSized?.funnyEgGeneral || JS_FUNNY_FALLBACKS[l.title] || '';
 
     const keyPoints: string[] = [];
@@ -677,9 +684,9 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
       extendedExplanation: deepDive.en,
       extendedExplanationTamil: deepDive.ta,
       extendedExplanationTanglish: deepDive.tanglish,
-      syntaxBlueprint: buildSyntaxBlueprint(lang, l.title, l.solutionCode || l.codeExample),
+      syntaxBlueprint: buildSyntaxBlueprint(lang, l.title, l.solutionCode || runnableCode),
       commonMistakes: buildCommonMistakes(lang, l.title),
-      stepByStepWalkthrough: buildStepByStepWalkthrough(lang, l.solutionCode || l.codeExample),
+      stepByStepWalkthrough: buildStepByStepWalkthrough(lang, l.solutionCode || runnableCode),
       keyPoints,
       funnyLineGeneral: funnyGeneral,
       funnyLineTamil: l.biteSized?.funnyEgTamil || '',
@@ -689,9 +696,9 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
       exampleFunnyNote: buildExampleFunnyNote(lang, l.title, funnyGeneral),
       exampleFunnyNoteTamil: buildTamilExampleFunnyNote(lang, l.title),
       exampleFunnyNoteTanglish: buildTanglishExampleFunnyNote(lang, l.title),
-      codeExample: l.codeExample,
-      starterCode: l.starterCode || buildActiveStarterCode(lang, l.title, l.codeExample),
-      solutionCode: l.solutionCode || l.codeExample,
+      codeExample: runnableCode,
+      starterCode: l.starterCode || buildActiveStarterCode(lang, l.title, runnableCode),
+      solutionCode: l.solutionCode || runnableCode,
       hints:
         l.hints && l.hints.length >= 3
           ? [l.hints[0], l.hints[1], l.hints[2]]
@@ -701,7 +708,7 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
     examples: buildMultipleWorkedExamples({
       lang,
       title: l.title,
-      codeExample: l.codeExample,
+      codeExample: runnableCode,
       primaryExplanation: l.biteSized?.meaningGeneral || l.biteSized?.meaning || '',
       existingExamples: l.examples,
     }),
