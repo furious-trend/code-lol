@@ -11,6 +11,8 @@ import {
 } from './index';
 import { getCsExtensionLessons } from './csExtensions';
 import { getMissingConceptLessons } from './missingConcepts';
+import type { RegionalLanguage } from '../humorLanguages';
+import { buildAllRegionalContent, type RegionalTopicContent } from './regionalExplanations';
 import {
   buildSyntaxBlueprint,
   buildDeepConceptExplanation,
@@ -49,6 +51,7 @@ export interface UnifiedTopic {
   extendedExplanation?: string;
   extendedExplanationTamil?: string;
   extendedExplanationTanglish?: string;
+  regionalContent?: Record<Exclude<RegionalLanguage, 'tamil'>, RegionalTopicContent>;
   keyPoints?: string[];
   funnyLineGeneral?: string;
   funnyLineTamil?: string;
@@ -462,6 +465,14 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
           extendedExplanation: deepDive.en,
           extendedExplanationTamil: deepDive.ta,
           extendedExplanationTanglish: deepDive.tanglish,
+          regionalContent: buildAllRegionalContent({
+            progLang: 'python',
+            langLabel: 'Python',
+            chapter: resolvedChapter,
+            title: lesson.title,
+            englishExplanation: primaryExplanation,
+            expectedOutput: resolvedPy.expectedOutput,
+          }),
           syntaxBlueprint: buildSyntaxBlueprint('python', lesson.title, solCode),
           commonMistakes: buildCommonMistakes('python', lesson.title),
           stepByStepWalkthrough: buildStepByStepWalkthrough('python', solCode),
@@ -542,6 +553,14 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
         extendedExplanation: deepDive.en,
         extendedExplanationTamil: deepDive.ta,
         extendedExplanationTanglish: deepDive.tanglish,
+        regionalContent: buildAllRegionalContent({
+          progLang: 'python',
+          langLabel: 'Python',
+          chapter: l.chapter || 'Chapter: Core CS',
+          title: l.title,
+          englishExplanation: primary,
+          expectedOutput: expectedOutStr,
+        }),
         syntaxBlueprint: buildSyntaxBlueprint('python', l.title, l.solutionCode || l.codeExample),
         commonMistakes: buildCommonMistakes('python', l.title),
         stepByStepWalkthrough: buildStepByStepWalkthrough('python', l.solutionCode || l.codeExample),
@@ -690,6 +709,14 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
       extendedExplanation: deepDive.en,
       extendedExplanationTamil: deepDive.ta,
       extendedExplanationTanglish: deepDive.tanglish,
+      regionalContent: buildAllRegionalContent({
+        progLang: lang,
+        langLabel: langLabelMap[lang],
+        chapter: l.chapter || `${l.tier} Essentials`,
+        title: l.title,
+        englishExplanation: primary,
+        expectedOutput: expectedOutStr,
+      }),
       syntaxBlueprint: buildSyntaxBlueprint(lang, l.title, l.solutionCode || runnableCode),
       commonMistakes: buildCommonMistakes(lang, l.title),
       stepByStepWalkthrough: buildStepByStepWalkthrough(lang, l.solutionCode || runnableCode),

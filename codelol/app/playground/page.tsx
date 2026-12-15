@@ -20,6 +20,8 @@ import { defineCodeLolMonacoTheme } from '@/lib/monacoTheme';
 import { getRandomLoadingMessage, getRandomEmptyMessage } from '@/lib/funnyCopy';
 import { createClient } from '@/lib/supabase/client';
 import { translateBeginnerError } from '@/lib/beginnerErrors';
+import { HUMOR_LANGUAGES, normalizeHumorPreference } from '@/lib/humorLanguages';
+import type { HumorPreference } from '@/lib/python/types';
 
 function getDraftKey(lang: SupportedLanguage): string {
   return `codelol:playground:draft:${lang}`;
@@ -67,7 +69,7 @@ function PlaygroundContent() {
   const [emptyMsg, setEmptyMsg] = useState("Run your code to see results and get roasted!");
   const { isRoasting, roastStatus, roastData, roastError, handleRoast, clearRoast } = useRoast();
   const { playMemeSound } = useMemeSound();
-  const [humorPref, setHumorPref] = useState<'general' | 'tamil'>('general');
+  const [humorPref, setHumorPref] = useState<HumorPreference>('general');
   const [learningLanguage, setLearningLanguage] = useState<SupportedLanguage>('javascript');
   const runActionRef = useRef<() => void>(() => {});
 
@@ -99,7 +101,7 @@ function PlaygroundContent() {
           .eq('id', user.id)
           .single();
         if (profile?.humor_preference) {
-          setHumorPref(profile.humor_preference as 'general' | 'tamil');
+          setHumorPref(normalizeHumorPreference(profile.humor_preference));
         }
         if (profile?.learning_language) {
           const normalized = normalizeSupportedLanguage(profile.learning_language);
@@ -112,8 +114,8 @@ function PlaygroundContent() {
       } else {
         // Handle guest user preferences from localStorage
         const storedHumor = localStorage.getItem('guest_humor');
-        if (storedHumor === 'tamil' || storedHumor === 'general') {
-          setHumorPref(storedHumor);
+        if (storedHumor) {
+          setHumorPref(normalizeHumorPreference(storedHumor));
         }
         const storedLang = localStorage.getItem('guest_lang');
         if (storedLang) {
@@ -245,8 +247,9 @@ function PlaygroundContent() {
           
           <select 
             value={humorPref}
+            aria-label="Humor Language"
             onChange={async (e) => {
-              const val = e.target.value as 'general' | 'tamil';
+              const val = normalizeHumorPreference(e.target.value);
               setHumorPref(val);
               localStorage.setItem('guest_humor', val);
               const supabaseClient = createClient();
@@ -257,8 +260,11 @@ function PlaygroundContent() {
             }}
             className="flex-1 sm:flex-none bg-zinc-900 border border-zinc-800 rounded-lg p-2 text-sm text-zinc-400 focus:outline-none focus:border-purple-500 cursor-pointer min-w-[125px]"
           >
-            <option value="general">General Humor</option>
-            <option value="tamil">Tamil Humor</option>
+            {HUMOR_LANGUAGES.map((lang) => (
+              <option key={lang.id} value={lang.id}>
+                {lang.nativeLabel}
+              </option>
+            ))}
           </select>
           
           <button

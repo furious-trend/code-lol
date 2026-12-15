@@ -14,6 +14,7 @@ import { AiRoastControls } from '@/components/AiRoastControls';
 import { Bugsy } from '@/components/Bugsy';
 import { Play, RotateCcw, Copy, Check, Terminal, CheckCircle2, Lightbulb, Eye } from 'lucide-react';
 import { translateBeginnerError } from '@/lib/beginnerErrors';
+import type { HumorPreference } from '@/lib/python/types';
 
 interface InteractiveCompilerProps {
   initialCode: string;
@@ -24,7 +25,7 @@ interface InteractiveCompilerProps {
   isTeachingMode?: boolean;
   language: string;
   expectedOutput?: string;
-  humorPref?: 'general' | 'tamil';
+  humorPref?: HumorPreference;
   topicTitle?: string;
   onCodeRunSuccess?: () => void;
   className?: string;
@@ -67,7 +68,7 @@ export function InteractiveCompiler({
   const [isRunning, setIsRunning] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [matchedExpected, setMatchedExpected] = useState<boolean | null>(null);
-  const [activeHumorPref, setActiveHumorPref] = useState<'general' | 'tamil'>(humorPref);
+  const [activeHumorPref, setActiveHumorPref] = useState<HumorPreference>(humorPref);
   const [isOutputExpanded, setIsOutputExpanded] = useState(false);
 
   useEffect(() => {

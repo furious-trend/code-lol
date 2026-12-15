@@ -12,11 +12,13 @@ import { createClient } from '@/lib/supabase/client';
 import { recordDailyWorkoutStreak } from '@/lib/progress';
 import confetti from 'canvas-confetti';
 import { ChevronLeft, ChevronRight, CheckCircle2, Circle, Flame, Code2, AlertTriangle, ListOrdered, Play } from 'lucide-react';
+import { getHumorLanguageMeta, normalizeHumorPreference } from '@/lib/humorLanguages';
+import type { HumorPreference } from '@/lib/python/types';
 
 interface InteractiveLibraryClientProps {
   initialLanguage?: string;
   initialTopicId?: string;
-  initialHumorPref?: 'general' | 'tamil';
+  initialHumorPref?: HumorPreference;
 }
 
 function getSearchParam(key: string): string | null {
@@ -43,8 +45,8 @@ export default function InteractiveLibraryClient({
     return (['python', 'javascript', 'typescript', 'c', 'cpp', 'java', 'rust', 'sql'].includes(p) ? p : 'python') as SupportedTutorialLanguage;
   });
 
-  const [humorPref, setHumorPref] = useState<'general' | 'tamil'>(initialHumorPref);
-  const [tamilStyle, setTamilStyle] = useState<'tamil' | 'tanglish'>('tamil');
+  const [humorPref, setHumorPref] = useState<HumorPreference>(() => normalizeHumorPreference(initialHumorPref));
+  const [scriptStyle, setScriptStyle] = useState<'native' | 'romanized'>('native');
   const [learnedTopicIds, setLearnedTopicIds] = useState<Set<string>>(new Set());
   const [userId, setUserId] = useState<string | null>(null);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -85,7 +87,7 @@ export default function InteractiveLibraryClient({
             .single();
 
           if (profile?.humor_preference) {
-            setHumorPref(profile.humor_preference);
+            setHumorPref(normalizeHumorPreference(profile.humor_preference));
           }
 
           const { data: progress } = await supabase
@@ -99,8 +101,8 @@ export default function InteractiveLibraryClient({
           }
         } else {
           const storedHumor = localStorage.getItem('guest_humor');
-          if (storedHumor === 'tamil' || storedHumor === 'general') {
-            setHumorPref(storedHumor);
+          if (storedHumor) {
+            setHumorPref(normalizeHumorPreference(storedHumor));
           }
           const storedLearned = localStorage.getItem(`learned_topics_${activeLang}`);
           if (storedLearned) {
@@ -335,65 +337,79 @@ export default function InteractiveLibraryClient({
             {/* Concept Explanation */}
             <section className="space-y-4">
               <div className="bg-zinc-900/40 p-6 rounded-2xl border border-zinc-800/80 shadow-sm space-y-4">
-                {humorPref === 'tamil' && (
-                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/70">
-                    <span className="text-xs font-semibold text-pink-300">
-                      Explanation Style
-                    </span>
-                    <div className="inline-flex rounded-xl bg-zinc-950 p-1 border border-zinc-800">
-                      <button
-                        type="button"
-                        onClick={() => setTamilStyle('tamil')}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                          tamilStyle === 'tamil'
-                            ? 'bg-violet-600 text-white'
-                            : 'text-zinc-400 hover:text-zinc-200'
-                        }`}
-                      >
-                        தமிழ் (Tamil)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTamilStyle('tanglish')}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                          tamilStyle === 'tanglish'
-                            ? 'bg-violet-600 text-white'
-                            : 'text-zinc-400 hover:text-zinc-200'
-                        }`}
-                      >
-                        Tanglish
-                      </button>
+                {humorPref !== 'general' && (() => {
+                  const meta = getHumorLanguageMeta(humorPref);
+                  return (
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/70">
+                      <span className="text-xs font-semibold text-pink-300">
+                        Explanation Style
+                      </span>
+                      <div className="inline-flex rounded-xl bg-zinc-950 p-1 border border-zinc-800">
+                        <button
+                          type="button"
+                          onClick={() => setScriptStyle('native')}
+                          className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                            scriptStyle === 'native'
+                              ? 'bg-violet-600 text-white'
+                              : 'text-zinc-400 hover:text-zinc-200'
+                          }`}
+                        >
+                          {meta.nativeLabel}
+                        </button>
+                        {meta.romanizedLabel && (
+                          <button
+                            type="button"
+                            onClick={() => setScriptStyle('romanized')}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                              scriptStyle === 'romanized'
+                                ? 'bg-violet-600 text-white'
+                                : 'text-zinc-400 hover:text-zinc-200'
+                            }`}
+                          >
+                            {meta.romanizedLabel}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
 
                 <p className="text-base sm:text-lg text-zinc-200 leading-relaxed font-normal whitespace-pre-line">
-                  {humorPref === 'tamil'
-                    ? tamilStyle === 'tanglish'
-                      ? activeTopic.explanationTanglish || activeTopic.explanationTamil || activeTopic.explanation
-                      : activeTopic.explanationTamil || activeTopic.explanation
-                    : activeTopic.explanation}
+                  {humorPref === 'general'
+                    ? activeTopic.explanation
+                    : humorPref === 'tamil'
+                      ? scriptStyle === 'romanized'
+                        ? activeTopic.explanationTanglish || activeTopic.explanationTamil || activeTopic.explanation
+                        : activeTopic.explanationTamil || activeTopic.explanation
+                      : scriptStyle === 'romanized'
+                        ? activeTopic.regionalContent?.[humorPref]?.explanationRomanized || activeTopic.explanation
+                        : activeTopic.regionalContent?.[humorPref]?.explanationNative || activeTopic.explanation}
                 </p>
 
-                {(humorPref === 'tamil'
-                  ? tamilStyle === 'tanglish'
-                    ? activeTopic.extendedExplanationTanglish || activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
-                    : activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
-                  : activeTopic.extendedExplanation) && (
-                  <div className="pt-3 border-t border-zinc-800/70 text-sm sm:text-base text-zinc-300 leading-relaxed whitespace-pre-line">
-                    {humorPref === 'tamil'
-                      ? tamilStyle === 'tanglish'
-                        ? activeTopic.extendedExplanationTanglish || activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
-                        : activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
-                      : activeTopic.extendedExplanation}
-                  </div>
-                )}
+                {(() => {
+                  const deepDiveText =
+                    humorPref === 'general'
+                      ? activeTopic.extendedExplanation
+                      : humorPref === 'tamil'
+                        ? scriptStyle === 'romanized'
+                          ? activeTopic.extendedExplanationTanglish || activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
+                          : activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
+                        : scriptStyle === 'romanized'
+                          ? activeTopic.regionalContent?.[humorPref]?.extendedRomanized || activeTopic.extendedExplanation
+                          : activeTopic.regionalContent?.[humorPref]?.extendedNative || activeTopic.extendedExplanation;
+                  if (!deepDiveText) return null;
+                  return (
+                    <div className="pt-3 border-t border-zinc-800/70 text-sm sm:text-base text-zinc-300 leading-relaxed whitespace-pre-line">
+                      {deepDiveText}
+                    </div>
+                  );
+                })()}
 
                 {activeTopic.keyPoints && activeTopic.keyPoints.length > 0 && (
                   <div className="pt-3 border-t border-zinc-800/70">
                     <h2 className="text-xs font-semibold text-[#d8b4fe] mb-2">
                       {humorPref === 'tamil'
-                        ? tamilStyle === 'tanglish'
+                        ? scriptStyle === 'romanized'
                           ? 'Mukkiya Kurippugal & Syntax Rules'
                           : 'முக்கிய குறிப்புகள் & Syntax Rules'
                         : 'Key Takeaways & Syntax Rules'}
@@ -508,23 +524,32 @@ export default function InteractiveLibraryClient({
               </div>
 
               {/* Bugsy Meme / Humor Card */}
-              {((humorPref === 'tamil' && activeTopic.funnyLineTamil) ||
-                (humorPref === 'general' && (activeTopic.funnyLineGeneral || activeTopic.funnyLineTamil))) && (
-                <div className="p-4 rounded-2xl border border-pink-500/30 bg-gradient-to-r from-pink-950/30 to-purple-950/20 flex items-start gap-3 shadow-md">
-                  <div className="flex-shrink-0 pt-0.5">
-                    <Bugsy size={28} mood="happy" />
+              {(() => {
+                const meta = getHumorLanguageMeta(humorPref);
+                const funnyText =
+                  humorPref === 'general'
+                    ? activeTopic.funnyLineGeneral || activeTopic.funnyLineTamil
+                    : humorPref === 'tamil'
+                      ? activeTopic.funnyLineTamil || activeTopic.funnyLineGeneral
+                      : activeTopic.regionalContent?.[humorPref]?.funnyLine || activeTopic.funnyLineGeneral;
+                if (!funnyText) return null;
+                return (
+                  <div className="p-4 rounded-2xl border border-pink-500/30 bg-gradient-to-r from-pink-950/30 to-purple-950/20 flex items-start gap-3 shadow-md">
+                    <div className="flex-shrink-0 pt-0.5">
+                      <Bugsy size={28} mood="happy" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold text-pink-400 uppercase tracking-wider flex items-center gap-1 mb-1">
+                        <Flame size={13} />
+                        {meta.roastHeader}
+                      </span>
+                      <p className="text-pink-200 text-sm italic font-medium">
+                        &quot;{funnyText}&quot;
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <span className="text-xs font-bold text-pink-400 uppercase tracking-wider flex items-center gap-1 mb-1">
-                      <Flame size={13} />
-                      {humorPref === 'tamil' ? 'CodeLOL Tamil Roast' : 'Bugsy’s Funny Note'}
-                    </span>
-                    <p className="text-pink-200 text-sm italic font-medium">
-                      &quot;{humorPref === 'tamil' ? activeTopic.funnyLineTamil : activeTopic.funnyLineGeneral || activeTopic.funnyLineTamil}&quot;
-                    </p>
-                  </div>
-                </div>
-              )}
+                );
+              })()}
             </section>
 
             {/* Live Example Card */}
@@ -532,19 +557,27 @@ export default function InteractiveLibraryClient({
               <LiveExampleCard
                 title={`${activeTopic.title} Example`}
                 explanation={
-                  humorPref === 'tamil'
-                    ? tamilStyle === 'tanglish'
-                      ? activeTopic.exampleNoteTanglish || activeTopic.exampleNoteTamil || activeTopic.exampleNote
-                      : activeTopic.exampleNoteTamil || activeTopic.exampleNote
-                    : activeTopic.exampleNote ||
+                  humorPref === 'general'
+                    ? activeTopic.exampleNote ||
                       `Walk through this ${activeLang.toUpperCase()} snippet for "${activeTopic.title}" and tweak it live.`
+                    : humorPref === 'tamil'
+                      ? scriptStyle === 'romanized'
+                        ? activeTopic.exampleNoteTanglish || activeTopic.exampleNoteTamil || activeTopic.exampleNote
+                        : activeTopic.exampleNoteTamil || activeTopic.exampleNote
+                      : scriptStyle === 'romanized'
+                        ? activeTopic.regionalContent?.[humorPref]?.exampleNoteRomanized || activeTopic.exampleNote
+                        : activeTopic.regionalContent?.[humorPref]?.exampleNoteNative || activeTopic.exampleNote
                 }
                 funnyNote={
-                  humorPref === 'tamil'
-                    ? tamilStyle === 'tanglish'
-                      ? activeTopic.exampleFunnyNoteTanglish || activeTopic.exampleFunnyNoteTamil || activeTopic.exampleFunnyNote
-                      : activeTopic.exampleFunnyNoteTamil || activeTopic.exampleFunnyNote
-                    : activeTopic.exampleFunnyNote
+                  humorPref === 'general'
+                    ? activeTopic.exampleFunnyNote
+                    : humorPref === 'tamil'
+                      ? scriptStyle === 'romanized'
+                        ? activeTopic.exampleFunnyNoteTanglish || activeTopic.exampleFunnyNoteTamil || activeTopic.exampleFunnyNote
+                        : activeTopic.exampleFunnyNoteTamil || activeTopic.exampleFunnyNote
+                      : scriptStyle === 'romanized'
+                        ? activeTopic.regionalContent?.[humorPref]?.exampleFunnyRomanized || activeTopic.exampleFunnyNote
+                        : activeTopic.regionalContent?.[humorPref]?.exampleFunnyNative || activeTopic.exampleFunnyNote
                 }
                 code={activeTopic.codeExample}
                 expectedOutput={activeTopic.expectedOutput}

@@ -24,6 +24,8 @@ import confetti from 'canvas-confetti';
 import { getResultGif } from '@/lib/localGifs';
 import { translateBeginnerError } from '@/lib/beginnerErrors';
 import { MobileSymbolBar } from '@/components/MobileSymbolBar';
+import { normalizeHumorPreference } from '@/lib/humorLanguages';
+import type { HumorPreference } from '@/lib/python/types';
 
 function getSearchParam(key: string): string | null {
   if (typeof window !== 'undefined' && window.location && window.location.search) {
@@ -93,7 +95,7 @@ export default function ProblemSolverPage() {
     const errorText = rawOutput || (testResults && testResults.passed !== testResults.total ? testResults.log?.join('\n') : '');
     return translateBeginnerError(errorText, activeLang);
   }, [rawOutput, testResults, activeLang]);
-  const [humorPref, setHumorPref] = useState<'general' | 'tamil'>('general');
+  const [humorPref, setHumorPref] = useState<HumorPreference>('general');
   const [learningLanguage, setLearningLanguage] = useState<string>('javascript');
   const [isLessonRead, setIsLessonRead] = useState(false);
 
@@ -135,7 +137,7 @@ export default function ProblemSolverPage() {
       if (user) {
         if (user.id === 'local-guest') {
           const storedHumor = localStorage.getItem('guest_humor');
-          if (storedHumor === 'tamil' || storedHumor === 'general') setHumorPref(storedHumor);
+          if (storedHumor) setHumorPref(normalizeHumorPreference(storedHumor));
           const storedLang = localStorage.getItem('guest_lang');
           if (storedLang && ['python', 'javascript', 'c', 'cpp', 'java', 'sql'].includes(storedLang) && !queryLang) {
             setLearningLanguage(storedLang);
@@ -168,7 +170,7 @@ export default function ProblemSolverPage() {
             .single();
           if (isCancelled) return;
           if (profile?.humor_preference) {
-            setHumorPref(profile.humor_preference);
+            setHumorPref(normalizeHumorPreference(profile.humor_preference));
           }
           if (profile?.learning_language && !queryLang) {
             setLearningLanguage(profile.learning_language);

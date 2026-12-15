@@ -2,6 +2,7 @@
 
 export * from './roasts';
 import { SupportedLanguage, getStructuredRoast, getStructuredSuccess } from './roasts';
+import type { HumorPreference } from './python/types';
 
 export interface FallbackRoast {
   roast: string;
@@ -829,7 +830,7 @@ export const tamilProudFallbacks: FallbackRoast[] = [
 
 export function getRandomFallback(
   isSuccess: boolean,
-  humorPref: 'general' | 'tamil' = 'general',
+  humorPref: HumorPreference = 'general',
   errorType?: 'syntax' | 'runtime' | 'logic',
   language?: SupportedLanguage,
   errorLog?: string
@@ -838,9 +839,9 @@ export function getRandomFallback(
 
   if (language) {
     if (isSuccess) {
-      return getStructuredSuccess(language, isTamil ? 'tamil' : 'general');
+      return getStructuredSuccess(language, humorPref);
     } else {
-      return getStructuredRoast(language, errorLog || '', isTamil ? 'tamil' : 'general');
+      return getStructuredRoast(language, errorLog || '', humorPref);
     }
   }
   

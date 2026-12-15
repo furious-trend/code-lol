@@ -108,6 +108,24 @@ export function matchBugRoast(language: SupportedLanguage, errorLog: string = ''
   return pool.common[0];
 }
 
+function formatRegionalRoast(humor: HumorStyle, generalText: string, tamilText: string): string {
+  if (humor === 'tamil') return tamilText;
+  if (humor === 'kannada') return `Yen guru idu! ${generalText}`;
+  if (humor === 'malayalam') return `Enthuvaade ithu! ${generalText}`;
+  if (humor === 'telugu') return `Idem code ra babu! ${generalText}`;
+  if (humor === 'hindi') return `Arre bhai! ${generalText}`;
+  return generalText;
+}
+
+function formatRegionalSuccess(humor: HumorStyle, generalText: string, tamilText: string): string {
+  if (humor === 'tamil') return tamilText;
+  if (humor === 'kannada') return `Super guru! ${generalText}`;
+  if (humor === 'malayalam') return `Pwoli saadhanam! ${generalText}`;
+  if (humor === 'telugu') return `Adhirindi! ${generalText}`;
+  if (humor === 'hindi') return `Wah bhai wah! ${generalText}`;
+  return generalText;
+}
+
 /**
  * Returns string roast by language, error log, and humor style.
  */
@@ -117,7 +135,7 @@ export function getRoastByLanguageAndError(
   humor: HumorStyle = 'general'
 ): string {
   const bugRoast = matchBugRoast(language, errorLog);
-  return humor === 'tamil' ? bugRoast.tamil : bugRoast.general;
+  return formatRegionalRoast(humor, bugRoast.general, bugRoast.tamil);
 }
 
 /**
@@ -129,7 +147,7 @@ export function getStructuredRoast(
   humor: HumorStyle = 'general'
 ): FallbackRoast {
   const bugRoast = matchBugRoast(language, errorLog);
-  const text = humor === 'tamil' ? bugRoast.tamil : bugRoast.general;
+  const text = formatRegionalRoast(humor, bugRoast.general, bugRoast.tamil);
 
   return {
     roast: text,
@@ -151,7 +169,7 @@ export function getSuccessJoke(
   const pool = useSpecific ? specificList! : successJokes;
   const chosen = pool[Math.floor(Math.random() * pool.length)];
 
-  return humor === 'tamil' ? chosen.tamil : chosen.general;
+  return formatRegionalSuccess(humor, chosen.general, chosen.tamil);
 }
 
 /**
@@ -167,7 +185,7 @@ export function getStructuredSuccess(
   const chosen = pool[Math.floor(Math.random() * pool.length)];
 
   return {
-    roast: humor === 'tamil' ? chosen.tamil : chosen.general,
+    roast: formatRegionalSuccess(humor, chosen.general, chosen.tamil),
     fix: chosen.fix || "Ready for the next challenge.",
     mood: chosen.mood || 'genius',
     gifKeyword: chosen.gifKeyword || (humor === 'tamil' ? 'tamil success attitude' : 'victory')

@@ -1,5 +1,5 @@
 // agent-notes: { ctx: "TypeScript types for Python 20-chapter master curriculum", deps: [], state: active, last: "sato@2026-10-11" }
-export type HumorPreference = 'tamil' | 'general';
+export type HumorPreference = 'general' | 'tamil' | 'kannada' | 'malayalam' | 'telugu' | 'hindi';
 
 export type Tier = 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert' | 'Specialized';
 

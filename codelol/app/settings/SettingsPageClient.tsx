@@ -4,8 +4,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useCallback, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import debounce from "lodash.debounce";
+import { HUMOR_LANGUAGES, normalizeHumorPreference } from "@/lib/humorLanguages";
+import type { HumorPreference } from "@/lib/python/types";
 
-type HumorPref = 'general' | 'tamil';
+type HumorPref = HumorPreference;
 
 type Toast = { type: 'success' | 'error'; msg: string } | null;
 
@@ -23,9 +25,7 @@ interface SettingsPageClientProps {
 export default function SettingsPageClient({ initialProfile, userId }: SettingsPageClientProps) {
   const [displayName, setDisplayName] = useState(initialProfile.display_name ?? '');
   
-  const initialHumorPref = (initialProfile.humor_preference === 'tamil' || initialProfile.humor_preference === 'general') 
-    ? initialProfile.humor_preference as HumorPref 
-    : 'general';
+  const initialHumorPref = normalizeHumorPreference(initialProfile.humor_preference);
     
   const [humorPref, setHumorPref] = useState<HumorPref>(initialHumorPref);
   const [langPref, setLangPref] = useState<string>(
@@ -50,7 +50,7 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
     // If local guest, try to read profile from localStorage
     if (userId === 'local-guest') {
       const storedHumor = localStorage.getItem('guest_humor');
-      if (storedHumor === 'tamil' || storedHumor === 'general') setHumorPref(storedHumor);
+      if (storedHumor) setHumorPref(normalizeHumorPreference(storedHumor));
       
       const storedLang = localStorage.getItem('guest_lang');
       if (storedLang && ['python', 'javascript', 'typescript', 'c', 'cpp', 'java', 'rust', 'sql'].includes(storedLang)) {
@@ -208,29 +208,44 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
             <h2 className="text-xl font-semibold text-zinc-300">Humor Preference</h2>
             <p className="text-sm text-zinc-500 mb-4">Choose your meme flavor for victories and defeats.</p>
 
-            <div className="grid grid-cols-2 gap-4">
-              <button
-                onClick={() => setHumorPref('general')}
-                className={`p-4 rounded-xl border text-left transition-all ${
-                  humorPref === 'general'
-                    ? 'border-blue-500 bg-blue-500/10'
-                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
-                }`}
-              >
-                <div className="font-semibold mb-1">General Meme Sense</div>
-                <div className="text-sm text-zinc-500">Global Dev Memes, StackOverflow</div>
-              </button>
-              <button
-                onClick={() => setHumorPref('tamil')}
-                className={`p-4 rounded-xl border text-left transition-all ${
-                  humorPref === 'tamil'
-                    ? 'border-emerald-500 bg-emerald-500/10'
-                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
-                }`}
-              >
-                <div className="font-semibold mb-1">Tamil Comedy Sense</div>
-                <div className="text-sm text-zinc-500">Vadivelu, Goundamani, Kollywood</div>
-              </button>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {HUMOR_LANGUAGES.map((lang) => {
+                const subtextMap: Record<HumorPref, string> = {
+                  general: 'Global Dev Memes, StackOverflow',
+                  tamil: 'தமிழ் & Tanglish · Kollywood',
+                  kannada: 'ಕನ್ನಡ & Kanglish · Sandalwood',
+                  malayalam: 'മലയാളം & Manglish · Mollywood',
+                  telugu: 'తెలుగు & Tenglish · Tollywood',
+                  hindi: 'हिन्दी & Hinglish · Bollywood',
+                };
+                const titleMap: Record<HumorPref, string> = {
+                  general: 'General Meme Sense',
+                  tamil: 'Tamil Comedy Sense',
+                  kannada: 'Kannada Comedy Sense',
+                  malayalam: 'Malayalam Comedy Sense',
+                  telugu: 'Telugu Comedy Sense',
+                  hindi: 'Hindi Comedy Sense',
+                };
+                return (
+                  <button
+                    key={lang.id}
+                    type="button"
+                    onClick={() => setHumorPref(lang.id)}
+                    className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                      humorPref === lang.id
+                        ? lang.id === 'general'
+                          ? 'border-blue-500 bg-blue-500/10'
+                          : lang.id === 'tamil'
+                            ? 'border-emerald-500 bg-emerald-500/10'
+                            : 'border-purple-500 bg-purple-500/10'
+                        : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
+                    }`}
+                  >
+                    <div className="font-semibold text-sm mb-1">{titleMap[lang.id]}</div>
+                    <div className="text-xs text-zinc-400">{subtextMap[lang.id]}</div>
+                  </button>
+                );
+              })}
             </div>
             
             <div className="mt-4 p-4 rounded-xl border border-zinc-800/50 bg-zinc-950/80">
@@ -244,9 +259,17 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
                   className="p-3 rounded-lg bg-zinc-900 border border-zinc-800 text-sm text-zinc-300 italic"
                   data-testid="meme-preview"
                 >
-                  {humorPref === 'general' ? 
-                    '"Coffee Overdose: My code works, I have no idea why." - General Dev Humor' : 
-                    '"Vadivelu Counters: Enna da idhu, code ah idhu?" - Tamil Tech Trolls'
+                  {humorPref === 'general'
+                    ? '"Coffee Overdose: My code works, I have no idea why." - General Dev Humor'
+                    : humorPref === 'tamil'
+                      ? '"Vadivelu Counters: Enna da idhu, code ah idhu?" - Tamil Tech Trolls'
+                      : humorPref === 'kannada'
+                        ? '"Yen guru idu, syntax nodi compiler-e shock aagide!" - Kannada Tech Trolls'
+                        : humorPref === 'malayalam'
+                          ? '"Enthuvaade ithu, code kandittu compiler-um shocked!" - Malayalam Tech Trolls'
+                          : humorPref === 'telugu'
+                            ? '"Idem code ra babu, compiler ki kuda fuse egirindi!" - Telugu Tech Trolls'
+                            : '"Bhai yeh kya code likha hai, compiler bhi confused hai!" - Hindi Tech Trolls'
                   }
                 </motion.div>
               </AnimatePresence>

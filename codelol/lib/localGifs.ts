@@ -1,5 +1,6 @@
 // agent-notes: { ctx: "Helper to fetch local and CDN reaction gifs for humor prefs", deps: ["./gifManifest.json"], state: active, last: "sato@2026-09-23" }
 import manifest from './gifManifest.json';
+import type { HumorPreference } from './python/types';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://brxautcammfkxupmweyc.supabase.co';
 const supabaseStorageUrl = `${supabaseUrl}/storage/v1/object/public/gifs`;
@@ -15,7 +16,7 @@ export const generalRoastingGifs = manifest.general.wrong.map(toSupabaseUrl);
 
 let lastGifIndex = -1;
 
-export function getResultGif(isCorrect: boolean, humorPref: 'general' | 'tamil' = 'general'): string {
+export function getResultGif(isCorrect: boolean, humorPref: HumorPreference = 'general'): string {
   const happyGifs = humorPref === 'tamil' && tamilHappyGifs.length > 0 ? tamilHappyGifs : generalHappyGifs;
   const roastingGifs = humorPref === 'tamil' && tamilRoastingGifs.length > 0 ? tamilRoastingGifs : generalRoastingGifs;
   

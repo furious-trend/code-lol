@@ -2,6 +2,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { RoastMood } from '@/lib/moodToGif';
 import { getAiStatusSnapshot, getCodeFeedback, normalizeAiLang, normalizeAiProg } from '@/lib/codelolAi';
+import type { HumorPreference } from '@/lib/python/types';
 
 export interface RoastResult {
   roast: string;
@@ -31,7 +32,7 @@ export function useRoast() {
     output?: string,
     isSuccess?: boolean,
     soundUrl?: string,
-    humorPref: 'general' | 'tamil' = 'general',
+    humorPref: HumorPreference = 'general',
     language?: string
   ) => {
     if (!code.trim()) {

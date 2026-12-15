@@ -3,6 +3,8 @@
 
 import React from 'react';
 import { Menu, BookOpen } from 'lucide-react';
+import { HUMOR_LANGUAGES, normalizeHumorPreference } from '@/lib/humorLanguages';
+import type { HumorPreference } from '@/lib/python/types';
 
 export const LIBRARY_LANGUAGES = [
   { id: 'python', label: 'Python', icon: '🐍' },
@@ -18,8 +20,8 @@ export const LIBRARY_LANGUAGES = [
 interface LibraryHeaderProps {
   activeLanguage: string;
   onLanguageChange: (lang: string) => void;
-  humorPref: 'general' | 'tamil';
-  onHumorPrefChange: (pref: 'general' | 'tamil') => void;
+  humorPref: HumorPreference;
+  onHumorPrefChange: (pref: HumorPreference) => void;
   completedCount: number;
   totalCount: number;
   onToggleMobileSidebar: () => void;
@@ -65,30 +67,18 @@ export function LibraryHeader({
 
       {/* Right: Humor Selector & Progress Counter */}
       <div className="flex items-center gap-3 ml-auto flex-shrink-0">
-        <div className="bg-zinc-900/90 border border-zinc-800 rounded-xl p-0.5 flex items-center text-xs">
-          <button
-            type="button"
-            onClick={() => onHumorPrefChange('general')}
-            className={`px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer ${
-              humorPref === 'general'
-                ? 'bg-zinc-800 text-zinc-100 shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
-            }`}
-          >
-            English
-          </button>
-          <button
-            type="button"
-            onClick={() => onHumorPrefChange('tamil')}
-            className={`px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer ${
-              humorPref === 'tamil'
-                ? 'bg-pink-600 text-white shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
-            }`}
-          >
-            Tamil 🌶️
-          </button>
-        </div>
+        <select
+          aria-label="Explanation and humor language"
+          value={humorPref}
+          onChange={(e) => onHumorPrefChange(normalizeHumorPreference(e.target.value))}
+          className="bg-zinc-900/90 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs font-semibold text-zinc-100 focus:outline-none focus:border-purple-500 cursor-pointer"
+        >
+          {HUMOR_LANGUAGES.map((lang) => (
+            <option key={lang.id} value={lang.id}>
+              {lang.nativeLabel}
+            </option>
+          ))}
+        </select>
 
         <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-zinc-900/60 border border-zinc-800/80 rounded-xl text-xs text-zinc-400">
           <BookOpen size={13} className="text-violet-400" />

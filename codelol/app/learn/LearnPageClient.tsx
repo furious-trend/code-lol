@@ -19,17 +19,19 @@ import SkillTreeView from '@/components/SkillTreeView';
 import { Map as MapIcon, LayoutList, BookOpen } from 'lucide-react';
 import { useMicroCelebration } from '@/hooks/useMicroCelebration';
 import UnifiedTutorialClient from './UnifiedTutorialClient';
+import { normalizeHumorPreference } from '@/lib/humorLanguages';
+import type { HumorPreference } from '@/lib/python/types';
 
 interface LearnPageClientProps {
   initialLevel: number;
   highestUnlockedLevel: number;
-  initialHumorPref: 'general' | 'tamil';
+  initialHumorPref: HumorPreference;
   learningLanguage?: string;
 }
 
 export default function LearnPageClient({ initialLevel, highestUnlockedLevel, initialHumorPref, learningLanguage = 'javascript' }: LearnPageClientProps) {
   const [currentLevel, setCurrentLevel] = useState<number>(initialLevel);
-  const [humorPref, setHumorPref] = useState<'general' | 'tamil'>(initialHumorPref);
+  const [humorPref, setHumorPref] = useState<HumorPreference>(() => normalizeHumorPreference(initialHumorPref));
   const [activeLang, setActiveLang] = useState<string>(learningLanguage);
   const [viewMode, setViewMode] = useState<'tutorial' | 'lesson' | 'map'>(() => {
     if (typeof window !== 'undefined' && window.location && window.location.search) {
@@ -51,8 +53,8 @@ export default function LearnPageClient({ initialLevel, highestUnlockedLevel, in
   useEffect(() => {
     // If we're a guest (initial props were defaults), read from localStorage
     const storedHumor = localStorage.getItem('guest_humor');
-    if (storedHumor === 'tamil' || storedHumor === 'general') {
-      setHumorPref(storedHumor);
+    if (storedHumor) {
+      setHumorPref(normalizeHumorPreference(storedHumor));
     }
     
     const storedLang = localStorage.getItem('guest_lang');
@@ -129,7 +131,7 @@ export default function LearnPageClient({ initialLevel, highestUnlockedLevel, in
   );
 }
 
-function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humorPref, onHumorPrefChange, learningLanguage, allLessons }: { currentLevel: number, highestUnlockedLevel: number, setCurrentLevel: (level: number) => void, humorPref: 'general' | 'tamil', onHumorPrefChange: (pref: 'general' | 'tamil') => void, learningLanguage: string, allLessons: any[] }) {
+function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humorPref, onHumorPrefChange, learningLanguage, allLessons }: { currentLevel: number, highestUnlockedLevel: number, setCurrentLevel: (level: number) => void, humorPref: HumorPreference, onHumorPrefChange: (pref: HumorPreference) => void, learningLanguage: string, allLessons: any[] }) {
   const lesson = allLessons[currentLevel - 1];
   
   // Editor & Run State

@@ -1,5 +1,6 @@
 // agent-notes: { ctx: "Hook to trigger meme audio sound effects for code execution and quiz", deps: [], state: active, last: "sato@2026-09-23" }
 import { useCallback } from 'react';
+import type { HumorPreference } from '@/lib/python/types';
 
 // Singletons to prevent overlapping audio if played rapidly
 let globalAudioPlayer: HTMLAudioElement | null = null;
@@ -13,7 +14,7 @@ export const __resetGlobalAudioPlayer = () => {
 export function useMemeSound() {
   const SOUND_BASE_URL = (process.env.NEXT_PUBLIC_MEDIA_BASE_URL || '').replace(/\/$/, '');
 
-  const playMemeSound = useCallback((isSuccess: boolean, humorPref: 'general' | 'tamil' = 'general') => {
+  const playMemeSound = useCallback((isSuccess: boolean, humorPref: HumorPreference = 'general') => {
     if (typeof window === 'undefined') return '';
 
     const isMuted = localStorage.getItem('sound_muted') === 'true';

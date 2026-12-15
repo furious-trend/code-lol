@@ -7,6 +7,7 @@ import { getAllLessons } from "@/lib/lessons";
 import { Suspense } from "react";
 import Loading from "./loading";
 import { HumorPreference } from "@/lib/python/types";
+import { normalizeHumorPreference } from "@/lib/humorLanguages";
 
 export default async function LearnPage({
   searchParams,
@@ -65,8 +66,8 @@ export default async function LearnPage({
       }
     }
 
-    if (profile?.humor_preference === 'tamil' || profile?.humor_preference === 'general') {
-      humorPref = profile.humor_preference;
+    if (profile?.humor_preference) {
+      humorPref = normalizeHumorPreference(profile.humor_preference);
     }
   } else {
     // Guest cascade: 1. searchParams, 2. cookie, 3. default

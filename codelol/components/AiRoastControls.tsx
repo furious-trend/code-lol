@@ -12,9 +12,12 @@ import {
   type AiStatusSnapshot,
 } from '@/lib/codelolAi';
 
+import type { HumorPreference } from '@/lib/python/types';
+import { HUMOR_LANGUAGES } from '@/lib/humorLanguages';
+
 export interface AiRoastControlsProps {
-  humorPref: 'general' | 'tamil';
-  onHumorPrefChange: (pref: 'general' | 'tamil') => void;
+  humorPref: HumorPreference;
+  onHumorPrefChange: (pref: HumorPreference) => void;
   language?: string;
   showAiMode?: boolean;
 }
@@ -53,35 +56,38 @@ export function AiRoastControls({ humorPref, onHumorPrefChange, language: _langu
   return (
     <div className="flex flex-col gap-2 p-3 rounded-xl bg-zinc-900/80 border border-purple-500/20 text-xs">
       {/* Language toggle — always visible */}
-      <div className="flex items-center gap-2" role="group" aria-label="Humor language">
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Humor language">
         {/* Critical fix: aria-hidden on decorative emoji (Dani #6) */}
         <span className="text-zinc-400 font-medium shrink-0">
           <span aria-hidden="true">🌐 </span>Language:
         </span>
-        <button
-          type="button"
-          aria-pressed={humorPref === 'general'}
-          onClick={() => onHumorPrefChange('general')}
-          className={`px-2 py-0.5 rounded-md border transition-colors ${
-            humorPref === 'general'
+        {HUMOR_LANGUAGES.map((lang) => {
+          const btnLabel =
+            lang.id === 'general'
+              ? 'English (en)'
+              : lang.id === 'tamil'
+                ? 'Tanglish (ta-Latn)'
+                : lang.label;
+          const activeClass =
+            lang.id === 'general'
               ? 'bg-purple-700 border-purple-500 text-white'
-              : 'border-zinc-600 text-zinc-400 hover:border-purple-400 hover:text-purple-300'
-          }`}
-        >
-          English (en)
-        </button>
-        <button
-          type="button"
-          aria-pressed={humorPref === 'tamil'}
-          onClick={() => onHumorPrefChange('tamil')}
-          className={`px-2 py-0.5 rounded-md border transition-colors ${
-            humorPref === 'tamil'
-              ? 'bg-amber-700 border-amber-500 text-white'
-              : 'border-zinc-600 text-zinc-400 hover:border-amber-400 hover:text-amber-300'
-          }`}
-        >
-          Tanglish (ta-Latn)
-        </button>
+              : 'bg-amber-700 border-amber-500 text-white';
+          return (
+            <button
+              key={lang.id}
+              type="button"
+              aria-pressed={humorPref === lang.id}
+              onClick={() => onHumorPrefChange(lang.id)}
+              className={`px-2 py-0.5 rounded-md border transition-colors cursor-pointer ${
+                humorPref === lang.id
+                  ? activeClass
+                  : 'border-zinc-600 text-zinc-400 hover:border-purple-400 hover:text-purple-300'
+              }`}
+            >
+              {btnLabel}
+            </button>
+          );
+        })}
       </div>
 
       {/*
