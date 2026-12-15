@@ -1,0 +1,76 @@
+import { describe, it, expect } from 'vitest';
+import { getUnifiedTopics, type SupportedTutorialLanguage } from '../lib/lessons/unifiedTopics';
+
+const ALL_LANGS: SupportedTutorialLanguage[] = [
+  'python',
+  'javascript',
+  'typescript',
+  'c',
+  'cpp',
+  'java',
+  'rust',
+  'sql',
+];
+
+describe('/learn Curriculum Pedagogy & Missing Concepts', () => {
+  it.each(ALL_LANGS)(
+    'provides deep explanations, syntax blueprints, worked examples, walkthroughs, common mistakes, and active starter/hints for every %s topic',
+    (lang) => {
+      const topics = getUnifiedTopics(lang);
+      expect(topics.length).toBeGreaterThan(20);
+
+      for (const topic of topics) {
+        expect(topic.explanation.trim().length).toBeGreaterThan(10);
+        expect((topic.extendedExplanation || '').trim().length).toBeGreaterThan(40);
+        expect((topic.extendedExplanationTamil || '').trim().length).toBeGreaterThan(20);
+        expect((topic.extendedExplanationTanglish || '').trim().length).toBeGreaterThan(20);
+        expect(topic.syntaxBlueprint?.pattern.trim().length).toBeGreaterThan(0);
+        expect(topic.syntaxBlueprint?.rule.trim().length).toBeGreaterThan(0);
+        expect(topic.commonMistakes && topic.commonMistakes.length).toBeGreaterThanOrEqual(1);
+        expect(topic.stepByStepWalkthrough && topic.stepByStepWalkthrough.length).toBeGreaterThanOrEqual(1);
+        expect(topic.examples && topic.examples.length).toBeGreaterThanOrEqual(2);
+        expect((topic.starterCode || '').trim().length).toBeGreaterThan(0);
+        expect((topic.solutionCode || '').trim().length).toBeGreaterThan(0);
+        expect(topic.hints && topic.hints.length).toBeGreaterThanOrEqual(2);
+      }
+    }
+  );
+
+  it('includes the newly added core concepts across Python, JS, C, C++, Java, and SQL', () => {
+    const checkTitles = (lang: SupportedTutorialLanguage, expected: string[]) => {
+      const titles = getUnifiedTopics(lang).map((t) => t.title);
+      for (const title of expected) {
+        expect(titles).toContain(title);
+      }
+    };
+
+    checkTitles('python', [
+      'List & Dict Comprehensions',
+      '*args & **kwargs (Flexible Parameters)',
+      'Decorators (@decorator)',
+      'Generators & yield (Lazy Iteration)',
+    ]);
+    checkTitles('javascript', [
+      'Destructuring, Spread (...) & Rest',
+      'Array map(), filter() & reduce()',
+      'Closures & Lexical Scope',
+      'Optional Chaining (?.) & Nullish Coalescing (??)',
+    ]);
+    checkTitles('c', [
+      'Sorting with qsort() & Comparator Functions',
+      'Dangling Pointers & Safe free()',
+    ]);
+    checkTitles('cpp', [
+      'STL Algorithms (sort, binary_search, accumulate)',
+      'Priority Queue (Max-Heap & Min-Heap)',
+    ]);
+    checkTitles('java', [
+      'Optional<T> & Null-Safe Design',
+      'Java Records (Immutable Data Classes)',
+    ]);
+    checkTitles('sql', [
+      'Table Constraints (UNIQUE, CHECK, DEFAULT, NOT NULL)',
+      'Upsert (INSERT ... ON CONFLICT DO UPDATE)',
+    ]);
+  });
+});

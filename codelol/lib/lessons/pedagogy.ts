@@ -1,0 +1,708 @@
+import type { SupportedTutorialLanguage } from './unifiedTopics';
+
+export interface SyntaxBlueprint {
+  pattern: string;
+  rule: string;
+}
+
+export interface CommonMistake {
+  mistake: string;
+  why: string;
+  fix: string;
+}
+
+export interface WalkthroughStep {
+  lineNumber: number;
+  line: string;
+  note: string;
+}
+
+export interface WorkedExample {
+  title: string;
+  explanation: string;
+  code: string;
+}
+
+type ConceptCategory =
+  | 'output'
+  | 'variables'
+  | 'operators'
+  | 'conditionals'
+  | 'loops'
+  | 'functions'
+  | 'collections'
+  | 'memory'
+  | 'oop'
+  | 'errors'
+  | 'async'
+  | 'sql'
+  | 'algorithms'
+  | 'generics'
+  | 'general';
+
+export function classifyConcept(lang: SupportedTutorialLanguage, title: string): ConceptCategory {
+  if (lang === 'sql') return 'sql';
+  const t = title.toLowerCase();
+  if (/(async|await|promise|event loop|thread|concurrency|channel|mutex|future|generator|yield)/.test(t)) return 'async';
+  if (/(pointer|address|reference|malloc|calloc|realloc|free|struct|union|enum|bit-field|raii|destructor|move|borrow|ownership|lifetime|box|rc|refcell|unsafe)/.test(t)) return 'memory';
+  if (/(generic|template|trait|interface|type alias|union|narrowing|guard|mapped|conditional|infer|utility type|record|sealed)/.test(t)) return 'generics';
+  if (/(class|object|oop|constructor|inheritance|polymorphism|encapsulation|abstract|static|mixin|dunder)/.test(t)) return 'oop';
+  if (/(sort|search|tree|graph|linked|stack|queue|heap|priority|memo|tabulation|dp|two pointer|sliding window|recursion|complexity|big o|hash)/.test(t)) return 'algorithms';
+  if (/(exception|try|catch|except|finally|throw|raise|error|panic|result|option|optional|assert)/.test(t)) return 'errors';
+  if (/(while|do-while|do\.\.\.while|for|loop|break|continue|comprehension|iterator)/.test(t)) return 'loops';
+  if (/(if|else|switch|match|ternary|condition|guard)/.test(t)) return 'conditionals';
+  if (/(function|method|overload|parameter|return|closure|lambda|scope|decorator|args|kwargs|callback)/.test(t)) return 'functions';
+  if (/(array|list|tuple|set|dict|map|vector|slice|string|regex|json|matrix|2d|collection|stream)/.test(t)) return 'collections';
+  if (/(operator|arithmetic|bitwise|precedence|math|increment|decrement|nullish|chaining)/.test(t)) return 'operators';
+  if (/(variable|constant|define|final|type|cast|sizeof|limit|int|float|double|boolean|bool|shadow|keyword)/.test(t)) return 'variables';
+  if (/(print|output|syntax|hello|comment|cout|println)/.test(t)) return 'output';
+  return 'general';
+}
+
+export function buildSyntaxBlueprint(
+  lang: SupportedTutorialLanguage,
+  title: string,
+  codeExample: string
+): SyntaxBlueprint {
+  const cat = classifyConcept(lang, title);
+
+  if (lang === 'sql') {
+    const t = title.toLowerCase();
+    if (/join/.test(t)) {
+      return {
+        pattern: 'SELECT cols FROM table_a INNER|LEFT JOIN table_b ON table_a.key = table_b.key;',
+        rule: 'Always qualify overlapping column names with table aliases and specify the join condition in ON.',
+      };
+    }
+    if (/group by|having|aggregate|count|sum|avg/.test(t)) {
+      return {
+        pattern: 'SELECT group_col, AGG(col) FROM table WHERE row_filter GROUP BY group_col HAVING group_filter;',
+        rule: 'WHERE filters individual rows before grouping; HAVING filters aggregated groups afterward.',
+      };
+    }
+    if (/window|row_number|rank|lag|lead|running/.test(t)) {
+      return {
+        pattern: 'FUNC() OVER (PARTITION BY group_col ORDER BY sort_col)',
+        rule: 'Window functions compute values across related rows without collapsing the result set.',
+      };
+    }
+    if (/insert|update|delete|create|alter|conflict/.test(t)) {
+      return {
+        pattern: 'CREATE TABLE ... / INSERT INTO ... / UPDATE tbl SET col = val WHERE cond;',
+        rule: 'Never run UPDATE or DELETE without a WHERE clause unless you intentionally want to modify every row.',
+      };
+    }
+    return {
+      pattern: 'SELECT col1, col2 FROM table_name WHERE condition ORDER BY col1 LIMIT n;',
+      rule: 'SQL executes FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY -> LIMIT.',
+    };
+  }
+
+  const blueprints: Record<ConceptCategory, Partial<Record<SupportedTutorialLanguage, SyntaxBlueprint>>> = {
+    output: {
+      python: { pattern: 'print(value1, value2, sep=" ", end="\\n")', rule: 'Strings must be wrapped in single or double quotes; print() automatically adds a newline.' },
+      javascript: { pattern: 'console.log(value1, value2);', rule: 'Use template literals (`Hello ${name}`) for clean inline interpolation.' },
+      typescript: { pattern: 'console.log(value as string);', rule: 'TypeScript checks types at compile time and strips annotations before running JS.' },
+      c: { pattern: 'printf("Format: %d %s\\n", intVar, strVar);', rule: 'Match every format specifier (%d, %f, %s) to the exact argument type.' },
+      cpp: { pattern: 'std::cout << value << std::endl;', rule: 'Include <iostream> and chain values with <<.' },
+      java: { pattern: 'System.out.println(value);', rule: 'Every Java program runs inside a class with public static void main(String[] args).' },
+      rust: { pattern: 'println!("Value: {}", value);', rule: 'println! is a macro (note the !) that validates format placeholders at compile time.' },
+      sql: { pattern: 'SELECT expression AS alias;', rule: 'Terminate statements with a semicolon.' },
+    },
+    variables: {
+      python: { pattern: 'name = value  # dynamically typed reference', rule: 'Variables bind names to objects; use snake_case and avoid reserved keywords.' },
+      javascript: { pattern: 'const fixed = 10; let mutable = 20;', rule: 'Prefer const by default; use let only when reassignment is required.' },
+      typescript: { pattern: 'const name: Type = value;', rule: 'Let TypeScript infer obvious literals, and annotate function boundaries explicitly.' },
+      c: { pattern: 'const type name = initial_value;', rule: 'Always initialize C variables before reading them to avoid garbage stack values.' },
+      cpp: { pattern: 'const auto name = value;', rule: 'Prefer braced initialization or auto with const to prevent narrowing conversions.' },
+      java: { pattern: 'final Type name = value;', rule: 'Primitive types store raw values; reference types store object references.' },
+      rust: { pattern: 'let name: Type = value;  // or let mut name = value;', rule: 'Bindings are immutable by default; add mut only when mutation is needed.' },
+      sql: { pattern: 'CAST(expr AS TYPE)', rule: 'SQLite uses dynamic typing with type affinity (INTEGER, TEXT, REAL).' },
+    },
+    operators: {
+      python: { pattern: 'a + b, a // b (floor div), a ** b (power), a == b, a and b', rule: 'Use // for integer division and is only for None/identity checks.' },
+      javascript: { pattern: 'a === b, a ?? fallback, obj?.prop, cond ? x : y', rule: 'Always prefer strict equality === over == to avoid silent type coercion.' },
+      typescript: { pattern: 'val ?? defaultVal, obj?.nested?.field', rule: 'Nullish coalescing (??) only falls back on null/undefined, preserving 0 and "".' },
+      c: { pattern: 'a / b, a % b, (cond ? x : y), a & b, a << n', rule: 'Integer / integer truncates toward zero; cast one operand to double for decimals.' },
+      cpp: { pattern: 'static_cast<double>(a) / b', rule: 'Use C++ static_cast<T>() instead of C-style casts for compile-time safety.' },
+      java: { pattern: 'a == b (primitives) vs str1.equals(str2) (objects)', rule: 'Never compare Java Strings with ==; always use .equals().' },
+      rust: { pattern: '(a as f64) / (b as f64)', rule: 'Rust forbids implicit numeric conversions; use explicit `as` casting.' },
+      sql: { pattern: 'COALESCE(col, default), col BETWEEN low AND high', rule: 'NULL comparisons require IS NULL / IS NOT NULL, never = NULL.' },
+    },
+    conditionals: {
+      python: { pattern: 'if cond:\n    ...\nelif other:\n    ...\nelse:\n    ...', rule: '4-space indentation defines code blocks; colons (:) end every branch header.' },
+      javascript: { pattern: 'if (cond) { ... } else if (other) { ... } else { ... }', rule: 'In switch statements, include break unless fallthrough is intentional.' },
+      typescript: { pattern: 'if (typeof x === "string") { /* narrowed to string */ }', rule: 'TypeScript narrows union types automatically inside if/switch blocks.' },
+      c: { pattern: 'if (cond) { ... } else { ... }', rule: '0 is false, any non-zero integer is true; never write = when you mean ==.' },
+      cpp: { pattern: 'if (auto val = init(); val > 0) { ... }', rule: 'C++17+ allows scoped init-statements directly inside if().' },
+      java: { pattern: 'if (cond) { ... } else { ... }', rule: 'Condition must strictly evaluate to boolean (integers are not booleans in Java).' },
+      rust: { pattern: 'let x = if cond { a } else { b };', rule: 'if and match are expressions in Rust—all arms must return the same type.' },
+      sql: { pattern: 'CASE WHEN cond THEN val1 ELSE val2 END', rule: 'CASE evaluates conditions top-to-bottom and returns the first match.' },
+    },
+    loops: {
+      python: { pattern: 'for item in iterable:\n    if skip: continue\n    if stop: break', rule: 'Use enumerate(items) for index + value, and comprehensions for concise transforms.' },
+      javascript: { pattern: 'for (const item of items) { ... }', rule: 'Use for...of for array/iterable values and for...in only for object keys.' },
+      typescript: { pattern: 'for (const item of items) { /* item is strongly typed */ }', rule: 'Typed iterables preserve element types automatically inside loops.' },
+      c: { pattern: 'for (int i = 0; i < n; i++) { ... }', rule: 'Guard array bounds strictly (0 <= i < n) to avoid undefined memory access.' },
+      cpp: { pattern: 'for (const auto& item : container) { ... }', rule: 'Range-based for with const auto& avoids copying elements.' },
+      java: { pattern: 'for (Type item : collection) { ... }', rule: 'Enhanced for-each is cleanest when you do not need to modify the index.' },
+      rust: { pattern: 'for item in items.iter() { ... }  // or 0..n / 0..=n', rule: 'Use .iter() to borrow elements so the collection remains usable afterward.' },
+      sql: { pattern: 'WITH RECURSIVE cte AS (base UNION ALL step) SELECT * FROM cte;', rule: 'Always include a termination condition in recursive CTEs.' },
+    },
+    functions: {
+      python: { pattern: 'def name(param, *args, **kwargs):\n    return result', rule: 'Never use mutable defaults like def f(x=[]); default to None and initialize inside.' },
+      javascript: { pattern: 'const fn = (param = defaultVal) => { return result; };', rule: 'Closures capture variables from their lexical scope even after outer functions return.' },
+      typescript: { pattern: 'function fn<T>(arg: T, opt?: string): ReturnType { ... }', rule: 'Declare parameter and return types so callers get instant IDE & compiler checks.' },
+      c: { pattern: 'return_type name(type param1, type param2); // prototype + definition', rule: 'Declare prototypes before main() or in header files.' },
+      cpp: { pattern: 'template <typename T> T fn(const T& x) { return x; }', rule: 'Pass large objects by const reference (const T&) to avoid expensive copies.' },
+      java: { pattern: 'public static ReturnType methodName(ParamType arg) { return val; }', rule: 'Every method lives inside a class and declares its exact return type or void.' },
+      rust: { pattern: 'fn name(param: &Type) -> ReturnType { expression }', rule: 'The final expression without a semicolon is automatically returned.' },
+      sql: { pattern: 'SELECT FUNC(col) FROM table;', rule: 'Scalar functions transform each row; aggregate functions summarize groups.' },
+    },
+    collections: {
+      python: { pattern: '[expr for x in items if cond]  # list | {k: v} dict | {a, b} set', rule: 'Use dict/set for O(1) lookups instead of scanning lists repeatedly.' },
+      javascript: { pattern: 'items.filter(x => cond).map(x => transform)', rule: 'map/filter return new arrays without mutating the original array.' },
+      typescript: { pattern: 'const list: readonly Item[] = [...items];', rule: 'Use ReadonlyArray<T> or readonly T[] to prevent accidental mutations.' },
+      c: { pattern: 'char str[32] = "text";  // null-terminated with \\0', rule: 'C strings require +1 byte for the trailing null terminator \\0.' },
+      cpp: { pattern: 'std::vector<int> v = {1, 2, 3}; std::unordered_map<string, int> m;', rule: 'Prefer std::vector and std::string over raw C arrays and char*.' },
+      java: { pattern: 'List<T> list = new ArrayList<>(); Map<K, V> map = new HashMap<>();', rule: 'Program to the interface (List, Map, Set) rather than the concrete implementation.' },
+      rust: { pattern: 'let mut v: Vec<i32> = vec![1, 2, 3];  // or HashMap::new()', rule: 'Use .get(idx) for safe bounds-checked Option<&T> access without panicking.' },
+      sql: { pattern: 'GROUP BY / STRING_AGG / JSON', rule: 'Normalize repeating groups into related tables joined by foreign keys.' },
+    },
+    memory: {
+      python: { pattern: 'with open("file.txt") as f: data = f.read()', rule: 'Python manages memory with reference counting + GC; `with` guarantees cleanup.' },
+      javascript: { pattern: 'const copy = { ...original };', rule: 'Spread ({...obj}) makes a shallow copy; nested objects still share references.' },
+      typescript: { pattern: 'Readonly<T> / const obj = { ... } as const;', rule: 'Compile-time immutability catches unintended mutations early.' },
+      c: { pattern: 'int *p = malloc(n * sizeof(int)); ... free(p); p = NULL;', rule: 'Every malloc/calloc must have a matching free(), and check for NULL first.' },
+      cpp: { pattern: 'auto ptr = std::make_unique<Type>(args);', rule: 'Use RAII smart pointers (unique_ptr/shared_ptr) instead of raw new/delete.' },
+      java: { pattern: 'try (var res = new Resource()) { ... }', rule: 'Try-with-resources closes AutoCloseable resources automatically even on exceptions.' },
+      rust: { pattern: 'fn borrow(s: &str) { ... }  // vs mut borrow: &mut String', rule: 'At any time: either one mutable reference OR any number of immutable references.' },
+      sql: { pattern: 'BEGIN; ... COMMIT; / ROLLBACK;', rule: 'Wrap multi-step writes in a transaction for all-or-nothing atomicity.' },
+    },
+    oop: {
+      python: { pattern: 'class Child(Parent):\n    def __init__(self, x): super().__init__(x)', rule: 'Every instance method takes `self` as its first parameter.' },
+      javascript: { pattern: 'class Child extends Parent { constructor(x) { super(x); } }', rule: 'Call super() in derived constructors before accessing `this`.' },
+      typescript: { pattern: 'class Service implements Contract { constructor(private readonly id: string) {} }', rule: 'Parameter properties (`private readonly`) declare and assign fields in one step.' },
+      c: { pattern: 'typedef struct { int x; int y; } Point;', rule: 'Group related fields in structs and pass struct pointers (`p->x`) to helper functions.' },
+      cpp: { pattern: 'class Derived : public Base { void act() override; };', rule: 'Mark polymorphic base methods `virtual` and derived overrides `override`.' },
+      java: { pattern: 'public class Impl extends Base implements Contract { @Override ... }', rule: 'Keep fields `private` and expose validated behavior through methods.' },
+      rust: { pattern: 'struct User { name: String }\nimpl Summary for User { fn summarize(&self) -> String { ... } }', rule: 'Rust composes behavior via structs + traits rather than class inheritance.' },
+      sql: { pattern: 'CREATE VIEW v AS SELECT ...;', rule: 'Encapsulate reusable joins and projections in views or CTEs.' },
+    },
+    errors: {
+      python: { pattern: 'try:\n    ...\nexcept ValueError as e:\n    ...\nfinally:\n    ...', rule: 'Catch specific exceptions rather than bare `except:` so bugs are not hidden.' },
+      javascript: { pattern: 'try { ... } catch (err) { console.error(err); } finally { ... }', rule: 'Always check `err instanceof Error` before reading `err.message`.' },
+      typescript: { pattern: 'try { ... } catch (err: unknown) { if (err instanceof Error) ... }', rule: 'Caught errors in strict TypeScript are `unknown`, requiring narrowing before use.' },
+      c: { pattern: 'if (ptr == NULL) { perror("error"); return 1; }', rule: 'Check return codes and NULL pointers immediately after every system/alloc call.' },
+      cpp: { pattern: 'try { ... } catch (const std::exception& e) { ... }', rule: 'Catch exceptions by `const` reference to avoid object slicing.' },
+      java: { pattern: 'try { ... } catch (SpecificException e) { ... } finally { ... }', rule: 'Order catch blocks from most specific exception subclass to most general.' },
+      rust: { pattern: 'fn parse() -> Result<i32, ParseIntError> { let n = s.parse()?; Ok(n) }', rule: 'Use Result<T, E> + `?` for recoverable errors; reserve `panic!` for unrecoverable bugs.' },
+      sql: { pattern: 'ON CONFLICT(col) DO UPDATE SET ...', rule: 'Use constraints and transactions to keep data valid on failures.' },
+    },
+    async: {
+      python: { pattern: 'def gen(): yield value  # or async def fetch(): await ...', rule: 'Generators yield lazily one item at a time without loading everything in RAM.' },
+      javascript: { pattern: 'async function load() { try { const res = await task(); } catch (e) {} }', rule: 'Microtasks (Promises) drain before the next macrotask (setTimeout).' },
+      typescript: { pattern: 'async function getData(): Promise<User> { return await fetchUser(); }', rule: 'An async function always wraps its return value in Promise<T>.' },
+      c: { pattern: '// Non-blocking state machines or POSIX threads', rule: 'Synchronize shared memory carefully to avoid data races.' },
+      cpp: { pattern: 'std::thread t(fn); t.join();', rule: 'Always join() or detach() threads before std::thread goes out of scope.' },
+      java: { pattern: 'Thread t = new Thread(() -> { ... }); t.start(); t.join();', rule: 'Protect shared mutable state with synchronization or concurrent collections.' },
+      rust: { pattern: 'let handle = std::thread::spawn(move || { ... }); handle.join().unwrap();', rule: 'Rust Send/Sync traits prevent data races at compile time.' },
+      sql: { pattern: 'BEGIN TRANSACTION; ... COMMIT;', rule: 'Transactions isolate concurrent writes safely.' },
+    },
+    algorithms: {
+      python: { pattern: 'low, high = 0, len(arr) - 1\nwhile low <= high: mid = (low + high) // 2', rule: 'Always identify base cases, invariants, and time/space complexity (Big O).' },
+      javascript: { pattern: 'const seen = new Map(); // O(1) lookup for O(N) total time', rule: 'Trading O(N) space for a hash map often turns O(N^2) loops into O(N).' },
+      typescript: { pattern: 'function binarySearch<T>(arr: readonly T[], target: T): number', rule: 'Write generic algorithms once and verify edge cases (empty, 1 element, duplicates).' },
+      c: { pattern: 'qsort(arr, n, sizeof(int), cmp);', rule: 'Avoid integer overflow in midpoint calculation: use `low + (high - low) / 2`.' },
+      cpp: { pattern: 'std::sort(v.begin(), v.end()); std::binary_search(v.begin(), v.end(), x);', rule: 'Prefer standard STL algorithms over hand-rolled loops when available.' },
+      java: { pattern: 'Arrays.sort(arr); // or PriorityQueue<Integer> pq = new PriorityQueue<>();', rule: 'Use Deque (ArrayDeque) instead of legacy Stack for LIFO/FIFO operations.' },
+      rust: { pattern: 'arr.sort(); arr.binary_search(&target)', rule: 'Iterators and slice methods compile down to zero-cost machine loops.' },
+      sql: { pattern: 'CREATE INDEX idx_name ON table(col);', rule: 'Indexes turn O(N) full table scans into O(log N) B-Tree lookups.' },
+    },
+    generics: {
+      python: { pattern: 'from typing import TypeVar, Generic\nT = TypeVar("T")', rule: 'Type hints document contracts clearly for readers and static checkers.' },
+      javascript: { pattern: '// Duck typing: if it walks like a duck and quacks()', rule: 'Validate runtime shapes explicitly at system boundaries.' },
+      typescript: { pattern: 'type Box<T extends object> = { value: T };', rule: 'Use `extends` constraints to restrict generics to types with required properties.' },
+      c: { pattern: 'void* generic_ptr; // type-erased pointer with sizeof(elem)', rule: 'Track element byte size explicitly when writing generic C utilities.' },
+      cpp: { pattern: 'template <typename T> class Box { T value; };', rule: 'Templates instantiate specialized machine code for each concrete type at compile time.' },
+      java: { pattern: 'public class Box<T extends Comparable<T>> { ... }', rule: 'Generics enforce compile-time type safety without manual casts.' },
+      rust: { pattern: 'fn largest<T: PartialOrd>(list: &[T]) -> &T', rule: 'Trait bounds guarantee at compile time that T supports the required operations.' },
+      sql: { pattern: 'CREATE TABLE ... CHECK(...) UNIQUE(...)', rule: 'Constraints enforce data invariants at the database engine level.' },
+    },
+    sql: {
+      sql: { pattern: 'SELECT col FROM tbl WHERE cond;', rule: 'SQL executes FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY.' },
+    },
+    general: {
+      python: { pattern: codeExample.split('\n')[0] || 'print("Hello")', rule: 'Keep functions small, readable, and tested with edge cases.' },
+      javascript: { pattern: codeExample.split('\n')[0] || 'console.log("Hello");', rule: 'Prefer pure functions and immutable updates where practical.' },
+      typescript: { pattern: codeExample.split('\n')[0] || 'const x: string = "Hello";', rule: 'Eliminate `any` where possible so the compiler catches bugs early.' },
+      c: { pattern: codeExample.split('\n')[0] || '#include <stdio.h>', rule: 'Check bounds, return values, and memory ownership on every line.' },
+      cpp: { pattern: codeExample.split('\n')[0] || '#include <iostream>', rule: 'Favor RAII, const-correctness, and standard library containers.' },
+      java: { pattern: codeExample.split('\n')[0] || 'public class Main {}', rule: 'Design clear class boundaries with explicit types and null checks.' },
+      rust: { pattern: codeExample.split('\n')[0] || 'fn main() {}', rule: 'Listen to compiler diagnostics—Rust errors tell you how to fix ownership.' },
+      sql: { pattern: codeExample.split('\n')[0] || 'SELECT 1;', rule: 'Keep queries readable with uppercase keywords and clear aliases.' },
+    },
+  };
+
+  return blueprints[cat]?.[lang] || blueprints.general[lang] || { pattern: codeExample.split('\n')[0] || '', rule: 'Practice with the examples below.' };
+}
+
+export function buildDeepConceptExplanation(params: {
+  lang: SupportedTutorialLanguage;
+  langLabel: string;
+  title: string;
+  primary: string;
+  extraNotes?: string[];
+  expectedOutput?: string;
+}): { en: string; ta: string; tanglish: string } {
+  const { lang, langLabel, title, primary, extraNotes = [], expectedOutput } = params;
+  const cat = classifyConcept(lang, title);
+
+  const categoryInsights: Record<ConceptCategory, { en: string; ta: string; tanglish: string }> = {
+    output: {
+      en: `Under the hood, output statements write bytes to Standard Output (stdout), which the terminal or test runner captures line by line. Understanding exact formatting, quotes, and newline behavior prevents subtle mismatch bugs in automated tests.`,
+      ta: `உள்ளே என்ன நடக்கிறது: Output கட்டளைகள் உங்கள் தகவலை Standard Output (stdout)-க்கு அனுப்புகின்றன. Quotes, இடைவெளி (spacing), மற்றும் newline (\n) சரியாக இருந்தால் மட்டுமே test cases exact-ஆக pass ஆகும்.`,
+      tanglish: `Ulla enna nadakkudhu: Output statements data-va Standard Output (stdout)-ku anuppum. Quotes, spacing, and newline (\n) exact-ah irundha dhaan automated test cases pass aagum.`,
+    },
+    variables: {
+      en: `At runtime, variables map human-readable names to memory slots or object references. Choosing the right mutability (const/final/immutable vs mutable) and exact data type prevents accidental overwrites, precision loss, and silent bugs.`,
+      ta: `உள்ளே என்ன நடக்கிறது: Variables கணினியின் memory-ல் மதிப்புகளைச் சேமிக்கும் பெயரிடப்பட்ட இடங்கள். சரியான data type மற்றும் immutability (மாற்ற முடியாத நிலை) பயன்படுத்தினால் எதிர்பாராத பிழைகளைத் தவிர்க்கலாம்.`,
+      tanglish: `Ulla enna nadakkudhu: Variables memory-la values-a store panra named slots. Correct data type-um immutability-um (const/let mut/final) use panna unexpected bugs varadhu.`,
+    },
+    operators: {
+      en: `Operators follow strict precedence and associativity rules before expressions collapse into a single value. Paying attention to integer vs floating-point division, short-circuiting logical operators (&& / ||), and strict equality avoids classic logic bugs.`,
+      ta: `உள்ளே என்ன நடக்கிறது: Operators குறிப்பிட்ட முன்னுரிமை (precedence) வரிசையில் கணக்கிடப்படுகின்றன. Integer division, short-circuit logic (&& / ||), மற்றும் strict equality (=== / .equals) ஆகியவற்றைச் சரியாகப் பயன்படுத்துவது அவசியம்.`,
+      tanglish: `Ulla enna nadakkudhu: Operators oru strict precedence order-la execute aagum. Integer vs float division, short-circuiting, and strict equality gavanama use pannanum.`,
+    },
+    conditionals: {
+      en: `Control flow branches evaluate boolean conditions top-to-bottom and execute only the first matching path. Ordering conditions from most specific to most general—and using early returns—keeps nested logic flat and readable.`,
+      ta: `உள்ளே என்ன நடக்கிறது: Conditionals மேலிருந்து கீழாகச் சோதித்து, முதலில் பொருந்தும் பாதையை மட்டுமே இயக்கும். மிகவும் குறிப்பிட்ட நிபந்தனையை முதலில் எழுதினால் தவறான branch run ஆவதைத் தடுக்கலாம்.`,
+      tanglish: `Ulla enna nadakkudhu: Conditionals top-to-bottom check panni first match aagura path-a mattum run pannum. Specific condition-a first-la ezhudhuna logic clean-ah irukkum.`,
+    },
+    loops: {
+      en: `Every loop needs three guarantees: valid initialization, an accurate continuation condition, and a state update that moves toward termination. Use break to exit early once a target is found, and continue to skip invalid items cleanly.`,
+      ta: `உள்ளே என்ன நடக்கிறது: ஒவ்வொரு loop-க்கும் ஆரம்ப மதிப்பு, முடியும் நிபந்தனை, மற்றும் மாற்றம் (step) மிக முக்கியம். இலக்கு கிடைத்தவுடன் break செய்யவும், தேவையற்றதைத் தவிர்க்க continue பயன்படுத்தவும்.`,
+      tanglish: `Ulla enna nadakkudhu: Ovvoru loop-kum start, stop condition, and step update correct-ah irukkanum—illaina infinite loop aagidum. Target kidaicha udane break pannunga.`,
+    },
+    functions: {
+      en: `Functions encapsulate reusable behavior behind clear inputs (parameters) and outputs (return values). Pure functions that avoid hidden global mutations are dramatically easier to test, compose, and debug.`,
+      ta: `உள்ளே என்ன நடக்கிறது: Functions பெரிய வேலையைச் சிறிய மறுபயன்பாட்டுத் துண்டுகளாகப் பிரிக்கின்றன. உள்ளீடு (parameters) பெற்று வெளியீடு (return) தரும் சுத்தமான functions எழுதினால் debug செய்வது எளிது.`,
+      tanglish: `Ulla enna nadakkudhu: Functions code-a chinna reusable blocks-ah pirikkum. Clear inputs vaangi return value kudukkura pure functions ezhudhuna test pannavum debug pannavum romba easy.`,
+    },
+    collections: {
+      en: `Picking the right collection determines both code clarity and performance: contiguous arrays/lists give O(1) index access, while hash-based maps and sets give O(1) average lookup and deduplication.`,
+      ta: `உள்ளே என்ன நடக்கிறது: சரியான collection தேர்வு செய்வது வேகத்தை நிர்ணயிக்கும்: Array/List வரிசைப் பயன்பாட்டிற்கும், Map/Dictionary/Set உடனடித் தேடலுக்கும் (O(1) lookup) சிறந்தவை.`,
+      tanglish: `Ulla enna nadakkudhu: Correct collection choose panradhu speed-a decide pannum: Array/List index access-ku best, Map/Dict/Set instant O(1) lookup and duplicates remove panna best.`,
+    },
+    memory: {
+      en: `Understanding stack vs heap allocation, ownership, and resource lifetimes explains why references mutate shared data and why cleanup (free, RAII, try-with-resources, or Rust's borrow checker) prevents leaks and crashes.`,
+      ta: `உள்ளே என்ன நடக்கிறது: Stack மற்றும் Heap memory எவ்வாறு செயல்படுகிறது என்பதைப் புரிந்துகொண்டால் memory leaks, dangling pointers, மற்றும் தேவையற்ற data நகல்களைத் (copies) தவிர்க்கலாம்.`,
+      tanglish: `Ulla enna nadakkudhu: Stack vs Heap memory eppadi work aagudhu nu purinjikitta memory leaks, dangling pointers, and accidental mutations-a easy-ah avoid pannalam.`,
+    },
+    oop: {
+      en: `Object-Oriented design bundles state with the methods that protect its invariants. Prefer composition and interfaces/traits over deep inheritance hierarchies so components stay loosely coupled and easy to swap.`,
+      ta: `உள்ளே என்ன நடக்கிறது: OOP data-வையும் அதற்கான செயல்பாடுகளையும் (methods) ஒன்றாகப் பாதுகாப்பாக இணைக்கிறது. ஆழமான inheritance-ஐ விட interfaces மற்றும் composition பயன்படுத்துவது நல்ல வடிவமைப்பு.`,
+      tanglish: `Ulla enna nadakkudhu: OOP data-vum adha handle panra methods-um oru class/struct-kulla safe-ah vechikkum. Deep inheritance-a vida interfaces and composition romba flexible.`,
+    },
+    errors: {
+      en: `Robust programs fail loudly and safely instead of silently corrupting data. Catch or propagate specific error types at boundaries, preserve context in messages, and always release acquired resources in cleanup blocks.`,
+      ta: `உள்ளே என்ன நடக்கிறது: நல்ல program பிழை வந்தால் crash ஆகாமல், சரியான error-ஐப் பிடித்து பயனுள்ள தகவலைக் காட்டும். குறிப்பிட்ட error வகைகளை மட்டும் கையாள்வது பாதுகாப்பானது.`,
+      tanglish: `Ulla enna nadakkudhu: Strong programs error vandha crash aagama safe-ah handle pannum. Specific errors-a catch panni clear message kaattunga, resources-a close pannunga.`,
+    },
+    async: {
+      en: `Asynchronous and concurrent patterns keep applications responsive while waiting on I/O or splitting CPU work. Always handle rejections/errors inside async flows and synchronize shared state to prevent race conditions.`,
+      ta: `உள்ளே என்ன நடக்கிறது: Async மற்றும் concurrency வேலைகள் காத்திருக்கும் நேரத்தை வீணாக்காமல் மற்ற வேலைகளை இயக்க உதவுகின்றன. Async-ல் error handling மற்றும் thread safety மிக முக்கியம்.`,
+      tanglish: `Ulla enna nadakkudhu: Async & concurrency wait panra time-a waste pannaama matha tasks-a run panna help pannum. Always async errors-a handle panni race conditions avoid pannunga.`,
+    },
+    sql: {
+      en: `SQL is declarative: you describe *what* rows you want, and the query planner decides *how* to fetch them using scans, indexes, and join strategies. Knowing the logical execution order (FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY -> LIMIT) makes complex queries effortless.`,
+      ta: `உள்ளே என்ன நடக்கிறது: SQL என்பது "எப்படி" என்பதற்குப் பதிலாக "என்ன data வேண்டும்" என்று கேட்கும் மொழி. Query இயங்கும் வரிசை (FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY) தெரிந்தால் எந்தக் கேள்வியையும் எளிதாக எழுதலாம்.`,
+      tanglish: `Ulla enna nadakkudhu: SQL-la "eppadi fetch pannanum" nu sollama "enna data venum" nu solluvom. Logical execution order (FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY) therinja complex queries romba easy.`,
+    },
+    algorithms: {
+      en: `Algorithms turn brute-force O(N^2) loops into scalable O(N log N) or O(N) solutions using invariants like sorted halves (Binary Search), sliding windows, hash lookups, or overlapping subproblems (DP).`,
+      ta: `உள்ளே என்ன நடக்கிறது: Algorithms மெதுவான code-ஐ வேகமாக மாற்றும் வழிகள். Binary Search, Hash Map, Sliding Window, மற்றும் DP போன்ற நுட்பங்கள் பெரிய data-வையும் நொடியில் தீர்க்க உதவுகின்றன.`,
+      tanglish: `Ulla enna nadakkudhu: Algorithms slow-ana brute-force code-a super fast O(N) / O(log N) solutions-ah maathum. Edge cases (empty input, duplicates) eppovum test pannunga.`,
+    },
+    generics: {
+      en: `Type parameterization and constraints let you write one reusable implementation that works across many types while keeping full compile-time safety—catching mismatches before the program ever runs.`,
+      ta: `உள்ளே என்ன நடக்கிறது: Generics மற்றும் Type Constraints ஒரே code-ஐப் பல data types-க்கு பாதுகாப்பாகப் பயன்படுத்த உதவுகின்றன. Program run ஆகும் முன்பே type பிழைகள் பிடிக்கப்படுகின்றன.`,
+      tanglish: `Ulla enna nadakkudhu: Generics & constraints orey code-a pala data types-ku type-safe-ah reuse panna udhavum. Run aaguradhukku munnadiye compiler bugs-a pidichidum.`,
+    },
+    general: {
+      en: `Mastering "${title}" in ${langLabel} builds the foundation for writing clean, maintainable code in real projects and technical interviews.`,
+      ta: `${langLabel}-ல் "${title}" கருத்தைத் தெளிவாகப் புரிந்துகொள்வது பெரிய projects மற்றும் interview கேள்விகளை எளிதாகத் தீர்க்க உதவும்.`,
+      tanglish: `${langLabel}-la "${title}" concept-a clear-ah purinjikitta real projects and interview problems-a easy-ah solve pannalam.`,
+    },
+  };
+
+  const extraFiltered = extraNotes
+    .map((n) => n.trim())
+    .filter((n) => n.length > 0 && n !== primary.trim());
+
+  const outputContext = expectedOutput
+    ? ` When executed with the default example, this produces "${expectedOutput.split('\n')[0].trim()}".`
+    : '';
+
+  const en = [
+    ...extraFiltered,
+    `${categoryInsights[cat].en}${outputContext}`,
+  ].join('\n\n');
+
+  const ta = `${categoryInsights[cat].ta}\n\nநடைமுறை குறிப்பு: கீழே உள்ள Worked Examples-ஐப் படித்துவிட்டு, Interactive Compiler-ல் starter code-ஐ நீங்களே முடித்து run செய்து பாருங்கள்.`;
+  const tanglish = `${categoryInsights[cat].tanglish}\n\nPractical Tip: Keezha irukkura Worked Examples-a paathutu, Interactive Compiler-la starter code-a neengale complete panni run panni paarunga.`;
+
+  return { en, ta, tanglish };
+}
+
+export function buildCommonMistakes(
+  lang: SupportedTutorialLanguage,
+  title: string
+): CommonMistake[] {
+  const cat = classifyConcept(lang, title);
+
+  if (lang === 'sql') {
+    return [
+      {
+        mistake: 'Using `= NULL` instead of `IS NULL` in a WHERE clause',
+        why: 'In SQL three-valued logic, `NULL = NULL` evaluates to UNKNOWN (falsy), so no rows match.',
+        fix: 'Always write `WHERE column IS NULL` or `WHERE column IS NOT NULL`.',
+      },
+      {
+        mistake: 'Filtering aggregated results inside WHERE instead of HAVING',
+        why: 'WHERE runs before GROUP BY, so aggregate functions like COUNT() or SUM() do not exist yet.',
+        fix: 'Put row filters in WHERE and aggregate conditions (`HAVING COUNT(*) > 1`) in HAVING.',
+      },
+    ];
+  }
+
+  const byCategory: Partial<Record<ConceptCategory, CommonMistake[]>> = {
+    variables: [
+      {
+        mistake: 'Using uninitialized variables or shadowing outer names accidentally',
+        why: 'Reading uninitialized memory in C/C++ causes undefined behavior; shadowing hides outer values silently.',
+        fix: 'Initialize every variable at declaration and choose distinct, descriptive names.',
+      },
+      {
+        mistake: 'Using reserved language keywords as variable names',
+        why: 'Keywords are parsed as language grammar tokens, causing immediate syntax errors.',
+        fix: 'Pick domain-specific names (e.g., `userClass` instead of `class`, `totalSum` instead of `sum`).',
+      },
+    ],
+    operators: [
+      {
+        mistake: 'Confusing assignment (`=`) with equality comparison (`==` / `===`)',
+        why: 'Writing `if (x = 5)` assigns 5 instead of checking if x equals 5.',
+        fix: 'Use `===` in JS/TS, `==` in Python/C/C++/Rust, and `.equals()` for objects in Java.',
+      },
+      {
+        mistake: 'Expecting decimal results from integer-only division',
+        why: 'In C, C++, Java, and Rust, `5 / 2` evaluates to `2` (integer truncation).',
+        fix: 'Make at least one operand floating-point (`5.0 / 2` or `(double)a / b`).',
+      },
+    ],
+    loops: [
+      {
+        mistake: 'Off-by-one errors (`<= length` instead of `< length`)',
+        why: 'Zero-indexed arrays end at `length - 1`; reading index `length` goes out of bounds.',
+        fix: 'Loop with `i < arr.length` (or `0..arr.len()` in Rust) and check empty-array cases.',
+      },
+      {
+        mistake: 'Forgetting to update the loop counter inside a `while` loop',
+        why: 'If the condition variable never changes, the loop runs forever and triggers a timeout.',
+        fix: 'Ensure every branch (especially before `continue`) advances the loop state.',
+      },
+    ],
+    functions: [
+      {
+        mistake: 'Printing inside a function instead of returning a value',
+        why: 'Test suites and callers expect a `return` value; `console.log`/`print` returns `undefined`/`None`.',
+        fix: 'Compute and `return` the result from the function, then print at the call site.',
+      },
+      {
+        mistake: 'Mutating input arrays/objects unexpectedly (or mutable default args in Python)',
+        why: 'Shared references mean mutations leak across calls and break subsequent test cases.',
+        fix: 'Copy collections when needed or use `None` as the default parameter in Python.',
+      },
+    ],
+    memory: [
+      {
+        mistake: 'Using memory after freeing it (dangling pointer) or forgetting `free()`',
+        why: 'Leaked allocations exhaust memory; use-after-free causes unpredictable crashes.',
+        fix: 'Set freed C pointers to `NULL`, or prefer RAII smart pointers in C++ and ownership in Rust.',
+      },
+      {
+        mistake: 'Mutating a value in Rust without `let mut` or violating borrow rules',
+        why: 'Rust forbids simultaneous mutable and immutable borrows to prevent data races.',
+        fix: 'Keep mutable borrows scoped tightly and finish reading before mutating.',
+      },
+    ],
+    errors: [
+      {
+        mistake: 'Swallowing errors with an empty `catch` / `except` block',
+        why: 'Silent catches mask real bugs and make debugging nearly impossible.',
+        fix: 'Log or rethrow unexpected errors, and handle only the specific error types you expect.',
+      },
+    ],
+  };
+
+  if (byCategory[cat]) return byCategory[cat]!;
+
+  const langDefault: Record<SupportedTutorialLanguage, CommonMistake[]> = {
+    python: [
+      {
+        mistake: 'Mixing tabs and spaces in indentation',
+        why: 'Python relies on consistent whitespace to define blocks and throws `IndentationError`.',
+        fix: 'Use 4 spaces consistently for every nested block.',
+      },
+      {
+        mistake: 'Shadowing built-in names like `list`, `dict`, or `str`',
+        why: 'Assigning `list = [1, 2]` breaks later calls to `list(...)`.',
+        fix: 'Use descriptive names like `items`, `counts`, or `text`.',
+      },
+    ],
+    javascript: [
+      {
+        mistake: 'Using `==` instead of `===`',
+        why: '`==` coerces types silently (`"5" == 5` is true, `"" == 0` is true).',
+        fix: 'Always use strict equality `===` and `!==`.',
+      },
+      {
+        mistake: 'Forgetting `await` on an async function call',
+        why: 'Without `await`, you get a pending `Promise` object instead of the resolved data.',
+        fix: 'Mark the enclosing function `async` and `await` the Promise inside `try/catch`.',
+      },
+    ],
+    typescript: [
+      {
+        mistake: 'Falling back to `any` to silence compiler errors',
+        why: '`any` disables type checking everywhere it spreads.',
+        fix: 'Use `unknown` with type narrowing (`typeof`, `instanceof`, or type guards) instead.',
+      },
+      {
+        mistake: 'Assuming `JSON.parse()` returns a typed object automatically',
+        why: 'Runtime JSON can have any shape; TypeScript types vanish at runtime.',
+        fix: 'Validate parsed data at runtime before narrowing to your interface.',
+      },
+    ],
+    c: [
+      {
+        mistake: 'Forgetting the null terminator `\\0` when sizing char arrays',
+        why: 'String functions like `printf("%s")` and `strlen` read past memory until they hit `\\0`.',
+        fix: 'Allocate `length + 1` bytes for every C string.',
+      },
+      {
+        mistake: 'Missing semicolon `;` or format specifier mismatch in `printf`/`scanf`',
+        why: 'C requires `;` after statements and exact `%d`/`%f`/`%s` matching.',
+        fix: 'Check compiler warnings and match every `%` placeholder to its argument.',
+      },
+    ],
+    cpp: [
+      {
+        mistake: 'Passing large `std::vector` or `std::string` by value',
+        why: 'Pass-by-value copies the entire container on every call.',
+        fix: 'Pass read-only inputs by `const auto&` or `const std::string&`.',
+      },
+      {
+        mistake: 'Forgetting `std::` prefix or `#include` headers',
+        why: 'Standard types like `vector`, `string`, and `cout` live in the `std` namespace.',
+        fix: 'Include the exact header (`<vector>`, `<iostream>`) and qualify `std::`.',
+      },
+    ],
+    java: [
+      {
+        mistake: 'Comparing Strings with `==` instead of `.equals()`',
+        why: '`==` checks object reference identity in memory, not text content.',
+        fix: 'Always compare Strings with `Objects.equals(a, b)` or `a.equals(b)`.',
+      },
+      {
+        mistake: 'Mismatched class name or missing `main` signature',
+        why: 'The JVM entrypoint requires `public static void main(String[] args)`.',
+        fix: 'Keep the public class name aligned with the file name (`Main.java`).',
+      },
+    ],
+    rust: [
+      {
+        mistake: 'Forgetting `mut` when reassigning or pushing to a collection',
+        why: 'All Rust bindings are immutable by default for safety.',
+        fix: 'Declare `let mut name = ...` when the value needs to change.',
+      },
+      {
+        mistake: 'Moving a `String` or `Vec` into a function and trying to use it afterward',
+        why: 'Passing by value transfers ownership.',
+        fix: 'Borrow with `&` (`&str` / `&[T]`) unless the function truly needs ownership.',
+      },
+    ],
+    sql: [],
+  };
+
+  return langDefault[lang];
+}
+
+export function buildStepByStepWalkthrough(
+  lang: SupportedTutorialLanguage,
+  codeExample: string
+): WalkthroughStep[] {
+  const rawLines = codeExample.split('\n');
+  const steps: WalkthroughStep[] = [];
+
+  rawLines.forEach((raw, idx) => {
+    const line = raw.trim();
+    if (!line || line === '{' || line === '}' || line === '};') return;
+    if (line.startsWith('//') || line.startsWith('# ') || line.startsWith('--') || line.startsWith('/*')) {
+      return;
+    }
+    if (steps.length >= 6) return;
+
+    let note = 'Executes this statement in sequence.';
+    if (/^(#include|import |using |from )/.test(line)) {
+      note = 'Imports required library modules or headers so their symbols are available.';
+    } else if (/^(def |function |fn |public static |async function )/.test(line)) {
+      note = 'Defines a reusable function/method signature with its parameters.';
+    } else if (/^(class |struct |interface |type |enum |trait |impl )/.test(line)) {
+      note = 'Declares a custom data structure, type contract, or implementation block.';
+    } else if (/^(for |while |do\b|loop\b)/.test(line)) {
+      note = 'Starts a loop to repeat the indented/braced block until the stop condition is met.';
+    } else if (/^(if |else|elif |switch |match )/.test(line)) {
+      note = 'Evaluates a condition to choose which execution branch to run.';
+    } else if (/^(try|catch|except|finally)/.test(line)) {
+      note = 'Sets up safe error handling around potentially failing operations.';
+    } else if (/^(return |yield )/.test(line)) {
+      note = 'Sends the computed result back to the caller (or yields the next item).';
+    } else if (/(console\.log|print\(|printf\(|cout|System\.out|println!)/.test(line)) {
+      note = 'Prints the evaluated value(s) to standard output so we can verify the result.';
+    } else if (/^(SELECT|INSERT|UPDATE|DELETE|CREATE|WITH|FROM|WHERE|JOIN|GROUP BY|ORDER BY)/i.test(line)) {
+      note = `SQL clause: ${line.split(/\s+/)[0].toUpperCase()} processes the targeted table/result rows.`;
+    } else if (/=/.test(line)) {
+      note = 'Evaluates the right-hand expression and binds/assigns the result to the variable.';
+    }
+
+    steps.push({
+      lineNumber: idx + 1,
+      line,
+      note,
+    });
+  });
+
+  if (steps.length === 0 && rawLines[0]) {
+    steps.push({
+      lineNumber: 1,
+      line: rawLines[0].trim(),
+      note: `Entry expression for ${lang.toUpperCase()}.`,
+    });
+  }
+
+  return steps;
+}
+
+export function buildMultipleWorkedExamples(params: {
+  lang: SupportedTutorialLanguage;
+  title: string;
+  codeExample: string;
+  primaryExplanation: string;
+  existingExamples?: Array<{ title?: string; explanation: string; code: string }>;
+}): WorkedExample[] {
+  const { lang, title, codeExample, primaryExplanation, existingExamples } = params;
+
+  const customDistinct = (existingExamples || []).filter(
+    (ex) => ex.code && ex.code.trim() && ex.code.trim() !== codeExample.trim()
+  );
+
+  const firstExample: WorkedExample = {
+    title: `1. Core Pattern — ${title}`,
+    explanation: primaryExplanation || `Minimal runnable demonstration of ${title}.`,
+    code: codeExample,
+  };
+
+  if (customDistinct.length > 0) {
+    return [
+      firstExample,
+      ...customDistinct.slice(0, 2).map((ex, i) => ({
+        title: ex.title || `${i + 2}. Practical Variation`,
+        explanation: ex.explanation,
+        code: ex.code,
+      })),
+    ];
+  }
+
+  const cat = classifyConcept(lang, title);
+
+  const variationByLang: Record<SupportedTutorialLanguage, WorkedExample[]> = {
+    python: [
+      {
+        title: '2. Real-World Function Pattern',
+        explanation: `Wrapping "${title}" inside a reusable Python helper function with clean return values.`,
+        code:
+          cat === 'loops'
+            ? `def summarize(nums):\n    total = 0\n    for n in nums:\n        if n > 0:\n            total += n\n    return total\n\nprint(summarize([3, -1, 7, 2]))`
+            : cat === 'collections'
+            ? `scores = {"alice": 92, "bob": 85, "cara": 98}\ntop_students = [name for name, s in scores.items() if s >= 90]\nprint("Top:", top_students)`
+            : `def demo_concept(label, value):\n    return f"[{label}] -> {value}"\n\nprint(demo_concept("${title.replace(/"/g, '')}", "Verified"))`,
+      },
+      {
+        title: '3. Edge Case & Safe Guard',
+        explanation: 'Handling empty or unexpected inputs safely before processing.',
+        code: `def safe_process(items):\n    if not items:\n        return "Empty input handled safely"\n    return f"Processed {len(items)} item(s): {items[0]}"\n\nprint(safe_process([]))\nprint(safe_process(["first"]))`,
+      },
+    ],
+    javascript: [
+      {
+        title: '2. Modern ES6+ Pattern',
+        explanation: `Using const, arrow functions, and template literals with "${title}".`,
+        code:
+          cat === 'collections'
+            ? `const prices = [100, 250, 80];\nconst discounted = prices.filter(p => p >= 100).map(p => p * 0.9);\nconsole.log("Discounted:", discounted);`
+            : `const formatResult = (topic, ok = true) => \`\${topic}: \${ok ? "PASS" : "FAIL"}\`;\nconsole.log(formatResult("${title.replace(/"/g, '')}"));`,
+      },
+      {
+        title: '3. Safe Edge-Case Check',
+        explanation: 'Guarding against null/undefined values using `??` and `?.`.',
+        code: `const config = { retries: 0 };\nconst retries = config?.retries ?? 3;\nconsole.log("Configured retries:", retries);`,
+      },
+    ],
+    typescript: [
+      {
+        title: '2. Type-Safe Helper Function',
+        explanation: `Applying explicit TypeScript parameter and return types for "${title}".`,
+        code: `interface Result {\n  topic: string;\n  passed: boolean;\n}\n\nfunction checkTopic(topic: string): Result {\n  return { topic, passed: topic.length > 0 };\n}\n\nconsole.log(JSON.stringify(checkTopic("${title.replace(/"/g, '')}")));`,
+      },
+    ],
+    c: [
+      {
+        title: '2. Modular C Helper Function',
+        explanation: `Separating "${title}" logic into a clean function with explicit return codes.`,
+        code: `#include <stdio.h>\n\nint double_positive(int n) {\n    if (n <= 0) return 0;\n    return n * 2;\n}\n\nint main() {\n    printf("Result: %d\\n", double_positive(12));\n    return 0;\n}`,
+      },
+    ],
+    cpp: [
+      {
+        title: '2. Modern C++ Range & Const Ref',
+        explanation: `Idiomatic C++ using const references and standard containers.`,
+        code: `#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> nums = {10, 20, 30};\n    int sum = 0;\n    for (const int& x : nums) sum += x;\n    std::cout << "Sum: " << sum << std::endl;\n    return 0;\n}`,
+      },
+    ],
+    java: [
+      {
+        title: '2. Clean OOP Utility Method',
+        explanation: `Encapsulating "${title}" in a static helper with null-safe checks.`,
+        code: `public class Main {\n    static String formatStatus(String name, boolean ok) {\n        if (name == null) return "Unknown";\n        return name + ": " + (ok ? "Ready" : "Retry");\n    }\n    public static void main(String[] args) {\n        System.out.println(formatStatus("${title.replace(/"/g, '')}", true));\n    }\n}`,
+      },
+    ],
+    rust: [
+      {
+        title: '2. Safe Borrowing & Option Handling',
+        explanation: `Idiomatic Rust borrowing with \`&\` and safe Option unwrapping.`,
+        code: `fn first_item(items: &[i32]) -> Option<i32> {\n    items.first().copied()\n}\n\nfn main() {\n    let nums = [10, 20, 30];\n    println!("First: {:?}", first_item(&nums));\n}`,
+      },
+    ],
+    sql: [
+      {
+        title: '2. Safe Filter & Projection Pattern',
+        explanation: 'Combining aliases, WHERE filtering, and deterministic ORDER BY.',
+        code: `CREATE TABLE demo_items (id INTEGER PRIMARY KEY, name TEXT, score INTEGER);\nINSERT INTO demo_items VALUES (1, 'Alpha', 90), (2, 'Beta', 75), (3, 'Gamma', 95);\nSELECT name, score FROM demo_items WHERE score >= 80 ORDER BY score DESC;`,
+      },
+    ],
+  };
+
+  return [firstExample, ...(variationByLang[lang] || [])];
+}

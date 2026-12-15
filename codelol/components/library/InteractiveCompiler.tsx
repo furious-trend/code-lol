@@ -18,6 +18,7 @@ import { translateBeginnerError } from '@/lib/beginnerErrors';
 interface InteractiveCompilerProps {
   initialCode: string;
   solutionCode?: string;
+  hints?: string[];
   language: string;
   expectedOutput?: string;
   humorPref?: 'general' | 'tamil';
@@ -40,6 +41,7 @@ const monacoLangMap: Record<string, string> = {
 export function InteractiveCompiler({
   initialCode,
   solutionCode,
+  hints,
   language,
   expectedOutput,
   humorPref = 'general',
@@ -51,6 +53,7 @@ export function InteractiveCompiler({
   const [execResult, setExecResult] = useState<ExecutionResult | null>(null);
   const [execStatus, setExecStatus] = useState<ExecutionStatus>('ready');
   const [showingSolution, setShowingSolution] = useState(false);
+  const [revealedHintCount, setRevealedHintCount] = useState(0);
   const [output, setOutput] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isRunning, setIsRunning] = useState(false);
@@ -74,6 +77,7 @@ export function InteractiveCompiler({
     setExecResult(null);
     setExecStatus('ready');
     setShowingSolution(false);
+    setRevealedHintCount(0);
     clearRoast();
   }, [initialCode, language, clearRoast]);
 
@@ -188,6 +192,24 @@ export function InteractiveCompiler({
             <span className="hidden sm:inline">{isCopied ? 'Copied' : 'Copy'}</span>
           </button>
 
+          {hints && hints.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setRevealedHintCount((prev) => (prev < hints.length ? prev + 1 : 0))}
+              className="flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg transition-colors cursor-pointer text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30"
+              title="Reveal progressive hint"
+            >
+              <Lightbulb size={13} />
+              <span>
+                {revealedHintCount === 0
+                  ? 'Hint'
+                  : revealedHintCount < hints.length
+                    ? `Next Hint (${revealedHintCount}/${hints.length})`
+                    : 'Hide Hints'}
+              </span>
+            </button>
+          )}
+
           {solutionCode && (
             <button
               type="button"
@@ -241,6 +263,18 @@ export function InteractiveCompiler({
           </button>
         </div>
       </div>
+
+      {/* Progressive Hints Drawer */}
+      {hints && hints.length > 0 && revealedHintCount > 0 && (
+        <div className="px-5 py-3 bg-amber-950/20 border-b border-amber-500/20 space-y-1.5">
+          {hints.slice(0, revealedHintCount).map((hint, idx) => (
+            <div key={idx} className="flex items-start gap-2 text-xs text-amber-200">
+              <span className="font-bold text-amber-400 shrink-0">Hint {idx + 1}:</span>
+              <span>{hint}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Monaco Surface */}
       <div className="h-[280px] sm:h-[320px] relative bg-zinc-950">

@@ -20,7 +20,7 @@ describe('SQL Curriculum & In-Browser Execution', () => {
     expect(categories.map((c) => c.id)).toEqual(['beginner', 'intermediate', 'expert', 'interview']);
 
     const topics = getUnifiedTopics('sql');
-    expect(topics.length).toBe(47);
+    expect(topics.length).toBe(49);
     for (const t of topics) {
       expect(t.language).toBe('sql');
       expect(t.explanation.trim().length).toBeGreaterThan(20);
@@ -32,18 +32,18 @@ describe('SQL Curriculum & In-Browser Execution', () => {
     }
 
     const chapters = getUnifiedChapters('sql');
-    expect(chapters.length).toBe(12);
+    expect(chapters.length).toBe(13);
     expect(chapters[0].title).toContain('Chapter 1');
-    expect(chapters[chapters.length - 1].title).toContain('Chapter 12');
+    expect(chapters[chapters.length - 1].title).toContain('Chapter 13');
   });
 
   it('registers sql in Practice Problems and generates learn-aligned challenges', () => {
     expect(SUPPORTED_PROBLEM_LANGUAGES).toContain('sql');
     const sqlProblems = getModuleProblems('sql');
-    expect(sqlProblems.length).toBe(47);
+    expect(sqlProblems.length).toBe(49);
 
     const grouped = getProblemsByChapter('sql');
-    expect(grouped.length).toBe(12);
+    expect(grouped.length).toBe(13);
     expect(sqlProblems[0].starterCode).toContain('-- Challenge:');
   });
 

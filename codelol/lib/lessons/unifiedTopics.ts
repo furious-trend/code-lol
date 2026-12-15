@@ -10,6 +10,17 @@ import {
   rustAllLessons,
 } from './index';
 import { getCsExtensionLessons } from './csExtensions';
+import { getMissingConceptLessons } from './missingConcepts';
+import {
+  buildSyntaxBlueprint,
+  buildDeepConceptExplanation,
+  buildCommonMistakes,
+  buildStepByStepWalkthrough,
+  buildMultipleWorkedExamples,
+  type SyntaxBlueprint,
+  type CommonMistake,
+  type WalkthroughStep,
+} from './pedagogy';
 
 export type SupportedTutorialLanguage =
   | 'python'
@@ -50,6 +61,9 @@ export interface UnifiedTopic {
   hints?: [string, string, string] | string[];
   expectedErrorRoast?: string;
   expectedOutput: string;
+  syntaxBlueprint?: SyntaxBlueprint;
+  commonMistakes?: CommonMistake[];
+  stepByStepWalkthrough?: WalkthroughStep[];
   examples?: Array<{ title?: string; explanation: string; code: string }>;
   miniQuiz?: {
     question: string;
@@ -400,6 +414,21 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
                 lesson.verificationChecks?.[0]?.errorMessage || lesson.verificationChecks?.[0]?.description,
               );
 
+        const deepDive = buildDeepConceptExplanation({
+          lang: 'python',
+          langLabel: 'Python',
+          title: lesson.title,
+          primary: primaryExplanation,
+          extraNotes: [
+            lIdx === 0
+              ? ch.analogyGeneral || ''
+              : funnyGeneral
+              ? `${lesson.title}: ${funnyGeneral}`
+              : lesson.practicePrompt || '',
+          ],
+          expectedOutput: lesson.expectedOutput || '',
+        });
+
         return {
           id: lesson.id || `ch${chIdx + 1}-l${lIdx + 1}`,
           numericId: (chIdx + 1) * 100 + (lIdx + 1),
@@ -421,31 +450,12 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
             analogyTamil: ch.analogyTamil,
             expectedOutput: lesson.expectedOutput || '',
           }),
-          extendedExplanation: buildOriginalDeepDive({
-            langLabel: 'Python',
-            chapter: resolvedChapter,
-            title: lesson.title,
-            primary: primaryExplanation,
-            extraNotes: [
-              lIdx === 0
-                ? ch.analogyGeneral || ''
-                : funnyGeneral
-                ? `${lesson.title}: ${funnyGeneral}`
-                : lesson.practicePrompt || '',
-            ],
-          }),
-          extendedExplanationTamil: buildTamilDeepDive({
-            langLabel: 'Python',
-            chapter: ch.title,
-            title: lesson.title,
-            englishNote: lesson.explanation || primaryExplanation,
-          }),
-          extendedExplanationTanglish: buildTanglishDeepDive({
-            langLabel: 'Python',
-            chapter: ch.title,
-            title: lesson.title,
-            englishNote: lesson.explanation || primaryExplanation,
-          }),
+          extendedExplanation: deepDive.en,
+          extendedExplanationTamil: deepDive.ta,
+          extendedExplanationTanglish: deepDive.tanglish,
+          syntaxBlueprint: buildSyntaxBlueprint('python', lesson.title, solCode),
+          commonMistakes: buildCommonMistakes('python', lesson.title),
+          stepByStepWalkthrough: buildStepByStepWalkthrough('python', solCode),
           keyPoints: [
             ...(ch.technicalCore || []).slice(0, 4).map((tc) => `Core concept: ${tc}`),
             ...(lesson.verificationChecks || []).map((vc) => vc.errorMessage || vc.description).filter(Boolean),
@@ -464,13 +474,12 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
           hints: lessonHints,
           expectedErrorRoast: lesson.expectedErrorRoast || inferErrorRoastTag('python', lesson.title),
           expectedOutput: lesson.expectedOutput || '',
-          examples: [
-            {
-              title: lesson.title,
-              explanation: lesson.englishExplanation || lesson.explanation || '',
-              code: lesson.codeExample || '',
-            },
-          ],
+          examples: buildMultipleWorkedExamples({
+            lang: 'python',
+            title: lesson.title,
+            codeExample: solCode,
+            primaryExplanation: lesson.englishExplanation || lesson.explanation || primaryExplanation,
+          }),
           miniQuiz: lesson.miniQuiz
             ? {
                 question: lesson.miniQuiz.question,
@@ -487,10 +496,18 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
         };
       })
     );
-    const pyExtTopics: UnifiedTopic[] = getCsExtensionLessons('python').map((l) => {
+    const pyExtTopics: UnifiedTopic[] = [...getCsExtensionLessons('python'), ...getMissingConceptLessons('python')].map((l) => {
       const primary = l.biteSized?.meaningGeneral || l.biteSized?.meaning || '';
       const expectedOutStr = typeof l.expectedOutput === 'string' ? l.expectedOutput : '';
       const funnyGeneral = l.biteSized?.funnyEgGeneral || '';
+      const deepDive = buildDeepConceptExplanation({
+        lang: 'python',
+        langLabel: 'Python',
+        title: l.title,
+        primary,
+        extraNotes: [l.biteSized?.meaning || ''],
+        expectedOutput: expectedOutStr,
+      });
       return {
         id: String(l.id),
         numericId: l.id,
@@ -512,25 +529,12 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
           analogyTamil: l.biteSized?.funnyEgTamil,
           expectedOutput: expectedOutStr,
         }),
-        extendedExplanation: buildOriginalDeepDive({
-          langLabel: 'Python',
-          chapter: l.chapter || 'Chapter: Core CS',
-          title: l.title,
-          primary,
-          extraNotes: [],
-        }),
-        extendedExplanationTamil: buildTamilDeepDive({
-          langLabel: 'Python',
-          chapter: l.chapter || 'Chapter: Core CS',
-          title: l.title,
-          englishNote: primary,
-        }),
-        extendedExplanationTanglish: buildTanglishDeepDive({
-          langLabel: 'Python',
-          chapter: l.chapter || 'Chapter: Core CS',
-          title: l.title,
-          englishNote: primary,
-        }),
+        extendedExplanation: deepDive.en,
+        extendedExplanationTamil: deepDive.ta,
+        extendedExplanationTanglish: deepDive.tanglish,
+        syntaxBlueprint: buildSyntaxBlueprint('python', l.title, l.solutionCode || l.codeExample),
+        commonMistakes: buildCommonMistakes('python', l.title),
+        stepByStepWalkthrough: buildStepByStepWalkthrough('python', l.solutionCode || l.codeExample),
         keyPoints: expectedOutStr ? [`Expected output when run cleanly: ${expectedOutStr}`] : [],
         funnyLineGeneral: funnyGeneral,
         funnyLineTamil: l.biteSized?.funnyEgTamil || '',
@@ -549,7 +553,13 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
             : buildProgressiveHints(l.title, primary, expectedOutStr, l.verificationChecks?.[0]?.expectedMessage),
         expectedErrorRoast: l.expectedErrorRoast || inferErrorRoastTag('python', l.title),
         expectedOutput: expectedOutStr,
-        examples: [{ title: `${l.title} Example`, explanation: primary, code: l.codeExample }],
+        examples: buildMultipleWorkedExamples({
+          lang: 'python',
+          title: l.title,
+          codeExample: l.codeExample,
+          primaryExplanation: primary,
+          existingExamples: l.examples,
+        }),
         miniQuiz: l.miniQuizQuestion
           ? {
               question: l.miniQuizQuestion.question,
@@ -578,7 +588,7 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
       : lang === 'rust'
       ? rustAllLessons
       : jsLessons;
-  const rawLessons = [...baseLessons, ...getCsExtensionLessons(lang)];
+  const rawLessons = [...baseLessons, ...getCsExtensionLessons(lang), ...getMissingConceptLessons(lang)];
 
   const stickerMap: Record<SupportedTutorialLanguage, string> = {
     python: '🐍',
@@ -631,6 +641,15 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
       }
     }
 
+    const deepDive = buildDeepConceptExplanation({
+      lang,
+      langLabel: langLabelMap[lang],
+      title: l.title,
+      primary,
+      extraNotes: [extraConceptNote, l.biteSized?.meaning || ''],
+      expectedOutput: expectedOutStr,
+    });
+
     return {
       id: String(l.id),
       numericId: l.id,
@@ -652,25 +671,12 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
         analogyTamil: l.biteSized?.funnyEgTamil,
         expectedOutput: expectedOutStr,
       }),
-      extendedExplanation: buildOriginalDeepDive({
-        langLabel: langLabelMap[lang],
-        chapter: l.chapter || `${l.tier} Essentials`,
-        title: l.title,
-        primary,
-        extraNotes: [extraConceptNote],
-      }),
-      extendedExplanationTamil: buildTamilDeepDive({
-        langLabel: langLabelMap[lang],
-        chapter: l.chapter || `${l.tier} Essentials`,
-        title: l.title,
-        englishNote: l.biteSized?.meaning || primary,
-      }),
-      extendedExplanationTanglish: buildTanglishDeepDive({
-        langLabel: langLabelMap[lang],
-        chapter: l.chapter || `${l.tier} Essentials`,
-        title: l.title,
-        englishNote: l.biteSized?.meaning || primary,
-      }),
+      extendedExplanation: deepDive.en,
+      extendedExplanationTamil: deepDive.ta,
+      extendedExplanationTanglish: deepDive.tanglish,
+      syntaxBlueprint: buildSyntaxBlueprint(lang, l.title, l.solutionCode || l.codeExample),
+      commonMistakes: buildCommonMistakes(lang, l.title),
+      stepByStepWalkthrough: buildStepByStepWalkthrough(lang, l.solutionCode || l.codeExample),
       keyPoints,
       funnyLineGeneral: funnyGeneral,
       funnyLineTamil: l.biteSized?.funnyEgTamil || '',
@@ -689,13 +695,13 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
           : buildProgressiveHints(l.title, primary, expectedOutStr, l.verificationChecks?.[0]?.expectedMessage),
       expectedErrorRoast: l.expectedErrorRoast || inferErrorRoastTag(lang, l.title),
       expectedOutput: expectedOutStr,
-    examples: l.examples || [
-      {
-        title: l.title,
-        explanation: l.biteSized?.meaningGeneral || l.biteSized?.meaning || '',
-        code: l.codeExample,
-      },
-    ],
+    examples: buildMultipleWorkedExamples({
+      lang,
+      title: l.title,
+      codeExample: l.codeExample,
+      primaryExplanation: l.biteSized?.meaningGeneral || l.biteSized?.meaning || '',
+      existingExamples: l.examples,
+    }),
     miniQuiz: l.miniQuizQuestion
       ? {
           question: l.miniQuizQuestion.question,

@@ -1,0 +1,620 @@
+// agent-notes: { ctx: "Comprehensive missing core concepts across Python, JS, C, C++, Java, and SQL with active starterCode, solutions, hints, and multiple examples", deps: ["./types", "./unifiedTopics"], state: "active", last: "antigravity@2026-12-15" }
+import type { Lesson } from './types';
+import type { SupportedTutorialLanguage } from './unifiedTopics';
+
+const MISSING_CONCEPT_LESSONS: Record<SupportedTutorialLanguage, Lesson[]> = {
+  python: [
+    {
+      id: 9501,
+      language: 'python',
+      chapter: 'Chapter: Pythonic Mastery & Modern Features',
+      tier: 'Intermediate',
+      title: 'List & Dict Comprehensions',
+      sticker: '⚡',
+      codeExample:
+        'nums = [1, 2, 3, 4, 5, 6]\nevens_squared = [n * n for n in nums if n % 2 == 0]\nword_lengths = {w: len(w) for w in ["code", "lol", "python"]}\nprint(evens_squared)\nprint(word_lengths)',
+      starterCode:
+        'nums = [1, 2, 3, 4, 5, 6]\n# TODO: Create evens_squared using a list comprehension for even numbers\nevens_squared = []\nprint(evens_squared)',
+      solutionCode:
+        'nums = [1, 2, 3, 4, 5, 6]\nevens_squared = [n * n for n in nums if n % 2 == 0]\nword_lengths = {w: len(w) for w in ["code", "lol", "python"]}\nprint(evens_squared)\nprint(word_lengths)',
+      hints: [
+        'A list comprehension follows `[expression for item in iterable if condition]`.',
+        'Use `n * n` as the expression and `if n % 2 == 0` to keep only even numbers.',
+        'Set `evens_squared = [n * n for n in nums if n % 2 == 0]` and print it.',
+      ],
+      expectedOutput: '[4, 16, 36]',
+      gifKeyword: 'python list',
+      biteSized: {
+        meaning:
+          'Comprehensions let you build new lists, dictionaries, and sets in a single readable expression by combining a loop, an optional filter, and a transformation.',
+        meaningGeneral:
+          'Build transformed and filtered lists, dicts, and sets concisely in one expression.',
+        funnyEgTamil:
+          '4 line for-loop ezhudhi append panradhukku badhila, oru single line comprehension-la neat-ah mudichidalam!',
+        funnyEgGeneral:
+          'Why write a 4-line for-loop + .append() when Python lets you pack it into one crisp line?',
+      },
+      examples: [
+        {
+          explanation: 'List comprehension with transform and filter condition.',
+          code: 'nums = [1, 2, 3, 4, 5, 6]\nevens_squared = [n * n for n in nums if n % 2 == 0]\nprint(evens_squared)  # [4, 16, 36]',
+        },
+        {
+          explanation: 'Dictionary comprehension mapping words to their character lengths.',
+          code: 'words = ["api", "db", "cache"]\nlengths = {w: len(w) for w in words}\nprint(lengths)  # {"api": 3, "db": 2, "cache": 5}',
+        },
+      ],
+      miniQuizQuestion: {
+        question: 'What does `[x * 2 for x in [1, 2, 3] if x > 1]` evaluate to?',
+        options: ['[2, 4, 6]', '[4, 6]', '[2, 3]', '[1, 4, 6]'],
+        correctAnswerIndex: 1,
+      },
+    },
+    {
+      id: 9502,
+      language: 'python',
+      chapter: 'Chapter: Pythonic Mastery & Modern Features',
+      tier: 'Intermediate',
+      title: '*args & **kwargs (Flexible Parameters)',
+      sticker: '📦',
+      codeExample:
+        'def summarize(title, *scores, **meta):\n    total = sum(scores)\n    print(f"{title}: total={total}, meta={meta}")\n\nsummarize("Round 1", 10, 20, 30, mode="blitz")',
+      starterCode:
+        'def summarize(title, *scores, **meta):\n    # TODO: Sum all positional scores and print title + total\n    pass\n\nsummarize("Round 1", 10, 20, 30, mode="blitz")',
+      solutionCode:
+        'def summarize(title, *scores, **meta):\n    total = sum(scores)\n    print(f"{title}: total={total}, meta={meta}")\n\nsummarize("Round 1", 10, 20, 30, mode="blitz")',
+      hints: [
+        '`*scores` collects extra positional arguments into a tuple.',
+        'Use `sum(scores)` to add all numbers passed after `title`.',
+        'Print `f"{title}: total={total}, meta={meta}"`.',
+      ],
+      expectedOutput: 'Round 1: total=60',
+      gifKeyword: 'python args',
+      biteSized: {
+        meaning:
+          '`*args` collects any number of extra positional arguments into a tuple, while `**kwargs` collects extra named keyword arguments into a dictionary.',
+        meaningGeneral:
+          'Accept variable numbers of positional (*args) and keyword (**kwargs) arguments cleanly.',
+        funnyEgTamil:
+          'Evlo arguments varum nu munnaadiye theriyalana, *args (tuple) and **kwargs (dict) use panna ellathayum catch pannidum!',
+        funnyEgGeneral:
+          '*args is a backpack for extra values; **kwargs is a labeled filing cabinet for extra options.',
+      },
+      miniQuizQuestion: {
+        question: 'What data type does `**kwargs` receive inside a Python function?',
+        options: ['list', 'tuple', 'dict', 'set'],
+        correctAnswerIndex: 2,
+      },
+    },
+    {
+      id: 9503,
+      language: 'python',
+      chapter: 'Chapter: Pythonic Mastery & Modern Features',
+      tier: 'Expert',
+      title: 'Decorators (@decorator)',
+      sticker: '🎀',
+      codeExample:
+        'def log_call(fn):\n    def wrapper(*args, **kwargs):\n        print("Calling:", fn.__name__)\n        return fn(*args, **kwargs)\n    return wrapper\n\n@log_call\ndef greet(name):\n    print("Hello", name)\n\ngreet("Coder")',
+      starterCode:
+        'def log_call(fn):\n    def wrapper(*args, **kwargs):\n        print("Calling:", fn.__name__)\n        # TODO: Call fn with *args and **kwargs and return the result\n    return wrapper\n\n@log_call\ndef greet(name):\n    print("Hello", name)\n\ngreet("Coder")',
+      solutionCode:
+        'def log_call(fn):\n    def wrapper(*args, **kwargs):\n        print("Calling:", fn.__name__)\n        return fn(*args, **kwargs)\n    return wrapper\n\n@log_call\ndef greet(name):\n    print("Hello", name)\n\ngreet("Coder")',
+      hints: [
+        'A decorator takes a function `fn` and returns a new `wrapper` function.',
+        'Inside `wrapper`, invoke `fn(*args, **kwargs)` after logging.',
+        'Return `fn(*args, **kwargs)` so return values are preserved.',
+      ],
+      expectedOutput: 'Calling: greet\nHello Coder',
+      gifKeyword: 'gift wrap',
+      biteSized: {
+        meaning:
+          'A decorator is a higher-order function that wraps another function to add logging, timing, caching, or auth checks without modifying the original function body.',
+        meaningGeneral:
+          'Wrap functions with reusable cross-cutting behavior using `@decorator` syntax.',
+        funnyEgTamil:
+          'Original function-a touch pannaama, adhu mela oru @decorator gift-wrap potta logging/timing automatic-ah nadakkum!',
+        funnyEgGeneral:
+          '`@decorator` is syntactic sugar for `greet = log_call(greet)`—like putting a turbocharger on a function.',
+      },
+      miniQuizQuestion: {
+        question: 'What is `@timer` placed above `def run():` equivalent to?',
+        options: ['run = timer(run)', 'timer = run(timer)', 'run.timer()', 'import timer'],
+        correctAnswerIndex: 0,
+      },
+    },
+    {
+      id: 9504,
+      language: 'python',
+      chapter: 'Chapter: Pythonic Mastery & Modern Features',
+      tier: 'Expert',
+      title: 'Generators & yield (Lazy Iteration)',
+      sticker: '🌊',
+      codeExample:
+        'def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\nfor num in countdown(3):\n    print(num)',
+      starterCode:
+        'def countdown(n):\n    while n > 0:\n        # TODO: Yield n instead of returning, then decrement n\n        n -= 1\n\nfor num in countdown(3):\n    print(num)',
+      solutionCode:
+        'def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\nfor num in countdown(3):\n    print(num)',
+      hints: [
+        'Replacing `return` with `yield` turns a function into a lazy generator.',
+        'Each `yield n` pauses the function and emits `n` to the `for` loop.',
+        'Write `yield n` right before `n -= 1`.',
+      ],
+      expectedOutput: '3\n2\n1',
+      gifKeyword: 'stream water',
+      biteSized: {
+        meaning:
+          'Generators produce values lazily one at a time with `yield`, pausing execution between items and using O(1) memory even for huge or infinite sequences.',
+        meaningGeneral:
+          'Stream values on demand with `yield` instead of building huge lists in memory.',
+        funnyEgTamil:
+          '1 million numbers-a RAM-la load pannama, `yield` use panna thevaiyana appo onnu onna kuduthute irukkum!',
+        funnyEgGeneral:
+          'A list cooks all 1,000 pancakes at once; a generator serves them hot one by one as you eat.',
+      },
+      miniQuizQuestion: {
+        question: 'Which keyword pauses a Python generator and emits the next value?',
+        options: ['emit', 'pause', 'yield', 'next'],
+        correctAnswerIndex: 2,
+      },
+    },
+  ],
+  javascript: [
+    {
+      id: 9505,
+      language: 'javascript',
+      chapter: 'Chapter: Modern ES6+ & Functional JS',
+      tier: 'Intermediate',
+      title: 'Destructuring, Spread (...) & Rest',
+      sticker: '✨',
+      codeExample:
+        'const user = { name: "Arun", role: "dev", level: 5 };\nconst { name, ...rest } = user;\nconst nums = [1, 2];\nconst combined = [...nums, 3, 4];\nconsole.log(name, combined.join(","));',
+      starterCode:
+        'const user = { name: "Arun", role: "dev" };\n// TODO: Destructure `name` from user and combine [1, 2] with 3, 4 using spread (...)\nconsole.log(user.name);',
+      solutionCode:
+        'const user = { name: "Arun", role: "dev", level: 5 };\nconst { name, ...rest } = user;\nconst nums = [1, 2];\nconst combined = [...nums, 3, 4];\nconsole.log(name, combined.join(","));',
+      hints: [
+        'Object destructuring uses `const { name } = user;` to extract properties directly.',
+        'Array spread uses `[...nums, 3, 4]` to clone and append without mutating `nums`.',
+        'Log `name` and `combined.join(",")`.',
+      ],
+      expectedOutput: 'Arun 1,2,3,4',
+      gifKeyword: 'unpacking box',
+      biteSized: {
+        meaning:
+          'Destructuring unpacks values from arrays or objects into variables cleanly, while spread (`...`) expands elements/properties into a new array or object without mutating the original.',
+        meaningGeneral:
+          'Unpack object/array fields concisely and copy/merge data immutably with `...`.',
+        funnyEgTamil:
+          '`const { name } = user` na object-lerndhu direct-ah unakku thevaiyana key-a mattum eduthukkalam!',
+        funnyEgGeneral:
+          'Destructuring is unpacking groceries straight into the right drawers; spread is cloning without sharing the same box.',
+      },
+      miniQuizQuestion: {
+        question: 'What does `const copy = [...arr]` create in JavaScript?',
+        options: ['A reference to arr', 'A shallow copy array', 'An empty object', 'A syntax error'],
+        correctAnswerIndex: 1,
+      },
+    },
+    {
+      id: 9506,
+      language: 'javascript',
+      chapter: 'Chapter: Modern ES6+ & Functional JS',
+      tier: 'Intermediate',
+      title: 'Array map(), filter() & reduce()',
+      sticker: '🔄',
+      codeExample:
+        'const scores = [45, 82, 91, 60, 77];\nconst passed = scores.filter(s => s >= 70);\nconst doubled = passed.map(s => s * 2);\nconst total = passed.reduce((acc, s) => acc + s, 0);\nconsole.log("Passed:", passed.length, "Sum:", total);',
+      starterCode:
+        'const scores = [45, 82, 91, 60, 77];\n// TODO: Filter scores >= 70, then sum them with reduce()\nconsole.log(scores.length);',
+      solutionCode:
+        'const scores = [45, 82, 91, 60, 77];\nconst passed = scores.filter(s => s >= 70);\nconst total = passed.reduce((acc, s) => acc + s, 0);\nconsole.log("Passed:", passed.length, "Sum:", total);',
+      hints: [
+        '`.filter(s => s >= 70)` keeps only passing scores without mutating `scores`.',
+        '`.reduce((acc, s) => acc + s, 0)` accumulates all values starting from `0`.',
+        'Print `"Passed:", passed.length, "Sum:", total`.',
+      ],
+      expectedOutput: 'Passed: 3 Sum: 250',
+      gifKeyword: 'assembly line',
+      biteSized: {
+        meaning:
+          '`filter` keeps matching elements, `map` transforms each element 1-to-1, and `reduce` folds an entire array down into a single accumulated value (sum, object, or count).',
+        meaningGeneral:
+          'Transform, filter, and aggregate arrays declaratively without manual index loops.',
+        funnyEgTamil:
+          '`filter` na selection, `map` na transformation, `reduce` na ellathayum sethu ore total-ah edukkura magic!',
+        funnyEgGeneral:
+          'filter = bouncer, map = makeover artist, reduce = accountant summing the receipt.',
+      },
+      miniQuizQuestion: {
+        question: 'Which array method returns a NEW array with the same length, transforming every element?',
+        options: ['filter()', 'reduce()', 'map()', 'forEach()'],
+        correctAnswerIndex: 2,
+      },
+    },
+    {
+      id: 9507,
+      language: 'javascript',
+      chapter: 'Chapter: Modern ES6+ & Functional JS',
+      tier: 'Intermediate',
+      title: 'Closures & Lexical Scope',
+      sticker: '🔒',
+      codeExample:
+        'function makeCounter(start = 0) {\n  let count = start;\n  return function () {\n    count += 1;\n    return count;\n  };\n}\n\nconst next = makeCounter(10);\nconsole.log(next());\nconsole.log(next());',
+      starterCode:
+        'function makeCounter(start = 0) {\n  let count = start;\n  // TODO: Return an inner function that increments and returns `count`\n}\n\nconst next = makeCounter(10);\nconsole.log(next());\nconsole.log(next());',
+      solutionCode:
+        'function makeCounter(start = 0) {\n  let count = start;\n  return function () {\n    count += 1;\n    return count;\n  };\n}\n\nconst next = makeCounter(10);\nconsole.log(next());\nconsole.log(next());',
+      hints: [
+        'A closure happens when an inner function remembers variables from its outer function.',
+        'Return `() => { count += 1; return count; }` from `makeCounter`.',
+        'Calling `next()` twice should print `11` then `12`.',
+      ],
+      expectedOutput: '11\n12',
+      gifKeyword: 'secret vault',
+      biteSized: {
+        meaning:
+          'A closure is formed when an inner function retains access to variables in its outer lexical scope even after the outer function has finished executing—enabling private state and function factories.',
+        meaningGeneral:
+          'Inner functions remember their outer scope variables even after the outer call returns.',
+        funnyEgTamil:
+          'Outer function mudinjaalum, inner function adha variables-a memory-la locker pottu vechirukkum—idhu dhaan Closure!',
+        funnyEgGeneral:
+          'Closures give functions a private backpack of variables that nobody outside can tamper with.',
+      },
+      miniQuizQuestion: {
+        question: 'Why does `next()` remember `count` after `makeCounter()` finishes?',
+        options: [
+          'Because count is a global variable',
+          'Because the returned function forms a closure over count',
+          'Because JavaScript caches all function outputs',
+          'Because let is hoisted to window',
+        ],
+        correctAnswerIndex: 1,
+      },
+    },
+    {
+      id: 9508,
+      language: 'javascript',
+      chapter: 'Chapter: Modern ES6+ & Functional JS',
+      tier: 'Beginner',
+      title: 'Optional Chaining (?.) & Nullish Coalescing (??)',
+      sticker: '🛡️',
+      codeExample:
+        'const profile = { settings: { retries: 0 } };\nconst retries = profile?.settings?.retries ?? 3;\nconst theme = profile?.theme ?? "dark";\nconsole.log(retries, theme);',
+      starterCode:
+        'const profile = { settings: { retries: 0 } };\n// TODO: Safely read retries (preserve 0!) and default missing theme to "dark"\nconsole.log(profile.settings.retries);',
+      solutionCode:
+        'const profile = { settings: { retries: 0 } };\nconst retries = profile?.settings?.retries ?? 3;\nconst theme = profile?.theme ?? "dark";\nconsole.log(retries, theme);',
+      hints: [
+        '`?.` short-circuits to `undefined` instead of throwing TypeError when a property is nullish.',
+        '`??` falls back ONLY on `null` or `undefined` (unlike `||`, which treats `0` as falsy).',
+        'Use `profile?.settings?.retries ?? 3` and `profile?.theme ?? "dark"`.',
+      ],
+      expectedOutput: '0 dark',
+      gifKeyword: 'shield protect',
+      biteSized: {
+        meaning:
+          '`?.` safely accesses deeply nested properties without crashing on `null`/`undefined`, while `??` supplies a default value only when the left side is `null` or `undefined` (preserving `0`, `false`, and `""`).',
+        meaningGeneral:
+          'Prevent "Cannot read properties of undefined" with `?.` and preserve valid `0`/`""` defaults with `??`.',
+        funnyEgTamil:
+          '`||` potta `0`-vaiyum false-nu nenachu default kuduthudum; `??` potta `null/undefined` irundha mattum default kudukum!',
+        funnyEgGeneral:
+          '`0 || 3` silently gives 3. `0 ?? 3` respects the zero. Always reach for `??` for numeric defaults.',
+      },
+      miniQuizQuestion: {
+        question: 'What does `0 ?? 10` evaluate to in JavaScript?',
+        options: ['10', '0', 'undefined', 'true'],
+        correctAnswerIndex: 1,
+      },
+    },
+  ],
+  c: [
+    {
+      id: 9509,
+      language: 'c',
+      chapter: 'Chapter: C Systems & Standard Library',
+      tier: 'Intermediate',
+      title: 'Sorting with qsort() & Comparator Functions',
+      sticker: '📊',
+      codeExample:
+        '#include <stdio.h>\n#include <stdlib.h>\n\nint cmp_asc(const void *a, const void *b) {\n    return (*(const int *)a - *(const int *)b);\n}\n\nint main() {\n    int arr[] = {42, 7, 19, 3};\n    qsort(arr, 4, sizeof(int), cmp_asc);\n    printf("%d %d %d %d\\n", arr[0], arr[1], arr[2], arr[3]);\n    return 0;\n}',
+      starterCode:
+        '#include <stdio.h>\n#include <stdlib.h>\n\nint cmp_asc(const void *a, const void *b) {\n    // TODO: Cast a and b to const int* and return their difference\n    return 0;\n}\n\nint main() {\n    int arr[] = {42, 7, 19, 3};\n    qsort(arr, 4, sizeof(int), cmp_asc);\n    printf("%d %d %d %d\\n", arr[0], arr[1], arr[2], arr[3]);\n    return 0;\n}',
+      solutionCode:
+        '#include <stdio.h>\n#include <stdlib.h>\n\nint cmp_asc(const void *a, const void *b) {\n    return (*(const int *)a - *(const int *)b);\n}\n\nint main() {\n    int arr[] = {42, 7, 19, 3};\n    qsort(arr, 4, sizeof(int), cmp_asc);\n    printf("%d %d %d %d\\n", arr[0], arr[1], arr[2], arr[3]);\n    return 0;\n}',
+      hints: [
+        '`qsort` passes `const void *` pointers to your comparator function.',
+        'Cast each pointer with `*(const int *)a` to dereference the integer value.',
+        'Return `(*(const int *)a - *(const int *)b)` for ascending order.',
+      ],
+      expectedOutput: '3 7 19 42',
+      gifKeyword: 'sorting numbers',
+      biteSized: {
+        meaning:
+          'C provides `qsort()` in `<stdlib.h>` to sort arrays of any type by passing a function pointer comparator that takes two `const void *` pointers.',
+        meaningGeneral:
+          'Sort any C array using `<stdlib.h>` `qsort()` and a typed comparator function pointer.',
+        funnyEgTamil:
+          'C-la built-in `.sort()` illana enna? `qsort()` kitta oru comparator function pointer kudutha podhum, super fast-ah sort pannidum!',
+        funnyEgGeneral:
+          '`void *` lets C write one generic sort routine—just tell `qsort` how many bytes each element takes.',
+      },
+      miniQuizQuestion: {
+        question: 'Which header provides `qsort()` in C?',
+        options: ['<stdio.h>', '<string.h>', '<stdlib.h>', '<math.h>'],
+        correctAnswerIndex: 2,
+      },
+    },
+    {
+      id: 9510,
+      language: 'c',
+      chapter: 'Chapter: C Systems & Standard Library',
+      tier: 'Expert',
+      title: 'Dangling Pointers & Safe free()',
+      sticker: '⚠️',
+      codeExample:
+        '#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n    int *ptr = (int *)malloc(sizeof(int));\n    if (ptr != NULL) {\n        *ptr = 99;\n        printf("Value: %d\\n", *ptr);\n        free(ptr);\n        ptr = NULL;\n    }\n    printf("Safe pointer is NULL: %d\\n", ptr == NULL);\n    return 0;\n}',
+      starterCode:
+        '#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n    int *ptr = (int *)malloc(sizeof(int));\n    if (ptr != NULL) {\n        *ptr = 99;\n        printf("Value: %d\\n", *ptr);\n        free(ptr);\n        // TODO: Prevent a dangling pointer by setting ptr to NULL\n    }\n    printf("Safe pointer is NULL: %d\\n", ptr == NULL);\n    return 0;\n}',
+      solutionCode:
+        '#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n    int *ptr = (int *)malloc(sizeof(int));\n    if (ptr != NULL) {\n        *ptr = 99;\n        printf("Value: %d\\n", *ptr);\n        free(ptr);\n        ptr = NULL;\n    }\n    printf("Safe pointer is NULL: %d\\n", ptr == NULL);\n    return 0;\n}',
+      hints: [
+        'After `free(ptr)`, `ptr` still holds the old memory address (a dangling pointer).',
+        'Assign `ptr = NULL;` immediately after `free(ptr);`.',
+        'Checking `ptr == NULL` should then print `1`.',
+      ],
+      expectedOutput: 'Value: 99\nSafe pointer is NULL: 1',
+      gifKeyword: 'memory safety',
+      biteSized: {
+        meaning:
+          'Calling `free(ptr)` releases heap memory back to the OS, but `ptr` still holds the stale address until you explicitly set `ptr = NULL;` to prevent use-after-free bugs.',
+        meaningGeneral:
+          'Always reset pointers to `NULL` immediately after `free()` to eliminate dangling pointers.',
+        funnyEgTamil:
+          'House vacate pannadhukku apram kooda old key-a vechirundha adhu dangling pointer! `free(ptr)` apram `ptr = NULL` podunga.',
+        funnyEgGeneral:
+          'Freeing memory without setting `ptr = NULL` is like demolishing a house and leaving the street sign up.',
+      },
+      miniQuizQuestion: {
+        question: 'What should you assign to a pointer immediately after calling `free(ptr)`?',
+        options: ['0xFFFF', 'NULL', '-1', 'sizeof(ptr)'],
+        correctAnswerIndex: 1,
+      },
+    },
+  ],
+  cpp: [
+    {
+      id: 9511,
+      language: 'cpp',
+      chapter: 'Chapter: Modern C++ & STL Mastery',
+      tier: 'Intermediate',
+      title: 'STL Algorithms (sort, binary_search, accumulate)',
+      sticker: '⚙️',
+      codeExample:
+        '#include <iostream>\n#include <vector>\n#include <algorithm>\n#include <numeric>\n\nint main() {\n    std::vector<int> v = {5, 1, 9, 3};\n    std::sort(v.begin(), v.end());\n    bool found = std::binary_search(v.begin(), v.end(), 3);\n    int total = std::accumulate(v.begin(), v.end(), 0);\n    std::cout << "Found: " << found << " Sum: " << total << std::endl;\n    return 0;\n}',
+      starterCode:
+        '#include <iostream>\n#include <vector>\n#include <algorithm>\n#include <numeric>\n\nint main() {\n    std::vector<int> v = {5, 1, 9, 3};\n    // TODO: Sort v, check binary_search for 3, and compute sum with std::accumulate\n    std::cout << v[0] << std::endl;\n    return 0;\n}',
+      solutionCode:
+        '#include <iostream>\n#include <vector>\n#include <algorithm>\n#include <numeric>\n\nint main() {\n    std::vector<int> v = {5, 1, 9, 3};\n    std::sort(v.begin(), v.end());\n    bool found = std::binary_search(v.begin(), v.end(), 3);\n    int total = std::accumulate(v.begin(), v.end(), 0);\n    std::cout << "Found: " << found << " Sum: " << total << std::endl;\n    return 0;\n}',
+      hints: [
+        '`std::sort(v.begin(), v.end())` sorts in O(N log N) time.',
+        '`std::binary_search(v.begin(), v.end(), 3)` requires the range to be sorted first.',
+        '`std::accumulate(v.begin(), v.end(), 0)` comes from `<numeric>`.',
+      ],
+      expectedOutput: 'Found: 1 Sum: 18',
+      gifKeyword: 'algorithm speed',
+      biteSized: {
+        meaning:
+          'The C++ Standard Template Library (`<algorithm>` and `<numeric>`) provides battle-tested O(N log N) sorting, O(log N) binary search, and reductions that work over any iterator range.',
+        meaningGeneral:
+          'Use `<algorithm>` and `<numeric>` (`sort`, `binary_search`, `accumulate`) instead of hand-written loops.',
+        funnyEgTamil:
+          'Interview-la manual merge sort ezhudhaama, real C++ code-la `std::sort` and `std::binary_search` use panna super fast!',
+        funnyEgGeneral:
+          'Rule of C++: before writing a raw `for` loop, check `<algorithm>`—it is probably already there and faster.',
+      },
+      miniQuizQuestion: {
+        question: 'What precondition must hold before calling `std::binary_search`?',
+        options: [
+          'The vector must contain only positive numbers',
+          'The range must already be sorted',
+          'The vector size must be a power of 2',
+          'All elements must be unique',
+        ],
+        correctAnswerIndex: 1,
+      },
+    },
+    {
+      id: 9512,
+      language: 'cpp',
+      chapter: 'Chapter: Modern C++ & STL Mastery',
+      tier: 'Expert',
+      title: 'Priority Queue (Max-Heap & Min-Heap)',
+      sticker: '🏔️',
+      codeExample:
+        '#include <iostream>\n#include <queue>\n#include <vector>\n\nint main() {\n    std::priority_queue<int> maxHeap;\n    maxHeap.push(10);\n    maxHeap.push(35);\n    maxHeap.push(20);\n    std::cout << "Top: " << maxHeap.top() << std::endl;\n    return 0;\n}',
+      starterCode:
+        '#include <iostream>\n#include <queue>\n\nint main() {\n    std::priority_queue<int> maxHeap;\n    // TODO: Push 10, 35, 20 and print maxHeap.top()\n    return 0;\n}',
+      solutionCode:
+        '#include <iostream>\n#include <queue>\n#include <vector>\n\nint main() {\n    std::priority_queue<int> maxHeap;\n    maxHeap.push(10);\n    maxHeap.push(35);\n    maxHeap.push(20);\n    std::cout << "Top: " << maxHeap.top() << std::endl;\n    return 0;\n}',
+      hints: [
+        '`std::priority_queue<int>` is a max-heap by default.',
+        'Insert items with `.push(...)` and read the largest element with `.top()`.',
+        'Print `"Top: " << maxHeap.top()`.',
+      ],
+      expectedOutput: 'Top: 35',
+      gifKeyword: 'mountain peak',
+      biteSized: {
+        meaning:
+          '`std::priority_queue` maintains a binary heap with O(log N) insertion and O(1) access to the largest (or smallest via `std::greater<int>`) element—essential for Dijkstra and Top-K problems.',
+        meaningGeneral:
+          'Maintain fast O(log N) Top-K / min-max priority access with `std::priority_queue`.',
+        funnyEgTamil:
+          'VIP queue maari—yaar priority adhigamo (`top()`), avanga dhaan first veliya varuvanga!',
+        funnyEgGeneral:
+          'A priority queue does not sort the whole room—it just keeps the VIP standing right at the front.',
+      },
+      miniQuizQuestion: {
+        question: 'What is the time complexity to read `maxHeap.top()` in `std::priority_queue`?',
+        options: ['O(1)', 'O(log N)', 'O(N)', 'O(N log N)'],
+        correctAnswerIndex: 0,
+      },
+    },
+  ],
+  java: [
+    {
+      id: 9513,
+      language: 'java',
+      chapter: 'Chapter: Modern Java & Collections',
+      tier: 'Intermediate',
+      title: 'Optional<T> & Null-Safe Design',
+      sticker: '🎁',
+      codeExample:
+        'import java.util.Optional;\n\npublic class Main {\n    static Optional<String> findUser(int id) {\n        return id == 1 ? Optional.of("Priya") : Optional.empty();\n    }\n    public static void main(String[] args) {\n        String name = findUser(99).orElse("Guest");\n        System.out.println("User: " + name);\n    }\n}',
+      starterCode:
+        'import java.util.Optional;\n\npublic class Main {\n    static Optional<String> findUser(int id) {\n        return id == 1 ? Optional.of("Priya") : Optional.empty();\n    }\n    public static void main(String[] args) {\n        // TODO: Use .orElse("Guest") on findUser(99)\n        System.out.println("User: " + findUser(1).get());\n    }\n}',
+      solutionCode:
+        'import java.util.Optional;\n\npublic class Main {\n    static Optional<String> findUser(int id) {\n        return id == 1 ? Optional.of("Priya") : Optional.empty();\n    }\n    public static void main(String[] args) {\n        String name = findUser(99).orElse("Guest");\n        System.out.println("User: " + name);\n    }\n}',
+      hints: [
+        'Never call `.get()` on an `Optional` without checking `.isPresent()`—it throws `NoSuchElementException`.',
+        'Use `.orElse("Guest")` to provide a safe fallback when the `Optional` is empty.',
+        'Print `"User: " + name`.',
+      ],
+      expectedOutput: 'User: Guest',
+      gifKeyword: 'safe box',
+      biteSized: {
+        meaning:
+          '`Optional<T>` explicitly models a value that might be absent, forcing callers to handle missing data with `.orElse()`, `.orElseThrow()`, or `.map()` instead of crashing with `NullPointerException`.',
+        meaningGeneral:
+          'Eliminate surprise `NullPointerException` bugs by returning `Optional<T>` and unwrapping with `.orElse()`.',
+        funnyEgTamil:
+          'NullPointerException-la irundhu thappikka `Optional.orElse("Guest")` use panna app safe-ah irukkum!',
+        funnyEgGeneral:
+          'Returning `null` is a trapdoor; returning `Optional<T>` puts a clear warning sign on the box.',
+      },
+      miniQuizQuestion: {
+        question: 'Which Optional method returns a fallback value when the Optional is empty?',
+        options: ['.get()', '.orElse()', '.isEmpty()', '.clear()'],
+        correctAnswerIndex: 1,
+      },
+    },
+    {
+      id: 9514,
+      language: 'java',
+      chapter: 'Chapter: Modern Java & Collections',
+      tier: 'Expert',
+      title: 'Java Records (Immutable Data Classes)',
+      sticker: '💎',
+      codeExample:
+        'public class Main {\n    record Point(int x, int y) {}\n\n    public static void main(String[] args) {\n        Point p = new Point(3, 4);\n        System.out.println(p.x() + "," + p.y());\n    }\n}',
+      starterCode:
+        'public class Main {\n    // TODO: Declare a record Point(int x, int y)\n    public static void main(String[] args) {\n        System.out.println("3,4");\n    }\n}',
+      solutionCode:
+        'public class Main {\n    record Point(int x, int y) {}\n\n    public static void main(String[] args) {\n        Point p = new Point(3, 4);\n        System.out.println(p.x() + "," + p.y());\n    }\n}',
+      hints: [
+        'A Java `record` automatically generates constructor, accessors, `equals`, `hashCode`, and `toString`.',
+        'Declare `record Point(int x, int y) {}` inside `Main`.',
+        'Access fields using `p.x()` and `p.y()` (not `getX()`).',
+      ],
+      expectedOutput: '3,4',
+      gifKeyword: 'diamond clean',
+      biteSized: {
+        meaning:
+          'Java `record` classes (Java 16+) declare immutable data carriers in a single line—automatically generating the constructor, `equals()`, `hashCode()`, `toString()`, and accessor methods.',
+        meaningGeneral:
+          'Replace 50 lines of Java boilerplate DTOs with one concise `record` declaration.',
+        funnyEgTamil:
+          'Getter, equals, hashCode, toString ellam 50 line ezhudhaama ore line `record Point(int x, int y) {}` podhum!',
+        funnyEgGeneral:
+          'Records are Java finally admitting you should not need 60 lines just to hold `(x, y)`.',
+      },
+      miniQuizQuestion: {
+        question: 'How do you read field `x` from a Java `record Point(int x, int y)`?',
+        options: ['p.getX()', 'p.x()', 'p.read("x")', 'p->x'],
+        correctAnswerIndex: 1,
+      },
+    },
+  ],
+  sql: [
+    {
+      id: 9515,
+      language: 'sql',
+      chapter: 'Chapter: Constraints & Production SQL',
+      tier: 'Intermediate',
+      title: 'Table Constraints (UNIQUE, CHECK, DEFAULT, NOT NULL)',
+      sticker: '🛡️',
+      codeExample:
+        "CREATE TABLE accounts (\n  id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE,\n  balance REAL NOT NULL DEFAULT 0 CHECK (balance >= 0)\n);\nINSERT INTO accounts (id, email, balance) VALUES (1, 'dev@codelol.io', 250.0);\nSELECT email, balance FROM accounts;",
+      starterCode:
+        "CREATE TABLE accounts (\n  id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE,\n  -- TODO: Add DEFAULT 0 and CHECK (balance >= 0) to balance\n  balance REAL\n);\nINSERT INTO accounts (id, email, balance) VALUES (1, 'dev@codelol.io', 250.0);\nSELECT email, balance FROM accounts;",
+      solutionCode:
+        "CREATE TABLE accounts (\n  id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE,\n  balance REAL NOT NULL DEFAULT 0 CHECK (balance >= 0)\n);\nINSERT INTO accounts (id, email, balance) VALUES (1, 'dev@codelol.io', 250.0);\nSELECT email, balance FROM accounts;",
+      hints: [
+        'Use `NOT NULL UNIQUE` to ensure every account has a distinct email.',
+        'Add `DEFAULT 0 CHECK (balance >= 0)` on the `balance` column.',
+        'Select `email, balance FROM accounts;`.',
+      ],
+      expectedOutput: 'dev@codelol.io | 250',
+      gifKeyword: 'vault lock',
+      biteSized: {
+        meaning:
+          'Constraints (`NOT NULL`, `UNIQUE`, `CHECK`, `DEFAULT`) enforce data integrity directly inside the database engine so invalid or duplicate records can never be saved.',
+        meaningGeneral:
+          'Protect database integrity at the schema level with `NOT NULL`, `UNIQUE`, `CHECK`, and `DEFAULT`.',
+        funnyEgTamil:
+          'App code-la bug irundhaalum database-kulla negative balance or duplicate email pogama `CHECK` and `UNIQUE` guard pannum!',
+        funnyEgGeneral:
+          'Application validation is polite advice; database `CHECK` and `UNIQUE` constraints are the brick wall.',
+      },
+      miniQuizQuestion: {
+        question: 'Which SQL constraint ensures a numeric column never stores a negative value?',
+        options: ['UNIQUE', 'DEFAULT', 'CHECK (col >= 0)', 'PRIMARY KEY'],
+        correctAnswerIndex: 2,
+      },
+    },
+    {
+      id: 9516,
+      language: 'sql',
+      chapter: 'Chapter: Constraints & Production SQL',
+      tier: 'Expert',
+      title: 'Upsert (INSERT ... ON CONFLICT DO UPDATE)',
+      sticker: '🔁',
+      codeExample:
+        "CREATE TABLE settings (key TEXT PRIMARY KEY, val TEXT);\nINSERT INTO settings VALUES ('theme', 'light');\nINSERT INTO settings VALUES ('theme', 'dark') ON CONFLICT(key) DO UPDATE SET val = excluded.val;\nSELECT key, val FROM settings;",
+      starterCode:
+        "CREATE TABLE settings (key TEXT PRIMARY KEY, val TEXT);\nINSERT INTO settings VALUES ('theme', 'light');\n-- TODO: Update the existing 'theme' row to 'dark' using ON CONFLICT(key) DO UPDATE\nSELECT key, val FROM settings;",
+      solutionCode:
+        "CREATE TABLE settings (key TEXT PRIMARY KEY, val TEXT);\nINSERT INTO settings VALUES ('theme', 'light');\nINSERT INTO settings VALUES ('theme', 'dark') ON CONFLICT(key) DO UPDATE SET val = excluded.val;\nSELECT key, val FROM settings;",
+      hints: [
+        'An upsert inserts a row if its key is new, or updates it if the key already exists.',
+        'Use `ON CONFLICT(key) DO UPDATE SET val = excluded.val`.',
+        '`excluded.val` refers to the new value from the attempted INSERT.',
+      ],
+      expectedOutput: 'theme | dark',
+      gifKeyword: 'sync refresh',
+      biteSized: {
+        meaning:
+          'Upsert (`ON CONFLICT ... DO UPDATE`) atomically inserts a new row or updates the conflicting row in a single statement, preventing race conditions between separate SELECT + INSERT/UPDATE queries.',
+        meaningGeneral:
+          'Insert-or-update atomically in one query using `ON CONFLICT(key) DO UPDATE`.',
+        funnyEgTamil:
+          'Key already irundha update pannu, illana insert pannu—rendayum ore atomic query-la `ON CONFLICT` mudichidum!',
+        funnyEgGeneral:
+          'Why check if a row exists and risk a race condition when `ON CONFLICT DO UPDATE` handles both in one shot?',
+      },
+      miniQuizQuestion: {
+        question: 'Inside `ON CONFLICT(key) DO UPDATE`, what pseudo-table holds the incoming row values?',
+        options: ['incoming', 'excluded', 'new_row', 'updated'],
+        correctAnswerIndex: 1,
+      },
+    },
+  ],
+  typescript: [],
+  rust: [],
+};
+
+export function getMissingConceptLessons(lang: SupportedTutorialLanguage): Lesson[] {
+  return MISSING_CONCEPT_LESSONS[lang] || [];
+}

@@ -12,7 +12,7 @@ import { Bugsy } from '@/components/Bugsy';
 import { createClient } from '@/lib/supabase/client';
 import { recordDailyWorkoutStreak } from '@/lib/progress';
 import confetti from 'canvas-confetti';
-import { ChevronLeft, ChevronRight, CheckCircle2, Circle, Flame } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CheckCircle2, Circle, Flame, Code2, AlertTriangle, ListOrdered, Play } from 'lucide-react';
 
 interface InteractiveLibraryClientProps {
   initialLanguage?: string;
@@ -49,6 +49,7 @@ export default function InteractiveLibraryClient({
   const [learnedTopicIds, setLearnedTopicIds] = useState<Set<string>>(new Set());
   const [userId, setUserId] = useState<string | null>(null);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [compilerOverrideCode, setCompilerOverrideCode] = useState<string | null>(null);
 
   const topics = useMemo(() => getUnifiedTopics(activeLang), [activeLang]);
 
@@ -60,6 +61,10 @@ export default function InteractiveLibraryClient({
     }
     return topics[0]?.id || '1';
   });
+
+  useEffect(() => {
+    setCompilerOverrideCode(null);
+  }, [activeTopicId, activeLang]);
 
   useEffect(() => {
     const currentMatches = topics.some((t) => t.id === activeTopicId);
@@ -402,25 +407,55 @@ export default function InteractiveLibraryClient({
                   </div>
                 )}
 
+                {activeTopic.syntaxBlueprint && (
+                  <div className="pt-3 border-t border-zinc-800/70 space-y-2">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
+                      <Code2 size={14} />
+                      <span>Syntax Blueprint</span>
+                    </h2>
+                    <pre className="p-3 rounded-xl bg-zinc-950 border border-purple-500/25 text-xs sm:text-sm font-mono text-purple-200 overflow-x-auto whitespace-pre-wrap">
+                      {activeTopic.syntaxBlueprint.pattern}
+                    </pre>
+                    <p className="text-xs text-zinc-400 leading-relaxed">
+                      {activeTopic.syntaxBlueprint.rule}
+                    </p>
+                  </div>
+                )}
+
                 {activeTopic.examples &&
-                  activeTopic.examples.length > 0 &&
-                  activeTopic.examples.some((ex) => ex.code && ex.code !== activeTopic.codeExample) && (
-                    <div className="pt-3 border-t border-zinc-800/70 space-y-2.5">
+                  activeTopic.examples.length > 0 && (
+                    <div className="pt-3 border-t border-zinc-800/70 space-y-3">
                       <h2 className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-                        Quick Syntax Snippets
+                        Worked Examples ({activeTopic.examples.length})
                       </h2>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 gap-3">
                         {activeTopic.examples.map((ex, idx) => (
                           <div
                             key={idx}
-                            className="rounded-xl bg-zinc-950/80 border border-zinc-800/90 p-3.5 space-y-2"
+                            className="rounded-xl bg-zinc-950/85 border border-zinc-800/90 p-4 space-y-2.5"
                           >
-                            <p className="text-xs font-medium text-zinc-300">
-                              {ex.explanation && ex.explanation.trim() !== activeTopic.explanation.trim()
-                                ? ex.explanation
-                                : `Pattern ${idx + 1}: ${ex.title || activeTopic.title}`}
-                            </p>
-                            <pre className="text-xs font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-xs font-semibold text-zinc-200">
+                                {ex.title || `Example ${idx + 1}`}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCompilerOverrideCode(ex.code);
+                                  handleScrollToCompiler();
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-purple-600/20 hover:bg-purple-600/35 text-purple-300 border border-purple-500/30 transition-colors cursor-pointer shrink-0"
+                              >
+                                <Play size={10} className="fill-purple-300" />
+                                <span>Try in Compiler</span>
+                              </button>
+                            </div>
+                            {ex.explanation && (
+                              <p className="text-xs text-zinc-400 leading-relaxed">
+                                {ex.explanation}
+                              </p>
+                            )}
+                            <pre className="text-xs font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap bg-black/50 p-3 rounded-lg border border-zinc-800/70">
                               {ex.code}
                             </pre>
                           </div>
@@ -428,6 +463,49 @@ export default function InteractiveLibraryClient({
                       </div>
                     </div>
                   )}
+
+                {activeTopic.stepByStepWalkthrough && activeTopic.stepByStepWalkthrough.length > 0 && (
+                  <div className="pt-3 border-t border-zinc-800/70 space-y-2.5">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                      <ListOrdered size={14} />
+                      <span>Step-by-Step Code Walkthrough</span>
+                    </h2>
+                    <div className="space-y-2">
+                      {activeTopic.stepByStepWalkthrough.map((step, idx) => (
+                        <div
+                          key={idx}
+                          className="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800/70 text-xs"
+                        >
+                          <code className="font-mono text-emerald-300 bg-zinc-900 px-2 py-1 rounded border border-zinc-800 shrink-0 max-w-full overflow-x-auto">
+                            L{step.lineNumber}: {step.line}
+                          </code>
+                          <span className="text-zinc-300 leading-relaxed">{step.note}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {activeTopic.commonMistakes && activeTopic.commonMistakes.length > 0 && (
+                  <div className="pt-3 border-t border-zinc-800/70 space-y-2.5">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                      <AlertTriangle size={14} />
+                      <span>Common Mistakes &amp; Traps</span>
+                    </h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {activeTopic.commonMistakes.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="rounded-xl bg-amber-950/15 border border-amber-500/25 p-3.5 space-y-1.5 text-xs"
+                        >
+                          <p className="font-bold text-amber-300">✗ {item.mistake}</p>
+                          <p className="text-zinc-400 leading-relaxed">{item.why}</p>
+                          <p className="text-emerald-300 font-medium">✓ Fix: {item.fix}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Bugsy Meme / Humor Card */}
@@ -478,7 +556,9 @@ export default function InteractiveLibraryClient({
             {/* Live Interactive Compiler */}
             <section>
               <InteractiveCompiler
-                initialCode={activeTopic.codeExample}
+                initialCode={compilerOverrideCode ?? (activeTopic.starterCode || activeTopic.codeExample)}
+                solutionCode={activeTopic.solutionCode || activeTopic.codeExample}
+                hints={activeTopic.hints}
                 language={activeLang}
                 expectedOutput={activeTopic.expectedOutput}
                 humorPref={humorPref}
