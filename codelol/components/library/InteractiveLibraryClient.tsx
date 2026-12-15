@@ -7,7 +7,6 @@ import { LibrarySidebar } from './LibrarySidebar';
 import { LibraryHeader } from './LibraryHeader';
 import { LiveExampleCard } from './LiveExampleCard';
 import { InteractiveCompiler } from './InteractiveCompiler';
-import { PracticeExercise } from './PracticeExercise';
 import { Bugsy } from '@/components/Bugsy';
 import { createClient } from '@/lib/supabase/client';
 import { recordDailyWorkoutStreak } from '@/lib/progress';
@@ -558,9 +557,7 @@ export default function InteractiveLibraryClient({
             <section>
               <InteractiveCompiler
                 initialCode={compilerOverrideCode ?? activeTopic.codeExample}
-                practiceStarterCode={activeTopic.starterCode}
-                solutionCode={activeTopic.solutionCode || activeTopic.codeExample}
-                hints={activeTopic.hints}
+                isTeachingMode={true}
                 language={activeLang}
                 expectedOutput={activeTopic.expectedOutput}
                 humorPref={humorPref}
@@ -572,20 +569,6 @@ export default function InteractiveLibraryClient({
                 }}
               />
             </section>
-
-            {/* Practice Exercises */}
-            {activeTopic.miniQuiz && (
-              <section>
-                <PracticeExercise
-                  quiz={activeTopic.miniQuiz}
-                  onCorrect={() => {
-                    if (!learnedTopicIds.has(activeTopic.id)) {
-                      handleToggleLearned(activeTopic.id);
-                    }
-                  }}
-                />
-              </section>
-            )}
 
             {/* Bottom Navigation */}
             <footer className="pt-8 mt-8 flex items-center justify-between gap-4">

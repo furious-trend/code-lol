@@ -20,6 +20,7 @@ interface InteractiveCompilerProps {
   practiceStarterCode?: string;
   solutionCode?: string;
   hints?: string[];
+  isTeachingMode?: boolean;
   language: string;
   expectedOutput?: string;
   humorPref?: 'general' | 'tamil';
@@ -44,6 +45,7 @@ export function InteractiveCompiler({
   practiceStarterCode,
   solutionCode,
   hints,
+  isTeachingMode = false,
   language,
   expectedOutput,
   humorPref = 'general',
@@ -210,7 +212,7 @@ export function InteractiveCompiler({
             <span className="hidden sm:inline">{isCopied ? 'Copied' : 'Copy'}</span>
           </button>
 
-          {hints && hints.length > 0 && (
+          {!isTeachingMode && hints && hints.length > 0 && (
             <button
               type="button"
               onClick={() => setRevealedHintCount((prev) => (prev < hints.length ? prev + 1 : 0))}
@@ -228,7 +230,7 @@ export function InteractiveCompiler({
             </button>
           )}
 
-          {practiceStarterCode && practiceStarterCode.trim() !== initialCode.trim() && (
+          {!isTeachingMode && practiceStarterCode && practiceStarterCode.trim() !== initialCode.trim() && (
             <button
               type="button"
               onClick={handleTogglePractice}
@@ -243,7 +245,7 @@ export function InteractiveCompiler({
             </button>
           )}
 
-          {solutionCode && solutionCode.trim() !== initialCode.trim() && (
+          {!isTeachingMode && solutionCode && solutionCode.trim() !== initialCode.trim() && (
             <button
               type="button"
               onClick={handleToggleSolution}
@@ -340,7 +342,7 @@ export function InteractiveCompiler({
           </div>
 
           <div className="flex items-center gap-2 ml-auto">
-            {matchedExpected !== null && (
+            {!isTeachingMode && matchedExpected !== null && (
               <div className="flex items-center gap-1.5 text-xs font-semibold">
                 {matchedExpected ? (
                   <span className="text-cyan-400 flex items-center gap-1">
