@@ -548,6 +548,7 @@ export default function InteractiveLibraryClient({
                     : activeTopic.exampleFunnyNote
                 }
                 code={activeTopic.codeExample}
+                expectedOutput={activeTopic.expectedOutput}
                 language={activeLang}
                 onTryItYourself={handleScrollToCompiler}
               />

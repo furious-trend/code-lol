@@ -626,83 +626,192 @@ export function buildMultipleWorkedExamples(params: {
   }
 
   const cat = classifyConcept(lang, title);
+  const t = title.toLowerCase();
 
-  const variationByLang: Record<SupportedTutorialLanguage, WorkedExample[]> = {
-    python: [
+  if (lang === 'sql') {
+    if (/join/.test(t)) {
+      return [
+        firstExample,
+        {
+          title: '2. Handling Unmatched Rows with LEFT JOIN + COALESCE',
+          explanation: 'Use LEFT JOIN when you want to keep parent rows even when no child rows exist.',
+          code: `CREATE TABLE depts (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE staff (id INTEGER PRIMARY KEY, name TEXT, dept_id INTEGER);\nINSERT INTO depts VALUES (1, 'Eng'), (2, 'Design');\nINSERT INTO staff VALUES (1, 'Asha', 1);\nSELECT d.name AS dept, COALESCE(s.name, 'Unassigned') AS member FROM depts d LEFT JOIN staff s ON d.id = s.dept_id;`,
+        },
+      ];
+    }
+    if (/group by|having|aggregate|count|sum|avg|min|max/.test(t)) {
+      return [
+        firstExample,
+        {
+          title: '2. Filtering Groups with HAVING vs WHERE',
+          explanation: 'WHERE filters raw rows first; HAVING filters groups after COUNT/SUM.',
+          code: `CREATE TABLE orders (id INTEGER PRIMARY KEY, customer TEXT, amount REAL);\nINSERT INTO orders VALUES (1, 'Abi', 120), (2, 'Abi', 80), (3, 'Bala', 50);\nSELECT customer, COUNT(*) AS order_count, SUM(amount) AS total FROM orders WHERE amount >= 50 GROUP BY customer HAVING SUM(amount) >= 100;`,
+        },
+      ];
+    }
+    if (/window|row_number|rank|lag|lead|running/.test(t)) {
+      return [
+        firstExample,
+        {
+          title: '2. Top-N per Category Using PARTITION BY',
+          explanation: 'Rank rows independently inside each department without collapsing rows.',
+          code: `CREATE TABLE scores (team TEXT, player TEXT, pts INTEGER);\nINSERT INTO scores VALUES ('Red', 'Anu', 90), ('Red', 'Dev', 85), ('Blue', 'Sam', 95);\nSELECT team, player, pts, ROW_NUMBER() OVER (PARTITION BY team ORDER BY pts DESC) AS team_rank FROM scores;`,
+        },
+      ];
+    }
+    if (/cte|with |subquery|exists|recursive/.test(t)) {
+      return [
+        firstExample,
+        {
+          title: '2. Multi-Step Analysis with a CTE',
+          explanation: 'Break complex filtering into a readable named temporary result set using WITH.',
+          code: `CREATE TABLE sales (rep TEXT, total REAL);\nINSERT INTO sales VALUES ('Kiran', 300), ('Maya', 500), ('Leo', 200);\nWITH avg_cte AS (SELECT AVG(total) AS avg_total FROM sales)\nSELECT s.rep, s.total FROM sales s, avg_cte WHERE s.total >= avg_cte.avg_total;`,
+        },
+      ];
+    }
+    if (/create|insert|update|delete|alter|constraint|conflict|transaction|trigger/.test(t)) {
+      return [
+        firstExample,
+        {
+          title: '2. Safe Schema & Filtered Mutation',
+          explanation: 'Always enforce constraints at table creation and filter UPDATE/DELETE with WHERE.',
+          code: `CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT NOT NULL, done INTEGER DEFAULT 0);\nINSERT INTO tasks (id, title) VALUES (1, 'Write tests'), (2, 'Deploy');\nUPDATE tasks SET done = 1 WHERE id = 1;\nSELECT id, title, done FROM tasks ORDER BY id;`,
+        },
+      ];
+    }
+    return [
+      firstExample,
       {
-        title: '2. Real-World Function Pattern',
-        explanation: `Wrapping "${title}" inside a reusable Python helper function with clean return values.`,
-        code:
-          cat === 'loops'
-            ? `def summarize(nums):\n    total = 0\n    for n in nums:\n        if n > 0:\n            total += n\n    return total\n\nprint(summarize([3, -1, 7, 2]))`
-            : cat === 'collections'
-            ? `scores = {"alice": 92, "bob": 85, "cara": 98}\ntop_students = [name for name, s in scores.items() if s >= 90]\nprint("Top:", top_students)`
-            : `def demo_concept(label, value):\n    return f"[{label}] -> {value}"\n\nprint(demo_concept("${title.replace(/"/g, '')}", "Verified"))`,
+        title: '2. Filtered & Sorted Projection',
+        explanation: 'Combine column aliases, WHERE conditions, and deterministic ORDER BY + LIMIT.',
+        code: `CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, price REAL);\nINSERT INTO products VALUES (1, 'Keyboard', 45), (2, 'Mouse', 25), (3, 'Monitor', 220);\nSELECT name, price FROM products WHERE price >= 40 ORDER BY price DESC LIMIT 2;`,
       },
-      {
-        title: '3. Edge Case & Safe Guard',
-        explanation: 'Handling empty or unexpected inputs safely before processing.',
-        code: `def safe_process(items):\n    if not items:\n        return "Empty input handled safely"\n    return f"Processed {len(items)} item(s): {items[0]}"\n\nprint(safe_process([]))\nprint(safe_process(["first"]))`,
-      },
-    ],
-    javascript: [
-      {
-        title: '2. Modern ES6+ Pattern',
-        explanation: `Using const, arrow functions, and template literals with "${title}".`,
-        code:
-          cat === 'collections'
-            ? `const prices = [100, 250, 80];\nconst discounted = prices.filter(p => p >= 100).map(p => p * 0.9);\nconsole.log("Discounted:", discounted);`
-            : `const formatResult = (topic, ok = true) => \`\${topic}: \${ok ? "PASS" : "FAIL"}\`;\nconsole.log(formatResult("${title.replace(/"/g, '')}"));`,
-      },
-      {
-        title: '3. Safe Edge-Case Check',
-        explanation: 'Guarding against null/undefined values using `??` and `?.`.',
-        code: `const config = { retries: 0 };\nconst retries = config?.retries ?? 3;\nconsole.log("Configured retries:", retries);`,
-      },
-    ],
-    typescript: [
-      {
-        title: '2. Type-Safe Helper Function',
-        explanation: `Applying explicit TypeScript parameter and return types for "${title}".`,
-        code: `interface Result {\n  topic: string;\n  passed: boolean;\n}\n\nfunction checkTopic(topic: string): Result {\n  return { topic, passed: topic.length > 0 };\n}\n\nconsole.log(JSON.stringify(checkTopic("${title.replace(/"/g, '')}")));`,
-      },
-    ],
-    c: [
-      {
-        title: '2. Modular C Helper Function',
-        explanation: `Separating "${title}" logic into a clean function with explicit return codes.`,
-        code: `#include <stdio.h>\n\nint double_positive(int n) {\n    if (n <= 0) return 0;\n    return n * 2;\n}\n\nint main() {\n    printf("Result: %d\\n", double_positive(12));\n    return 0;\n}`,
-      },
-    ],
-    cpp: [
-      {
-        title: '2. Modern C++ Range & Const Ref',
-        explanation: `Idiomatic C++ using const references and standard containers.`,
-        code: `#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> nums = {10, 20, 30};\n    int sum = 0;\n    for (const int& x : nums) sum += x;\n    std::cout << "Sum: " << sum << std::endl;\n    return 0;\n}`,
-      },
-    ],
-    java: [
-      {
-        title: '2. Clean OOP Utility Method',
-        explanation: `Encapsulating "${title}" in a static helper with null-safe checks.`,
-        code: `public class Main {\n    static String formatStatus(String name, boolean ok) {\n        if (name == null) return "Unknown";\n        return name + ": " + (ok ? "Ready" : "Retry");\n    }\n    public static void main(String[] args) {\n        System.out.println(formatStatus("${title.replace(/"/g, '')}", true));\n    }\n}`,
-      },
-    ],
-    rust: [
-      {
-        title: '2. Safe Borrowing & Option Handling',
-        explanation: `Idiomatic Rust borrowing with \`&\` and safe Option unwrapping.`,
-        code: `fn first_item(items: &[i32]) -> Option<i32> {\n    items.first().copied()\n}\n\nfn main() {\n    let nums = [10, 20, 30];\n    println!("First: {:?}", first_item(&nums));\n}`,
-      },
-    ],
-    sql: [
-      {
-        title: '2. Safe Filter & Projection Pattern',
-        explanation: 'Combining aliases, WHERE filtering, and deterministic ORDER BY.',
-        code: `CREATE TABLE demo_items (id INTEGER PRIMARY KEY, name TEXT, score INTEGER);\nINSERT INTO demo_items VALUES (1, 'Alpha', 90), (2, 'Beta', 75), (3, 'Gamma', 95);\nSELECT name, score FROM demo_items WHERE score >= 80 ORDER BY score DESC;`,
-      },
-    ],
+    ];
+  }
+
+  const examplesByCategory: Partial<Record<ConceptCategory, Partial<Record<SupportedTutorialLanguage, WorkedExample[]>>>> = {
+    output: {
+      python: [{ title: '2. Formatted Output with f-strings & sep', explanation: 'Format values inline and control separators cleanly.', code: 'lang = "Python"\nversion = 3.12\nprint(f"Learning {lang} v{version}", "Ready!", sep=" | ")' }],
+      javascript: [{ title: '2. Template Literals & Multi-Value Logging', explanation: 'Interpolate expressions directly inside backtick strings.', code: 'const user = "Coders";\nconst level = 2;\nconsole.log(`Welcome ${user} -> Level ${level}`);' }],
+      typescript: [{ title: '2. Typed Template Output', explanation: 'Format strongly typed values with template literals.', code: 'const topic: string = "Output";\nconst count: number = 3;\nconsole.log(`${topic}: ${count} items`);' }],
+      c: [{ title: '2. Multiple Format Specifiers in printf()', explanation: 'Print integers, floats, and strings together with width formatting.', code: '#include <stdio.h>\nint main() {\n    int level = 1;\n    double score = 98.5;\n    printf("Level %d | Score: %.1f\\n", level, score);\n    return 0;\n}' }],
+      cpp: [{ title: '2. Chaining Output with std::cout', explanation: 'Chain strings and numbers seamlessly with <<.', code: '#include <iostream>\nint main() {\n    int level = 1;\n    std::cout << "Level: " << level << " | Ready!" << std::endl;\n    return 0;\n}' }],
+      java: [{ title: '2. Formatted Output with System.out.printf', explanation: 'Use printf for aligned numbers alongside println.', code: 'public class Main {\n    public static void main(String[] args) {\n        System.out.printf("Level %d: %s%n", 1, "Ready");\n    }\n}' }],
+      rust: [{ title: '2. Positional & Debug Formatting in println!', explanation: 'Use {} for Display and {:?} for Debug output.', code: 'fn main() {\n    let nums = [1, 2, 3];\n    println!("Count: {} | Items: {:?}", nums.len(), nums);\n}' }],
+    },
+    variables: {
+      python: [{ title: '2. Dynamic Rebinding & Multiple Assignment', explanation: 'Unpack multiple variables in one line and inspect types.', code: 'x, y = 10, 20\nx, y = y, x  # Pythonic swap\nprint(f"x={x}, y={y}, type={type(x).__name__}")' }],
+      javascript: [{ title: '2. const vs let Reassignment', explanation: 'Use const for fixed bindings and let only when values change.', code: 'const maxLives = 3;\nlet currentLives = maxLives;\ncurrentLives -= 1;\nconsole.log("Lives:", currentLives, "Max:", maxLives);' }],
+      typescript: [{ title: '2. Explicit Annotations & Inference', explanation: 'Combine inferred constants with explicit type annotations.', code: 'const title = "TypeScript";\nlet score: number = 100;\nscore += 25;\nconsole.log(title, score);' }],
+      c: [{ title: '2. Constants, sizeof & Variable Initialization', explanation: 'Always initialize variables and check byte sizes with sizeof.', code: '#include <stdio.h>\nint main() {\n    const int MAX = 100;\n    int val = 42;\n    printf("val=%d, MAX=%d, bytes=%zu\\n", val, MAX, sizeof(val));\n    return 0;\n}' }],
+      cpp: [{ title: '2. const, auto & Braced Initialization', explanation: 'Braced initialization prevents accidental narrowing conversions.', code: '#include <iostream>\nint main() {\n    const auto ratio{2.5};\n    int count{4};\n    std::cout << "Total: " << count * ratio << std::endl;\n    return 0;\n}' }],
+      java: [{ title: '2. Primitive vs final Constants', explanation: 'Use final for constants and explicit types for primitives.', code: 'public class Main {\n    public static void main(String[] args) {\n        final int MAX_USERS = 50;\n        int active = 12;\n        System.out.println("Active: " + active + "/" + MAX_USERS);\n    }\n}' }],
+      rust: [{ title: '2. Immutable vs let mut & Shadowing', explanation: 'Shadowing lets you transform a variable without mutating the original.', code: 'fn main() {\n    let spaces = "   ";\n    let spaces = spaces.len();\n    let mut score = 10;\n    score += 5;\n    println!("spaces={}, score={}", spaces, score);\n}' }],
+    },
+    operators: {
+      python: [{ title: '2. Floor Division (//), Modulo (%) & Power (**)', explanation: 'Compare true division / against integer floor division //.', code: 'print("7 / 2 =", 7 / 2)\nprint("7 // 2 =", 7 // 2, "rem =", 7 % 2)\nprint("2 ** 5 =", 2 ** 5)' }],
+      javascript: [{ title: '2. Strict Equality (===) & Ternary Operator', explanation: 'Avoid type coercion bugs with === and write concise ternaries.', code: 'const input = "5";\nconsole.log("Strict:", input === 5);\nconst label = Number(input) >= 5 ? "Pass" : "Fail";\nconsole.log("Label:", label);' }],
+      typescript: [{ title: '2. Nullish Coalescing & Typed Arithmetic', explanation: 'Combine typed math with safe nullish defaults.', code: 'const bonus: number | undefined = 0;\nconst total: number = 100 + (bonus ?? 10);\nconsole.log("Total:", total);' }],
+      c: [{ title: '2. Integer vs Floating-Point Division', explanation: 'Cast one operand to double to avoid integer truncation.', code: '#include <stdio.h>\nint main() {\n    int a = 5, b = 2;\n    printf("int=%d, float=%.1f\\n", a / b, (double)a / b);\n    return 0;\n}' }],
+      cpp: [{ title: '2. static_cast<double> & Compound Assignment', explanation: 'Use static_cast for explicit, readable numeric conversions.', code: '#include <iostream>\nint main() {\n    int a = 7, b = 2;\n    double exact = static_cast<double>(a) / b;\n    std::cout << "Exact: " << exact << std::endl;\n    return 0;\n}' }],
+      java: [{ title: '2. .equals() vs == & Modulo Check', explanation: 'Use .equals() for String content and % for divisibility.', code: 'public class Main {\n    public static void main(String[] args) {\n        String s1 = new String("hi");\n        String s2 = "hi";\n        System.out.println("equals=" + s1.equals(s2) + ", even=" + (10 % 2 == 0));\n    }\n}' }],
+      rust: [{ title: '2. Explicit Numeric Casting with as', explanation: 'Rust requires explicit `as` casts when mixing integer and float types.', code: 'fn main() {\n    let a = 7;\n    let b = 2;\n    println!("exact = {}", (a as f64) / (b as f64));\n}' }],
+    },
+    conditionals: {
+      python: [{ title: '2. Multi-Branch if / elif / else Guard', explanation: 'Order conditions from strictest threshold down to fallback.', code: 'score = 84\nif score >= 90:\n    grade = "A"\nelif score >= 80:\n    grade = "B"\nelse:\n    grade = "C"\nprint("Grade:", grade)' }],
+      javascript: [{ title: '2. Switch Statement & Early Return Guard', explanation: 'Keep conditional branches flat with early returns.', code: 'function getRoleBadge(role) {\n  switch (role) {\n    case "admin": return "Admin";\n    case "mod": return "Moderator";\n    default: return "Member";\n  }\n}\nconsole.log(getRoleBadge("mod"));' }],
+      typescript: [{ title: '2. Type Narrowing Inside if/else', explanation: 'TypeScript narrows union types inside typeof checks.', code: 'function formatId(id: string | number): string {\n  if (typeof id === "number") return `#${id.toFixed(0)}`;\n  return id.toUpperCase();\n}\nconsole.log(formatId(42), formatId("abc"));' }],
+      c: [{ title: '2. Nested Conditionals & Ternary Expression', explanation: 'Combine if/else branches with the ternary operator.', code: '#include <stdio.h>\nint main() {\n    int temp = 28;\n    const char *state = (temp >= 30) ? "Hot" : "Mild";\n    printf("Weather: %s\\n", state);\n    return 0;\n}' }],
+      cpp: [{ title: '2. if / else if & Switch Branching', explanation: 'Match discrete integer or enum cases cleanly with switch.', code: '#include <iostream>\nint main() {\n    int code = 2;\n    switch (code) {\n        case 1: std::cout << "Start\\n"; break;\n        case 2: std::cout << "Run\\n"; break;\n        default: std::cout << "Idle\\n";\n    }\n    return 0;\n}' }],
+      java: [{ title: '2. Boolean Guard & Switch Expression', explanation: 'Validate preconditions early before executing main logic.', code: 'public class Main {\n    static String classify(int n) {\n        if (n < 0) return "Negative";\n        if (n == 0) return "Zero";\n        return "Positive";\n    }\n    public static void main(String[] args) {\n        System.out.println(classify(7));\n    }\n}' }],
+      rust: [{ title: '2. if as an Expression & match', explanation: 'Assign values directly from if/else and match expressions.', code: 'fn main() {\n    let num = 5;\n    let kind = if num % 2 == 0 { "even" } else { "odd" };\n    println!("{} is {}", num, kind);\n}' }],
+    },
+    loops: {
+      python: [{ title: '2. Loop Control with break, continue & enumerate', explanation: 'Skip negative numbers with continue and stop early with break.', code: 'nums = [4, -2, 7, 0, 9]\nfor idx, n in enumerate(nums):\n    if n < 0:\n        continue\n    if n == 0:\n        break\n    print(f"idx={idx}, val={n}")' }],
+      javascript: [{ title: '2. for...of with break & continue', explanation: 'Iterate values cleanly and exit early when target is reached.', code: 'const items = ["a", "skip", "b", "stop", "c"];\nfor (const item of items) {\n  if (item === "skip") continue;\n  if (item === "stop") break;\n  console.log(item);\n}' }],
+      typescript: [{ title: '2. Typed Array Iteration & Accumulation', explanation: 'Sum typed items using for...of without index bugs.', code: 'const prices: number[] = [12, 18, 5];\nlet total = 0;\nfor (const p of prices) total += p;\nconsole.log("Total:", total);' }],
+      c: [{ title: '2. while vs for with break & continue', explanation: 'Skip even numbers and stop when reaching the limit.', code: '#include <stdio.h>\nint main() {\n    for (int i = 1; i <= 6; i++) {\n        if (i % 2 == 0) continue;\n        if (i > 5) break;\n        printf("%d ", i);\n    }\n    return 0;\n}' }],
+      cpp: [{ title: '2. Range-Based for & Countdown while', explanation: 'Iterate cleanly with const auto& and control flow.', code: '#include <iostream>\n#include <vector>\nint main() {\n    std::vector<int> v = {2, 4, 6};\n    for (const auto& x : v) std::cout << x << " ";\n    std::cout << std::endl;\n    return 0;\n}' }],
+      java: [{ title: '2. Enhanced for-each & Loop Control', explanation: 'Use continue to skip elements and break to exit early.', code: 'public class Main {\n    public static void main(String[] args) {\n        int[] arr = {1, 2, 3, 4, 5};\n        for (int n : arr) {\n            if (n == 2) continue;\n            if (n == 4) break;\n            System.out.println(n);\n        }\n    }\n}' }],
+      rust: [{ title: '2. Range Loops (0..5) & loop Returning a Value', explanation: 'Break out of a Rust loop with a computed return value.', code: 'fn main() {\n    let mut n = 0;\n    let res = loop {\n        n += 1;\n        if n == 3 { break n * 10; }\n    };\n    println!("Result: {}", res);\n}' }],
+    },
+    functions: {
+      python: [{ title: '2. Default Parameters & Multiple Return Values', explanation: 'Return a tuple of results and unpack it at the call site.', code: 'def min_max(nums, default=0):\n    if not nums:\n        return default, default\n    return min(nums), max(nums)\n\nlo, hi = min_max([8, 2, 15])\nprint("Min:", lo, "Max:", hi)' }],
+      javascript: [{ title: '2. Arrow Functions, Default Args & Callbacks', explanation: 'Pass a small callback function to customize behavior.', code: 'const applyTwice = (x, fn = (n) => n + 1) => fn(fn(x));\nconsole.log(applyTwice(5, (n) => n * 2));' }],
+      typescript: [{ title: '2. Typed Function Signatures & Optional Params', explanation: 'Make optional parameters explicit and return a guaranteed type.', code: 'function greet(name: string, title?: string): string {\n  return title ? `Hello, ${title} ${name}` : `Hello, ${name}`;\n}\nconsole.log(greet("Dev", "Dr."));\nconsole.log(greet("Sam"));' }],
+      c: [{ title: '2. Function Prototype & Pass by Value', explanation: 'Declare prototypes above main() so callers know the signature.', code: '#include <stdio.h>\nint square(int n);\nint main() {\n    printf("5^2 = %d\\n", square(5));\n    return 0;\n}\nint square(int n) { return n * n; }' }],
+      cpp: [{ title: '2. Function Overloading & Default Arguments', explanation: 'Provide clean defaults or overload for different types.', code: '#include <iostream>\nint add(int a, int b = 10) { return a + b; }\ndouble add(double a, double b) { return a + b; }\nint main() {\n    std::cout << add(5) << " " << add(2.5, 3.5) << std::endl;\n    return 0;\n}' }],
+      java: [{ title: '2. Overloaded Static Methods', explanation: 'Overload methods by parameter count or type.', code: 'public class Main {\n    static int area(int side) { return side * side; }\n    static int area(int w, int h) { return w * h; }\n    public static void main(String[] args) {\n        System.out.println(area(4) + " " + area(4, 5));\n    }\n}' }],
+      rust: [{ title: '2. Expression Returns & Borrowing Slices', explanation: 'Functions borrow slices with &[i32] and return the final expression.', code: 'fn sum_slice(nums: &[i32]) -> i32 {\n    nums.iter().sum()\n}\nfn main() {\n    println!("Sum: {}", sum_slice(&[3, 4, 5]));\n}' }],
+    },
+    collections: {
+      python: [{ title: '2. Dictionary Counting & Set Deduplication', explanation: 'Count frequencies in O(N) using dict.get() and deduplicate with set().', code: 'words = ["py", "js", "py", "sql"]\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\nprint("Unique:", len(set(words)), "Counts:", counts)' }],
+      javascript: [{ title: '2. Filtering, Mapping & Joining Arrays', explanation: 'Chain immutable array methods without mutating the original list.', code: 'const nums = [1, 2, 3, 4, 5];\nconst evenDoubled = nums.filter(n => n % 2 === 0).map(n => n * 2);\nconsole.log("Original:", nums.length, "Result:", evenDoubled);' }],
+      typescript: [{ title: '2. Typed Readonly Arrays & Map<K, V>', explanation: 'Enforce immutability on arrays and type keys/values in Map.', code: 'const tags: readonly string[] = ["ts", "safe"];\nconst counts = new Map<string, number>();\ntags.forEach((t, i) => counts.set(t, i + 1));\nconsole.log(counts.get("ts"), counts.size);' }],
+      c: [{ title: '2. Array Traversal & String Length', explanation: 'Track array length explicitly and respect the null terminator \\0.', code: '#include <stdio.h>\n#include <string.h>\nint main() {\n    char word[] = "CodeLOL";\n    printf("Len=%zu, First=%c\\n", strlen(word), word[0]);\n    return 0;\n}' }],
+      cpp: [{ title: '2. std::vector & std::unordered_map Lookup', explanation: 'Use vector for dynamic arrays and unordered_map for O(1) lookup.', code: '#include <iostream>\n#include <unordered_map>\nint main() {\n    std::unordered_map<std::string, int> xp{{"cpp", 50}};\n    std::cout << "XP: " << xp["cpp"] << std::endl;\n    return 0;\n}' }],
+      java: [{ title: '2. ArrayList & HashMap Frequency Lookup', explanation: 'Store dynamic lists in ArrayList and fast key lookups in HashMap.', code: 'import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Map<String, Integer> map = new HashMap<>();\n        map.put("java", 100);\n        System.out.println("Score: " + map.getOrDefault("java", 0));\n    }\n}' }],
+      rust: [{ title: '2. Vec<T> & Safe .get() Indexing', explanation: 'Use .get() to handle out-of-bounds access safely without panics.', code: 'fn main() {\n    let mut v = vec![10, 20];\n    v.push(30);\n    println!("Third: {:?}, Missing: {:?}", v.get(2), v.get(9));\n}' }],
+    },
+    memory: {
+      python: [{ title: '2. Shallow Copy vs Reference Aliasing', explanation: 'Assigning a list aliases it; slicing [:] or .copy() creates a new list.', code: 'a = [1, 2]\nb = a.copy()\nb.append(3)\nprint("a:", a, "b:", b)' }],
+      javascript: [{ title: '2. Object Reference vs Shallow Clone', explanation: 'Use spread {...obj} to avoid mutating the original object.', code: 'const base = { hp: 100 };\nconst clone = { ...base, hp: 80 };\nconsole.log("base:", base.hp, "clone:", clone.hp);' }],
+      typescript: [{ title: '2. Readonly Properties & Immutability', explanation: 'Prevent accidental mutations at compile time with Readonly<T>.', code: 'type Point = Readonly<{ x: number; y: number }>;\nconst p: Point = { x: 3, y: 4 };\nconsole.log(p.x + p.y);' }],
+      c: [{ title: '2. Dynamic Heap Allocation with NULL Check & free', explanation: 'Always verify malloc() is non-NULL and free() when finished.', code: '#include <stdio.h>\n#include <stdlib.h>\nint main() {\n    int *arr = (int *)calloc(3, sizeof(int));\n    if (arr == NULL) return 1;\n    arr[1] = 25;\n    printf("arr[1]=%d\\n", arr[1]);\n    free(arr);\n    arr = NULL;\n    return 0;\n}' }],
+      cpp: [{ title: '2. Pass by Reference (&) Without Copying', explanation: 'Mutate caller state directly or read large objects via const&.', code: '#include <iostream>\nvoid boost(int& score) { score += 10; }\nint main() {\n    int s = 90;\n    boost(s);\n    std::cout << "Score: " << s << std::endl;\n    return 0;\n}' }],
+      java: [{ title: '2. Passing Object References Safely', explanation: 'Objects live on the heap; methods receive a copy of the reference.', code: 'public class Main {\n    static class Box { int val = 10; }\n    static void addFive(Box b) { b.val += 5; }\n    public static void main(String[] args) {\n        Box b = new Box();\n        addFive(b);\n        System.out.println(b.val);\n    }\n}' }],
+      rust: [{ title: '2. Immutable Borrow (&) vs Mutable Borrow (&mut)', explanation: 'Borrow without transferring ownership so the caller keeps the value.', code: 'fn append_tag(s: &mut String) {\n    s.push_str("-verified");\n}\nfn main() {\n    let mut text = String::from("rust");\n    append_tag(&mut text);\n    println!("{}", text);\n}' }],
+    },
+    oop: {
+      python: [{ title: '2. Class, __init__, Method & Inheritance', explanation: 'Override a base method cleanly while reusing super().__init__.', code: 'class Animal:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return "..."\n\nclass Dog(Animal):\n    def speak(self):\n        return f"{self.name}: Woof!"\n\nprint(Dog("Rex").speak())' }],
+      javascript: [{ title: '2. Class Inheritance with extends & super()', explanation: 'Call super() in child constructors before accessing this.', code: 'class User {\n  constructor(name) { this.name = name; }\n}\nclass Admin extends User {\n  constructor(name) { super(name); }\n  badge() { return `Admin:${this.name}`; }\n}\nconsole.log(new Admin("Maya").badge());' }],
+      typescript: [{ title: '2. Interface Contract & Parameter Properties', explanation: 'Enforce class shape with implements and private readonly fields.', code: 'interface Printable { label(): string; }\nclass Card implements Printable {\n  constructor(private readonly title: string) {}\n  label() { return `[${this.title}]`; }\n}\nconsole.log(new Card("OOP").label());' }],
+      c: [{ title: '2. Struct Encapsulation & Pointer Arrow (->)', explanation: 'Bundle data in a struct and pass struct pointers to helper functions.', code: '#include <stdio.h>\ntypedef struct { int x; int y; } Point;\nvoid shift(Point *p, int dx) { p->x += dx; }\nint main() {\n    Point p = {2, 5};\n    shift(&p, 3);\n    printf("Point(%d, %d)\\n", p.x, p.y);\n    return 0;\n}' }],
+      cpp: [{ title: '2. Encapsulation, Constructor & Method Override', explanation: 'Keep state private and expose virtual polymorphic behavior.', code: '#include <iostream>\nclass Shape {\npublic:\n    virtual int area() const { return 0; }\n};\nclass Square : public Shape {\n    int s;\npublic:\n    Square(int side) : s(side) {}\n    int area() const override { return s * s; }\n};\nint main() {\n    Square sq(5);\n    std::cout << "Area: " << sq.area() << std::endl;\n    return 0;\n}' }],
+      java: [{ title: '2. Encapsulation with Private Fields & Getters', explanation: 'Protect invariants inside setters instead of exposing public fields.', code: 'public class Main {\n    static class Account {\n        private int balance;\n        public void deposit(int amt) { if (amt > 0) balance += amt; }\n        public int getBalance() { return balance; }\n    }\n    public static void main(String[] args) {\n        Account a = new Account();\n        a.deposit(150);\n        System.out.println(a.getBalance());\n    }\n}' }],
+      rust: [{ title: '2. Struct Methods (impl) & Trait Behavior', explanation: 'Implement shared traits across structs without class inheritance.', code: 'trait Greet { fn hello(&self) -> String; }\nstruct Dev { name: String }\nimpl Greet for Dev {\n    fn hello(&self) -> String { format!("Hi, {}!", self.name) }\n}\nfn main() {\n    let d = Dev { name: String::from("Rustacean") };\n    println!("{}", d.hello());\n}' }],
+    },
+    errors: {
+      python: [{ title: '2. Specific except + finally Cleanup', explanation: 'Catch specific exceptions like ZeroDivisionError and run finally always.', code: 'try:\n    res = 10 / 0\nexcept ZeroDivisionError as e:\n    print("Caught:", e)\nfinally:\n    print("Cleanup done")' }],
+      javascript: [{ title: '2. Throwing & Narrowing Errors in try/catch', explanation: 'Check err instanceof Error before reading err.message.', code: 'try {\n  throw new Error("Invalid input");\n} catch (err) {\n  const msg = err instanceof Error ? err.message : String(err);\n  console.log("Handled:", msg);\n}' }],
+      typescript: [{ title: '2. Safe unknown Error Narrowing', explanation: 'Strict TypeScript types caught errors as unknown.', code: 'try {\n  JSON.parse("{bad}");\n} catch (err: unknown) {\n  console.log(err instanceof Error ? "Error caught" : "Unknown");\n}' }],
+      c: [{ title: '2. Defensive Return Codes & NULL Guards', explanation: 'Return explicit error codes and validate pointers before dereferencing.', code: '#include <stdio.h>\nint safe_div(int a, int b, int *out) {\n    if (b == 0 || out == NULL) return -1;\n    *out = a / b;\n    return 0;\n}\nint main() {\n    int res = 0;\n    if (safe_div(10, 0, &res) != 0) printf("Handled divide by zero\\n");\n    return 0;\n}' }],
+      cpp: [{ title: '2. Catching std::runtime_error by const Reference', explanation: 'Throw standard exceptions and catch by const std::exception&.', code: '#include <iostream>\n#include <stdexcept>\nint main() {\n    try {\n        throw std::runtime_error("Bad state");\n    } catch (const std::exception& e) {\n        std::cout << "Caught: " << e.what() << std::endl;\n    }\n    return 0;\n}' }],
+      java: [{ title: '2. Specific Exception Handling & finally', explanation: 'Catch specific runtime exceptions and always run cleanup.', code: 'public class Main {\n    public static void main(String[] args) {\n        try {\n            int x = 10 / 0;\n        } catch (ArithmeticException e) {\n            System.out.println("Caught: " + e.getMessage());\n        } finally {\n            System.out.println("Done");\n        }\n    }\n}' }],
+      rust: [{ title: '2. Recoverable Errors with Result<T, E> & ?', explanation: 'Propagate errors cleanly with ? instead of panicking.', code: 'fn parse_port(s: &str) -> Result<u16, std::num::ParseIntError> {\n    let p: u16 = s.parse()?;\n    Ok(p)\n}\nfn main() {\n    println!("{:?}", parse_port("8080"));\n}' }],
+    },
+    async: {
+      python: [{ title: '2. Generator Pipeline for Lazy Streaming', explanation: 'Chain generators without allocating intermediate lists.', code: 'nums = (n * n for n in range(1, 5))\nprint("Sum of squares:", sum(nums))' }],
+      javascript: [{ title: '2. async / await with try / catch', explanation: 'Await Promises cleanly and handle rejections in try/catch.', code: 'async function fetchScore() {\n  return Promise.resolve(95);\n}\n(async () => {\n  try {\n    const s = await fetchScore();\n    console.log("Score:", s);\n  } catch (e) { console.error(e); }\n})();' }],
+      typescript: [{ title: '2. Typed Promise<T> & async Function', explanation: 'Annotate async return types with Promise<T>.', code: 'async function loadCount(): Promise<number> {\n  return 3;\n}\nloadCount().then((n) => console.log("Count:", n));' }],
+      cpp: [{ title: '2. Joining a std::thread Safely', explanation: 'Always call join() before std::thread leaves scope.', code: '#include <iostream>\n#include <thread>\nint main() {\n    std::thread t([]() { std::cout << "Worker done\\n"; });\n    t.join();\n    return 0;\n}' }],
+      java: [{ title: '2. Starting and Joining a Thread', explanation: 'Use Thread.join() to wait for background work to finish.', code: 'public class Main {\n    public static void main(String[] args) throws InterruptedException {\n        Thread t = new Thread(() -> System.out.println("Async task"));\n        t.start();\n        t.join();\n    }\n}' }],
+      rust: [{ title: '2. Spawning a Thread with move', explanation: 'Transfer owned data into threads safely with move closures.', code: 'use std::thread;\nfn main() {\n    let msg = String::from("Worker");\n    let h = thread::spawn(move || println!("{} ready", msg));\n    h.join().unwrap();\n}' }],
+    },
+    algorithms: {
+      python: [{ title: '2. O(N) Hash Lookup vs Nested Loops', explanation: 'Use a set/dict to solve Two-Sum style lookups in linear time.', code: 'nums = [2, 7, 11, 15]\ntarget = 9\nseen = {}\nfor i, n in enumerate(nums):\n    if target - n in seen:\n        print("Pair:", [seen[target - n], i])\n    seen[n] = i' }],
+      javascript: [{ title: '2. O(N) Frequency Map Pattern', explanation: 'Use Map for fast O(1) frequency counting.', code: 'const text = "banana";\nconst freq = new Map();\nfor (const ch of text) freq.set(ch, (freq.get(ch) ?? 0) + 1);\nconsole.log("a count:", freq.get("a"));' }],
+      typescript: [{ title: '2. Generic Binary Search Helper', explanation: 'Write reusable O(log N) search with type safety.', code: 'function findIndex(arr: readonly number[], target: number): number {\n  let l = 0, r = arr.length - 1;\n  while (l <= r) {\n    const m = (l + r) >> 1;\n    if (arr[m] === target) return m;\n    if (arr[m] < target) l = m + 1; else r = m - 1;\n  }\n  return -1;\n}\nconsole.log(findIndex([1, 4, 9, 16], 9));' }],
+      c: [{ title: '2. Linear Scan for Max Element', explanation: 'Handle array bounds carefully in a single O(N) pass.', code: '#include <stdio.h>\nint main() {\n    int a[] = {4, 19, 7, 12};\n    int best = a[0];\n    for (int i = 1; i < 4; i++) if (a[i] > best) best = a[i];\n    printf("Max: %d\\n", best);\n    return 0;\n}' }],
+      cpp: [{ title: '2. Sorting + Binary Search with STL', explanation: 'Combine std::sort and std::lower_bound.', code: '#include <iostream>\n#include <vector>\n#include <algorithm>\nint main() {\n    std::vector<int> v{9, 2, 7, 4};\n    std::sort(v.begin(), v.end());\n    std::cout << "Found 7: " << std::binary_search(v.begin(), v.end(), 7) << std::endl;\n    return 0;\n}' }],
+      java: [{ title: '2. Stack LIFO Traversal with ArrayDeque', explanation: 'Prefer ArrayDeque over legacy Stack for LIFO algorithms.', code: 'import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Deque<Integer> stack = new ArrayDeque<>();\n        stack.push(10); stack.push(20);\n        System.out.println("Pop: " + stack.pop());\n    }\n}' }],
+      rust: [{ title: '2. Built-in Slice Sort & Binary Search', explanation: 'Slices provide zero-overhead sort and binary_search.', code: 'fn main() {\n    let mut v = vec![8, 3, 12, 5];\n    v.sort();\n    println!("Index of 8: {:?}", v.binary_search(&8));\n}' }],
+    },
+    generics: {
+      typescript: [{ title: '2. Generic Constraint (<T extends { length: number }>)', explanation: 'Constrain generics so only compatible shapes are accepted.', code: 'function longest<T extends { length: number }>(a: T, b: T): T {\n  return a.length >= b.length ? a : b;\n}\nconsole.log(longest("rust", "typescript"));' }],
+      cpp: [{ title: '2. Generic Template Function', explanation: 'Write one template that works for int, double, or string.', code: '#include <iostream>\ntemplate <typename T>\nT pickMax(T a, T b) { return (a > b) ? a : b; }\nint main() {\n    std::cout << pickMax(3, 9) << " " << pickMax(2.5, 1.5) << std::endl;\n    return 0;\n}' }],
+      java: [{ title: '2. Generic Box<T> Class', explanation: 'Parameterize classes with <T> for compile-time type safety.', code: 'public class Main {\n    static class Box<T> {\n        private final T val;\n        Box(T val) { this.val = val; }\n        T get() { return val; }\n    }\n    public static void main(String[] args) {\n        System.out.println(new Box<>("TypeSafe").get());\n    }\n}' }],
+      rust: [{ title: '2. Generic Function with Trait Bound', explanation: 'Require PartialOrd so generic comparisons compile safely.', code: 'fn max_val<T: PartialOrd>(a: T, b: T) -> T {\n    if a >= b { a } else { b }\n}\nfn main() {\n    println!("Max: {}", max_val(12, 25));\n}' }],
+    },
+    general: {},
   };
 
-  return [firstExample, ...(variationByLang[lang] || [])];
+  const categoryMatches = examplesByCategory[cat]?.[lang];
+  if (categoryMatches && categoryMatches.length > 0) {
+    return [firstExample, ...categoryMatches];
+  }
+
+  // Fallback to output examples if a specific language/category combo isn't specialized above
+  const fallback = examplesByCategory.output?.[lang] || [];
+  return [firstExample, ...fallback];
 }

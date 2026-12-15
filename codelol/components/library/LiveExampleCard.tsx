@@ -9,6 +9,7 @@ interface LiveExampleCardProps {
   explanation?: string;
   funnyNote?: string;
   code: string;
+  expectedOutput?: string;
   language?: string;
   onTryItYourself: () => void;
 }
@@ -18,6 +19,7 @@ export function LiveExampleCard({
   explanation,
   funnyNote,
   code,
+  expectedOutput,
   language = 'python',
   onTryItYourself,
 }: LiveExampleCardProps) {
@@ -64,6 +66,18 @@ export function LiveExampleCard({
       <div className="p-4 bg-zinc-950 font-mono text-xs sm:text-sm text-cyan-300 overflow-x-auto whitespace-pre leading-relaxed select-text border-b border-zinc-800/60">
         {code}
       </div>
+
+      {/* Expected Output */}
+      {expectedOutput && expectedOutput.trim().length > 0 && (
+        <div className="px-5 py-2.5 bg-zinc-950/70 border-b border-zinc-800/60 flex flex-col sm:flex-row sm:items-center gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 shrink-0">
+            Expected Output:
+          </span>
+          <pre className="text-xs font-mono text-emerald-300 whitespace-pre-wrap break-words">
+            {expectedOutput}
+          </pre>
+        </div>
+      )}
 
       {/* Funny Note Callout */}
       {funnyNote && (

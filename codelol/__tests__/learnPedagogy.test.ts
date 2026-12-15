@@ -29,6 +29,11 @@ describe('/learn Curriculum Pedagogy & Missing Concepts', () => {
         expect(topic.commonMistakes && topic.commonMistakes.length).toBeGreaterThanOrEqual(1);
         expect(topic.stepByStepWalkthrough && topic.stepByStepWalkthrough.length).toBeGreaterThanOrEqual(1);
         expect(topic.examples && topic.examples.length).toBeGreaterThanOrEqual(2);
+        for (const ex of topic.examples || []) {
+          expect(ex.code).not.toContain('demo_concept');
+          expect(ex.code).not.toContain('safe_process');
+          expect(ex.code).not.toContain('demo_items');
+        }
         expect((topic.starterCode || '').trim().length).toBeGreaterThan(0);
         expect((topic.solutionCode || '').trim().length).toBeGreaterThan(0);
         expect(topic.hints && topic.hints.length).toBeGreaterThanOrEqual(2);
