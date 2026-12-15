@@ -247,6 +247,38 @@ export function buildSyntaxBlueprint(
   return blueprints[cat]?.[lang] || blueprints.general[lang] || { pattern: codeExample.split('\n')[0] || '', rule: 'Practice with the examples below.' };
 }
 
+export function enrichConceptExplanation(
+  lang: SupportedTutorialLanguage,
+  langLabel: string,
+  title: string,
+  primary: string
+): string {
+  const clean = primary.trim();
+  if (clean.length >= 110) return clean;
+  const blueprint = buildSyntaxBlueprint(lang, title, '');
+  const cat = classifyConcept(lang, title);
+  const roleMap: Record<ConceptCategory, string> = {
+    output: 'It lets your program communicate results, debug values, and verify behavior immediately.',
+    variables: 'Variables store named values in memory so you can read, update, and reuse data across your program.',
+    operators: 'Operators combine and compare values to compute results and drive program decisions.',
+    conditionals: 'Conditionals inspect boolean expressions so your code can choose different paths at runtime.',
+    loops: 'Loops repeat a block of logic cleanly over collections or ranges without duplicating code.',
+    functions: 'Functions package reusable logic with clear inputs and return values so programs stay modular.',
+    collections: 'Collections organize multiple values together so you can iterate, filter, and look up data efficiently.',
+    memory: 'Understanding references and memory ownership prevents accidental mutations, leaks, and crashes.',
+    oop: 'Object-oriented patterns group state and behavior into clean, reusable blueprints.',
+    errors: 'Structured error handling catches invalid states gracefully instead of letting the program crash.',
+    async: 'Asynchronous execution lets your code wait on slow work without blocking other tasks.',
+    sql: 'SQL queries declare the exact rows, joins, and aggregations you want from relational tables.',
+    algorithms: 'Algorithms pair smart data access with step-by-step invariants to solve problems quickly.',
+    generics: 'Type parameters and contracts catch mismatches at compile time while keeping code reusable.',
+    general: `Mastering "${title}" helps you write cleaner, more reliable ${langLabel} code.`,
+  };
+  return clean
+    ? `${clean} ${roleMap[cat]} (${blueprint.rule})`
+    : `${title} in ${langLabel}: ${roleMap[cat]} (${blueprint.rule})`;
+}
+
 export function buildDeepConceptExplanation(params: {
   lang: SupportedTutorialLanguage;
   langLabel: string;

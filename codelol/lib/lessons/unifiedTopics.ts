@@ -17,6 +17,7 @@ import {
   buildCommonMistakes,
   buildStepByStepWalkthrough,
   buildMultipleWorkedExamples,
+  enrichConceptExplanation,
   type SyntaxBlueprint,
   type CommonMistake,
   type WalkthroughStep,
@@ -497,7 +498,8 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
       })
     );
     const pyExtTopics: UnifiedTopic[] = [...getCsExtensionLessons('python'), ...getMissingConceptLessons('python')].map((l) => {
-      const primary = l.biteSized?.meaningGeneral || l.biteSized?.meaning || '';
+      const primaryRaw = l.biteSized?.meaningGeneral || l.biteSized?.meaning || '';
+      const primary = enrichConceptExplanation('python', 'Python', l.title, primaryRaw);
       const expectedOutStr = typeof l.expectedOutput === 'string' ? l.expectedOutput : '';
       const funnyGeneral = l.biteSized?.funnyEgGeneral || '';
       const deepDive = buildDeepConceptExplanation({
@@ -613,7 +615,8 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
   };
 
   const standardTopics: UnifiedTopic[] = rawLessons.map((l) => {
-    const primary = l.biteSized?.meaningGeneral || l.biteSized?.meaning || '';
+    const primaryRaw = l.biteSized?.meaningGeneral || l.biteSized?.meaning || '';
+    const primary = enrichConceptExplanation(lang, langLabelMap[lang], l.title, primaryRaw);
     const extraConceptNote =
       l.workoutSteps?.find((s) => s.explanation)?.explanation ||
       l.workoutSteps?.find((s) => s.memeNote)?.memeNote ||

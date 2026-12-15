@@ -17,6 +17,7 @@ import { translateBeginnerError } from '@/lib/beginnerErrors';
 
 interface InteractiveCompilerProps {
   initialCode: string;
+  practiceStarterCode?: string;
   solutionCode?: string;
   hints?: string[];
   language: string;
@@ -40,6 +41,7 @@ const monacoLangMap: Record<string, string> = {
 
 export function InteractiveCompiler({
   initialCode,
+  practiceStarterCode,
   solutionCode,
   hints,
   language,
@@ -53,6 +55,7 @@ export function InteractiveCompiler({
   const [execResult, setExecResult] = useState<ExecutionResult | null>(null);
   const [execStatus, setExecStatus] = useState<ExecutionStatus>('ready');
   const [showingSolution, setShowingSolution] = useState(false);
+  const [showingPractice, setShowingPractice] = useState(false);
   const [revealedHintCount, setRevealedHintCount] = useState(0);
   const [output, setOutput] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +80,7 @@ export function InteractiveCompiler({
     setExecResult(null);
     setExecStatus('ready');
     setShowingSolution(false);
+    setShowingPractice(false);
     setRevealedHintCount(0);
     clearRoast();
   }, [initialCode, language, clearRoast]);
@@ -139,7 +143,20 @@ export function InteractiveCompiler({
     setExecResult(null);
     setExecStatus('ready');
     setShowingSolution(false);
+    setShowingPractice(false);
     clearRoast();
+  };
+
+  const handleTogglePractice = () => {
+    if (!practiceStarterCode) return;
+    if (showingPractice) {
+      setCode(initialCode);
+      setShowingPractice(false);
+    } else {
+      setCode(practiceStarterCode);
+      setShowingPractice(true);
+      setShowingSolution(false);
+    }
   };
 
   const handleToggleSolution = () => {
@@ -150,6 +167,7 @@ export function InteractiveCompiler({
     } else {
       setCode(solutionCode);
       setShowingSolution(true);
+      setShowingPractice(false);
     }
   };
 
@@ -210,7 +228,22 @@ export function InteractiveCompiler({
             </button>
           )}
 
-          {solutionCode && (
+          {practiceStarterCode && practiceStarterCode.trim() !== initialCode.trim() && (
+            <button
+              type="button"
+              onClick={handleTogglePractice}
+              className={`flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg transition-colors cursor-pointer ${
+                showingPractice
+                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                  : 'text-zinc-400 hover:text-zinc-200 bg-zinc-800/80 hover:bg-zinc-800'
+              }`}
+              title={showingPractice ? 'Load Working Example' : 'Try Practice TODO'}
+            >
+              <span className="hidden sm:inline">{showingPractice ? 'Load Example' : 'Practice TODO'}</span>
+            </button>
+          )}
+
+          {solutionCode && solutionCode.trim() !== initialCode.trim() && (
             <button
               type="button"
               onClick={handleToggleSolution}

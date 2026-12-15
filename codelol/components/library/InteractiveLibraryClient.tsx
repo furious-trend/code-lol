@@ -557,7 +557,8 @@ export default function InteractiveLibraryClient({
             {/* Live Interactive Compiler */}
             <section>
               <InteractiveCompiler
-                initialCode={compilerOverrideCode ?? (activeTopic.starterCode || activeTopic.codeExample)}
+                initialCode={compilerOverrideCode ?? activeTopic.codeExample}
+                practiceStarterCode={activeTopic.starterCode}
                 solutionCode={activeTopic.solutionCode || activeTopic.codeExample}
                 hints={activeTopic.hints}
                 language={activeLang}
