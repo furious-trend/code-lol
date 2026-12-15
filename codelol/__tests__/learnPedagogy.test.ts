@@ -49,28 +49,36 @@ describe('/learn Curriculum Pedagogy & Missing Concepts', () => {
       '*args & **kwargs (Flexible Parameters)',
       'Decorators (@decorator)',
       'Generators & yield (Lazy Iteration)',
+      'Context Managers (with Statement)',
+      'Lambda, map(), filter() & zip()',
     ]);
     checkTitles('javascript', [
       'Destructuring, Spread (...) & Rest',
       'Array map(), filter() & reduce()',
       'Closures & Lexical Scope',
       'Optional Chaining (?.) & Nullish Coalescing (??)',
+      'JSON.stringify() & JSON.parse()',
+      'Map & Set Collections',
     ]);
     checkTitles('c', [
       'Sorting with qsort() & Comparator Functions',
       'Dangling Pointers & Safe free()',
+      'Binary Search on Sorted Arrays in C',
     ]);
     checkTitles('cpp', [
       'STL Algorithms (sort, binary_search, accumulate)',
       'Priority Queue (Max-Heap & Min-Heap)',
+      'Smart Pointers (std::unique_ptr & std::shared_ptr)',
     ]);
     checkTitles('java', [
       'Optional<T> & Null-Safe Design',
       'Java Records (Immutable Data Classes)',
+      'Try-With-Resources (AutoCloseable)',
     ]);
     checkTitles('sql', [
       'Table Constraints (UNIQUE, CHECK, DEFAULT, NOT NULL)',
       'Upsert (INSERT ... ON CONFLICT DO UPDATE)',
+      'Many-to-Many Junction Tables & Multi-Joins',
     ]);
   });
 });

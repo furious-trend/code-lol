@@ -158,6 +158,78 @@ const MISSING_CONCEPT_LESSONS: Record<SupportedTutorialLanguage, Lesson[]> = {
         correctAnswerIndex: 2,
       },
     },
+    {
+      id: 9517,
+      language: 'python',
+      chapter: 'Chapter: Pythonic Mastery & Modern Features',
+      tier: 'Intermediate',
+      title: 'Context Managers (with Statement)',
+      sticker: '🔐',
+      codeExample:
+        'class ManagedStep:\n    def __enter__(self):\n        print("Resource opened")\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print("Resource closed safely")\n\nwith ManagedStep():\n    print("Working inside with-block")',
+      starterCode:
+        'class ManagedStep:\n    def __enter__(self):\n        print("Resource opened")\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print("Resource closed safely")\n\n# TODO: Use `with ManagedStep():` and print "Working inside with-block"',
+      solutionCode:
+        'class ManagedStep:\n    def __enter__(self):\n        print("Resource opened")\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print("Resource closed safely")\n\nwith ManagedStep():\n    print("Working inside with-block")',
+      hints: [
+        'A context manager automatically runs `__enter__` at block entry and `__exit__` when leaving.',
+        'Wrap the body inside `with ManagedStep():`.',
+        'Even if an error occurs inside `with`, `__exit__` still runs to clean up.',
+      ],
+      expectedOutput: 'Resource opened\nWorking inside with-block\nResource closed safely',
+      gifKeyword: 'door lock',
+      biteSized: {
+        meaning:
+          'The `with` statement guarantees deterministic setup (`__enter__`) and cleanup (`__exit__`) for files, locks, and database connections—even if an exception is raised inside the block.',
+        meaningGeneral:
+          'Guarantee automatic resource cleanup with `with` context managers.',
+        funnyEgTamil:
+          'File open pannitu close panna marandhaa bug varum; `with` block use panna veliya varumbodhu automatic-ah close aagidum!',
+        funnyEgGeneral:
+          '`with` is like an automatic door closer—no matter how fast you run out, the resource still shuts cleanly.',
+      },
+      miniQuizQuestion: {
+        question: 'Which two dunder methods define a class-based context manager in Python?',
+        options: ['__init__ and __del__', '__enter__ and __exit__', '__open__ and __close__', '__start__ and __stop__'],
+        correctAnswerIndex: 1,
+      },
+    },
+    {
+      id: 9518,
+      language: 'python',
+      chapter: 'Chapter: Pythonic Mastery & Modern Features',
+      tier: 'Intermediate',
+      title: 'Lambda, map(), filter() & zip()',
+      sticker: '🔗',
+      codeExample:
+        'names = ["Ana", "Bob", "Cara"]\nscores = [85, 92, 78]\npaired = list(zip(names, scores))\nhigh = list(filter(lambda p: p[1] >= 80, paired))\nprint("Paired:", paired)\nprint("High:", high)',
+      starterCode:
+        'names = ["Ana", "Bob", "Cara"]\nscores = [85, 92, 78]\n# TODO: Pair names and scores with zip(), then filter score >= 80\nprint(list(zip(names, scores)))',
+      solutionCode:
+        'names = ["Ana", "Bob", "Cara"]\nscores = [85, 92, 78]\npaired = list(zip(names, scores))\nhigh = list(filter(lambda p: p[1] >= 80, paired))\nprint("Paired:", paired)\nprint("High:", high)',
+      hints: [
+        '`zip(names, scores)` pairs elements from both lists index by index.',
+        '`filter(lambda p: p[1] >= 80, paired)` keeps pairs whose score is at least 80.',
+        'Wrap `zip(...)` and `filter(...)` in `list(...)` to inspect/print them.',
+      ],
+      expectedOutput: "Paired: [('Ana', 85), ('Bob', 92), ('Cara', 78)]",
+      gifKeyword: 'zipper connect',
+      biteSized: {
+        meaning:
+          '`zip()` pairs multiple iterables together, `lambda` defines tiny inline functions, and `map()`/`filter()` transform or select items lazily.',
+        meaningGeneral:
+          'Combine and transform parallel sequences cleanly using `zip()`, `lambda`, `map()`, and `filter()`.',
+        funnyEgTamil:
+          'Rendu list-a index index-ah sethu korthu vida `zip()` super-ah help pannum!',
+        funnyEgGeneral:
+          '`zip()` is literally a jacket zipper—teeth from the left list lock into teeth from the right list.',
+      },
+      miniQuizQuestion: {
+        question: 'What does `list(zip([1, 2], ["a", "b"]))` return?',
+        options: ['[1, "a", 2, "b"]', '[(1, "a"), (2, "b")]', '{1: "a", 2: "b"}', '[[1, 2], ["a", "b"]]'],
+        correctAnswerIndex: 1,
+      },
+    },
   ],
   javascript: [
     {
@@ -309,6 +381,78 @@ const MISSING_CONCEPT_LESSONS: Record<SupportedTutorialLanguage, Lesson[]> = {
         correctAnswerIndex: 1,
       },
     },
+    {
+      id: 9519,
+      language: 'javascript',
+      chapter: 'Chapter: Modern ES6+ & Functional JS',
+      tier: 'Intermediate',
+      title: 'JSON.stringify() & JSON.parse()',
+      sticker: '📄',
+      codeExample:
+        'const payload = { id: 7, tags: ["js", "api"] };\nconst text = JSON.stringify(payload);\nconst parsed = JSON.parse(text);\nconsole.log(parsed.id, parsed.tags.join("-"));',
+      starterCode:
+        'const payload = { id: 7, tags: ["js", "api"] };\n// TODO: Convert payload to JSON string and parse it back\nconsole.log(payload.id);',
+      solutionCode:
+        'const payload = { id: 7, tags: ["js", "api"] };\nconst text = JSON.stringify(payload);\nconst parsed = JSON.parse(text);\nconsole.log(parsed.id, parsed.tags.join("-"));',
+      hints: [
+        'Use `JSON.stringify(payload)` to serialize an object into a JSON string.',
+        'Use `JSON.parse(text)` to convert the JSON string back into a JS object.',
+        'Log `parsed.id` and `parsed.tags.join("-")`.',
+      ],
+      expectedOutput: '7 js-api',
+      gifKeyword: 'data json',
+      biteSized: {
+        meaning:
+          '`JSON.stringify()` converts JavaScript values into JSON text for APIs/localStorage, while `JSON.parse()` parses JSON text back into objects (wrap in `try/catch` for untrusted input).',
+        meaningGeneral:
+          'Serialize objects to JSON strings and safely parse API/storage responses back.',
+        funnyEgTamil:
+          'API-ku anuppa object-a string-ah maatha `JSON.stringify()`, thirumba object-ah edukka `JSON.parse()`!',
+        funnyEgGeneral:
+          'JSON is the universal shipping box of the web: `stringify` packs it, `parse` unboxes it.',
+      },
+      miniQuizQuestion: {
+        question: 'What happens if `JSON.parse("{invalid}")` is called without `try/catch`?',
+        options: ['Returns null', 'Returns undefined', 'Throws a SyntaxError', 'Returns an empty object'],
+        correctAnswerIndex: 2,
+      },
+    },
+    {
+      id: 9520,
+      language: 'javascript',
+      chapter: 'Chapter: Modern ES6+ & Functional JS',
+      tier: 'Intermediate',
+      title: 'Map & Set Collections',
+      sticker: '🗺️',
+      codeExample:
+        'const unique = new Set([1, 2, 2, 3, 3]);\nconst counts = new Map();\ncounts.set("js", 10);\ncounts.set("py", 20);\nconsole.log("Unique:", unique.size, "JS:", counts.get("js"));',
+      starterCode:
+        'const nums = [1, 2, 2, 3, 3];\n// TODO: Deduplicate nums with Set and store key "js" -> 10 in a Map\nconsole.log(nums.length);',
+      solutionCode:
+        'const unique = new Set([1, 2, 2, 3, 3]);\nconst counts = new Map();\ncounts.set("js", 10);\ncounts.set("py", 20);\nconsole.log("Unique:", unique.size, "JS:", counts.get("js"));',
+      hints: [
+        '`new Set(array)` removes duplicate values in O(N) time.',
+        'Use `counts.set(key, value)` and `counts.get(key)` on a `Map`.',
+        'Print `unique.size` (3) and `counts.get("js")` (10).',
+      ],
+      expectedOutput: 'Unique: 3 JS: 10',
+      gifKeyword: 'map compass',
+      biteSized: {
+        meaning:
+          '`Set` stores unique values with O(1) `.has()` checks, while `Map` stores key-value pairs of any key type (numbers, objects, strings) with deterministic insertion order.',
+        meaningGeneral:
+          'Deduplicate cleanly with `Set` and build O(1) lookup tables with `Map`.',
+        funnyEgTamil:
+          'Duplicate values-a thookka `Set`, entha type key-ayum store panna `Map` use pannunga!',
+        funnyEgGeneral:
+          'Objects only allow string/symbol keys; `Map` lets you use numbers, objects, or anything as a key.',
+      },
+      miniQuizQuestion: {
+        question: 'How do you check the number of unique items in a JavaScript `Set`?',
+        options: ['set.length', 'set.count()', 'set.size', 'Object.keys(set).length'],
+        correctAnswerIndex: 2,
+      },
+    },
   ],
   c: [
     {
@@ -380,6 +524,42 @@ const MISSING_CONCEPT_LESSONS: Record<SupportedTutorialLanguage, Lesson[]> = {
       miniQuizQuestion: {
         question: 'What should you assign to a pointer immediately after calling `free(ptr)`?',
         options: ['0xFFFF', 'NULL', '-1', 'sizeof(ptr)'],
+        correctAnswerIndex: 1,
+      },
+    },
+    {
+      id: 9521,
+      language: 'c',
+      chapter: 'Chapter: C Systems & Standard Library',
+      tier: 'Intermediate',
+      title: 'Binary Search on Sorted Arrays in C',
+      sticker: '🔎',
+      codeExample:
+        '#include <stdio.h>\n\nint binary_search(const int arr[], int n, int target) {\n    int low = 0, high = n - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == target) return mid;\n        if (arr[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}\n\nint main() {\n    int arr[] = {2, 5, 9, 14, 21};\n    printf("Index: %d\\n", binary_search(arr, 5, 14));\n    return 0;\n}',
+      starterCode:
+        '#include <stdio.h>\n\nint binary_search(const int arr[], int n, int target) {\n    int low = 0, high = n - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        // TODO: Return mid if found, else update low or high\n        break;\n    }\n    return -1;\n}\n\nint main() {\n    int arr[] = {2, 5, 9, 14, 21};\n    printf("Index: %d\\n", binary_search(arr, 5, 14));\n    return 0;\n}',
+      solutionCode:
+        '#include <stdio.h>\n\nint binary_search(const int arr[], int n, int target) {\n    int low = 0, high = n - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == target) return mid;\n        if (arr[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}\n\nint main() {\n    int arr[] = {2, 5, 9, 14, 21};\n    printf("Index: %d\\n", binary_search(arr, 5, 14));\n    return 0;\n}',
+      hints: [
+        'Use `low + (high - low) / 2` to avoid 32-bit integer overflow.',
+        'If `arr[mid] == target`, return `mid`.',
+        'If `arr[mid] < target`, search the right half (`low = mid + 1`), else `high = mid - 1`.',
+      ],
+      expectedOutput: 'Index: 3',
+      gifKeyword: 'magnifying glass',
+      biteSized: {
+        meaning:
+          'Binary search cuts a sorted array in half at every step for O(log N) lookup—and using `low + (high - low) / 2` prevents signed integer overflow.',
+        meaningGeneral:
+          'Search sorted C arrays in O(log N) time with overflow-safe midpoint calculation.',
+        funnyEgTamil:
+          'Sorted array-la `(low + high) / 2` overflow aagaama irukka `low + (high - low) / 2` podunga!',
+        funnyEgGeneral:
+          'Writing `(low + high) / 2` is a classic 20-year-old bug; `low + (high - low) / 2` keeps C safe.',
+      },
+      miniQuizQuestion: {
+        question: 'Why do we write `low + (high - low) / 2` instead of `(low + high) / 2` in C?',
+        options: ['It is faster', 'To prevent signed integer overflow', 'C forbids parentheses', 'It works on unsorted arrays'],
         correctAnswerIndex: 1,
       },
     },
@@ -462,6 +642,42 @@ const MISSING_CONCEPT_LESSONS: Record<SupportedTutorialLanguage, Lesson[]> = {
         correctAnswerIndex: 0,
       },
     },
+    {
+      id: 9522,
+      language: 'cpp',
+      chapter: 'Chapter: Modern C++ & STL Mastery',
+      tier: 'Expert',
+      title: 'Smart Pointers (std::unique_ptr & std::shared_ptr)',
+      sticker: '🧠',
+      codeExample:
+        '#include <iostream>\n#include <memory>\n\nint main() {\n    auto ptr = std::make_unique<int>(42);\n    std::cout << "Smart value: " << *ptr << std::endl;\n    return 0;\n}',
+      starterCode:
+        '#include <iostream>\n#include <memory>\n\nint main() {\n    // TODO: Allocate an int(42) with std::make_unique<int>(42) and print *ptr\n    return 0;\n}',
+      solutionCode:
+        '#include <iostream>\n#include <memory>\n\nint main() {\n    auto ptr = std::make_unique<int>(42);\n    std::cout << "Smart value: " << *ptr << std::endl;\n    return 0;\n}',
+      hints: [
+        'Include `<memory>` to use `std::unique_ptr` and `std::make_unique`.',
+        'Create the pointer with `auto ptr = std::make_unique<int>(42);`.',
+        'Dereference with `*ptr`—cleanup happens automatically when `ptr` leaves scope.',
+      ],
+      expectedOutput: 'Smart value: 42',
+      gifKeyword: 'smart brain',
+      biteSized: {
+        meaning:
+          '`std::unique_ptr` owns a heap object exclusively and frees it automatically via RAII when it goes out of scope; `std::shared_ptr` uses reference counting when ownership is shared.',
+        meaningGeneral:
+          'Eliminate manual `new`/`delete` leaks using RAII smart pointers (`make_unique`, `make_shared`).',
+        funnyEgTamil:
+          'Raw `new/delete` pottu memory leak pannaama `std::make_unique` use panna C++ automatic-ah clean pannidum!',
+        funnyEgGeneral:
+          'Modern C++ rule: if you write `delete` manually, you are probably doing it the hard way.',
+      },
+      miniQuizQuestion: {
+        question: 'Which smart pointer enforces single exclusive ownership with zero reference-counting overhead?',
+        options: ['std::shared_ptr', 'std::unique_ptr', 'std::weak_ptr', 'void*'],
+        correctAnswerIndex: 1,
+      },
+    },
   ],
   java: [
     {
@@ -536,6 +752,42 @@ const MISSING_CONCEPT_LESSONS: Record<SupportedTutorialLanguage, Lesson[]> = {
         correctAnswerIndex: 1,
       },
     },
+    {
+      id: 9523,
+      language: 'java',
+      chapter: 'Chapter: Modern Java & Collections',
+      tier: 'Intermediate',
+      title: 'Try-With-Resources (AutoCloseable)',
+      sticker: '♻️',
+      codeExample:
+        'public class Main {\n    static class DemoConn implements AutoCloseable {\n        public void run() { System.out.println("Running query"); }\n        public void close() { System.out.println("Closed safely"); }\n    }\n    public static void main(String[] args) {\n        try (DemoConn c = new DemoConn()) {\n            c.run();\n        }\n    }\n}',
+      starterCode:
+        'public class Main {\n    static class DemoConn implements AutoCloseable {\n        public void run() { System.out.println("Running query"); }\n        public void close() { System.out.println("Closed safely"); }\n    }\n    public static void main(String[] args) {\n        // TODO: Open DemoConn inside try (...) so close() runs automatically\n    }\n}',
+      solutionCode:
+        'public class Main {\n    static class DemoConn implements AutoCloseable {\n        public void run() { System.out.println("Running query"); }\n        public void close() { System.out.println("Closed safely"); }\n    }\n    public static void main(String[] args) {\n        try (DemoConn c = new DemoConn()) {\n            c.run();\n        }\n    }\n}',
+      hints: [
+        'Any class implementing `AutoCloseable` can be declared inside `try (...)`.',
+        'Write `try (DemoConn c = new DemoConn()) { c.run(); }`.',
+        'Java calls `c.close()` automatically when the `try` block finishes.',
+      ],
+      expectedOutput: 'Running query\nClosed safely',
+      gifKeyword: 'recycle loop',
+      biteSized: {
+        meaning:
+          'Try-with-resources (`try (var r = ...)`) automatically closes any `AutoCloseable` resource (files, streams, JDBC connections) at the end of the block, even if an exception occurs.',
+        meaningGeneral:
+          'Auto-close files and connections reliably with Java `try (Resource r = ...)` blocks.',
+        funnyEgTamil:
+          '`finally`-la close() ezhudha marandhaalum, `try (...)` use panna Java automatic-ah close pannidum!',
+        funnyEgGeneral:
+          'Try-with-resources replaces noisy `finally { if (r != null) r.close(); }` boilerplate.',
+      },
+      miniQuizQuestion: {
+        question: 'Which interface must a class implement to work inside Java try-with-resources?',
+        options: ['Serializable', 'Comparable', 'AutoCloseable', 'Runnable'],
+        correctAnswerIndex: 2,
+      },
+    },
   ],
   sql: [
     {
@@ -607,6 +859,47 @@ const MISSING_CONCEPT_LESSONS: Record<SupportedTutorialLanguage, Lesson[]> = {
       miniQuizQuestion: {
         question: 'Inside `ON CONFLICT(key) DO UPDATE`, what pseudo-table holds the incoming row values?',
         options: ['incoming', 'excluded', 'new_row', 'updated'],
+        correctAnswerIndex: 1,
+      },
+    },
+    {
+      id: 9524,
+      language: 'sql',
+      chapter: 'Chapter: Joining Multiple Tables',
+      tier: 'Intermediate',
+      title: 'Many-to-Many Junction Tables & Multi-Joins',
+      sticker: '🕸️',
+      codeExample:
+        "CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT);\nCREATE TABLE enrollments (student_id INTEGER, course_id INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO students VALUES (1, 'Kavya');\nINSERT INTO courses VALUES (10, 'SQL Mastery');\nINSERT INTO enrollments VALUES (1, 10);\nSELECT s.name, c.title FROM enrollments e INNER JOIN students s ON e.student_id = s.id INNER JOIN courses c ON e.course_id = c.id;",
+      starterCode:
+        "CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT);\nCREATE TABLE enrollments (student_id INTEGER, course_id INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO students VALUES (1, 'Kavya');\nINSERT INTO courses VALUES (10, 'SQL Mastery');\nINSERT INTO enrollments VALUES (1, 10);\n-- TODO: Join enrollments with students and courses to select s.name, c.title",
+      solutionCode:
+        "CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT);\nCREATE TABLE enrollments (student_id INTEGER, course_id INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO students VALUES (1, 'Kavya');\nINSERT INTO courses VALUES (10, 'SQL Mastery');\nINSERT INTO enrollments VALUES (1, 10);\nSELECT s.name, c.title FROM enrollments e INNER JOIN students s ON e.student_id = s.id INNER JOIN courses c ON e.course_id = c.id;",
+      hints: [
+        'A many-to-many relationship uses a junction table (`enrollments`) holding both foreign keys.',
+        'Start `FROM enrollments e` and `INNER JOIN students s ON e.student_id = s.id`.',
+        'Chain `INNER JOIN courses c ON e.course_id = c.id` and select `s.name, c.title`.',
+      ],
+      expectedOutput: 'Kavya | SQL Mastery',
+      gifKeyword: 'network graph',
+      biteSized: {
+        meaning:
+          'Relational databases model many-to-many relationships (e.g., Students <-> Courses) using a junction table containing foreign keys to both tables with a composite primary key.',
+        meaningGeneral:
+          'Model and query many-to-many relationships cleanly with a junction table and chained `INNER JOIN`s.',
+        funnyEgTamil:
+          'Oru student pala courses padikkalam, oru course-la pala students irukkalam—adhu rendu table-ayum connect panra bridge dhaan junction table!',
+        funnyEgGeneral:
+          'Do not cram comma-separated IDs into one text column—build a clean junction table instead.',
+      },
+      miniQuizQuestion: {
+        question: 'How should a many-to-many relationship between `users` and `roles` be modeled in SQL?',
+        options: [
+          'Store a comma-separated string of role IDs in users',
+          'Create a junction table user_roles(user_id, role_id)',
+          'Duplicate the user row for every role',
+          'Use a CROSS JOIN without keys',
+        ],
         correctAnswerIndex: 1,
       },
     },

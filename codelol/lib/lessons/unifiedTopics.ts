@@ -762,6 +762,7 @@ function getPedagogicalChapterRank(
   if (/(functions|java methods$|aggregate functions)/.test(t)) return 60;
   if (/(built-in functions|built-in data structures|conditional logic)/.test(t)) return 70;
   if (/(c strings|java methods deep|joining multiple)/.test(t)) return 80;
+  if (/(^data structures$|two pointers|hash maps|linked lists|stacks|trees|graphs|java data structures)/.test(t)) return 160;
   if (/(pointers|memory & grids|structs|set operations)/.test(t)) return 90;
   if (/(exceptions|ctes & window)/.test(t)) return 100;
   if (/(file|input, math|apis, input|views, indexes)/.test(t)) return 110;

@@ -423,13 +423,13 @@ export default function InteractiveLibraryClient({
                 )}
 
                 {activeTopic.examples &&
-                  activeTopic.examples.length > 0 && (
+                  activeTopic.examples.length > 1 && (
                     <div className="pt-3 border-t border-zinc-800/70 space-y-3">
                       <h2 className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-                        Worked Examples ({activeTopic.examples.length})
+                        More Worked Examples ({activeTopic.examples.length - 1})
                       </h2>
                       <div className="grid grid-cols-1 gap-3">
-                        {activeTopic.examples.map((ex, idx) => (
+                        {activeTopic.examples.slice(1).map((ex, idx) => (
                           <div
                             key={idx}
                             className="rounded-xl bg-zinc-950/85 border border-zinc-800/90 p-4 space-y-2.5"
