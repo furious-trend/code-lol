@@ -557,6 +557,7 @@ export default function InteractiveLibraryClient({
             <section>
               <InteractiveCompiler
                 initialCode={compilerOverrideCode ?? activeTopic.codeExample}
+                examples={activeTopic.examples}
                 isTeachingMode={true}
                 language={activeLang}
                 expectedOutput={activeTopic.expectedOutput}

@@ -20,6 +20,7 @@ interface InteractiveCompilerProps {
   practiceStarterCode?: string;
   solutionCode?: string;
   hints?: string[];
+  examples?: Array<{ title?: string; explanation?: string; code: string }>;
   isTeachingMode?: boolean;
   language: string;
   expectedOutput?: string;
@@ -45,6 +46,7 @@ export function InteractiveCompiler({
   practiceStarterCode,
   solutionCode,
   hints,
+  examples,
   isTeachingMode = false,
   language,
   expectedOutput,
@@ -59,6 +61,7 @@ export function InteractiveCompiler({
   const [showingSolution, setShowingSolution] = useState(false);
   const [showingPractice, setShowingPractice] = useState(false);
   const [revealedHintCount, setRevealedHintCount] = useState(0);
+  const [activeExampleIdx, setActiveExampleIdx] = useState(0);
   const [output, setOutput] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isRunning, setIsRunning] = useState(false);
@@ -84,8 +87,14 @@ export function InteractiveCompiler({
     setShowingSolution(false);
     setShowingPractice(false);
     setRevealedHintCount(0);
+    if (examples && examples.length > 0) {
+      const matchIdx = examples.findIndex((ex) => ex.code.trim() === initialCode.trim());
+      setActiveExampleIdx(matchIdx >= 0 ? matchIdx : 0);
+    } else {
+      setActiveExampleIdx(0);
+    }
     clearRoast();
-  }, [initialCode, language, clearRoast]);
+  }, [initialCode, language, examples, clearRoast]);
 
   const handleRun = async () => {
     setIsRunning(true);
@@ -298,6 +307,41 @@ export function InteractiveCompiler({
           </button>
         </div>
       </div>
+
+      {/* Example Program Switcher */}
+      {examples && examples.length > 1 && (
+        <div className="px-5 py-2.5 bg-zinc-900/70 border-b border-zinc-800/80 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mr-1">
+            Example Programs:
+          </span>
+          {examples.map((ex, idx) => {
+            const isActive = idx === activeExampleIdx;
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => {
+                  setActiveExampleIdx(idx);
+                  setCode(ex.code);
+                  setOutput('');
+                  setError(null);
+                  setMatchedExpected(null);
+                  setExecResult(null);
+                  clearRoast();
+                }}
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-purple-600/25 text-purple-200 border border-purple-500/50'
+                    : 'bg-zinc-800/80 text-zinc-400 hover:text-zinc-200 border border-zinc-700/60'
+                }`}
+                title={ex.explanation || ex.title || `Example ${idx + 1}`}
+              >
+                {ex.title || `Example ${idx + 1}`}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Progressive Hints Drawer */}
       {hints && hints.length > 0 && revealedHintCount > 0 && (
