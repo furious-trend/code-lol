@@ -70,16 +70,21 @@ describe('/learn Curriculum Pedagogy & Missing Concepts', () => {
       'Sorting with qsort() & Comparator Functions',
       'Dangling Pointers & Safe free()',
       'Binary Search on Sorted Arrays in C',
+      'Header Guards & Modular C (#ifndef / #define)',
+      'Binary File I/O (fwrite & fread)',
     ]);
     checkTitles('cpp', [
       'STL Algorithms (sort, binary_search, accumulate)',
       'Priority Queue (Max-Heap & Min-Heap)',
       'Smart Pointers (std::unique_ptr & std::shared_ptr)',
+      'std::optional & Structured Bindings',
     ]);
     checkTitles('java', [
       'Optional<T> & Null-Safe Design',
       'Java Records (Immutable Data Classes)',
       'Try-With-Resources (AutoCloseable)',
+      'Deque & PriorityQueue (Collections)',
+      'Concurrency: ExecutorService & CompletableFuture',
     ]);
     checkTitles('sql', [
       'Table Constraints (UNIQUE, CHECK, DEFAULT, NOT NULL)',

@@ -405,7 +405,13 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
               : 'Data Structures'
             : ch.title;
         const resolvedTier = ch.id === 'ch19-dsa' ? 'Intermediate' : tierMap[ch.tier] || 'Beginner';
-        const solCode = lesson.solutionCode || lesson.codeExample || 'print("Hello from Python!")';
+        const resolvedPy = resolveRunnableLessonExample(
+          'python',
+          lesson.title,
+          lesson.solutionCode || lesson.codeExample || 'print("Hello from Python!")',
+          lesson.expectedOutput || ''
+        );
+        const solCode = resolvedPy.codeExample;
         const startCode = lesson.starterCode || buildActiveStarterCode('python', lesson.title, solCode);
         const lessonHints: [string, string, string] =
           lesson.hints && lesson.hints.length >= 3
@@ -746,6 +752,38 @@ function stripChapterPrefix(chapterTitle: string): string {
   return chapterTitle.replace(/^(?:Chapter\s+\d+\s*:\s*|Chapter\s*:\s*)+/i, '').trim();
 }
 
+function consolidateChapterTitle(lang: SupportedTutorialLanguage, cleanTitle: string): string {
+  const t = cleanTitle.toLowerCase();
+  if (lang === 'javascript') {
+    if (t === 'async & modern js') return 'Modern ES6+ & Functional JS';
+    if (t === 'algorithms' || t === 'advanced sorting') return 'Sorting & Searching';
+  }
+  if (lang === 'c') {
+    if (t === 'object-oriented patterns in c') return 'Structs, Enums & Memory';
+    if (t === 'data structures' || t === 'algorithms') return 'Data Structures & Algorithms';
+    if (t === 'c systems & standard library') return 'C Systems & Interview Prep';
+  }
+  if (lang === 'cpp') {
+    if (t === 'c++ stl containers' || t === 'c++ stl & algorithms' || t === 'modern c++ & stl mastery') {
+      return 'Modern C++ & STL';
+    }
+    if (t === 'data structures' || t === 'algorithms') return 'Data Structures & Algorithms';
+  }
+  if (lang === 'java') {
+    if (t === 'java methods' || t === 'java methods deep dive') return 'Java Methods & Overloading';
+    if (t === 'java classes & packages') return 'Java OOP Deep Dive';
+    if (t === 'java exceptions') return 'Java APIs, Input & Exceptions';
+    if (t === 'java apis, input & dates') return 'Java APIs, Input & Exceptions';
+    if (t === 'modern java & multiple interfaces' || t === 'modern java & collections' || t === 'streams, threads & lambdas') {
+      return 'Modern Java, Streams & Concurrency';
+    }
+    if (t === 'data structures' || t === 'algorithms' || t === 'java data structures & apis') {
+      return 'Data Structures & Algorithms';
+    }
+  }
+  return cleanTitle;
+}
+
 function getPedagogicalChapterRank(
   lang: SupportedTutorialLanguage,
   cleanTitle: string,
@@ -807,7 +845,7 @@ function normalizeAndOrderChapters(
 
   let indexCounter = 0;
   for (const topic of topics) {
-    const cleanTitle = stripChapterPrefix(topic.chapter);
+    const cleanTitle = consolidateChapterTitle(lang, stripChapterPrefix(topic.chapter));
     const key = cleanTitle.toLowerCase();
     const tierRank = TIER_ORDER[topic.tier] ?? 99;
     const chapterNum = parseChapterNumber(topic.chapter);

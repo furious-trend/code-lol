@@ -563,6 +563,78 @@ const MISSING_CONCEPT_LESSONS: Record<SupportedTutorialLanguage, Lesson[]> = {
         correctAnswerIndex: 1,
       },
     },
+    {
+      id: 9525,
+      language: 'c',
+      chapter: 'Chapter: C Systems & Standard Library',
+      tier: 'Intermediate',
+      title: 'Header Guards & Modular C (#ifndef / #define)',
+      sticker: '🧩',
+      codeExample:
+        '#include <stdio.h>\n\n#ifndef MATH_UTILS_H\n#define MATH_UTILS_H\nstatic inline int add_ints(int a, int b) { return a + b; }\n#endif\n\nint main() {\n    printf("Sum: %d\\n", add_ints(7, 8));\n    return 0;\n}',
+      starterCode:
+        '#include <stdio.h>\n\n// TODO: Wrap add_ints inside #ifndef MATH_UTILS_H ... #endif\nint add_ints(int a, int b) { return a + b; }\n\nint main() {\n    printf("Sum: %d\\n", add_ints(7, 8));\n    return 0;\n}',
+      solutionCode:
+        '#include <stdio.h>\n\n#ifndef MATH_UTILS_H\n#define MATH_UTILS_H\nstatic inline int add_ints(int a, int b) { return a + b; }\n#endif\n\nint main() {\n    printf("Sum: %d\\n", add_ints(7, 8));\n    return 0;\n}',
+      hints: [
+        'Header guards prevent the same `.h` file from being included multiple times in one translation unit.',
+        'Start with `#ifndef MATH_UTILS_H` and `#define MATH_UTILS_H`.',
+        'Close the guard with `#endif`.',
+      ],
+      expectedOutput: 'Sum: 15',
+      gifKeyword: 'puzzle lock',
+      biteSized: {
+        meaning:
+          'Header guards (`#ifndef MY_HEADER_H` / `#define MY_HEADER_H` / `#endif`) prevent duplicate symbol and struct redefinition errors when splitting C code across multiple `.h` and `.c` files.',
+        meaningGeneral:
+          'Prevent multiple-inclusion compiler errors in multi-file C projects with `#ifndef` header guards.',
+        funnyEgTamil:
+          'Orey `.h` file-a rendu `.c` file include pannumbodhu duplicate error varaama `#ifndef` guard kaapathum!',
+        funnyEgGeneral:
+          'A header guard is a bouncer checking a wristband—if this header was already included once, skip it.',
+      },
+      miniQuizQuestion: {
+        question: 'What preprocessor directives form a standard C header guard?',
+        options: ['#if / #else', '#ifndef / #define / #endif', '#import / #export', '#pragma / #end'],
+        correctAnswerIndex: 1,
+      },
+    },
+    {
+      id: 9526,
+      language: 'c',
+      chapter: 'Chapter: C Input, Math & Files',
+      tier: 'Intermediate',
+      title: 'Binary File I/O (fwrite & fread)',
+      sticker: '💾',
+      codeExample:
+        '#include <stdio.h>\n\nint main() {\n    int nums[3] = {10, 20, 30};\n    FILE *f = fopen("data.bin", "wb");\n    if (f) {\n        fwrite(nums, sizeof(int), 3, f);\n        fclose(f);\n    }\n    int out[3] = {0};\n    f = fopen("data.bin", "rb");\n    if (f) {\n        fread(out, sizeof(int), 3, f);\n        fclose(f);\n    }\n    printf("Read: %d %d %d\\n", out[0], out[1], out[2]);\n    return 0;\n}',
+      starterCode:
+        '#include <stdio.h>\n\nint main() {\n    int nums[3] = {10, 20, 30};\n    // TODO: Write nums with fwrite("wb") and read back into out[] with fread("rb")\n    printf("Read: %d %d %d\\n", nums[0], nums[1], nums[2]);\n    return 0;\n}',
+      solutionCode:
+        '#include <stdio.h>\n\nint main() {\n    int nums[3] = {10, 20, 30};\n    FILE *f = fopen("data.bin", "wb");\n    if (f) {\n        fwrite(nums, sizeof(int), 3, f);\n        fclose(f);\n    }\n    int out[3] = {0};\n    f = fopen("data.bin", "rb");\n    if (f) {\n        fread(out, sizeof(int), 3, f);\n        fclose(f);\n    }\n    printf("Read: %d %d %d\\n", out[0], out[1], out[2]);\n    return 0;\n}',
+      hints: [
+        'Open binary files with `"wb"` (write binary) and `"rb"` (read binary).',
+        '`fwrite(ptr, sizeof(elem), count, file)` writes raw bytes directly.',
+        'Always call `fclose(f)` before reopening for reading.',
+      ],
+      expectedOutput: 'Read: 10 20 30',
+      gifKeyword: 'floppy disk',
+      biteSized: {
+        meaning:
+          '`fwrite()` and `fread()` read and write raw binary structs and arrays directly without text formatting overhead—essential for high-performance storage in C.',
+        meaningGeneral:
+          'Persist raw binary arrays and structs directly using `fwrite()` and `fread()`.',
+        funnyEgTamil:
+          'Text-ah convert pannama raw bytes-ah direct-ah file-la save/load panna `fwrite` and `fread` romba fast!',
+        funnyEgGeneral:
+          'Text files translate numbers into ASCII; `fwrite` dumps raw memory bytes straight to disk.',
+      },
+      miniQuizQuestion: {
+        question: 'Which mode string opens a binary file for writing in C `fopen()`?',
+        options: ['"w"', '"rb"', '"wb"', '"bin"'],
+        correctAnswerIndex: 2,
+      },
+    },
   ],
   cpp: [
     {
@@ -678,6 +750,42 @@ const MISSING_CONCEPT_LESSONS: Record<SupportedTutorialLanguage, Lesson[]> = {
         correctAnswerIndex: 1,
       },
     },
+    {
+      id: 9527,
+      language: 'cpp',
+      chapter: 'Chapter: Modern C++ & STL Mastery',
+      tier: 'Intermediate',
+      title: 'std::optional & Structured Bindings',
+      sticker: '📦',
+      codeExample:
+        '#include <iostream>\n#include <optional>\n#include <utility>\n\nstd::optional<int> findPositive(int x) {\n    if (x > 0) return x;\n    return std::nullopt;\n}\n\nint main() {\n    auto [id, label] = std::pair{1, "Verified"};\n    auto res = findPositive(-5).value_or(0);\n    std::cout << id << ":" << label << " val=" << res << std::endl;\n    return 0;\n}',
+      starterCode:
+        '#include <iostream>\n#include <optional>\n\nstd::optional<int> findPositive(int x) {\n    return x > 0 ? std::optional<int>(x) : std::nullopt;\n}\n\nint main() {\n    // TODO: Unwrap findPositive(-5) with .value_or(0)\n    std::cout << "val=" << 0 << std::endl;\n    return 0;\n}',
+      solutionCode:
+        '#include <iostream>\n#include <optional>\n#include <utility>\n\nstd::optional<int> findPositive(int x) {\n    if (x > 0) return x;\n    return std::nullopt;\n}\n\nint main() {\n    auto [id, label] = std::pair{1, "Verified"};\n    auto res = findPositive(-5).value_or(0);\n    std::cout << id << ":" << label << " val=" << res << std::endl;\n    return 0;\n}',
+      hints: [
+        '`std::optional<T>` represents a value that may or may not exist (`std::nullopt`).',
+        'Use `.value_or(fallback)` to safely provide a default when empty.',
+        'Structured bindings (`auto [a, b] = pair;`) unpack pairs/tuples cleanly in C++17+.',
+      ],
+      expectedOutput: '1:Verified val=0',
+      gifKeyword: 'gift box',
+      biteSized: {
+        meaning:
+          '`std::optional<T>` replaces magic `-1` or `nullptr` return values with explicit type-safe presence checks, while structured bindings (`auto [k, v] = ...`) unpack pairs and tuples cleanly.',
+        meaningGeneral:
+          'Model optional return values safely with `std::optional` and unpack pairs with `auto [a, b]`.',
+        funnyEgTamil:
+          '`-1` return panni confuse pannaama `std::optional` use panna value irukka illaya nu clear-ah theriyum!',
+        funnyEgGeneral:
+          'Stop returning `-1` to mean "not found"—`std::optional<T>` says it cleanly in the type system.',
+      },
+      miniQuizQuestion: {
+        question: 'Which header provides `std::optional` in C++17?',
+        options: ['<memory>', '<optional>', '<utility>', '<variant>'],
+        correctAnswerIndex: 1,
+      },
+    },
   ],
   java: [
     {
@@ -786,6 +894,78 @@ const MISSING_CONCEPT_LESSONS: Record<SupportedTutorialLanguage, Lesson[]> = {
         question: 'Which interface must a class implement to work inside Java try-with-resources?',
         options: ['Serializable', 'Comparable', 'AutoCloseable', 'Runnable'],
         correctAnswerIndex: 2,
+      },
+    },
+    {
+      id: 9528,
+      language: 'java',
+      chapter: 'Chapter: Modern Java & Collections',
+      tier: 'Intermediate',
+      title: 'Deque & PriorityQueue (Collections)',
+      sticker: '📚',
+      codeExample:
+        'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Deque<String> stack = new ArrayDeque<>();\n        stack.push("First");\n        stack.push("Second");\n        PriorityQueue<Integer> minHeap = new PriorityQueue<>(Arrays.asList(30, 10, 20));\n        System.out.println("Top stack: " + stack.pop() + " | Min heap: " + minHeap.poll());\n    }\n}',
+      starterCode:
+        'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // TODO: Use ArrayDeque for LIFO stack and PriorityQueue for min-heap\n        System.out.println("Ready");\n    }\n}',
+      solutionCode:
+        'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Deque<String> stack = new ArrayDeque<>();\n        stack.push("First");\n        stack.push("Second");\n        PriorityQueue<Integer> minHeap = new PriorityQueue<>(Arrays.asList(30, 10, 20));\n        System.out.println("Top stack: " + stack.pop() + " | Min heap: " + minHeap.poll());\n    }\n}',
+      hints: [
+        'Prefer `Deque<T> stack = new ArrayDeque<>()` over legacy synchronized `Stack`.',
+        '`PriorityQueue<Integer>` is a min-heap by default (`.poll()` returns smallest).',
+        'Print `stack.pop()` and `minHeap.poll()`.',
+      ],
+      expectedOutput: 'Top stack: Second | Min heap: 10',
+      gifKeyword: 'queue line',
+      biteSized: {
+        meaning:
+          '`ArrayDeque` is Java’s fast, non-synchronized double-ended queue for both Stacks (LIFO) and Queues (FIFO), while `PriorityQueue` gives O(log N) min-heap ordering.',
+        meaningGeneral:
+          'Use `ArrayDeque` for Stacks/Queues and `PriorityQueue` for O(log N) priority ordering in Java.',
+        funnyEgTamil:
+          'Old `Stack` class-a vida `ArrayDeque` romba fast! Priority order venumna `PriorityQueue` use pannunga.',
+        funnyEgGeneral:
+          'Friends do not let friends use `java.util.Stack`—use `ArrayDeque` instead.',
+      },
+      miniQuizQuestion: {
+        question: 'Which Java collection is recommended over legacy `java.util.Stack` for LIFO operations?',
+        options: ['Vector', 'ArrayDeque', 'HashSet', 'TreeMap'],
+        correctAnswerIndex: 1,
+      },
+    },
+    {
+      id: 9529,
+      language: 'java',
+      chapter: 'Chapter: Modern Java & Collections',
+      tier: 'Expert',
+      title: 'Concurrency: ExecutorService & CompletableFuture',
+      sticker: '⚡',
+      codeExample:
+        'import java.util.concurrent.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        CompletableFuture<String> task = CompletableFuture.supplyAsync(() -> "Async")\n            .thenApply(s -> s + " Done!");\n        System.out.println(task.get());\n    }\n}',
+      starterCode:
+        'import java.util.concurrent.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        // TODO: Chain CompletableFuture.supplyAsync(() -> "Async").thenApply(...)\n        System.out.println("Done");\n    }\n}',
+      solutionCode:
+        'import java.util.concurrent.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        CompletableFuture<String> task = CompletableFuture.supplyAsync(() -> "Async")\n            .thenApply(s -> s + " Done!");\n        System.out.println(task.get());\n    }\n}',
+      hints: [
+        '`CompletableFuture.supplyAsync(...)` runs a supplier asynchronously.',
+        'Chain `.thenApply(...)` to transform the async result.',
+        'Call `.get()` (or `.join()`) to wait for and print the final value.',
+      ],
+      expectedOutput: 'Async Done!',
+      gifKeyword: 'lightning fast',
+      biteSized: {
+        meaning:
+          '`ExecutorService` manages reusable thread pools, and `CompletableFuture` lets you compose non-blocking async pipelines (`.thenApply()`, `.thenCombine()`, `.exceptionally()`).',
+        meaningGeneral:
+          'Compose asynchronous Java pipelines cleanly with `CompletableFuture` and thread pools.',
+        funnyEgTamil:
+          'Manual `new Thread()` create pannaama `CompletableFuture` use panna async tasks chain pannalam!',
+        funnyEgGeneral:
+          'Think of `CompletableFuture` as Java Promises—chain steps without thread-management headaches.',
+      },
+      miniQuizQuestion: {
+        question: 'Which `CompletableFuture` method transforms a completed async result into a new value?',
+        options: ['.thenApply()', '.sleep()', '.wait()', '.start()'],
+        correctAnswerIndex: 0,
       },
     },
   ],

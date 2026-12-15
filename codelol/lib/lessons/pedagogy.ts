@@ -993,6 +993,12 @@ export function resolveRunnableLessonExample(
   codeExample: string,
   expectedOutput: string
 ): { codeExample: string; expectedOutput: string } {
+  if (lang === 'python' && title === 'Data Visualization') {
+    return {
+      codeExample: `data = [("Jan", 3), ("Feb", 6), ("Mar", 4)]\nfor month, val in data:\n    print(f"{month}: {'#' * val} ({val})")`,
+      expectedOutput: 'Jan: ### (3)\nFeb: ###### (6)\nMar: #### (4)',
+    };
+  }
   if (lang === 'javascript' && JS_RUNNABLE_CODE_OVERRIDES[title]) {
     return {
       codeExample: JS_RUNNABLE_CODE_OVERRIDES[title].code,
