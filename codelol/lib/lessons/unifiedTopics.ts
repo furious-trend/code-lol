@@ -570,7 +570,7 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
           : undefined,
       };
     });
-    return normalizeAndOrderChapters([...pyTopics, ...pyExtTopics]);
+    return normalizeAndOrderChapters([...pyTopics, ...pyExtTopics], 'python');
   }
 
   // Standard lessons
@@ -717,7 +717,7 @@ export function getUnifiedTopics(language: string): UnifiedTopic[] {
     };
   });
 
-  return normalizeAndOrderChapters(standardTopics);
+  return normalizeAndOrderChapters(standardTopics, lang);
 }
 
 const TIER_ORDER: Record<UnifiedTopic['tier'], number> = {
@@ -736,7 +736,50 @@ function stripChapterPrefix(chapterTitle: string): string {
   return chapterTitle.replace(/^(?:Chapter\s+\d+\s*:\s*|Chapter\s*:\s*)+/i, '').trim();
 }
 
-function normalizeAndOrderChapters(topics: UnifiedTopic[]): UnifiedTopic[] {
+function getPedagogicalChapterRank(
+  lang: SupportedTutorialLanguage,
+  cleanTitle: string,
+  chapterNum: number,
+  tierRank: number
+): number {
+  const t = cleanTitle.toLowerCase();
+
+  // TypeScript, Rust, SQL, and Python use globally unique Chapter 1..N numbering
+  if (
+    chapterNum < Number.MAX_SAFE_INTEGER &&
+    (lang === 'typescript' || lang === 'rust' || lang === 'sql' || lang === 'python')
+  ) {
+    return chapterNum * 10;
+  }
+
+  if (/(basics|getting started|absolute basics|syntax & basics)/.test(t)) return 10;
+  if (/reserved keywords/.test(t)) return 15;
+  if (/(variables|creating tables|special types)/.test(t)) return 20;
+  if (/constraints/.test(t)) return 25;
+  if (/(expressions|operators|strings, math|essential syntax|querying & filtering)/.test(t)) return 30;
+  if (/(control flow|logic & control|ownership|sorting & pagination)/.test(t)) return 40;
+  if (/(loops|arrays|tuples|updating & deleting)/.test(t)) return 50;
+  if (/(functions|java methods$|aggregate functions)/.test(t)) return 60;
+  if (/(built-in functions|built-in data structures|conditional logic)/.test(t)) return 70;
+  if (/(c strings|java methods deep|joining multiple)/.test(t)) return 80;
+  if (/(pointers|memory & grids|structs|set operations)/.test(t)) return 90;
+  if (/(exceptions|ctes & window)/.test(t)) return 100;
+  if (/(file|input, math|apis, input|views, indexes)/.test(t)) return 110;
+  if (/(object-oriented|oop|classes & packages|dunder)/.test(t)) return 120;
+  if (/(modern es6|pythonic mastery|modern c\+\+|stl|modern java|collections & files|streams, threads|advanced data handling)/.test(t)) return 130;
+  if (/(async|iteration|metaprogramming|static typing|weird parts)/.test(t)) return 140;
+  if (/(big o|logic & math)/.test(t)) return 150;
+  if (/(^data structures$|two pointers|hash maps|linked lists|stacks|trees|graphs|java data structures)/.test(t)) return 160;
+  if (/(^algorithms$|recursion|sorting|dynamic programming|bit manipulation|advanced algorithms)/.test(t)) return 170;
+  if (/(systems|jvm|cpython|data science|machine learning|databases|ctci|system design|interview)/.test(t)) return 180;
+
+  return 100 + tierRank * 20;
+}
+
+function normalizeAndOrderChapters(
+  topics: UnifiedTopic[],
+  lang: SupportedTutorialLanguage
+): UnifiedTopic[] {
   const chapterGroups = new Map<
     string,
     {
@@ -787,8 +830,10 @@ function normalizeAndOrderChapters(topics: UnifiedTopic[]): UnifiedTopic[] {
   }
 
   const sortedGroups = Array.from(chapterGroups.values()).sort((a, b) => {
+    const rankA = getPedagogicalChapterRank(lang, a.cleanTitle, a.chapterNum, a.tierRank);
+    const rankB = getPedagogicalChapterRank(lang, b.cleanTitle, b.chapterNum, b.tierRank);
+    if (rankA !== rankB) return rankA - rankB;
     if (a.tierRank !== b.tierRank) return a.tierRank - b.tierRank;
-    if (a.chapterNum !== b.chapterNum) return a.chapterNum - b.chapterNum;
     return a.originalIndex - b.originalIndex;
   });
 
