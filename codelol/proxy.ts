@@ -50,18 +50,22 @@ export async function proxy(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    // Protected routes requiring authentication
-    const isProtectedRoute =
-      path.startsWith('/battle') ||
-      path.startsWith('/settings') ||
-      path.startsWith('/stats') ||
-      path === '/onboarding' ||
-      path.startsWith('/onboarding/');
+    // All app pages require authentication except public auth/API/metadata routes
+    const isPublicRoute =
+      path === '/login' ||
+      path.startsWith('/login/') ||
+      path === '/auth' ||
+      path.startsWith('/auth/') ||
+      path.startsWith('/api/') ||
+      path === '/robots.txt' ||
+      path === '/sitemap.xml';
 
-    if (!user && isProtectedRoute) {
-      // Unauthenticated user trying to access a protected route
+    if (!user && !isPublicRoute) {
+      // Unauthenticated user trying to access the website
       url.pathname = '/login';
-      url.searchParams.set('next', path);
+      if (path !== '/') {
+        url.searchParams.set('next', path);
+      }
       return NextResponse.redirect(url);
     }
 
