@@ -56,11 +56,12 @@ export function AiRoastControls({ humorPref, onHumorPrefChange, language: _langu
   return (
     <div className="flex flex-col gap-2 p-3 rounded-xl bg-zinc-900/80 border border-purple-500/20 text-xs">
       {/* Language toggle — always visible */}
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Humor language">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2" role="group" aria-label="Humor language">
         {/* Critical fix: aria-hidden on decorative emoji (Dani #6) */}
         <span className="text-zinc-400 font-medium shrink-0">
           <span aria-hidden="true">🌐 </span>Language:
         </span>
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
         {HUMOR_LANGUAGES.map((lang) => {
           const btnLabel =
             lang.id === 'general'
@@ -78,7 +79,7 @@ export function AiRoastControls({ humorPref, onHumorPrefChange, language: _langu
               type="button"
               aria-pressed={humorPref === lang.id}
               onClick={() => onHumorPrefChange(lang.id)}
-              className={`px-2 py-0.5 rounded-md border transition-colors cursor-pointer ${
+              className={`px-2 py-1 sm:py-0.5 rounded-md border text-[11px] sm:text-xs text-center transition-colors cursor-pointer ${
                 humorPref === lang.id
                   ? activeClass
                   : 'border-zinc-600 text-zinc-400 hover:border-purple-400 hover:text-purple-300'
@@ -88,6 +89,7 @@ export function AiRoastControls({ humorPref, onHumorPrefChange, language: _langu
             </button>
           );
         })}
+        </div>
       </div>
 
       {/*

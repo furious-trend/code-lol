@@ -216,7 +216,7 @@ function PlaygroundContent() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] p-4 md:p-8 gap-4 bg-zinc-950 text-zinc-50 font-sans w-full max-w-7xl mx-auto">
+    <div className="flex flex-col min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] p-3 sm:p-4 md:p-8 gap-3 sm:gap-4 bg-zinc-950 text-zinc-50 font-sans w-full max-w-7xl mx-auto overflow-x-hidden">
       
       {/* Header and Controls */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -225,7 +225,7 @@ function PlaygroundContent() {
           <p className="text-zinc-400 text-sm">Write, run, and experiment with your code.</p>
         </div>
         
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <select 
             value={language}
             aria-label="Programming Language"
@@ -273,7 +273,7 @@ function PlaygroundContent() {
           <button
             type="button"
             onClick={handleResetCode}
-            className="p-2 px-3 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="col-span-2 sm:col-span-1 p-2 px-3 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             title="Reset code back to original template"
             aria-label="Reset code to default"
           >
@@ -286,7 +286,7 @@ function PlaygroundContent() {
             whileTap={{ scale: 0.95 }}
             onClick={handleRunAndRoast}
             disabled={isRoasting || isRunning || isCoolingDown}
-            className={`w-full sm:w-auto bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-5 sm:px-6 rounded-lg transition-colors flex items-center justify-center gap-2 ${isRoasting || isRunning || isCoolingDown ? 'opacity-50 cursor-not-allowed' : 'shadow-lg shadow-purple-600/30'}`}
+            className={`col-span-2 sm:col-span-1 w-full sm:w-auto bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-5 sm:px-6 rounded-lg transition-colors flex items-center justify-center gap-2 ${isRoasting || isRunning || isCoolingDown ? 'opacity-50 cursor-not-allowed' : 'shadow-lg shadow-purple-600/30'}`}
           >
             {isRoasting || isRunning
               ? '⏳ Compiling... please wait'

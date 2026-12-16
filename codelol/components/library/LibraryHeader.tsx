@@ -41,13 +41,13 @@ export function LibraryHeader({
   const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   return (
-    <header className={`w-full bg-zinc-950/90 backdrop-blur border-b border-zinc-800/80 sticky top-16 z-20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 ${className}`}>
+    <header className={`w-full bg-zinc-950/90 backdrop-blur border-b border-zinc-800/80 sticky top-16 z-20 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 ${className}`}>
       {/* Left: Mobile Index Button + Language Tracks */}
-      <div className="flex items-center gap-2 overflow-x-auto max-w-full py-0.5 custom-scrollbar">
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
         <button
           type="button"
           onClick={onToggleMobileSidebar}
-          className="lg:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-300 hover:text-white flex-shrink-0 cursor-pointer"
+          className="lg:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-300 hover:text-white shrink-0 cursor-pointer"
           aria-label="Toggle library menu"
         >
           <Menu size={15} />
@@ -57,7 +57,7 @@ export function LibraryHeader({
         {(() => {
           const currentLang = LIBRARY_LANGUAGES.find((l) => l.id === activeLanguage) || LIBRARY_LANGUAGES[0];
           return (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#13151a] border border-white/[0.08] text-xs sm:text-sm font-semibold text-[#f4f4f6]">
+            <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#13151a] border border-white/[0.08] text-xs sm:text-sm font-semibold text-[#f4f4f6] shrink-0">
               <span>{currentLang.icon}</span>
               <span>{currentLang.label}</span>
             </div>
@@ -66,12 +66,12 @@ export function LibraryHeader({
       </div>
 
       {/* Right: Humor Selector & Progress Counter */}
-      <div className="flex items-center gap-3 ml-auto flex-shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 ml-auto shrink-0">
         <select
           aria-label="Explanation and humor language"
           value={humorPref}
           onChange={(e) => onHumorPrefChange(normalizeHumorPreference(e.target.value))}
-          className="bg-zinc-900/90 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs font-semibold text-zinc-100 focus:outline-none focus:border-purple-500 cursor-pointer"
+          className="bg-zinc-900/90 border border-zinc-800 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-zinc-100 focus:outline-none focus:border-purple-500 cursor-pointer max-w-[138px] sm:max-w-none truncate"
         >
           {HUMOR_LANGUAGES.map((lang) => (
             <option key={lang.id} value={lang.id}>
