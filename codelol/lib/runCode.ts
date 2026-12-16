@@ -45,12 +45,13 @@ export async function runCode({
       const t0 = performance.now();
       onStatusChange?.('running');
       try {
-        const res = await fetch('/api/run', {
+        const res = await fetch('/api/compile', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ language: lang, code, stdin }),
         });
         const data = (await res.json()) as Partial<ExecutionResult> & {
+          actual?: string;
           error?: string;
           no_server_compiler?: boolean;
         };
@@ -73,14 +74,24 @@ export async function runCode({
           };
         }
 
+        const isCompileFormat = typeof data.actual === 'string' || typeof data.error === 'string';
+        const resolvedStdout = isCompileFormat
+          ? String(data.actual ?? '')
+          : String(data.stdout ?? '');
+        const rawErr = isCompileFormat
+          ? data.error && data.error !== 'None'
+            ? String(data.error)
+            : ''
+          : String(data.stderr ?? '');
+
         onStatusChange?.('ready');
         return {
-          stdout: String(data.stdout ?? ''),
-          stderr: String(data.stderr ?? data.error ?? ''),
+          stdout: resolvedStdout,
+          stderr: rawErr,
           exitCode:
             typeof data.exitCode === 'number'
               ? data.exitCode
-              : res.ok
+              : res.ok && !rawErr
               ? 0
               : 1,
           runtimeMs:

@@ -66,6 +66,7 @@ export function InteractiveCompiler({
   const [output, setOutput] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isRunning, setIsRunning] = useState(false);
+  const [isCoolingDown, setIsCoolingDown] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [matchedExpected, setMatchedExpected] = useState<boolean | null>(null);
   const [activeHumorPref, setActiveHumorPref] = useState<HumorPreference>(humorPref);
@@ -144,6 +145,8 @@ export function InteractiveCompiler({
       playMemeSound(false, activeHumorPref);
     } finally {
       setIsRunning(false);
+      setIsCoolingDown(true);
+      setTimeout(() => setIsCoolingDown(false), 2000);
     }
   };
 
@@ -284,11 +287,11 @@ export function InteractiveCompiler({
           <button
             type="button"
             onClick={handleRun}
-            disabled={isRunning}
+            disabled={isRunning || isCoolingDown}
             className={`
               flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all
               ${
-                isRunning
+                isRunning || isCoolingDown
                   ? 'bg-[#191c23] text-[#6c7280] cursor-not-allowed'
                   : 'bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white cursor-pointer'
               }
@@ -299,6 +302,8 @@ export function InteractiveCompiler({
                 <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                 <span>Executing...</span>
               </>
+            ) : isCoolingDown ? (
+              <span>Cooldown (2s)...</span>
             ) : (
               <>
                 <Play size={14} className="fill-white" />

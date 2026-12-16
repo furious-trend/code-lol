@@ -64,6 +64,7 @@ function PlaygroundContent() {
   const [execStatus, setExecStatus] = useState<ExecutionStatus>('ready');
   const [mobileTab, setMobileTab] = useState<'editor' | 'output'>('editor');
   const [isRunning, setIsRunning] = useState(false);
+  const [isCoolingDown, setIsCoolingDown] = useState(false);
   const [lastRunSuccess, setLastRunSuccess] = useState<boolean | null>(null);
   const [loadingMsg, setLoadingMsg] = useState("Cooking... 🔥");
   const [emptyMsg, setEmptyMsg] = useState("Run your code to see results and get roasted!");
@@ -201,6 +202,8 @@ function PlaygroundContent() {
       playMemeSound(false, humorPref);
     } finally {
       setIsRunning(false);
+      setIsCoolingDown(true);
+      setTimeout(() => setIsCoolingDown(false), 2000);
     }
   };
 
@@ -282,10 +285,14 @@ function PlaygroundContent() {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.95 }}
             onClick={handleRunAndRoast}
-            disabled={isRoasting || isRunning}
-            className={`w-full sm:w-auto bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-5 sm:px-6 rounded-lg transition-colors flex items-center justify-center gap-2 ${isRoasting || isRunning ? 'opacity-50 cursor-not-allowed' : 'shadow-lg shadow-purple-600/30'}`}
+            disabled={isRoasting || isRunning || isCoolingDown}
+            className={`w-full sm:w-auto bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-5 sm:px-6 rounded-lg transition-colors flex items-center justify-center gap-2 ${isRoasting || isRunning || isCoolingDown ? 'opacity-50 cursor-not-allowed' : 'shadow-lg shadow-purple-600/30'}`}
           >
-            {isRoasting || isRunning ? '⏳ Compiling... please wait' : 'Submit & Roast (Run) 🚀🔥'}
+            {isRoasting || isRunning
+              ? '⏳ Compiling... please wait'
+              : isCoolingDown
+                ? '⏳ Cooldown (2s)...'
+                : 'Submit & Roast (Run) 🚀🔥'}
           </motion.button>
         </div>
       </div>
@@ -464,6 +471,26 @@ function PlaygroundContent() {
                   </table>
                 </div>
               ))}
+            </div>
+          )}
+          {execResult && (execResult.stdout || execResult.stderr) && (
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950/90 p-3 space-y-2 max-h-48 overflow-auto shrink-0 font-mono text-xs">
+              {execResult.stdout && (
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">
+                    Output (stdout)
+                  </span>
+                  <pre className="text-cyan-300 whitespace-pre-wrap break-words">{execResult.stdout}</pre>
+                </div>
+              )}
+              {execResult.stderr && (
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-rose-400 block mb-1">
+                    Compiler / Runtime Error (stderr)
+                  </span>
+                  <pre className="text-rose-300 whitespace-pre-wrap break-words">{execResult.stderr}</pre>
+                </div>
+              )}
             </div>
           )}
           {/* Beginner Friendly Guidance Tip */}
