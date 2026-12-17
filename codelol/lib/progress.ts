@@ -71,6 +71,18 @@ function getLocalDateStr(offsetDays: number = 0): string {
   return d.toISOString().split('T')[0];
 }
 
+export function isStreakDateAlive(lastDate?: string | null): boolean {
+  if (!lastDate) return false;
+  const today = getLocalDateStr(0);
+  const yesterday = getLocalDateStr(-1);
+  return lastDate === today || lastDate === yesterday;
+}
+
+export function getEffectiveStreak(streak: number, lastDate?: string | null): number {
+  if (!lastDate) return Math.max(0, Number(streak) || 0);
+  return isStreakDateAlive(lastDate) ? Math.max(0, Number(streak) || 0) : 0;
+}
+
 export function getDailyWorkoutState(): DailyWorkoutState {
   if (typeof window === 'undefined') {
     return { streak: 0, lastDate: '', todayPrograms: 0, todayLearning: 0 };
@@ -152,7 +164,10 @@ export async function recordDailyWorkoutStreak(kind: 'program' | 'learning'): Pr
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (user && user.id !== 'local-guest') {
-      await supabase.from('profiles').update({ current_streak: newStreak }).eq('id', user.id);
+      await supabase
+        .from('profiles')
+        .update({ current_streak: newStreak, last_activity_date: today })
+        .eq('id', user.id);
     }
   } catch {}
 

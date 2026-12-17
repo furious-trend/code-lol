@@ -34,7 +34,9 @@ export function HomeProgressHub({
   useEffect(() => {
     const sync = () => {
       const daily = getDailyWorkoutState();
-      if (daily.streak > initialStreak) {
+      if (daily.lastDate) {
+        setStreak(daily.streak);
+      } else if (daily.streak > initialStreak) {
         setStreak(daily.streak);
       }
       const localCount = getLocalSolvedCount();

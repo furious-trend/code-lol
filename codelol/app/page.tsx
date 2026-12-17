@@ -7,6 +7,7 @@ import { WelcomeToast } from "@/components/WelcomeToast";
 import { DailyJokeCard } from "@/components/DailyJokeCard";
 import { ResumeLearningBanner } from "@/components/ResumeLearningBanner";
 import { HomeProgressHub } from "@/components/HomeProgressHub";
+import { getEffectiveStreak } from "@/lib/progress";
 import { HomeHeroClient } from "@/components/HomeHeroClient";
 import { ARENA_PROBLEMS } from "@/lib/practice/arenaProblems";
 
@@ -23,7 +24,7 @@ export default async function Home() {
     const [{ data: profile }, { data: completionRows }] = await Promise.all([
       supabase
         .from('profiles')
-        .select('current_streak')
+        .select('current_streak, last_activity_date')
         .eq('id', user.id)
         .single(),
       supabase
@@ -33,7 +34,10 @@ export default async function Home() {
     ]);
 
     if (profile) {
-      currentStreak = profile.current_streak || 0;
+      currentStreak = getEffectiveStreak(
+        profile.current_streak || 0,
+        profile.last_activity_date
+      );
     }
     if (Array.isArray(completionRows)) {
       problemsCompleted = completionRows.filter((r: { problem_id?: string }) =>
