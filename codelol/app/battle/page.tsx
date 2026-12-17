@@ -22,7 +22,7 @@ export default function BattleLobbyPage() {
   const [selectedTrack, setSelectedTrack] = useState<ArenaCategory>('Data Structures');
   const [selectedProblem, setSelectedProblem] = useState(ARENA_PROBLEMS[0].id);
   const [maxPlayers, setMaxPlayers] = useState(2);
-  const [timeLimit, setTimeLimit] = useState(300); // 5 mins
+  const [timeLimit, setTimeLimit] = useState(1800); // 30 mins
   const [selectedLanguage, setSelectedLanguage] = useState('javascript');
 
   const trackProblems = useMemo(() => {
@@ -193,6 +193,7 @@ export default function BattleLobbyPage() {
                 <option value={180}>⚡ 3 Minutes (Blitz)</option>
                 <option value={300}>⏱️ 5 Minutes (Standard)</option>
                 <option value={600}>🧠 10 Minutes (Deep Think)</option>
+                <option value={1800}>🔥 30 Minutes (Marathon)</option>
               </select>
             </div>
 
