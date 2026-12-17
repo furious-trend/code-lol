@@ -6,7 +6,6 @@ import { createClient } from '@/lib/supabase/server'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { UserProgress } from './UserProgress'
-import { Notifications } from './Notifications'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { NavbarClientLinks } from './NavbarClientLinks'
 
@@ -83,7 +82,6 @@ export default async function Navbar() {
 
         {user ? (
           <>
-            <Notifications />
             <span className="text-xs font-medium text-[#a1a6b3] hidden xl:inline-block max-w-[160px] truncate">{user.email}</span>
             <form action={handleLogout}>
               <button className="text-[11px] sm:text-sm bg-[#13151a] hover:bg-[#191c23] border border-white/[0.08] text-[#f4f4f6] px-2 sm:px-3.5 py-1.5 rounded-lg transition-colors font-medium whitespace-nowrap">

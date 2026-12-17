@@ -39,13 +39,12 @@ export function RoastCard({ roast, fix, gifUrl, output, language = 'javascript',
               <span aria-hidden="true">{!fix ? '✅ ' : '🔥 '}</span>
               {!fix ? 'Bugsy Says...' : 'Roast Time!'}
             </span>
-            {source && (
-              <span className={`text-[9px] px-1.5 py-0.5 rounded-full border font-mono ${
-                source === 'browser-ai'
-                  ? 'border-purple-500/40 text-purple-400 bg-purple-900/20'
-                  : 'border-zinc-600 text-zinc-500'
-              }`} aria-label={source === 'browser-ai' ? 'On-device AI' : 'Server AI'}>
-                <span aria-hidden="true">{source === 'browser-ai' ? '🧠 on-device AI' : '☁ server'}</span>
+            {source === 'browser-ai' && (
+              <span
+                className="text-[9px] px-1.5 py-0.5 rounded-full border font-mono border-purple-500/40 text-purple-400 bg-purple-900/20"
+                aria-label="On-device AI"
+              >
+                <span aria-hidden="true">🧠 on-device AI</span>
               </span>
             )}
           </div>
