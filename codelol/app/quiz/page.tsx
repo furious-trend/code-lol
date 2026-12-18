@@ -8,6 +8,7 @@ import { cQuizzes } from '@/lib/quizzes-c';
 import { cppQuizzes } from '@/lib/quizzes-cpp';
 import { javaQuizzes } from '@/lib/quizzes-java';
 import { useMemeSound } from '@/hooks/useMemeSound';
+import { ReactionMedia } from '@/components/ReactionMedia';
 import { saveQuizProgress } from '@/lib/progress';
 import { createClient } from '@/lib/supabase/client';
 
@@ -255,7 +256,7 @@ export default function QuizPage() {
                    <span className="text-4xl">{selectedOption === currentQuestion.correctIndex ? '🎉' : '🤦'}</span>
                 </div>
               ) : gifUrl ? (
-                <img src={gifUrl} alt="Reaction GIF" className="w-48 h-48 object-cover rounded-xl shadow-lg shrink-0 bg-zinc-800" />
+                <ReactionMedia src={gifUrl} alt="Reaction Meme" className="w-48 h-48 object-cover rounded-xl shadow-lg shrink-0 bg-zinc-800" />
               ) : (
                 <div className="w-48 h-48 bg-zinc-800 rounded-xl flex items-center justify-center shrink-0">
                   <span className="animate-pulse">Loading GIF...</span>

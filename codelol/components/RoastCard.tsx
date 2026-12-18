@@ -2,6 +2,7 @@
 import { RoastMood } from '@/lib/moodToGif';
 import Editor from '@monaco-editor/react';
 import { Bugsy } from './Bugsy';
+import { ReactionMedia } from './ReactionMedia';
 import { motion } from 'framer-motion';
 
 interface RoastCardProps {
@@ -85,21 +86,10 @@ export function RoastCard({ roast, fix, gifUrl, output, language = 'javascript',
           
           {gifUrl && (
             <div className="w-full rounded-xl overflow-hidden border-2 border-amber-500/20 bg-zinc-950 flex justify-center">
-              {/* Important fix: contextual alt text, reduced-motion guard (Dani #4 & #5) */}
-              <motion.img 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.5 }}
-                src={gifUrl} 
+              <ReactionMedia
+                src={gifUrl}
                 alt="Bugsy reacting to your code"
-                className="w-full h-auto object-contain max-h-[300px]" 
-                onError={(e) => {
-                  const target = e.currentTarget;
-                  const match = target.src.match(/\/gifs\/.+/);
-                  if (match && target.src !== match[0]) {
-                    target.src = match[0];
-                  }
-                }}
+                className="w-full h-auto object-contain max-h-[300px]"
               />
             </div>
           )}

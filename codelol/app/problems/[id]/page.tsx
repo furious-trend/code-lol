@@ -22,6 +22,7 @@ import ReactMarkdown from 'react-markdown';
 import { createClient } from '@/lib/supabase/client';
 import confetti from 'canvas-confetti';
 import { getResultGif } from '@/lib/localGifs';
+import { ReactionMedia } from '@/components/ReactionMedia';
 import { translateBeginnerError } from '@/lib/beginnerErrors';
 import { MobileSymbolBar } from '@/components/MobileSymbolBar';
 import { normalizeHumorPreference } from '@/lib/humorLanguages';
@@ -1097,17 +1098,17 @@ return (async () => {
                       </p>
                       
                       {quizAnswered === problem.miniQuizQuestion.correctAnswerIndex && (
-                        <img 
-                          src={getResultGif(true, humorPref)} 
-                          alt="Success GIF" 
+                        <ReactionMedia
+                          src={getResultGif(true, humorPref)}
+                          alt="Success Meme"
                           className="w-64 rounded-xl border border-green-500/30 shadow-[0_0_30px_rgba(74,222,128,0.2)]"
                         />
                       )}
 
                       {quizAnswered !== problem.miniQuizQuestion.correctAnswerIndex && (
-                        <img 
-                          src={getResultGif(false, humorPref)} 
-                          alt="Fail GIF" 
+                        <ReactionMedia
+                          src={getResultGif(false, humorPref)}
+                          alt="Fail Meme"
                           className="w-64 rounded-xl border border-red-500/30 shadow-[0_0_30px_rgba(239,68,68,0.2)]"
                         />
                       )}

@@ -1,39 +1,65 @@
-// agent-notes: { ctx: "Helper to fetch local and CDN reaction gifs for humor prefs", deps: ["./gifManifest.json"], state: active, last: "sato@2026-09-23" }
-import manifest from './gifManifest.json';
+// agent-notes: { ctx: "Helper to select Hugging Face MP4 reaction memes by humor preference and right/wrong outcome", deps: ["./memeManifest.json", "./humorLanguages"], state: active, last: "antigravity@2026-12-18" }
+import memeManifest from './memeManifest.json';
+import { normalizeHumorPreference } from './humorLanguages';
 import type { HumorPreference } from './python/types';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://brxautcammfkxupmweyc.supabase.co';
-const supabaseStorageUrl = `${supabaseUrl}/storage/v1/object/public/gifs`;
+type MemeMood = 'right' | 'wrong';
+type DatasetLang = keyof typeof memeManifest;
 
-const toSupabaseUrl = (path: string) => {
-  return path.replace(/^\/gifs/, supabaseStorageUrl);
+const PREF_TO_DATASET_LANG: Record<HumorPreference, DatasetLang> = {
+  general: 'english',
+  tamil: 'tamil',
+  kannada: 'kannada',
+  malayalam: 'malayalam',
+  telugu: 'telugu',
+  hindi: 'hindi',
 };
 
-export const tamilHappyGifs = manifest.tamil.right.map(toSupabaseUrl);
-export const tamilRoastingGifs = manifest.tamil.wrong.map(toSupabaseUrl);
-export const generalHappyGifs = manifest.general.right.map(toSupabaseUrl);
-export const generalRoastingGifs = manifest.general.wrong.map(toSupabaseUrl);
+/**
+ * Returns the pool of reaction meme URLs for a given outcome and humor language.
+ * - English ('english') memes are included for ALL languages.
+ * - Specific-language memes (tamil, kannada, malayalam, telugu, hindi) are ONLY used for that language.
+ * - Strictly classified by 'right' (program passed) vs 'wrong' (program failed).
+ */
+export function getMemePool(
+  isCorrect: boolean,
+  humorPref: HumorPreference | string = 'general'
+): string[] {
+  const mood: MemeMood = isCorrect ? 'right' : 'wrong';
+  const normalizedPref = normalizeHumorPreference(humorPref);
+  const datasetLang = PREF_TO_DATASET_LANG[normalizedPref];
+  const englishPool = memeManifest.english[mood] ?? [];
+
+  if (datasetLang === 'english') {
+    return englishPool;
+  }
+
+  const regionalPool = memeManifest[datasetLang]?.[mood] ?? [];
+  return [...regionalPool, ...englishPool];
+}
+
+export const tamilHappyGifs = getMemePool(true, 'tamil');
+export const tamilRoastingGifs = getMemePool(false, 'tamil');
+export const generalHappyGifs = getMemePool(true, 'general');
+export const generalRoastingGifs = getMemePool(false, 'general');
 
 let lastGifIndex = -1;
 
-export function getResultGif(isCorrect: boolean, humorPref: HumorPreference = 'general'): string {
-  const happyGifs = humorPref === 'tamil' && tamilHappyGifs.length > 0 ? tamilHappyGifs : generalHappyGifs;
-  const roastingGifs = humorPref === 'tamil' && tamilRoastingGifs.length > 0 ? tamilRoastingGifs : generalRoastingGifs;
-  
-  const array = isCorrect ? happyGifs : roastingGifs;
-  if (!array || array.length === 0) {
-    if (humorPref === 'tamil') {
-      return toSupabaseUrl(isCorrect ? "/gifs/tamil/right/placeholder.gif" : "/gifs/tamil/wrong/placeholder.gif");
-    }
-    return toSupabaseUrl(isCorrect ? "/gifs/happy/happy_5.gif" : "/gifs/roasting/roasting_1.gif");
+export function getResultGif(
+  isCorrect: boolean,
+  humorPref: HumorPreference | string = 'general'
+): string {
+  const pool = getMemePool(isCorrect, humorPref);
+  if (pool.length === 0) {
+    return '';
   }
-  
-  let randomIndex = Math.floor(Math.random() * array.length);
-  if (array.length > 1) {
+
+  let randomIndex = Math.floor(Math.random() * pool.length);
+  if (pool.length > 1) {
     while (randomIndex === lastGifIndex) {
-      randomIndex = Math.floor(Math.random() * array.length);
+      randomIndex = Math.floor(Math.random() * pool.length);
     }
   }
   lastGifIndex = randomIndex;
-  return array[randomIndex];
+  return pool[randomIndex];
 }
