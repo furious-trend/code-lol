@@ -28,11 +28,13 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
   const [needsUnmuteTap, setNeedsUnmuteTap] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [isVideoReady, setIsVideoReady] = useState(false);
+  const [hasFinished, setHasFinished] = useState(false);
 
   useEffect(() => {
     setHasError(false);
     setNeedsUnmuteTap(false);
     setIsVideoReady(false);
+    setHasFinished(false);
     if (isVideo) {
       // Video already has its own sound — stop any separate .mp3 audio
       stopMemeSound();
@@ -72,6 +74,10 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
   };
 
   if (isVideo) {
+    if (hasFinished) {
+      return null;
+    }
+
     if (hasError) {
       return (
         <div className="p-4 text-xs text-zinc-400 text-center">
@@ -93,16 +99,18 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
           src={playableSrc}
           autoPlay
           muted
-          loop
-          controls
           playsInline
           preload="auto"
+          disablePictureInPicture
+          controlsList="nodownload nofullscreen noremoteplayback"
+          onContextMenu={(e) => e.preventDefault()}
           aria-label={alt}
           className={className}
           onCanPlay={() => {
             setIsVideoReady(true);
             syncPlayAndAudio();
           }}
+          onEnded={() => setHasFinished(true)}
           onError={() => setHasError(true)}
         />
         {needsUnmuteTap && (
