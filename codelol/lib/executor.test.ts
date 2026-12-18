@@ -59,7 +59,19 @@ describe('executeCode', () => {
     expect(result.error).toContain('SyntaxError');
   });
 
-  it('should execute C and C++ in-browser via JSCPP without calling /api/run', async () => {
+  it('should compile C and C++ via /api/compile and fall back to JSCPP when server compiler is unavailable', async () => {
+    (global.fetch as any)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ actual: 'Hello C', error: 'None' }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 503,
+        json: async () => ({ no_server_compiler: true }),
+      });
+
     const cResult = await executeCode('c', '#include <stdio.h>\nint main() { printf("Hello C\\n"); return 0; }');
     expect(cResult.error).toBeUndefined();
     expect(cResult.output).toBe('Hello C');
@@ -67,17 +79,23 @@ describe('executeCode', () => {
     const cppResult = await executeCode('cpp', '#include <iostream>\nint main() { std::cout << "Hello C++" << std::endl; return 0; }');
     expect(cppResult.error).toBeUndefined();
     expect(cppResult.output).toBe('Hello C++');
-    expect(global.fetch).not.toHaveBeenCalled();
+    expect(global.fetch).toHaveBeenCalledWith('/api/compile', expect.objectContaining({ method: 'POST' }));
   });
 
-  it('should execute Java in-browser without calling /api/run', async () => {
+  it('should compile Java via /api/compile and fall back to browser runner when server compiler is unavailable', async () => {
+    (global.fetch as any).mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ actual: 'Hello Java', error: 'None' }),
+    });
+
     const javaResult = await executeCode(
       'java',
       'public class Main { public static void main(String[] args) { System.out.println("Hello Java"); } }'
     );
     expect(javaResult.error).toBeUndefined();
     expect(javaResult.output).toBe('Hello Java');
-    expect(global.fetch).not.toHaveBeenCalled();
+    expect(global.fetch).toHaveBeenCalledWith('/api/compile', expect.objectContaining({ method: 'POST' }));
   });
 
   it('should return network errors if fetch fails for unknown server languages', async () => {

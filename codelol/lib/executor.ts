@@ -220,17 +220,58 @@ export async function executeCode(
     return executeBrowserPython(code, assertions);
   }
 
-  // C and C++ execute 100% in-browser via JSCPP interpreter
-  if (normLang === 'c' || normLang === 'gcc-15') {
-    return executeBrowserCpp('c', code);
-  }
-  if (normLang === 'cpp' || normLang === 'c++' || normLang === 'g++-15') {
-    return executeBrowserCpp('cpp', code);
-  }
+  // C, C++, Java, and Rust compile on the server via /api/compile (OnlineCompiler.io),
+  // falling back to browser shims only when no server compiler keys are configured (503).
+  if (
+    normLang === 'c' || normLang === 'gcc-15' ||
+    normLang === 'cpp' || normLang === 'c++' || normLang === 'g++-15' ||
+    normLang === 'java' || normLang === 'openjdk-25' ||
+    normLang === 'rust' || normLang === 'rs'
+  ) {
+    const apiLang =
+      normLang === 'c' || normLang === 'gcc-15'
+        ? 'c'
+        : normLang === 'cpp' || normLang === 'c++' || normLang === 'g++-15'
+        ? 'cpp'
+        : normLang === 'java' || normLang === 'openjdk-25'
+        ? 'java'
+        : 'rust';
 
-  // Java executes 100% in-browser via sandboxed transpiler
-  if (normLang === 'java' || normLang === 'openjdk-25') {
-    return executeBrowserJava(code);
+    try {
+      const response = await fetch('/api/compile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language: apiLang, code, stdin: '' }),
+      });
+      const data = await response.json();
+
+      if (response.status === 503 && data?.no_server_compiler) {
+        if (apiLang === 'java') return executeBrowserJava(code);
+        if (apiLang === 'rust') return executeBrowserRust(code);
+        return executeBrowserCpp(apiLang === 'c' ? 'c' : 'cpp', code);
+      }
+
+      const stdout = String(data?.actual ?? data?.output ?? '');
+      const rawErr =
+        data?.error && data.error !== 'None'
+          ? String(data.error)
+          : data?.stderr
+          ? String(data.stderr)
+          : '';
+
+      if (!response.ok && !rawErr) {
+        return { output: stdout, error: `Compilation failed with status ${response.status}` };
+      }
+
+      return {
+        output: stdout,
+        error: rawErr || undefined,
+      };
+    } catch {
+      if (apiLang === 'java') return executeBrowserJava(code);
+      if (apiLang === 'rust') return executeBrowserRust(code);
+      return executeBrowserCpp(apiLang === 'c' ? 'c' : 'cpp', code);
+    }
   }
 
   // SQL executes 100% in-browser via Pyodide sqlite3
@@ -238,12 +279,9 @@ export async function executeCode(
     return executeBrowserSql(code);
   }
 
-  // TypeScript and Rust execute 100% in-browser
+  // TypeScript executes 100% in-browser
   if (normLang === 'typescript' || normLang === 'ts') {
     return executeBrowserTypeScript(code, assertions);
-  }
-  if (normLang === 'rust' || normLang === 'rs') {
-    return executeBrowserRust(code);
   }
 
   // Fallback for any other server-side language
