@@ -7,6 +7,8 @@ import { Bugsy } from './Bugsy';
 import { ReactionMedia } from './ReactionMedia';
 import { dispatchTheaterMood } from './AtmosphericCanvas';
 import { motion } from 'framer-motion';
+import { BEZIER } from '@/lib/cinematic/ease';
+import { CinematicType } from '@/components/CinematicType';
 
 interface RoastCardProps {
   roast: string;
@@ -43,9 +45,9 @@ export function RoastCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.95, y: 18 }}
+      initial={{ opacity: 0, scale: 0.96, y: 18 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+      transition={{ duration: 0.55, ease: BEZIER.outOfCut }}
       className="flex flex-col sm:flex-row gap-4 items-start w-full"
     >
       {/* Bugsy Avatar */}
@@ -137,8 +139,12 @@ export function RoastCard({
           )}
 
           {roast && (
-            <p className="font-display text-lg sm:text-xl font-bold text-[#F5F2EB] leading-snug text-center px-1">
-              &quot;{roast}&quot;
+            <p className="font-display text-lg sm:text-xl font-bold text-[#F5F2EB] leading-snug text-center px-1 tracking-wide">
+              &quot;
+              <CinematicType effect="blur-resolve" duration={560} ease="outOfCut">
+                {roast}
+              </CinematicType>
+              &quot;
             </p>
           )}
 

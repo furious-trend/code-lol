@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import React from 'react';
+import { BEZIER } from '@/lib/cinematic/ease';
 
 export function HomeSectionReveal({
   children,
@@ -20,12 +21,12 @@ export function HomeSectionReveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 28, clipPath: 'inset(8% 0% 0% 0%)' }}
+      whileInView={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)' }}
       viewport={{ once: true, amount: 0.12 }}
       transition={{
-        duration: 0.65,
-        ease: [0.16, 1, 0.3, 1],
+        duration: 0.72,
+        ease: BEZIER.outOfCut,
         delay,
       }}
       className={className}
