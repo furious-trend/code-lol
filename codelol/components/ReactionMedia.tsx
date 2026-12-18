@@ -120,13 +120,6 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
       src={src}
       alt={alt}
       className={className}
-      onError={(e) => {
-        const target = e.currentTarget;
-        const match = target.src.match(/\/gifs\/.+/);
-        if (match && target.src !== match[0]) {
-          target.src = match[0];
-        }
-      }}
     />
   );
 }
