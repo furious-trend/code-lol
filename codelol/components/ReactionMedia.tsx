@@ -14,9 +14,17 @@ export function isVideoUrl(url: string): boolean {
   return cleanUrl.endsWith('.mp4') || cleanUrl.endsWith('.webm') || cleanUrl.endsWith('.mov');
 }
 
+export function toPlayableMediaUrl(url: string): string {
+  if (url.startsWith('https://huggingface.co/datasets/shafiqahmed0075/codelol-media/')) {
+    return `/api/meme?url=${encodeURIComponent(url)}`;
+  }
+  return url;
+}
+
 export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const isVideo = isVideoUrl(src);
+  const playableSrc = isVideo ? toPlayableMediaUrl(src) : src;
   const [needsUnmuteTap, setNeedsUnmuteTap] = useState(false);
   const [hasError, setHasError] = useState(false);
 
@@ -74,8 +82,8 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
       <div className="relative w-full flex justify-center">
         <video
           ref={videoRef}
-          key={src}
-          src={src}
+          key={playableSrc}
+          src={playableSrc}
           autoPlay
           muted
           loop
