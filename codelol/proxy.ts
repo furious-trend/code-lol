@@ -60,6 +60,7 @@ export async function proxy(request: NextRequest) {
       path === '/auth' ||
       path.startsWith('/auth/') ||
       path.startsWith('/api/') ||
+      path === '/sql-wasm.wasm' ||
       path === '/robots.txt' ||
       path === '/sitemap.xml';
 
@@ -121,6 +122,6 @@ export const config = {
      * - favicon.ico (favicon file)
      * Feel free to modify this pattern to include more paths.
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|wasm)$).*)',
   ],
 };
