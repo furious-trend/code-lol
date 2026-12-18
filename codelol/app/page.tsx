@@ -9,6 +9,7 @@ import { ResumeLearningBanner } from "@/components/ResumeLearningBanner";
 import { HomeProgressHub } from "@/components/HomeProgressHub";
 import { getEffectiveStreak } from "@/lib/progress";
 import { HomeHeroClient } from "@/components/HomeHeroClient";
+import { HomeSectionReveal } from "@/components/HomeShowcaseClient";
 import { ARENA_PROBLEMS } from "@/lib/practice/arenaProblems";
 
 const ARENA_PROBLEM_IDS = new Set(ARENA_PROBLEMS.map((p) => p.id));
@@ -56,7 +57,7 @@ export default async function Home() {
       <HomeHeroClient resumeBanner={<ResumeLearningBanner />} />
 
       {/* Editorial Asymmetric Showcase Grid */}
-      <section className="w-full pb-14 z-10">
+      <HomeSectionReveal delay={0.1} className="w-full pb-14 z-10">
         <div className="flex items-baseline justify-between mb-6">
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#0D0D0D]">
             Pick your stage
@@ -172,7 +173,7 @@ export default async function Home() {
             <p className="text-xs sm:text-sm text-[#52525B]">Experiment freely with code in our interactive studio.</p>
           </Link>
         </div>
-      </section>
+      </HomeSectionReveal>
     </div>
   );
 }

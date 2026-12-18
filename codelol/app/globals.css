@@ -81,3 +81,28 @@ body {
   transform: translate(-3px, -3px);
   box-shadow: 5px 5px 0 #0D0D0D;
 }
+
+@keyframes hm-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-hm-marquee {
+  display: flex;
+  width: max-content;
+  animation: hm-marquee 22s linear infinite;
+}
+
+.animate-hm-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hm-marquee {
+    animation: none;
+  }
+}
