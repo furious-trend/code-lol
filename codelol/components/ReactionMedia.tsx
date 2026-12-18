@@ -27,10 +27,12 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
   const playableSrc = isVideo ? toPlayableMediaUrl(src) : src;
   const [needsUnmuteTap, setNeedsUnmuteTap] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [isVideoReady, setIsVideoReady] = useState(false);
 
   useEffect(() => {
     setHasError(false);
     setNeedsUnmuteTap(false);
+    setIsVideoReady(false);
     if (isVideo) {
       // Video already has its own sound — stop any separate .mp3 audio
       stopMemeSound();
@@ -79,7 +81,12 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
     }
 
     return (
-      <div className="relative w-full flex justify-center">
+      <div className="relative w-full flex justify-center min-h-[160px] items-center">
+        {!isVideoReady && (
+          <div className="absolute inset-0 flex items-center justify-center bg-zinc-950/80 text-xs text-zinc-400 font-mono animate-pulse pointer-events-none">
+            Loading meme...
+          </div>
+        )}
         <video
           ref={videoRef}
           key={playableSrc}
@@ -92,7 +99,10 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
           preload="auto"
           aria-label={alt}
           className={className}
-          onCanPlay={syncPlayAndAudio}
+          onCanPlay={() => {
+            setIsVideoReady(true);
+            syncPlayAndAudio();
+          }}
           onError={() => setHasError(true)}
         />
         {needsUnmuteTap && (

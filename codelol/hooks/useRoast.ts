@@ -90,6 +90,25 @@ export function useRoast() {
         }
       }
 
+      // Pre-select and warm up the reaction meme video in parallel with /api/roast
+      let preselectedGifUrl = '';
+      try {
+        const { getResultGif } = await import('@/lib/localGifs');
+        const { isVideoUrl, toPlayableMediaUrl } = await import('@/components/ReactionMedia');
+        preselectedGifUrl = getResultGif(!!isSuccess, humorPref);
+        if (
+          typeof window !== 'undefined' &&
+          typeof navigator !== 'undefined' &&
+          !navigator.userAgent.includes('jsdom') &&
+          preselectedGifUrl &&
+          isVideoUrl(preselectedGifUrl)
+        ) {
+          fetch(toPlayableMediaUrl(preselectedGifUrl), {
+            headers: { Range: 'bytes=0-262143' },
+          }).catch(() => {});
+        }
+      } catch { /* ignore */ }
+
       // Server fallback path
       const roastRes = await fetch('/api/roast', {
         method: 'POST',
@@ -105,14 +124,13 @@ export function useRoast() {
         if (roastRes.status === 429) {
           // Graceful client-side fallback when server /api/roast is rate-limited
           const { getRandomFallback } = await import('@/lib/fallbackRoasts');
-          const { getResultGif } = await import('@/lib/localGifs');
           const localFallback = getRandomFallback(!!isSuccess, humorPref, undefined, language as any, output);
           if (runIdRef.current !== myRunId) return;
           setRoastData({
             roast: localFallback.roast,
             fix: localFallback.fix,
             mood: (localFallback.mood as RoastMood) || 'facepalm',
-            gifUrl: getResultGif(!!isSuccess, humorPref),
+            gifUrl: preselectedGifUrl,
             source: 'server-fallback',
           });
           return;
@@ -123,13 +141,7 @@ export function useRoast() {
       if (runIdRef.current !== myRunId) return; // stale
 
       const mood: RoastMood = roastResponseData.mood || 'facepalm';
-      let gifUrl = '';
-      try {
-        const { getResultGif } = await import('@/lib/localGifs');
-        gifUrl = getResultGif(!!isSuccess, humorPref);
-      } catch (err) {
-        console.error('Failed to load local gif:', err);
-      }
+      const gifUrl = preselectedGifUrl;
 
       const finalResult: RoastResult = {
         roast: roastResponseData.roast,
