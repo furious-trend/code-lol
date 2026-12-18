@@ -50,6 +50,9 @@ export async function proxy(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser();
 
+    const isLocalhost = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+    const isLocalGuest = isLocalhost && request.cookies.get('codelol_local_guest')?.value === '1';
+
     // All app pages require authentication except public auth/API/metadata routes
     const isPublicRoute =
       path === '/login' ||
@@ -60,12 +63,17 @@ export async function proxy(request: NextRequest) {
       path === '/robots.txt' ||
       path === '/sitemap.xml';
 
-    if (!user && !isPublicRoute) {
+    if (!user && !isLocalGuest && !isPublicRoute) {
       // Unauthenticated user trying to access the website
       url.pathname = '/login';
       if (path !== '/') {
         url.searchParams.set('next', path);
       }
+      return NextResponse.redirect(url);
+    }
+
+    if (isLocalGuest && path.startsWith('/login')) {
+      url.pathname = '/';
       return NextResponse.redirect(url);
     }
 

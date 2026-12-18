@@ -22,6 +22,7 @@ export default async function Navbar() {
   const supabase = await createClient()
   const cookieStore = await cookies()
   const cookieLang = cookieStore.get('learning_language')?.value
+  const isLocalGuestCookie = cookieStore.get('codelol_local_guest')?.value === '1'
   const { data: { user } } = await supabase.auth.getUser()
 
   let activeLang = cookieLang
@@ -42,6 +43,8 @@ export default async function Navbar() {
 
   const handleLogout = async () => {
     'use server'
+    const cookieStore = await cookies()
+    cookieStore.delete('codelol_local_guest')
     const supabase = await createClient()
     await supabase.auth.signOut()
     redirect('/login')
@@ -80,9 +83,11 @@ export default async function Navbar() {
           <span className="text-[11px] sm:text-xs font-medium">Settings</span>
         </Link>
 
-        {user ? (
+        {user || isLocalGuestCookie ? (
           <>
-            <span className="text-xs font-medium text-[#a1a6b3] hidden xl:inline-block max-w-[160px] truncate">{user.email}</span>
+            <span className="text-xs font-medium text-[#a1a6b3] hidden xl:inline-block max-w-[160px] truncate">
+              {user ? user.email : 'local-guest'}
+            </span>
             <form action={handleLogout}>
               <button className="text-[11px] sm:text-sm bg-[#13151a] hover:bg-[#191c23] border border-white/[0.08] text-[#f4f4f6] px-2 sm:px-3.5 py-1.5 rounded-lg transition-colors font-medium whitespace-nowrap">
                 Log out

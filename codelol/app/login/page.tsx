@@ -1,7 +1,7 @@
 // agent-notes: { ctx: "Authentication login page with Sign In, Sign Up tabs, Direct Email OTP, Google OAuth, ?next= redirect, and Suspense", deps: ["@/lib/supabase/client", "@/components/Bugsy"], state: active, last: "sato@2026-10-28" }
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -60,6 +60,23 @@ function LoginForm() {
   const [otpSent, setOtpSent] = useState(false);
   const [activeEmail, setActiveEmail] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
+  const [isLocalhost, setIsLocalhost] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const host = window.location.hostname;
+      setIsLocalhost(host === 'localhost' || host === '127.0.0.1');
+    }
+  }, []);
+
+  const handleLocalGuestLogin = () => {
+    document.cookie = 'codelol_local_guest=1; path=/; max-age=604800; SameSite=Lax';
+    try {
+      localStorage.setItem('codelol_guest_id', 'local-guest');
+    } catch {}
+    router.push(nextPath);
+    router.refresh();
+  };
 
   const supabase = createClient();
 
@@ -529,6 +546,19 @@ function LoginForm() {
                 </button>
               </div>
             </motion.form>
+          )}
+
+          {isLocalhost && (
+            <div className="mt-6 pt-5 border-t border-zinc-800/80">
+              <button
+                type="button"
+                onClick={handleLocalGuestLogin}
+                className="w-full py-2.5 px-4 bg-zinc-800/80 hover:bg-zinc-800 border border-purple-500/30 text-purple-300 rounded-xl font-semibold text-sm transition-colors flex items-center justify-center gap-2"
+              >
+                <span>Continue as Localhost Guest</span>
+                <span className="text-xs font-mono text-zinc-400">(local-guest)</span>
+              </button>
+            </div>
           )}
         </div>
       </motion.div>
