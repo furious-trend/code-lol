@@ -40,17 +40,17 @@ export function DailyJokeCard({ initialJoke }: DailyJokeCardProps) {
   };
 
   return (
-    <div className="sm:col-span-1 lg:col-span-2 bg-[#13151a] border border-white/[0.08] hover:border-[#a855f7]/35 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+    <div className="sm:col-span-1 lg:col-span-2 editorial-card rounded-3xl p-6 flex flex-col justify-between gap-4 hover:bg-[#FFF9E6]">
       <div>
         <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-mono uppercase tracking-wider text-[#d8b4fe]">
-            Roast &amp; Humor Feed
+          <span className="px-2.5 py-0.5 rounded-full bg-[#FFD600] border border-[#0D0D0D] text-[11px] font-bold text-[#0D0D0D]">
+            Daily Humor
           </span>
           <div className="flex items-center gap-1">
             <button
               onClick={handleShuffle}
               type="button"
-              className="px-2 py-1 rounded-md text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] transition-colors text-xs flex items-center gap-1 cursor-pointer"
+              className="px-2 py-1 rounded-full text-[#52525B] hover:text-[#0D0D0D] hover:bg-[#FAF9F6] transition-colors text-xs flex items-center gap-1 cursor-pointer font-semibold"
               title="Shuffle joke"
             >
               <svg className={`w-3.5 h-3.5 ${isShuffling ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -61,7 +61,7 @@ export function DailyJokeCard({ initialJoke }: DailyJokeCardProps) {
             <button
               onClick={handleCopy}
               type="button"
-              className="p-1.5 rounded-md text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] transition-colors text-xs cursor-pointer"
+              className="p-1.5 rounded-full text-[#52525B] hover:text-[#0D0D0D] hover:bg-[#FAF9F6] transition-colors text-xs cursor-pointer font-semibold"
               title="Copy joke"
             >
               {copied ? 'Copied' : (
@@ -80,14 +80,14 @@ export function DailyJokeCard({ initialJoke }: DailyJokeCardProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="text-sm leading-relaxed text-[#f4f4f6]"
+            className="text-sm sm:text-base font-medium leading-relaxed text-[#0D0D0D]"
           >
             {currentJoke}
           </motion.p>
         </AnimatePresence>
       </div>
 
-      <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-800/60">
+      <div className="flex items-center justify-end mt-4 pt-3 border-t border-[#0D0D0D]/10">
         <span className="text-2xl group-hover:scale-125 transition-transform duration-300 cursor-default">😂</span>
       </div>
     </div>

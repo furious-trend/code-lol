@@ -19,7 +19,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-[#13151a]/90 backdrop-blur-md border-t border-white/10 pb-[env(safe-area-inset-bottom)]"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-[#FAF9F6]/95 backdrop-blur-md border-t border-[#0D0D0D]/12 pb-[env(safe-area-inset-bottom)]"
     >
       <div className="grid grid-cols-5">
         {MOBILE_TABS.map(({ name, path, Icon }) => {
@@ -28,8 +28,8 @@ export function MobileBottomNav() {
             <Link
               key={name}
               href={path}
-              className={`min-h-[56px] flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                active ? 'text-[#a855f7]' : 'text-[#a1a6b3] hover:text-[#f4f4f6]'
+              className={`min-h-[56px] flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+                active ? 'text-[#2D5BFF]' : 'text-[#52525B] hover:text-[#0D0D0D]'
               }`}
             >
               <Icon size={18} strokeWidth={1.75} aria-hidden="true" />

@@ -6,6 +6,9 @@ import React from 'react';
 vi.mock('next/font/google', () => ({
   Geist: () => ({ variable: 'mock-geist-sans' }),
   Geist_Mono: () => ({ variable: 'mock-geist-mono' }),
+  Syne: () => ({ variable: 'mock-syne' }),
+  Plus_Jakarta_Sans: () => ({ variable: 'mock-jakarta' }),
+  JetBrains_Mono: () => ({ variable: 'mock-jetbrains' }),
 }));
 
 // Mock the nested components so we only test the layout structure

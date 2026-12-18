@@ -217,16 +217,16 @@ function PlaygroundContent() {
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] p-3 sm:p-4 md:p-8 gap-3 sm:gap-4 bg-zinc-950 text-zinc-50 font-sans w-full max-w-7xl mx-auto overflow-x-hidden">
+    <div className="flex flex-col min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] p-3 sm:p-5 md:p-8 gap-4 bg-[#FAF9F6] text-[#0D0D0D] font-sans w-full max-w-7xl mx-auto overflow-x-hidden">
       
-      {/* Header and Controls */}
+      {/* Editorial Header and Controls */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Code Playground</h1>
-          <p className="text-zinc-400 text-sm">Write, run, and experiment with your code.</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0D0D0D]">Code Playground</h1>
+          <p className="text-[#52525B] text-sm font-medium">Write, compile, and get roasted (or praised) in real time.</p>
         </div>
         
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
           <select 
             value={language}
             aria-label="Programming Language"
@@ -240,7 +240,7 @@ function PlaygroundContent() {
               setExecStatus('ready');
               clearRoast();
             }}
-            className="flex-1 sm:flex-none bg-zinc-900 border border-zinc-800 rounded-lg p-2 text-sm text-zinc-200 focus:outline-none focus:border-purple-500 cursor-pointer min-w-[130px]"
+            className="flex-1 sm:flex-none bg-white border-[1.5px] border-[#0D0D0D] rounded-full px-3.5 py-2 text-sm font-semibold text-[#0D0D0D] focus:outline-none focus:border-[#2D5BFF] cursor-pointer min-w-[130px]"
           >
             {LANGUAGE_LIST.map((lang) => (
               <option key={lang.id} value={lang.id}>
@@ -262,7 +262,7 @@ function PlaygroundContent() {
                 await supabaseClient.from('profiles').update({ humor_preference: val }).eq('id', user.id);
               }
             }}
-            className="flex-1 sm:flex-none bg-zinc-900 border border-zinc-800 rounded-lg p-2 text-sm text-zinc-400 focus:outline-none focus:border-purple-500 cursor-pointer min-w-[125px]"
+            className="flex-1 sm:flex-none bg-white border-[1.5px] border-[#0D0D0D] rounded-full px-3.5 py-2 text-sm font-semibold text-[#0D0D0D] focus:outline-none focus:border-[#2D5BFF] cursor-pointer min-w-[125px]"
           >
             {HUMOR_LANGUAGES.map((lang) => (
               <option key={lang.id} value={lang.id}>
@@ -274,7 +274,7 @@ function PlaygroundContent() {
           <button
             type="button"
             onClick={handleResetCode}
-            className="col-span-2 sm:col-span-1 p-2 px-3 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+            className="col-span-2 sm:col-span-1 py-2 px-4 rounded-full bg-white border-[1.5px] border-[#0D0D0D] text-[#0D0D0D] hover:bg-[#FFD600] transition-colors text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             title="Reset code back to original template"
             aria-label="Reset code to default"
           >
@@ -287,7 +287,7 @@ function PlaygroundContent() {
             whileTap={{ scale: 0.95 }}
             onClick={handleRunAndRoast}
             disabled={isRoasting || isRunning || isCoolingDown}
-            className={`col-span-2 sm:col-span-1 w-full sm:w-auto bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-5 sm:px-6 rounded-lg transition-colors flex items-center justify-center gap-2 ${isRoasting || isRunning || isCoolingDown ? 'opacity-50 cursor-not-allowed' : 'shadow-lg shadow-purple-600/30'}`}
+            className={`col-span-2 sm:col-span-1 w-full sm:w-auto bg-[#C8FF00] hover:bg-[#b8eb00] border-[1.5px] border-[#0D0D0D] shadow-[3px_3px_0_#0D0D0D] text-[#0D0D0D] font-extrabold py-2 px-5 sm:px-6 rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer ${isRoasting || isRunning || isCoolingDown ? 'opacity-60 cursor-not-allowed' : 'hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0_#0D0D0D]'}`}
           >
             {isRoasting || isRunning
               ? '⏳ Compiling... please wait'
@@ -299,14 +299,14 @@ function PlaygroundContent() {
       </div>
 
       {/* Mobile Tab Switcher */}
-      <div className="flex lg:hidden bg-zinc-900 border border-zinc-800 rounded-xl p-1 gap-1 shrink-0">
+      <div className="flex lg:hidden bg-white border-[1.5px] border-[#0D0D0D] rounded-full p-1 gap-1 shrink-0">
         <button
           type="button"
           onClick={() => setMobileTab('editor')}
-          className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+          className={`flex-1 py-2 text-xs font-bold rounded-full transition-all flex items-center justify-center gap-1.5 ${
             mobileTab === 'editor'
-              ? 'bg-purple-600 text-white shadow'
-              : 'text-zinc-400 hover:text-zinc-200'
+              ? 'bg-[#0D0D0D] text-white'
+              : 'text-[#52525B] hover:text-[#0D0D0D]'
           }`}
           aria-label="Switch to Code Editor"
         >
@@ -315,49 +315,49 @@ function PlaygroundContent() {
         <button
           type="button"
           onClick={() => setMobileTab('output')}
-          className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+          className={`flex-1 py-2 text-xs font-bold rounded-full transition-all flex items-center justify-center gap-1.5 ${
             mobileTab === 'output'
-              ? 'bg-purple-600 text-white shadow'
-              : 'text-zinc-400 hover:text-zinc-200'
+              ? 'bg-[#C8FF00] text-[#0D0D0D] border border-[#0D0D0D]'
+              : 'text-[#52525B] hover:text-[#0D0D0D]'
           }`}
           aria-label="Switch to Output and Roast"
         >
           <span>⚡ Output & Roast</span>
           {(output || roastData || isRoasting) && (
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#FF4D4D] animate-pulse" />
           )}
         </button>
       </div>
 
       {/* Main Workspace */}
-      <div className="flex flex-col lg:flex-row gap-4 h-full min-h-0">
+      <div className="flex flex-col lg:flex-row gap-5 h-full min-h-0">
         
-        {/* Editor Area */}
-        <div className={`flex-1 border border-zinc-800 rounded-xl overflow-hidden bg-zinc-900 shadow-lg flex-col min-h-[300px] ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
-          <div className="bg-zinc-900 border-b border-zinc-800 p-2 px-4 flex items-center justify-between gap-2">
+        {/* Studio Dark Editor Area */}
+        <div className={`flex-1 border-[1.5px] border-[#0D0D0D] rounded-3xl overflow-hidden bg-[#111114] shadow-[5px_5px_0_#0D0D0D] flex-col min-h-[320px] ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
+          <div className="bg-[#18181B] border-b border-white/10 p-2.5 px-4 flex items-center justify-between gap-2">
             <div className="flex items-center">
               <div className="flex gap-2">
-                <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-                <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-                <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
+                <div className="w-3 h-3 rounded-full bg-[#FF4D4D]"></div>
+                <div className="w-3 h-3 rounded-full bg-[#FFD600]"></div>
+                <div className="w-3 h-3 rounded-full bg-[#C8FF00]"></div>
               </div>
-              <span className="ml-4 text-xs font-mono text-zinc-400">{LANGUAGES[language].fileName}</span>
+              <span className="ml-4 text-xs font-mono text-zinc-300">{LANGUAGES[language].fileName}</span>
             </div>
             <div className="flex items-center gap-2">
               {language !== 'sql' && (
                 <button
                   type="button"
                   onClick={() => setShowStdin((prev) => !prev)}
-                  className={`px-2 py-1 rounded text-[11px] font-semibold border transition-colors ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
                     showStdin || stdin.length > 0
-                      ? 'bg-purple-500/15 border-purple-500/40 text-purple-300'
-                      : 'bg-zinc-800/80 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+                      ? 'bg-[#C8FF00] border-[#0D0D0D] text-[#0D0D0D]'
+                      : 'bg-zinc-800 border-zinc-700 text-zinc-300 hover:text-white'
                   }`}
                 >
                   {showStdin ? 'Hide Stdin' : 'Custom Input (stdin)'}
                 </button>
               )}
-              <span className="hidden sm:inline text-[11px] font-mono text-zinc-500">Ctrl+Enter</span>
+              <span className="hidden sm:inline text-[11px] font-mono text-zinc-400">Ctrl+Enter</span>
             </div>
           </div>
           {showStdin && language !== 'sql' && (
@@ -476,11 +476,11 @@ function PlaygroundContent() {
           )}
           {/* Beginner Friendly Guidance Tip */}
           {beginnerTip && (
-            <div data-testid="playground-beginner-tip" className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-start gap-2.5 shadow-sm shrink-0">
+            <div data-testid="playground-beginner-tip" className="p-3.5 rounded-2xl bg-[#FFD600]/30 border-[1.5px] border-[#0D0D0D] text-[#0D0D0D] text-xs flex items-start gap-2.5 shrink-0">
               <span className="text-base flex-shrink-0">💡</span>
               <div>
-                <p className="font-extrabold text-amber-300 uppercase tracking-wider">{beginnerTip.title}</p>
-                <p className="text-zinc-200 mt-0.5 leading-relaxed">{beginnerTip.hint}</p>
+                <p className="font-extrabold uppercase tracking-wider text-[#0D0D0D]">{beginnerTip.title}</p>
+                <p className="text-[#0D0D0D]/80 mt-0.5 leading-relaxed font-medium">{beginnerTip.hint}</p>
               </div>
             </div>
           )}
@@ -492,10 +492,10 @@ function PlaygroundContent() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="flex flex-col border border-purple-500/30 rounded-xl overflow-hidden bg-purple-950/20 shadow-lg shadow-purple-500/10 flex-1 min-h-[150px] justify-center items-center p-8 absolute inset-0"
+                className="flex flex-col border-[1.5px] border-[#0D0D0D] rounded-3xl overflow-hidden bg-white shadow-[5px_5px_0_#2D5BFF] flex-1 min-h-[150px] justify-center items-center p-8 absolute inset-0"
               >
                 <Bugsy size={80} mood="dizzy" />
-                <p className="text-amber-400 font-bold animate-pulse text-center mt-4">{roastStatus === 'Roasting...' ? loadingMsg : roastStatus}</p>
+                <p className="font-display text-[#0D0D0D] font-bold animate-pulse text-center mt-4">{roastStatus === 'Roasting...' ? loadingMsg : roastStatus}</p>
               </motion.div>
             )}
             
@@ -505,14 +505,14 @@ function PlaygroundContent() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="flex flex-col border border-red-500/30 rounded-xl overflow-hidden bg-red-950/20 shadow-lg shadow-red-500/10 flex-1 min-h-[150px] justify-center items-center p-8 text-center absolute inset-0 z-10"
+                className="flex flex-col border-[1.5px] border-[#0D0D0D] rounded-3xl overflow-hidden bg-[#FFF0F0] shadow-[5px_5px_0_#FF4D4D] flex-1 min-h-[150px] justify-center items-center p-8 text-center absolute inset-0 z-10"
               >
                 <div className="text-4xl mb-2">❌</div>
-                <p className="text-red-400 font-bold mb-2">Failed to Roast</p>
-                <p className="text-red-300 text-sm">{roastError}</p>
+                <p className="font-display text-[#0D0D0D] font-extrabold mb-2">Failed to Roast</p>
+                <p className="text-[#FF4D4D] text-sm font-medium">{roastError}</p>
                 <button 
                   onClick={clearRoast}
-                  className="mt-4 px-4 py-2 bg-red-900/50 hover:bg-red-800/50 text-red-200 rounded-lg text-sm transition-colors"
+                  className="mt-4 px-5 py-2 bg-[#0D0D0D] hover:bg-[#2D5BFF] text-white rounded-full text-sm font-bold transition-colors cursor-pointer"
                 >
                   Dismiss
                 </button>
@@ -535,6 +535,7 @@ function PlaygroundContent() {
                   output={output}
                   language={language}
                   source={roastData.source}
+                  verdict={roastData.verdict}
                   onDismiss={clearRoast}
                   onReplayAudio={
                     roastData.gifUrl && !isVideoUrl(roastData.gifUrl)
@@ -555,10 +556,10 @@ function PlaygroundContent() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="flex flex-col border-2 border-dashed border-zinc-800 rounded-xl flex-1 min-h-[150px] justify-center items-center p-8 text-center text-zinc-500 absolute inset-0"
+                className="flex flex-col border-[1.5px] border-dashed border-[#0D0D0D]/25 rounded-3xl flex-1 min-h-[180px] justify-center items-center p-8 text-center text-[#52525B] bg-white/70 absolute inset-0"
               >
-                <Bugsy size={64} mood="thinking" className="opacity-50 mb-4" />
-                <p>{emptyMsg}</p>
+                <Bugsy size={64} mood="thinking" className="opacity-70 mb-4" />
+                <p className="font-medium text-sm sm:text-base">{emptyMsg}</p>
               </motion.div>
             )}
           </AnimatePresence>

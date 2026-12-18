@@ -90,12 +90,12 @@ export function LanguageSwitcher() {
 
   return (
     <div className="flex items-center gap-1.5 shrink-0">
-      <span className="text-zinc-400 text-xs font-medium hidden md:inline-block">Lang:</span>
+      <span className="text-[#52525B] text-xs font-semibold hidden md:inline-block">Lang:</span>
       <select
         value={activeLang}
         onChange={handleChange}
         aria-label="Select programming language"
-        className="bg-[#13151a] border border-white/[0.14] rounded-lg py-1.5 px-2 text-xs sm:text-sm text-[#f4f4f6] focus:outline-none focus:border-[#a855f7] cursor-pointer max-w-[100px] sm:max-w-none truncate"
+        className="bg-white border border-[#0D0D0D]/15 rounded-full py-1.5 px-2.5 text-xs sm:text-sm text-[#0D0D0D] font-semibold focus:outline-none focus:border-[#2D5BFF] cursor-pointer max-w-[100px] sm:max-w-none truncate"
       >
         <option value="javascript">JavaScript</option>
         <option value="typescript">TypeScript</option>

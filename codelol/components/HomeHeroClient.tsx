@@ -2,58 +2,109 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
+import { ArrowUpRight, Sparkles } from 'lucide-react';
+
+const HERO_WORDS = ['Write', 'code.', 'Get', 'roasted', '(or', 'praised).'];
 
 export function HomeHeroClient({ resumeBanner }: { resumeBanner: React.ReactNode }) {
   return (
-    <section className="w-full flex flex-col items-center text-center pt-4 sm:pt-8 pb-4 max-w-3xl mx-auto">
-      <Image
-        src="/logo.png"
-        alt="CodeLOL Logo"
-        width={104}
-        height={104}
-        className="w-24 h-24 sm:w-26 sm:h-26 rounded-full shadow-[0_0_36px_rgba(168,85,247,0.45)] mb-5"
-        priority
-      />
+    <section className="w-full pt-4 sm:pt-10 pb-6 flex flex-col items-start text-left max-w-5xl">
+      <motion.div
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+        className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white border-[1.5px] border-[#0D0D0D] shadow-[3px_3px_0_#0D0D0D] mb-6"
+      >
+        <Image
+          src="/logo.png"
+          alt="CodeLOL Logo"
+          width={22}
+          height={22}
+          className="w-5 h-5 rounded-full"
+          priority
+        />
+        <span className="text-xs font-bold text-[#0D0D0D] tracking-tight flex items-center gap-1.5">
+          <Sparkles size={13} className="text-[#2D5BFF]" aria-hidden="true" />
+          Creative Coding Studio · 8 Languages
+        </span>
+      </motion.div>
 
-      <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tight leading-none bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400 bg-clip-text text-transparent mb-4">
-        CodeLOL
+      <h1 className="font-display text-5xl sm:text-7xl lg:text-[5.25rem] font-extrabold tracking-[-0.03em] leading-[0.94] text-[#0D0D0D] mb-6 flex flex-wrap gap-x-3 sm:gap-x-4 gap-y-1">
+        {HERO_WORDS.map((word, idx) => {
+          const isRoast = word === 'roasted';
+          const isPraised = word.includes('praised');
+          return (
+            <motion.span
+              key={word + idx}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                type: 'spring',
+                stiffness: 260,
+                damping: 22,
+                delay: idx * 0.055,
+              }}
+              className={
+                isRoast
+                  ? 'inline-block px-3 py-0.5 rounded-2xl bg-[#FF4D4D] text-white -rotate-1'
+                  : isPraised
+                  ? 'inline-block px-3 py-0.5 rounded-2xl bg-[#C8FF00] text-[#0D0D0D] rotate-1 border-[1.5px] border-[#0D0D0D]'
+                  : 'inline-block'
+              }
+            >
+              {word}
+            </motion.span>
+          );
+        })}
       </h1>
 
-      <p className="text-base sm:text-xl text-zinc-300 leading-relaxed max-w-xl mb-6">
-        Learn to code with a smile. Laugh at bugs, survive AI roasts, and master programming logic.
-      </p>
+      <motion.p
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.35 }}
+        className="text-base sm:text-xl text-[#52525B] leading-relaxed max-w-2xl mb-7 font-medium"
+      >
+        A playful coding studio where real compilation meets instant AI comedy, regional meme reactions, and multiplayer code battles.
+      </motion.p>
 
       {resumeBanner}
 
-      <div className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 mt-2">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.42 }}
+        className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-2"
+      >
+        <Link
+          href="/playground"
+          className="group inline-flex items-center justify-center gap-2 bg-[#C8FF00] hover:bg-[#b8eb00] border-[1.5px] border-[#0D0D0D] shadow-[4px_4px_0_#0D0D0D] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_#0D0D0D] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[2px_2px_0_#0D0D0D] text-[#0D0D0D] font-bold py-3.5 px-7 rounded-full transition-all text-sm sm:text-base"
+        >
+          <span>Open Playground</span>
+          <ArrowUpRight size={18} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+        </Link>
         <Link
           href="/learn"
-          className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 border-b-[3px] border-purple-950 active:border-b-0 active:translate-y-[2px] text-white font-semibold py-3 px-6 rounded-xl transition-all text-sm sm:text-base shadow-lg shadow-purple-500/25"
+          className="inline-flex items-center justify-center bg-[#0D0D0D] hover:bg-[#2D5BFF] text-white font-semibold py-3.5 px-6 rounded-full transition-colors text-sm sm:text-base"
         >
           Start learning
         </Link>
         <Link
-          href="/problems"
-          className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-cyan-500/50 text-zinc-100 font-medium py-3 px-5 rounded-xl transition-colors text-sm sm:text-base"
-        >
-          Browse problems
-        </Link>
-        <Link
           href="/battle"
-          className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-rose-500/50 text-zinc-100 font-medium py-3 px-5 rounded-xl transition-colors text-sm sm:text-base"
+          className="inline-flex items-center justify-center bg-white hover:bg-[#FFD600] border-[1.5px] border-[#0D0D0D] text-[#0D0D0D] font-semibold py-3.5 px-6 rounded-full transition-colors text-sm sm:text-base"
         >
           Battle Arena
         </Link>
-      </div>
+      </motion.div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-2 font-mono text-xs tabular-nums text-zinc-400">
-        <span className="px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800">700+ Problems</span>
-        <span className="px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800">8 Languages</span>
+      <div className="mt-7 flex flex-wrap items-center gap-2.5 font-mono text-xs text-[#52525B]">
+        <span className="px-3 py-1 rounded-full bg-white border border-[#0D0D0D]/15 font-semibold text-[#0D0D0D]">700+ Problems</span>
+        <span className="px-3 py-1 rounded-full bg-white border border-[#0D0D0D]/15 font-semibold text-[#0D0D0D]">8 Languages</span>
         <a
           href="https://www.instagram.com/code_lol_official?bqrl=d3hzdGYzYW92c3hq"
           target="_blank"
           rel="noopener noreferrer"
-          className="px-2.5 py-1 rounded-full bg-zinc-900/90 border border-pink-500/30 text-pink-300 hover:text-pink-200 transition-colors"
+          className="px-3 py-1 rounded-full bg-[#FFD600]/40 border border-[#0D0D0D]/20 text-[#0D0D0D] font-semibold hover:bg-[#FFD600] transition-colors"
         >
           @code_lol_official
         </a>

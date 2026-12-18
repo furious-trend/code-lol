@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Comic speech-bubble card displaying Bugsy, roast, fix, and gif with dynamic language support", deps: ["@/lib/moodToGif", "@/components/Bugsy"], state: active, last: "dani@2026-11-27" }
+// agent-notes: { ctx: "Hello Monday inspired elastic Roast/Appreciation Card", deps: ["@/lib/moodToGif", "@/components/Bugsy", "framer-motion"], state: active, last: "antigravity@2026-12-18" }
 import { RoastMood } from '@/lib/moodToGif';
 import { Bugsy } from './Bugsy';
 import { ReactionMedia } from './ReactionMedia';
@@ -12,49 +12,72 @@ interface RoastCardProps {
   output?: string;
   language?: string;
   source?: 'browser-ai' | 'server-fallback';
+  verdict?: 'praise' | 'roast';
   onDismiss: () => void;
   onReplayAudio?: () => void;
 }
 
-export function RoastCard({ roast, fix, gifUrl, output, source, onDismiss, onReplayAudio }: RoastCardProps) {
+export function RoastCard({
+  roast,
+  fix,
+  mood,
+  gifUrl,
+  output,
+  source,
+  verdict,
+  onDismiss,
+  onReplayAudio,
+}: RoastCardProps) {
+  const isAppreciation = verdict === 'praise' || (!fix && mood === 'happy');
+
   return (
-    <div className="flex flex-col sm:flex-row gap-4 items-start w-full motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 duration-500">
-      
+    <motion.div
+      initial={{ opacity: 0, scale: 0.94, y: 16 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+      className="flex flex-col sm:flex-row gap-4 items-start w-full"
+    >
       {/* Bugsy Avatar */}
-      <div className="hidden sm:flex flex-col items-center gap-2 pt-4">
-        <Bugsy size={80} mood={fix ? 'laughing' : 'happy'} />
+      <div className="hidden sm:flex flex-col items-center gap-2 pt-3 shrink-0">
+        <Bugsy size={76} mood={isAppreciation ? 'happy' : 'laughing'} />
       </div>
 
-      {/* Speech Bubble Card */}
-      <div className="relative flex flex-col border-2 border-amber-500/50 rounded-2xl overflow-hidden bg-zinc-900/90 shadow-[4px_4px_0px_0px_rgba(245,158,11,0.3)] flex-1 min-h-[150px] -rotate-1 hover:rotate-0 transition-transform duration-300 w-full">
-        
-        {/* Speech Bubble Tail (Desktop) */}
-        <div className="absolute hidden sm:block top-8 -left-3 w-4 h-4 bg-zinc-900 border-l-2 border-t-2 border-amber-500/50 -rotate-45" />
-
-        <div className="bg-amber-950/30 border-b-2 border-amber-500/20 p-2 px-4 flex items-center justify-between shrink-0">
+      {/* Editorial Speech Card */}
+      <div
+        className={`relative flex flex-col border-[1.5px] border-[#0D0D0D] rounded-3xl overflow-hidden bg-white flex-1 min-h-[150px] w-full transition-shadow ${
+          isAppreciation
+            ? 'shadow-[6px_6px_0_#C8FF00]'
+            : 'shadow-[6px_6px_0_#FF4D4D]'
+        }`}
+      >
+        <div
+          className={`border-b-[1.5px] border-[#0D0D0D] p-2.5 px-4 flex items-center justify-between shrink-0 ${
+            isAppreciation ? 'bg-[#C8FF00] text-[#0D0D0D]' : 'bg-[#FF4D4D] text-white'
+          }`}
+        >
           <div className="flex items-center gap-2">
-            <span className="sm:hidden"><Bugsy size={24} mood={fix ? 'laughing' : 'happy'} /></span>
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-              {/* Critical fix: hide decorative emoji from AT (Dani #3) */}
-              <span aria-hidden="true">{!fix ? '✅ ' : '🔥 '}</span>
-              {!fix ? 'Bugsy Says...' : 'Roast Time!'}
+            <span className="sm:hidden">
+              <Bugsy size={24} mood={isAppreciation ? 'happy' : 'laughing'} />
+            </span>
+            <span className="font-display text-xs font-extrabold uppercase tracking-wider">
+              <span aria-hidden="true">{isAppreciation ? '✨ ' : '🔥 '}</span>
+              {isAppreciation ? 'Bugsy Applauds!' : 'Roast Time!'}
             </span>
             {source === 'browser-ai' && (
               <span
-                className="text-[9px] px-1.5 py-0.5 rounded-full border font-mono border-purple-500/40 text-purple-400 bg-purple-900/20"
+                className="text-[10px] px-2 py-0.5 rounded-full border border-[#0D0D0D]/30 bg-white/90 text-[#0D0D0D] font-mono font-semibold"
                 aria-label="On-device AI"
               >
                 <span aria-hidden="true">🧠 on-device AI</span>
               </span>
             )}
           </div>
-          <div className="flex gap-4">
+          <div className="flex gap-3">
             {onReplayAudio && (
-              /* Critical fix: clean accessible name, emoji aria-hidden (Dani #3) */
               <button
                 onClick={onReplayAudio}
                 aria-label="Replay audio"
-                className="text-xs text-amber-400 hover:text-amber-200 transition-colors flex items-center gap-1"
+                className="text-xs font-bold underline underline-offset-2 hover:opacity-80 transition-opacity flex items-center gap-1 cursor-pointer"
               >
                 <span aria-hidden="true">🔊</span> Replay
               </button>
@@ -62,29 +85,33 @@ export function RoastCard({ roast, fix, gifUrl, output, source, onDismiss, onRep
             <button
               onClick={onDismiss}
               aria-label="Dismiss roast"
-              className="text-xs text-amber-500 hover:text-amber-300 transition-colors font-bold"
+              className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#0D0D0D] text-white hover:bg-[#2D5BFF] transition-colors cursor-pointer"
             >
               Dismiss
             </button>
           </div>
         </div>
-        
-        <div className="flex-1 p-5 overflow-y-auto flex flex-col gap-5">
+
+        <div className="flex-1 p-5 overflow-y-auto flex flex-col gap-4">
           {output && (
-            <div className="mt-2 p-3 bg-black border border-amber-500/20 rounded-xl">
-              <span className="text-[10px] text-amber-400 font-mono uppercase block mb-1">Execution Output (scroll to see more)</span>
-              <pre className="text-xs sm:text-sm text-zinc-300 font-mono whitespace-pre-wrap break-words max-h-36 overflow-y-auto custom-scrollbar">{output}</pre>
+            <div className="p-3.5 bg-[#111114] border border-[#0D0D0D] rounded-2xl">
+              <span className="text-[10px] text-[#C8FF00] font-mono font-bold uppercase block mb-1.5">
+                Execution Output (scroll to see more)
+              </span>
+              <pre className="text-xs sm:text-sm text-[#F4F4F6] font-mono whitespace-pre-wrap break-words max-h-36 overflow-y-auto custom-scrollbar">
+                {output}
+              </pre>
             </div>
           )}
 
           {roast && (
-            <p className="text-xl font-bold text-white leading-relaxed text-center">
+            <p className="font-display text-lg sm:text-xl font-bold text-[#0D0D0D] leading-snug text-center px-1">
               &quot;{roast}&quot;
             </p>
           )}
-          
+
           {gifUrl && (
-            <div className="w-full rounded-xl overflow-hidden border-2 border-amber-500/20 bg-zinc-950 flex justify-center">
+            <div className="w-full rounded-2xl overflow-hidden border-[1.5px] border-[#0D0D0D] bg-[#111114] flex justify-center">
               <ReactionMedia
                 src={gifUrl}
                 alt="Bugsy reacting to your code"
@@ -94,6 +121,6 @@ export function RoastCard({ roast, fix, gifUrl, output, source, onDismiss, onRep
           )}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
