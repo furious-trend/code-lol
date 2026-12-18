@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { useRef } from 'react';
 import { BEZIER } from '@/lib/cinematic/ease';
@@ -25,9 +25,31 @@ export function HomeHeroClient({ resumeBanner }: { resumeBanner: React.ReactNode
   const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.96]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.78, 1], [1, 0.85, 0.15]);
 
+  // Cinematic 3D pointer camera parallax (settled spring)
+  const rawTiltX = useMotionValue(0);
+  const rawTiltY = useMotionValue(0);
+  const rotateX = useSpring(rawTiltX, { stiffness: 120, damping: 24 });
+  const rotateY = useSpring(rawTiltY, { stiffness: 120, damping: 24 });
+
+  const handlePointerMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    rawTiltX.set(-ny * 3.5);
+    rawTiltY.set(nx * 4.5);
+  };
+
+  const handlePointerLeave = () => {
+    rawTiltX.set(0);
+    rawTiltY.set(0);
+  };
+
   return (
     <section
       ref={sectionRef}
+      onMouseMove={handlePointerMove}
+      onMouseLeave={handlePointerLeave}
+      style={{ perspective: '1200px' }}
       className="relative w-full min-h-[calc(100vh-5rem)] flex flex-col justify-center items-start text-left py-10 sm:py-16"
     >
       {/* Subtle Evidence-Board Grid Overlay */}
@@ -42,7 +64,7 @@ export function HomeHeroClient({ resumeBanner }: { resumeBanner: React.ReactNode
       />
 
       <motion.div
-        style={{ y: heroY, scale: heroScale, opacity: heroOpacity }}
+        style={{ y: heroY, scale: heroScale, opacity: heroOpacity, rotateX, rotateY, transformStyle: 'preserve-3d' }}
         className="w-full flex flex-col items-start origin-top"
       >
         {/* Top Row: Split-Flap Studio Slate + Slamming Stamp */}
