@@ -9,10 +9,9 @@ async function getSqlFactory(
   if (cachedSqlFactory) return cachedSqlFactory;
   onStatusChange?.('loading_engine');
   const mod = await import('sql.js');
-  const initSqlJs = mod.default || mod;
+  const initSqlJs = typeof mod.default === 'function' ? mod.default : (mod as unknown as typeof mod.default);
   cachedSqlFactory = await initSqlJs({
-    locateFile: () =>
-      'https://cdn.jsdelivr.net/npm/sql.js@1.12.0/dist/sql-wasm.wasm',
+    locateFile: () => '/sql-wasm.wasm',
   });
   onStatusChange?.('ready');
   return cachedSqlFactory;
@@ -49,7 +48,9 @@ export async function executeSqlInBrowser(
         values: r.values,
       }));
       const lastTable = sqlTables[sqlTables.length - 1];
-      const stdout = lastTable ? formatTableAsText(lastTable) : '';
+      const stdout = lastTable
+        ? formatTableAsText(lastTable)
+        : 'Query executed successfully.';
 
       return {
         stdout,
