@@ -104,34 +104,64 @@ export async function executeJsInBrowser(
       else send('log', line);
     };
   });
+  window.__CODELOL_INPUT__ = ${escapedStdin};
+  window.__CODELOL_LINES__ = window.__CODELOL_INPUT__.length
+    ? window.__CODELOL_INPUT__.replace(/\\r\\n/g, '\\n').split('\\n')
+    : [];
+  var __lineIdx = 0;
+  window.__CODELOL_READLINE__ = function() {
+    return __lineIdx < window.__CODELOL_LINES__.length ? window.__CODELOL_LINES__[__lineIdx++] : '';
+  };
+
+  var finished = false;
+  function finish() {
+    if (finished) return;
+    finished = true;
+    send('done', '');
+  }
+
   window.addEventListener('error', function(e) {
     var loc = e.lineno ? ' (line ' + e.lineno + ')' : '';
     send('error', (e.message || 'Runtime Error') + loc);
+    finish();
   });
   window.addEventListener('unhandledrejection', function(e) {
     var reason = e.reason && e.reason.message ? e.reason.message : String(e.reason);
     send('error', 'UnhandledPromiseRejection: ' + reason);
+    finish();
   });
 
-  var input = ${escapedStdin};
-  var lines = input.length ? input.replace(/\\r\\n/g, '\\n').split('\\n') : [];
-  var __lineIdx = 0;
-  function readLine() { return __lineIdx < lines.length ? lines[__lineIdx++] : ''; }
-
   try {
-    var userFn = new Function('input', 'lines', 'readLine', ${escapedCode});
-    var maybePromise = userFn(input, lines, readLine);
-    Promise.resolve(maybePromise)
-      .then(function() { send('done', ''); })
-      .catch(function(err) {
-        send('error', err && err.message ? err.message : String(err));
-        send('done', '');
-      });
+    var userCode = ${escapedCode};
+    var blobSource =
+      'window.__CODELOL_RET__ = (function(input, lines, readLine) {' +
+      userCode +
+      '\\n})(window.__CODELOL_INPUT__, window.__CODELOL_LINES__, window.__CODELOL_READLINE__);';
+    var blob = new Blob([blobSource], { type: 'text/javascript' });
+    var blobUrl = URL.createObjectURL(blob);
+    var userScript = document.createElement('script');
+    userScript.src = blobUrl;
+    userScript.onload = function() {
+      URL.revokeObjectURL(blobUrl);
+      Promise.resolve(window.__CODELOL_RET__)
+        .then(function() { finish(); })
+        .catch(function(err) {
+          var lineMatch = err && err.stack ? String(err.stack).match(/:(\\d+):\\d+/) : null;
+          var loc = lineMatch ? ' (line ' + lineMatch[1] + ')' : '';
+          send('error', (err && err.message ? err.message : String(err)) + loc);
+          finish();
+        });
+    };
+    userScript.onerror = function() {
+      URL.revokeObjectURL(blobUrl);
+      finish();
+    };
+    document.head.appendChild(userScript);
   } catch (err) {
     var lineMatch = err && err.stack ? String(err.stack).match(/:(\\d+):\\d+/) : null;
     var loc = lineMatch ? ' (line ' + lineMatch[1] + ')' : '';
     send('error', (err && err.message ? err.message : String(err)) + loc);
-    send('done', '');
+    finish();
   }
 })();
 </script>
