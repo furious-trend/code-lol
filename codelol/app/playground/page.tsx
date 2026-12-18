@@ -13,6 +13,7 @@ import { RoastCard } from '@/components/RoastCard';
 import { AiRoastControls } from '@/components/AiRoastControls';
 import { Bugsy } from '@/components/Bugsy';
 import { useMemeSound } from '@/hooks/useMemeSound';
+import { isVideoUrl } from '@/components/ReactionMedia';
 import { runCode } from '@/lib/runCode';
 import { LANGUAGES, LANGUAGE_LIST, normalizeSupportedLanguage } from '@/lib/languages';
 import type { ExecutionResult, ExecutionStatus, SupportedLanguage } from '@/lib/executors/types';
@@ -555,11 +556,15 @@ function PlaygroundContent() {
                   language={language}
                   source={roastData.source}
                   onDismiss={clearRoast}
-                  onReplayAudio={() => {
-                    if (lastRunSuccess !== null) {
-                      playMemeSound(lastRunSuccess, humorPref);
-                    }
-                  }}
+                  onReplayAudio={
+                    roastData.gifUrl && !isVideoUrl(roastData.gifUrl)
+                      ? () => {
+                          if (lastRunSuccess !== null) {
+                            playMemeSound(lastRunSuccess, humorPref);
+                          }
+                        }
+                      : undefined
+                  }
                 />
               </motion.div>
             )}

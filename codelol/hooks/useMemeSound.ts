@@ -11,6 +11,13 @@ export const __resetGlobalAudioPlayer = () => {
   globalLastSound = "";
 };
 
+export const stopMemeSound = () => {
+  if (globalAudioPlayer) {
+    globalAudioPlayer.pause();
+    globalAudioPlayer.currentTime = 0;
+  }
+};
+
 export function useMemeSound() {
   const SOUND_BASE_URL = (process.env.NEXT_PUBLIC_MEDIA_BASE_URL || '').replace(/\/$/, '');
 
@@ -85,8 +92,12 @@ export function useMemeSound() {
     }
     globalLastSound = soundUrl;
     
-    // MP4 reaction memes already include their own built-in audio, so skip playing separate .mp3 tracks.
-    // Hard cutoff at 10 seconds kept for timer/cleanup parity.
+    // Play audio for GIF memes (videos call stopMemeSound so they use their own built-in audio)
+    globalAudioPlayer.src = soundUrl;
+    globalAudioPlayer.loop = false;
+    globalAudioPlayer.play().catch(e => console.error('Audio playback prevented by browser:', e));
+
+    // Hard cutoff at 10 seconds in case the file is longer
     setTimeout(() => {
       if (globalAudioPlayer) {
         globalAudioPlayer.pause();

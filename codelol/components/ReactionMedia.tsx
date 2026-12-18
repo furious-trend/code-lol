@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { stopMemeSound } from '@/hooks/useMemeSound';
 
 interface ReactionMediaProps {
   src: string;
@@ -16,15 +17,26 @@ export function isVideoUrl(url: string): boolean {
 export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const isVideo = isVideoUrl(src);
+  const [needsUnmuteTap, setNeedsUnmuteTap] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!isVideo || !video) return;
+    setHasError(false);
+    setNeedsUnmuteTap(false);
+    if (isVideo) {
+      // Video already has its own sound — stop any separate .mp3 audio
+      stopMemeSound();
+    }
+  }, [src, isVideo]);
 
-    let isMuted = false;
+  const syncPlayAndAudio = () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    let userMuted = false;
     let baseVolume = 1.0;
     try {
-      isMuted = localStorage.getItem('sound_muted') === 'true';
+      userMuted = localStorage.getItem('sound_muted') === 'true';
       const storedVolume = localStorage.getItem('sound_volume');
       if (storedVolume !== null) {
         const parsed = parseFloat(storedVolume);
@@ -32,30 +44,66 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
       }
     } catch {}
 
-    video.muted = isMuted;
     video.volume = Math.min(1, Math.max(0, 0.8 * baseVolume));
-    video.play().catch(() => {
-      // If browser blocks unmuted autoplay, fallback to muted playback so the video still plays
-      if (video) {
+    video.muted = userMuted;
+
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // Browser blocked unmuted autoplay: play muted so the video always plays, and offer 1-tap unmute
+        if (!video) return;
         video.muted = true;
+        if (!userMuted) {
+          setNeedsUnmuteTap(true);
+        }
         video.play().catch(() => {});
-      }
-    });
-  }, [src, isVideo]);
+      });
+    }
+  };
 
   if (isVideo) {
+    if (hasError) {
+      return (
+        <div className="p-4 text-xs text-zinc-400 text-center">
+          Meme video could not be loaded.
+        </div>
+      );
+    }
+
     return (
-      <video
-        ref={videoRef}
-        key={src}
-        src={src}
-        autoPlay
-        loop
-        controls
-        playsInline
-        aria-label={alt}
-        className={className}
-      />
+      <div className="relative w-full flex justify-center">
+        <video
+          ref={videoRef}
+          key={src}
+          src={src}
+          autoPlay
+          muted
+          loop
+          controls
+          playsInline
+          preload="auto"
+          aria-label={alt}
+          className={className}
+          onCanPlay={syncPlayAndAudio}
+          onError={() => setHasError(true)}
+        />
+        {needsUnmuteTap && (
+          <button
+            type="button"
+            onClick={() => {
+              const video = videoRef.current;
+              if (video) {
+                video.muted = false;
+                video.play().catch(() => {});
+              }
+              setNeedsUnmuteTap(false);
+            }}
+            className="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-amber-500/50 text-amber-300 text-xs font-semibold shadow-lg transition-colors"
+          >
+            🔊 Tap for sound
+          </button>
+        )}
+      </div>
     );
   }
 
