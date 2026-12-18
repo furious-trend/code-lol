@@ -85,12 +85,8 @@ export function useMemeSound() {
     }
     globalLastSound = soundUrl;
     
-    // Play exactly once and do not loop
-    globalAudioPlayer.src = soundUrl;
-    globalAudioPlayer.loop = false;
-    globalAudioPlayer.play().catch(e => console.error('Audio playback prevented by browser:', e));
-
-    // Hard cutoff at 10 seconds in case the file is longer
+    // MP4 reaction memes already include their own built-in audio, so skip playing separate .mp3 tracks.
+    // Hard cutoff at 10 seconds kept for timer/cleanup parity.
     setTimeout(() => {
       if (globalAudioPlayer) {
         globalAudioPlayer.pause();

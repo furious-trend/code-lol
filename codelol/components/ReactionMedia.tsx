@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
 interface ReactionMediaProps {
   src: string;
@@ -14,14 +14,44 @@ export function isVideoUrl(url: string): boolean {
 }
 
 export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
-  if (isVideoUrl(src)) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const isVideo = isVideoUrl(src);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!isVideo || !video) return;
+
+    let isMuted = false;
+    let baseVolume = 1.0;
+    try {
+      isMuted = localStorage.getItem('sound_muted') === 'true';
+      const storedVolume = localStorage.getItem('sound_volume');
+      if (storedVolume !== null) {
+        const parsed = parseFloat(storedVolume);
+        if (!Number.isNaN(parsed)) baseVolume = parsed;
+      }
+    } catch {}
+
+    video.muted = isMuted;
+    video.volume = Math.min(1, Math.max(0, 0.8 * baseVolume));
+    video.play().catch(() => {
+      // If browser blocks unmuted autoplay, fallback to muted playback so the video still plays
+      if (video) {
+        video.muted = true;
+        video.play().catch(() => {});
+      }
+    });
+  }, [src, isVideo]);
+
+  if (isVideo) {
     return (
       <video
+        ref={videoRef}
         key={src}
         src={src}
         autoPlay
         loop
-        muted
+        controls
         playsInline
         aria-label={alt}
         className={className}
