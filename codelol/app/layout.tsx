@@ -1,6 +1,6 @@
 // agent-notes: { ctx: "Root layout with Moh4696/cinematic-skill typography (Bebas Neue, Homemade Apple, Plus Jakarta Sans, JetBrains Mono)", deps: ["./globals.css", "@/components/Navbar", "@/components/AmbientJoke", "@/components/ConditionalLayout", "@/components/AtmosphericCanvas", "@/components/SmoothScroll"], state: "active", last: "antigravity@2026-12-18" }
 import type { Metadata } from "next";
-import { Bebas_Neue, Homemade_Apple, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import { AmbientJoke } from "@/components/AmbientJoke";
@@ -8,16 +8,10 @@ import { ConditionalLayout } from "@/components/ConditionalLayout";
 import { AtmosphericCanvas } from "@/components/AtmosphericCanvas";
 import { SmoothScroll } from "@/components/SmoothScroll";
 
-const bebasNeue = Bebas_Neue({
+const spaceGrotesk = Space_Grotesk({
   variable: "--font-syne",
   subsets: ["latin"],
-  weight: ["400"],
-});
-
-const homemadeApple = Homemade_Apple({
-  variable: "--font-hand",
-  subsets: ["latin"],
-  weight: ["400"],
+  weight: ["500", "600", "700"],
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -61,7 +55,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bebasNeue.variable} ${homemadeApple.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col text-[#F5F2EB] relative bg-[#08080A] selection:bg-[#E5B84B] selection:text-[#08080A]">
         <AtmosphericCanvas />

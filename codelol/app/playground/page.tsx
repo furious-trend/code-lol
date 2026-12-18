@@ -333,7 +333,8 @@ function PlaygroundContent() {
       <div className="flex flex-col lg:flex-row gap-5 h-full min-h-0">
         
         {/* Left Panel: Smoked-Glass Studio Editor */}
-        <div className={`flex-1 smoked-glass rounded-3xl overflow-hidden flex-col min-h-[320px] ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
+        <div className={`relative flex-1 smoked-glass rounded-3xl overflow-hidden flex-col min-h-[320px] shadow-[0_24px_64px_rgba(0,0,0,0.55)] ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent z-10" />
           <div className="bg-white/[0.03] border-b border-white/[0.08] p-2.5 px-4 flex items-center justify-between gap-2">
             <div className="flex items-center">
               <div className="flex gap-2">
@@ -361,8 +362,8 @@ function PlaygroundContent() {
             </div>
           </div>
           {showStdin && language !== 'sql' && (
-            <div className="border-b border-zinc-800 bg-zinc-950/70 px-4 py-2.5">
-              <label htmlFor="playground-stdin" className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
+            <div className="border-b border-white/[0.08] bg-[#08080A]/80 px-4 py-2.5">
+              <label htmlFor="playground-stdin" className="block text-[11px] font-semibold uppercase tracking-wider text-[#8E8E93] mb-1">
                 Standard Input (stdin)
               </label>
               <textarea
@@ -371,7 +372,7 @@ function PlaygroundContent() {
                 onChange={(e) => setStdin(e.target.value)}
                 rows={2}
                 placeholder="Enter input lines passed to your program..."
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-200 focus:outline-none focus:border-purple-500 resize-y"
+                className="w-full bg-[#0C0C10] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs font-mono text-[#F5F2EB] focus:outline-none focus:border-[#E5B84B] resize-y"
               />
             </div>
           )}
