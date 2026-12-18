@@ -225,8 +225,8 @@ describe('AiRoastControls', () => {
   });
 });
 
-describe('RoastCard language prop', () => {
-  it('passes language prop to Monaco Editor', async () => {
+describe('RoastCard fix removal', () => {
+  it('does not render SEE THE FIX section even when fix prop is provided', async () => {
     const { RoastCard } = await import('@/components/RoastCard');
     render(
       <RoastCard
@@ -239,23 +239,7 @@ describe('RoastCard language prop', () => {
       />
     );
 
-    const editor = screen.getByTestId('monaco-editor');
-    expect(editor).toHaveAttribute('data-language', 'python');
-  });
-
-  it('defaults Monaco Editor to javascript when language not provided', async () => {
-    const { RoastCard } = await import('@/components/RoastCard');
-    render(
-      <RoastCard
-        roast="Oops!"
-        fix="const x = 1;"
-        mood="facepalm"
-        gifUrl=""
-        onDismiss={vi.fn()}
-      />
-    );
-
-    const editor = screen.getByTestId('monaco-editor');
-    expect(editor).toHaveAttribute('data-language', 'javascript');
+    expect(screen.queryByText(/SEE THE FIX/i)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('monaco-editor')).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,5 @@
 // agent-notes: { ctx: "Comic speech-bubble card displaying Bugsy, roast, fix, and gif with dynamic language support", deps: ["@/lib/moodToGif", "@/components/Bugsy"], state: active, last: "dani@2026-11-27" }
 import { RoastMood } from '@/lib/moodToGif';
-import Editor from '@monaco-editor/react';
 import { Bugsy } from './Bugsy';
 import { ReactionMedia } from './ReactionMedia';
 import { motion } from 'framer-motion';
@@ -17,7 +16,7 @@ interface RoastCardProps {
   onReplayAudio?: () => void;
 }
 
-export function RoastCard({ roast, fix, gifUrl, output, language = 'javascript', source, onDismiss, onReplayAudio }: RoastCardProps) {
+export function RoastCard({ roast, fix, gifUrl, output, source, onDismiss, onReplayAudio }: RoastCardProps) {
   return (
     <div className="flex flex-col sm:flex-row gap-4 items-start w-full motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 duration-500">
       
@@ -92,32 +91,6 @@ export function RoastCard({ roast, fix, gifUrl, output, language = 'javascript',
                 className="w-full h-auto object-contain max-h-[300px]"
               />
             </div>
-          )}
-          
-          {fix && (
-            <details className="mt-2 group">
-              <summary className="text-sm text-amber-400 font-bold cursor-pointer hover:text-amber-300 mb-2 list-none flex items-center gap-2 bg-amber-500/10 p-2 rounded-lg inline-flex">
-                <span className="group-open:rotate-90 transition-transform text-xs" aria-hidden="true">▶</span>
-                SEE THE FIX
-              </summary>
-              <div className="border-2 border-amber-500/20 rounded-xl overflow-hidden h-48 bg-zinc-950">
-                <Editor
-                  height="100%"
-                  language={language}
-                  theme="vs-dark"
-                  value={fix}
-                  options={{
-                    readOnly: true,
-                    minimap: { enabled: false },
-                    fontSize: 13,
-                    fontFamily: 'var(--font-geist-mono), monospace',
-                    padding: { top: 12, bottom: 12 },
-                    scrollBeyondLastLine: false,
-                    roundedSelection: false,
-                  }}
-                />
-              </div>
-            </details>
           )}
         </div>
       </div>
