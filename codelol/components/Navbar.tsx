@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Navbar with localized navigation links, animated mobile drawer, user progress, and auth controls", deps: ["@/lib/supabase/server", "next/link", "@/components/NavbarClientLinks"], state: active, last: "sato@2026-10-31" }
+// agent-notes: { ctx: "Minimalist IMAX Noir floating glass Navbar", deps: ["@/lib/supabase/server", "next/link", "@/components/NavbarClientLinks"], state: active, last: "antigravity@2026-12-18" }
 import Link from 'next/link'
 import Image from 'next/image'
 import { Settings } from 'lucide-react'
@@ -51,51 +51,49 @@ export default async function Navbar() {
   }
 
   return (
-    <nav className="w-full max-w-full overflow-x-clip h-16 border-b border-white/[0.08] bg-[#0c0d10]/95 backdrop-blur-md sticky top-0 z-50 flex items-center justify-between px-2.5 sm:px-5 lg:px-6 gap-1.5">
-      <div className="flex items-center gap-2 sm:gap-4 lg:gap-5 min-w-0">
-        <Link href="/" className="font-bold text-sm sm:text-lg tracking-tight flex items-center gap-1.5 sm:gap-2 shrink-0">
+    <nav className="w-full max-w-full overflow-x-clip h-16 border-b border-white/[0.08] bg-[rgba(18,18,22,0.72)] backdrop-blur-xl sticky top-0 z-50 flex items-center justify-between px-3 sm:px-6 lg:px-8 gap-2">
+      <div className="flex items-center gap-3 sm:gap-5 lg:gap-7 min-w-0">
+        <Link href="/" className="font-display font-extrabold text-base sm:text-xl tracking-tight flex items-center gap-2 shrink-0 group">
           <Image
             src="/logo.png"
             alt="CodeLOL Logo"
-            width={34}
-            height={34}
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full shadow-[0_0_16px_rgba(168,85,247,0.4)]"
+            width={32}
+            height={32}
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-white/15 group-hover:border-[#E5B84B]/60 transition-colors"
             priority
           />
-          <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400 bg-clip-text text-transparent font-extrabold">
-            CodeLOL
+          <span className="text-[#F5F2EB] font-extrabold tracking-[-0.03em]">
+            code<span className="text-[#E5B84B]">-lol</span>
           </span>
         </Link>
-        {/* Nav links: visible to all users */}
         <NavbarClientLinks navLinks={navLinks} activeLang={activeLang} />
       </div>
-      <div className="flex items-center gap-1 sm:gap-3 text-[#a1a6b3] shrink-0">
-        {/* Language switcher for all users */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 text-[#8E8E93] shrink-0">
         <LanguageSwitcher />
         {user && <div className="hidden sm:block"><UserProgress /></div>}
-        <Link 
-          href="/settings" 
-          className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#13151a] border border-white/[0.12] text-[#f4f4f6] hover:bg-[#191c23] transition-colors text-xs flex items-center gap-1.5 shrink-0" 
+        <Link
+          href="/settings"
+          className="px-2.5 sm:px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[#F5F2EB] hover:bg-white/[0.10] hover:border-white/[0.18] transition-all text-xs flex items-center gap-1.5 shrink-0 font-medium"
           title="Settings"
           aria-label="Settings"
         >
-          <Settings size={15} strokeWidth={1.75} aria-hidden="true" />
-          <span className="text-[11px] sm:text-xs font-medium">Settings</span>
+          <Settings size={14} strokeWidth={1.75} aria-hidden="true" />
+          <span className="text-[11px] sm:text-xs">Settings</span>
         </Link>
 
         {user || isLocalGuestCookie ? (
           <>
-            <span className="text-xs font-medium text-[#a1a6b3] hidden xl:inline-block max-w-[160px] truncate">
+            <span className="text-xs font-medium text-[#8E8E93] hidden xl:inline-block max-w-[160px] truncate px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.06]">
               {user ? user.email : 'local-guest'}
             </span>
             <form action={handleLogout}>
-              <button className="text-[11px] sm:text-sm bg-[#13151a] hover:bg-[#191c23] border border-white/[0.08] text-[#f4f4f6] px-2 sm:px-3.5 py-1.5 rounded-lg transition-colors font-medium whitespace-nowrap">
+              <button className="text-[11px] sm:text-xs bg-white/[0.06] hover:bg-[#FF2E3B]/20 border border-white/[0.10] hover:border-[#FF2E3B]/50 text-[#F5F2EB] px-3 sm:px-4 py-1.5 rounded-full transition-all font-medium whitespace-nowrap cursor-pointer">
                 Log out
               </button>
             </form>
           </>
         ) : (
-          <Link href="/login" className="text-[11px] sm:text-sm bg-[#13151a] hover:bg-[#191c23] border border-white/[0.14] text-[#f4f4f6] font-medium px-2 sm:px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap">
+          <Link href="/login" className="text-[11px] sm:text-xs bg-[#F5F2EB] hover:bg-[#E5B84B] text-[#08080A] font-bold px-3.5 sm:px-4 py-1.5 rounded-full transition-colors whitespace-nowrap">
             Log in
           </Link>
         )}

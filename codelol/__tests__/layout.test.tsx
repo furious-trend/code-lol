@@ -6,6 +6,17 @@ import React from 'react';
 vi.mock('next/font/google', () => ({
   Geist: () => ({ variable: 'mock-geist-sans' }),
   Geist_Mono: () => ({ variable: 'mock-geist-mono' }),
+  Syne: () => ({ variable: 'mock-syne' }),
+  Plus_Jakarta_Sans: () => ({ variable: 'mock-jakarta' }),
+  JetBrains_Mono: () => ({ variable: 'mock-jetbrains' }),
+}));
+
+vi.mock('@/components/AtmosphericCanvas', () => ({
+  AtmosphericCanvas: () => <div data-testid="mock-atmospheric-canvas" />,
+  dispatchTheaterMood: vi.fn(),
+}));
+vi.mock('@/components/SmoothScroll', () => ({
+  SmoothScroll: () => null,
 }));
 
 // Mock the nested components so we only test the layout structure

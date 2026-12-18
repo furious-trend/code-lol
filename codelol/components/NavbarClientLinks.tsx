@@ -1,10 +1,9 @@
-// agent-notes: { ctx: "Client navigation links with active route glow pill and animated mobile drawer", deps: ["next/link", "next/navigation", "framer-motion"], state: "active", last: "sato@2026-10-31" }
+// agent-notes: { ctx: "Minimalist IMAX Noir client navigation links", deps: ["next/link", "next/navigation", "framer-motion"], state: active, last: "antigravity@2026-12-18" }
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { CommandPalette } from './CommandPalette';
 import { MobileBottomNav } from './MobileBottomNav';
 
@@ -20,7 +19,6 @@ interface NavbarClientLinksProps {
 
 export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksProps) {
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const getLocalizedPath = (basePath: string) => {
     if (activeLang && basePath === '/learn') {
@@ -36,25 +34,24 @@ export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksPro
 
   return (
     <>
-      {/* Desktop Navigation (lg+ only so minimized windows < 1024px never crowd) */}
-      <div className="hidden lg:flex items-center gap-0.5 xl:gap-1.5 text-sm font-medium">
+      <div className="hidden lg:flex items-center gap-1 xl:gap-1.5 text-sm font-medium">
         {navLinks.map((link) => {
           const active = isLinkActive(link.path);
           return (
             <Link
               key={link.name}
               href={getLocalizedPath(link.path)}
-              className={`relative px-2.5 xl:px-3 py-1.5 rounded-lg transition-colors text-xs xl:text-sm font-medium whitespace-nowrap ${
+              className={`group relative px-3 py-1.5 rounded-full transition-colors text-xs xl:text-sm font-medium whitespace-nowrap ${
                 active
-                  ? 'text-[#f4f4f6] bg-[#191c23] border border-white/[0.10]'
-                  : 'text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#13151a]'
+                  ? 'text-[#F5F2EB] bg-white/[0.08] border border-white/[0.12]'
+                  : 'text-[#8E8E93] hover:text-[#F5F2EB]'
               }`}
             >
-              {link.name}
+              <span>{link.name}</span>
               {active && (
                 <motion.span
                   layoutId="activeNavIndicator"
-                  className="absolute bottom-0 left-2 right-2 h-0.5 bg-[#a855f7] rounded-full"
+                  className="absolute bottom-0 left-3.5 right-3.5 h-[1.5px] bg-[#E5B84B] rounded-full"
                   transition={{ type: 'spring', stiffness: 420, damping: 30 }}
                 />
               )}
@@ -68,4 +65,3 @@ export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksPro
     </>
   );
 }
-

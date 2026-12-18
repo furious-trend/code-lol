@@ -1,44 +1,69 @@
-/* agent-notes: { ctx: "Global CSS styling with neutral graphite and electric violet design tokens", deps: [], state: active, last: "antigravity@2026-12-13" } */
+/* agent-notes: { ctx: "IMAX Noir / Kumo cinematic theater design tokens and smoked-glass utilities", deps: [], state: active, last: "antigravity@2026-12-18" } */
 @import "tailwindcss";
 
 :root {
-  --background: #0c0d10;
-  --surface: #13151a;
-  --surface-elevated: #191c23;
-  --terminal: #0e1014;
-  --border-subtle: rgba(244, 244, 246, 0.08);
-  --border-strong: rgba(244, 244, 246, 0.14);
-  --foreground: #f4f4f6;
-  --foreground-muted: #a1a6b3;
-  --accent: #a855f7;
-  --accent-hover: #9333ea;
-  --accent-lip: #6b21a8;
-  --accent-ink: #ffffff;
+  --background: #08080A;
+  --surface: rgba(18, 18, 22, 0.72);
+  --surface-elevated: rgba(26, 26, 32, 0.82);
+  --terminal: #0C0C10;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --foreground: #F5F2EB;
+  --foreground-muted: #8E8E93;
+  --accent-crimson: #FF2E3B;
+  --accent-gold: #E5B84B;
+  --accent-indigo: #6366F1;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-syne), var(--font-jakarta), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
-  /* Matte Graphite + Electric Violet Tokens */
-  --color-void: #0c0d10;
-  --color-glass-dark: #13151a;
-  --color-glass-light: #191c23;
+  --color-void: #08080A;
+  --color-film-white: #F5F2EB;
+  --color-muted-silver: #8E8E93;
+  --color-cinema-crimson: #FF2E3B;
+  --color-oscar-gold: #E5B84B;
+  --color-mist-indigo: #6366F1;
+}
 
-  --color-electric-lime: #a855f7;
-  --color-hyper-violet: #a855f7;
-  --color-pass-green: #22c55e;
-  --color-solar-amber: #f59e0b;
-  --color-crimson: #ef4444;
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
   min-height: 100vh;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.credit-label {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8E8E93;
+  font-weight: 600;
+}
+
+.smoked-glass {
+  background: rgba(18, 18, 22, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+.smoked-glass:hover {
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -49,9 +74,14 @@ body {
   scrollbar-width: none;
 }
 
-.noise-grain {
-  background-image: radial-gradient(rgba(244, 244, 246, 0.35) 0.5px, transparent 0.5px);
-  background-size: 4px 4px;
-  opacity: 0.025;
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
-
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(245, 242, 235, 0.16);
+  border-radius: 9999px;
+}
