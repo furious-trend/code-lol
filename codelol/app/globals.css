@@ -20,6 +20,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-syne), var(--font-jakarta), ui-sans-serif, sans-serif;
+  --font-hand: var(--font-hand), cursive;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --color-void: #08080A;
@@ -43,7 +44,11 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.03em;
+  letter-spacing: 0.02em;
+}
+
+.font-hand {
+  font-family: var(--font-hand);
 }
 
 .credit-label {

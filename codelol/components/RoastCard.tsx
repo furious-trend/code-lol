@@ -110,7 +110,21 @@ export function RoastCard({
           </div>
         </div>
 
-        <div className="flex-1 p-5 overflow-y-auto flex flex-col gap-5">
+        <div className="flex-1 p-5 overflow-y-auto flex flex-col gap-5 relative">
+          {/* Slamming Verdict Stamp (cinematic-skill signature beat) */}
+          <motion.div
+            initial={{ scale: 2.1, opacity: 0, rotate: -14 }}
+            animate={{ scale: 1, opacity: 0.9, rotate: -5 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 18, delay: 0.12 }}
+            className={`self-end px-3 py-0.5 border-2 rounded font-display text-base tracking-widest uppercase select-none pointer-events-none ${
+              isAppreciation
+                ? 'border-[#E5B84B] text-[#E5B84B] bg-[#E5B84B]/10'
+                : 'border-[#FF2E3B] text-[#FF2E3B] bg-[#FF2E3B]/10'
+            }`}
+          >
+            {isAppreciation ? 'PASSED' : 'ROASTED'}
+          </motion.div>
+
           {output && (
             <div className="p-3.5 bg-[#08080A]/90 border border-white/[0.08] rounded-2xl">
               <span className="credit-label text-[#8E8E93] block mb-1.5">

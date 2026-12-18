@@ -7,6 +7,8 @@ vi.mock('next/font/google', () => ({
   Geist: () => ({ variable: 'mock-geist-sans' }),
   Geist_Mono: () => ({ variable: 'mock-geist-mono' }),
   Syne: () => ({ variable: 'mock-syne' }),
+  Bebas_Neue: () => ({ variable: 'mock-syne' }),
+  Homemade_Apple: () => ({ variable: 'mock-hand' }),
   Plus_Jakarta_Sans: () => ({ variable: 'mock-jakarta' }),
   JetBrains_Mono: () => ({ variable: 'mock-jetbrains' }),
 }));
