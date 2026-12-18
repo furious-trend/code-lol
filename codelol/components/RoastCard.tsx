@@ -16,7 +16,7 @@ interface RoastCardProps {
   onReplayAudio?: () => void;
 }
 
-export function RoastCard({ roast, fix, gifUrl, source, onDismiss, onReplayAudio }: RoastCardProps) {
+export function RoastCard({ roast, fix, gifUrl, output, source, onDismiss, onReplayAudio }: RoastCardProps) {
   return (
     <div className="flex flex-col sm:flex-row gap-4 items-start w-full motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 duration-500">
       
@@ -70,6 +70,13 @@ export function RoastCard({ roast, fix, gifUrl, source, onDismiss, onReplayAudio
         </div>
         
         <div className="flex-1 p-5 overflow-y-auto flex flex-col gap-5">
+          {output && (
+            <div className="mt-2 p-3 bg-black border border-amber-500/20 rounded-xl">
+              <span className="text-[10px] text-amber-400 font-mono uppercase block mb-1">Execution Output (scroll to see more)</span>
+              <pre className="text-xs sm:text-sm text-zinc-300 font-mono whitespace-pre-wrap break-words max-h-36 overflow-y-auto custom-scrollbar">{output}</pre>
+            </div>
+          )}
+
           {roast && (
             <p className="text-xl font-bold text-white leading-relaxed text-center">
               &quot;{roast}&quot;

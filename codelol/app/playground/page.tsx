@@ -474,26 +474,6 @@ function PlaygroundContent() {
               ))}
             </div>
           )}
-          {execResult && (execResult.stdout || execResult.stderr) && (
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/90 p-3 space-y-2 max-h-48 overflow-auto shrink-0 font-mono text-xs">
-              {execResult.stdout && (
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">
-                    Output (stdout)
-                  </span>
-                  <pre className="text-cyan-300 whitespace-pre-wrap break-words">{execResult.stdout}</pre>
-                </div>
-              )}
-              {execResult.stderr && (
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-rose-400 block mb-1">
-                    Compiler / Runtime Error (stderr)
-                  </span>
-                  <pre className="text-rose-300 whitespace-pre-wrap break-words">{execResult.stderr}</pre>
-                </div>
-              )}
-            </div>
-          )}
           {/* Beginner Friendly Guidance Tip */}
           {beginnerTip && (
             <div data-testid="playground-beginner-tip" className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-start gap-2.5 shadow-sm shrink-0">
