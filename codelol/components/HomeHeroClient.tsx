@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 import { useEffect } from 'react';
+import memeManifest from '@/lib/memeManifest.json';
+import { toPlayableMediaUrl } from '@/components/ReactionMedia';
 
 const HERO_LINES = [
   ['Write', 'code.'],
@@ -51,6 +53,24 @@ export function HomeHeroClient({ resumeBanner }: { resumeBanner: React.ReactNode
 
   return (
     <section className="relative w-full pt-4 sm:pt-10 pb-4 flex flex-col items-start text-left">
+      {/* Trending Ambient Looping Video Background */}
+      {memeManifest.english.right[0] && (
+        <div className="pointer-events-none absolute -inset-x-4 sm:-inset-x-8 -top-6 bottom-6 rounded-[2.5rem] overflow-hidden border border-[#0D0D0D]/10 z-0">
+          <video
+            src={toPlayableMediaUrl(memeManifest.english.right[0])}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            className="w-full h-full object-cover opacity-20 saturate-125 scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#FAF9F6]/90 via-[#FAF9F6]/75 to-[#FAF9F6]/55" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#FAF9F6] via-transparent to-[#FAF9F6]/60" />
+        </div>
+      )}
+
       {/* Playful Hello Monday Kinetic Floating Geometry */}
       <div className="pointer-events-none absolute -top-6 right-0 sm:right-6 w-64 h-64 sm:w-80 sm:h-80 hidden sm:block select-none">
         <motion.div
