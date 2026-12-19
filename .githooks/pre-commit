@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# agent-notes: { ctx: "pre-commit gate: lint and tests before commit", deps: [codelol/package.json], state: active, last: "sato@2026-12-20" }
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT/codelol"
+
+if [ ! -d node_modules ]; then
+  echo "[pre-commit] node_modules missing — run 'npm install' in codelol/ first" >&2
+  exit 1
+fi
+
+echo "[pre-commit] lint"
+npm run lint
+
+echo "[pre-commit] tests"
+npx vitest run --reporter=dot
