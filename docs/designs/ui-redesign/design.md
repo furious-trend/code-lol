@@ -1,10 +1,10 @@
 ---
-agent-notes: { ctx: "EGM design spec: Bug-Hunter's Workbench UI redesign", deps: ["docs/designs/ui-redesign/brief.md", "docs/designs/ui-redesign/critiques.md"], state: draft, last: "sato@2026-12-20" }
+agent-notes: { ctx: "EGM design spec: Bug-Hunter's Workbench UI redesign", deps: ["docs/designs/ui-redesign/brief.md", "docs/designs/ui-redesign/critiques.md"], state: reviewed, last: "sato@2026-12-20" }
 ---
 
 # Design — "Bug-Hunter's Workbench" Redesign
 
-Status: draft for EGM goldfish review (issue #3).
+Status: reviewed (EGM round 1 — see [`review-egm.md`](./review-egm.md)).
 Input: [`brief.md`](./brief.md), [`critiques.md`](./critiques.md) (9 fresh-context VM critiques).
 
 ## 1. Direction
@@ -43,20 +43,26 @@ truth. All colors are exposed as utilities (`bg-surface`, `text-muted`, `border-
 | `--color-surface-raised` | `#1b1f27` | Popovers, active tiles, hover | — |
 | `--color-line` | `#262b36` | Borders / dividers | — |
 | `--color-line-strong` | `#37404f` | Hover borders, focused inputs | — |
-| `--color-foreground` | `#f2f4f8` | Primary ink | 15.9:1 |
-| `--color-muted` | `#9aa1b2` | Secondary ink / labels | 7.5:1 |
-| `--color-faint` | `#7c8598` | Placeholders / disabled (≥12px only) | 4.8:1 |
-| `--color-accent` | `#a855f7` | Brand, primary CTA, active nav, focus ring | 4.9:1 |
-| `--color-accent-strong` | `#c084fc` | Accent text on dark, hover | 7.7:1 |
-| `--color-accent-ink` | `#0c0d10` | Text on accent fills | — |
+| `--color-foreground` | `#f2f4f8` | Primary ink | 17.7:1 bg / 16.6 surface / 15.0 raised |
+| `--color-muted` | `#9aa1b2` | Secondary ink / labels | 7.5:1 bg / 7.1 surface / 6.4 raised |
+| `--color-faint` | `#8b93a6` | Placeholders / disabled (≥12px only) | 6.3:1 bg / 5.9 surface / 5.4 raised |
+| `--color-accent` | `#a855f7` | Accent **fills** (primary CTA), brand marks, active indicator | fill only: `#0c0d10` ink on it = 4.9:1 |
+| `--color-accent-strong` | `#c084fc` | Accent **text**/links/icons and focus ring | 7.4:1 bg / 6.9 surface / 6.3 raised |
+| `--color-accent-ink` | `#0c0d10` | Text/icon on accent fills | 4.9:1 on `#a855f7` |
 | `--color-accent-soft` | `rgba(168,85,247,0.14)` | Tinted active/selected backgrounds | — |
-| `--color-success` | `#34d399` | Correct / passed | 10.1:1 |
-| `--color-warning` | `#fbbf24` | Streak / warning | 11.8:1 |
-| `--color-danger` | `#fb7185` | Wrong / failed / destructive | 6.6:1 |
+| `--color-success` | `#34d399` | Correct / passed | 10.1:1 bg / 9.5 surface / 8.6 raised |
+| `--color-warning` | `#fbbf24` | Streak / warning | 11.6:1 bg / 10.9 surface / 9.9 raised |
+| `--color-danger` | `#fb7185` | Wrong / failed / destructive | 7.2:1 bg / 6.8 surface / 6.1 raised |
 
-Rules:
-- Accent is used for **one primary action per view**, active nav indicator, focus ring, links,
-  and brand mark — never as decoration on every card.
+Contrast rules:
+- On `background`, `surface`, and `surface-raised`, body/muted/link text uses the ratios above.
+  **Never use `#a855f7` (`accent`) for text on `surface-raised`** (4.2:1 < 4.5) — use
+  `accent-strong` (6.3:1). `accent` is a fill/indicator token only.
+- Focus ring uses `accent-strong` (≥6:1 on every surface) with 2px offset, so it stays visible
+  around an accent-filled primary button; do not use `outline-accent`.
+- Accent is used for **one primary action per view**, active nav indicator, focus ring, and brand
+  mark — never as decoration on every card. Inline prose/CTA links use `accent-strong`; quiet
+  inline UI links may use `foreground` with underline.
 - Status colors appear only alongside semantic meaning and always with a text/icon label
   (never color-only).
 - Delete `--accent-hover`, `--accent-lip`, `--color-electric-lime`, `--color-hyper-violet`,
@@ -65,11 +71,13 @@ Rules:
 
 ### 2.2 Typography
 
-Bundle **self-hosted woff2** files under `codelol/app/fonts/` and load with `next/font/local`
-(no build-time network fetch; OFL license text included):
-- **Display**: Bricolage Grotesque (variable, weights 600–800) → `--font-display`
-- **Body/UI**: IBM Plex Sans (400/500/600) → `--font-sans`
-- **Code/Data**: JetBrains Mono (400/500) → `--font-mono`
+Bundle **self-hosted woff2** files under `codelol/app/fonts/` (already downloaded from Google
+Fonts, OFL) and load with `next/font/local` (no build-time network fetch). Commit the three
+variable font files plus their OFL license texts (`OFL-BricolageGrotesque.txt`,
+`OFL-IBMPlexSans.txt`, `OFL-JetBrainsMono.txt`):
+- **Display**: `bricolage-grotesque.woff2` (variable 600–800) → `--font-display`
+- **Body/UI**: `ibm-plex-sans.woff2` (variable 400–600) → `--font-sans`
+- **Code/Data**: `jetbrains-mono.woff2` (variable 400–500) → `--font-mono`
 
 Fallback stacks: `system-ui, -apple-system, "Segoe UI", sans-serif` for body and
 `ui-monospace, SFMono-Regular, Menlo, monospace` for mono. Remove Geist imports from
@@ -124,16 +132,24 @@ New small primitives (with agent-notes and colocated reasoning):
   block (`▮`-style CSS box) after it. No gradient text. Used in navbar, login, onboarding,
   footer/404.
 - `Button.tsx` (or `@layer components` classes `.btn`, `.btn-primary`, `.btn-secondary`,
-  `.btn-ghost`, `.btn-danger`) — consistent height 44px (`sm:40px`), radius-control, visible
-  `focus-visible` ring, pressed tactile `border-b` feel retained for primary.
+  `.btn-ghost`, `.btn-danger`) — 44px min height (`min-h-11`) by default for touch; compact
+  `sm:min-h-10` (40px) only in dense desktop toolbars/inputs on `sm:` and up. Radius-control,
+  visible `focus-visible` ring (`outline-2 outline-offset-2 outline-accent-strong`), pressed
+  tactile `border-b` feel retained for primary.
 - `Card.tsx` / `.card` / `.card-interactive` — surface + line border + radius-card; interactive
   hover changes border to `line-strong` and surface to `surface-raised` (same for every card);
   no per-card accent hue, no scale.
 - `EmptyState.tsx` — optional Bugsy/icon, title, one-sentence guidance, optional action.
 - `Spinner.tsx` — single token-colored loading indicator with `role="status"` and label.
 - Global `.focus-ring` utility: `outline-none focus-visible:outline-2
-  focus-visible:outline-offset-2 focus-visible:outline-accent` (or ring equivalent); applied to
-  every interactive element. Remove bare `outline-none` without replacement.
+  focus-visible:outline-offset-2 focus-visible:outline-accent-strong` (or ring equivalent);
+  applied to every interactive element. Remove bare `outline-none` without replacement.
+- `layout.tsx` `body` uses token utilities (`bg-background text-foreground`), not hardcoded
+  `bg-[#0c0d10]`/`text-[#f4f4f6]`. Bottom-nav clearance is owned in **one** place:
+  `layout.tsx` `<main>` carries mobile bottom clearance
+  (`pb-[calc(env(safe-area-inset-bottom)+4rem)] lg:pb-0`); `PageShell` does not add bottom-nav
+  padding on mobile — `PageShell fill` only sets `min-h-[calc(100dvh-4rem)]` (desktop) and its
+  own `py-*` rhythm. Immersive routes that hide both navbar and bottom nav get `min-h-dvh`.
 
 Existing components keep their APIs where possible; primitives wrap/replace classes so test
 selectors and text queries keep working unless an issue explicitly changes copy.
@@ -165,19 +181,31 @@ export const NAV_ITEMS = [
   Active route receives `aria-current="page"`.
 - **Label consistency**: one label per destination everywhere — "Leaderboard" (never "Ranks" or
   "Arena Leaderboard"), "Problems", "Battle", "Learn", "Playground".
-- **Route consolidation** (minimal redirects, no data change):
-  - `/lessons` and `/lessons/[id]` redirect/re-export into `/learn` equivalents, or the old
-    pages render the Learn workspace inside `PageShell` with a canonical link; no orphan surfaces.
-  - `/practice` redirects to `/problems?mode=practice` (or renders the Problems hub with a
-    "Practice" filter tab active) so there is one Problems hub. If redirect is too risky for
-    tests/components, keep `/practice` but add a shared tab switch between Problems and Practice
-    and one label set — documented in the issue.
-  - `/quiz` is linked from Learn/Playground (and the More sheet) instead of being orphaned.
-  - One global `LanguageSwitcher` in the navbar; page-level selectors only when they are the
-    contextual language control (e.g. Problems filter) and stay in sync.
-- **Immersive routes** (`/login`, `/onboarding`, `/battle/[room_code]`): `ConditionalLayout`
-  hides the global navbar and bottom nav; each provides its own "Back to home" / exit. All other
-  routes render inside the shell with correct 64px/56px offsets via `PageShell`.
+- **Route reality (verified in repo) and rules**:
+  - `/learn` (Learn workspace, `LearnPageClient`/`LearnPagePythonClient`), `/lessons` and
+    `/lessons/[id]` (interactive library index + full lesson-explanation page with roasts/GIFs,
+    covered by `lessonExplanationPage.test.tsx` / `languageRouting.test.tsx`), and `/practice`
+    (`ProblemsDashboardClient` with Supabase-prefetched completed problems + learned topics) are
+    **distinct, working surfaces**. Do **not** redirect `/practice`, `/lessons`, or
+    `/lessons/[id]`, and do not drop their server-fetched data or direct test imports. Restyle
+    them in place inside `PageShell`.
+  - `/problems` (`PracticeArenaClient`, the DSA/SQL problem arena) and `/practice`
+    (`ProblemsDashboardClient`) are different components with overlapping names. Keep both,
+    give each a clear label — **"Problems"** for `/problems` and **"Practice"** (or "Practice
+    from Learn") for `/practice` — add a visible tab/switcher between the two modes on both
+    pages, and cross-link Practice from Learn. No `mode` query parameter or redirect is needed.
+  - Make `/quiz` reachable from Learn and Playground (and the More sheet) instead of orphaned;
+    add a link to the `/lessons` library from Learn.
+  - One global `LanguageSwitcher` in the navbar; page-level selectors only when contextual
+    (e.g. Problems filter) and synced with the global language.
+- **Immersive routes** (`/login`, `/onboarding`, `/battle/[room_code]`): a single helper
+  `isImmersiveRoute(pathname)` in `lib/navigation.ts` (exact `/login`, `/onboarding`; prefix
+  `/battle/` for room codes only, not `/battle` lobby) is used by `ConditionalLayout` **and**
+  `MobileBottomNav` to hide the global navbar and bottom nav (background/joke hidden the same
+  way). Each immersive page provides its own guaranteed exit link ("Back to home" on
+  login/onboarding, "Back to lobby" on battle room) and gets `min-h-dvh`. A unit test covers
+  `isImmersiveRoute`. All other routes render inside the shell with correct 64px/56px offsets
+  via `PageShell` and the `layout.tsx` main clearance.
 
 ## 5. Page-by-page specification
 
@@ -204,19 +232,29 @@ export const NAV_ITEMS = [
   sentence-case; link to Quiz from the Learn header; keep language switcher synced.
 
 ### 5.3 Problems & Practice (`ProblemsDashboardClient`, `PracticeArenaClient`, problem detail)
-- One hub at `/problems` with optional "Practice" filter/tab; real counts per language from the
-  bank (`counts`), never "700+".
-- Map filters to `EmptyState` with a "Clear filters" action.
+- Keep two distinct modes with one shared switcher: `/problems` = **Problems** (DSA/SQL arena,
+  `PracticeArenaClient`), `/practice` = **Practice** (`ProblemsDashboardClient`, prefetched
+  completed/learned data, no redirect). Put the same two-item tab switcher at the top of both
+  pages so users understand the relationship.
+- Real counts per language from the actual data (`ARENA_PROBLEMS` / bank `counts`), never "700+".
+- Map filters to `EmptyState` with a "Clear filters" action for both modes.
 - Problem detail: replace gradient/outline-none leftovers, emoji status chrome; keep the
-  prompt/code/output mobile tabs; ensure failed/success state has icon + text + `aria-live`
-  (existing tests asserting classes/text must still pass; update only if intentionally changed).
+  prompt/code/output mobile tabs; ensure failed/success state has icon + text + `aria-live`.
+  Intentionally update the two assertions in `problems.ui.test.tsx:126,145` that expect the old
+  neon shadow utilities to assert the new semantic status classes instead.
 - "Finish Module by Reading" CTA links to `/learn?lang=…&topic=…` (real lesson link), not back
   to the solved problem.
 - Focus-visible rings on all controls; remove `outline-none` without replacement.
 
 ### 5.4 Quiz (`app/quiz/page.tsx`)
-- Fix `activeQuizzes` shadowing: use language-aware `getActiveQuizzes()` for the topic picker;
-  guard missing topic; derive perfect score from `currentQuiz.length`; link from Learn/Playground.
+- **Banks are explicit**: `javascript: quizzes`, `c: cQuizzes`, `cpp: cppQuizzes`,
+  `java: javaQuizzes`. For languages with no bank (`python`, `typescript`, `rust`, `sql`) show an
+  honest unavailable state ("No quiz bank for {language} yet") with an action to open the
+  JavaScript quiz or go to Learn — never silently show another language's bank. Remove the
+  shadowing `const activeQuizzes = quizzes;` on line 126, guard `currentTopic`/`currentQuestion`,
+  and derive "perfect" from `currentQuiz.length` (not `score === 5`). Acceptance test: each of the
+  8 languages renders either its own bank's topics or the explicit unavailable state; JS/C/C++/Java
+  quizzes cannot crash when started. Link from Learn/Playground/More sheet.
 - Restyle: `PageShell default`, `PageHeader` ("Quiz"), sentence-case tier labels with a simple
   numbered index instead of ALL-CAPS/`tracking-widest`, no per-tier colors; topic cards use
   shared `Card` hover; answer feedback shows icon + text + semantic color (not color-only) with
@@ -300,50 +338,98 @@ Every item maps to a critique finding and an implementation issue:
 
 ## 7. Accessibility standard
 
-- Every interactive element: visible `focus-visible` ring (accent 2px offset 2px).
+- Every interactive element: visible `focus-visible` ring (`outline-2 outline-offset-2
+  outline-accent-strong`, ≥6:1 on all surfaces). Hover/focus styles never remove outlines
+  without a replacement.
 - Active navigation: `aria-current="page"` on desktop, mobile, breadcrumbs.
 - Toggles/tabs/choice cards: `aria-pressed` or radio roles; quiz correct/wrong announced with
   `aria-live` and icon+text.
 - Icon-only buttons: `aria-label`; decorative icons `aria-hidden="true"`.
 - Form errors: `role="alert"` + associated `aria-describedby`; inputs labeled with `htmlFor`/`id`.
-- Contrast: body/muted ≥4.5:1; no text below 11px; focus ring contrast ≥3:1.
-- `prefers-reduced-motion: reduce` disables animation/transitions globally.
-- Touch targets ≥44px (mobile nav 56px).
+- Contrast: body/muted/link text ≥4.5:1 on its actual surface (see §2.1; `accent`/`#a855f7` is
+  never used for text on `surface-raised`); no text below 11px.
+- `prefers-reduced-motion: reduce` disables animation/transitions/transforms globally; add
+  `forced-colors`-safe focus outline fallback (`outline-color: CanvasText` under forced colors)
+  and respect `prefers-contrast: more` by promoting muted ink to foreground.
+- Touch targets ≥44px (`min-h-11`) on touch/coarse pointers; compact 40px controls only on
+  `sm:`+ fine-pointer toolbars; mobile nav items 56px. The mobile "More" sheet traps focus, closes
+  on ESC/backdrop, and returns focus to the trigger on close.
+- Light mode is explicitly out of scope for this pass.
 
 ## 8. Implementation plan (issues)
 
 Waves, each issue on its own branch → VM thread → pre-commit (lint + tests) → PR → EGM review →
 merge to `main`. File ownership avoids cross-branch overlap within a wave.
 
-| Issue | Scope | Files (primary) | Wave |
-|-------|-------|-----------------|------|
-| A | **Design foundation**: tokens/@theme, fonts, global utilities (focus-ring, reduced-motion, button/card classes), `PageShell`, `PageHeader`, `Wordmark`, `Button`/`Card`/`EmptyState`/`Spinner`, remove dead CSS/tokens, drop Geist | `app/globals.css`, `app/layout.tsx`, `app/fonts/*`, `components/ui/*` | 1 |
-| B | **Navigation & IA**: `NAV_ITEMS`, Navbar/Wordmark, mobile bottom nav + More sheet, aria-current, route redirects/unification (`/lessons`, `/practice`, `/quiz` links), `ConditionalLayout` immersive routes | `lib/navigation.ts`, `components/Navbar*.tsx`, `MobileBottomNav.tsx`, `ConditionalLayout.tsx`, small route stubs | 2 |
-| C | **Home + marketing surfaces restyle**: home hero/bento/progress/joke, error/not-found, loading states, CommandPalette | `app/page.tsx`, `components/HomeHeroClient.tsx`, `HomeProgressHub.tsx`, `DailyJokeCard.tsx`, `app/error.tsx`, `app/not-found.tsx`, `app/**/loading.tsx`, `components/CommandPalette.tsx` | 2 |
-| D | **Learning surfaces restyle**: Learn/Library (single header, lucide icons), Problems/Practice hub (real counts, empty state, continue-to-lesson link), Problem detail focus/token pass, Quiz fix + restyle, Playground Run/Roast split | `app/learn/**`, `components/library/**`, `app/lessons/**`, `app/problems/**`, `app/practice/**`, `app/quiz/**`, `app/playground/page.tsx` | 2 |
-| E | **Arena & account surfaces restyle**: Battle lobby/room, Leaderboard, Settings, Login, Onboarding, auth copy fixes | `app/battle/**`, `app/leaderboard/page.tsx`, `app/settings/**`, `app/login/page.tsx`, `app/onboarding/page.tsx`, `components/Navbar` auth bits | 2 |
-| F | **Visual/layout QA + Antigravity critique + fixes**: run lint/tests/build, start dev server, screenshot/inspect routes on 3 VMs (3 QA threads), send artifacts to local Antigravity (Gemini 4 Hydrogen) for visual critique; file/fix findings | issues per finding | 3 |
-| G | **EGM fresh review + merge**: one fresh goldfish reviewer reads design/diff only; resolve findings; merge PRs to `main` | — | 4 |
+| Issue | Scope | Files (primary) | Wave / deps |
+|-------|-------|-----------------|-------------|
+| A | **Design foundation**: tokens/@theme, self-hosted fonts + OFL, global utilities (focus-ring, reduced-motion, button/card classes), `PageShell`, `PageHeader`, `Wordmark`, `Button`/`Card`/`EmptyState`/`Spinner`, remove dead CSS/tokens, drop Geist, update `layout.test.tsx` font mock, token `body`/`main` clearance | `app/globals.css`, `app/layout.tsx`, `app/fonts/*` (+ OFL text), `components/ui/*`, `__tests__/layout.test.tsx` | 1 |
+| B | **Navigation & IA**: `lib/navigation.ts` (`NAV_ITEMS`, `isImmersiveRoute` + test), Navbar/Wordmark, mobile bottom nav + More sheet, aria-current, Cross-links (Learn→Practice/lessons/Quiz, Problems↔Practice tab switcher, Quiz reachable), `ConditionalLayout` + `MobileBottomNav` immersive handling | `lib/navigation.ts`, `components/Navbar*.tsx`, `MobileBottomNav.tsx`, `ConditionalLayout.tsx`, `components/LanguageSwitcher` if needed, new `navigation` test | 2 (after A) |
+| C | **Home + global chrome restyle**: home hero/bento/progress/joke, error/not-found, loading states, CommandPalette (uses `NAV_ITEMS` from B) | `app/page.tsx`, `components/HomeHeroClient.tsx`, `HomeProgressHub.tsx`, `DailyJokeCard.tsx`, `app/error.tsx`, `app/not-found.tsx`, `app/**/loading.tsx`, `components/CommandPalette.tsx` | 2 (after B) |
+| D | **Learning surfaces restyle**: Learn/Library (single header, lucide icons, links to Practice/lessons/Quiz), Problems + Practice (real counts, empty state, switcher, dead-end link fix), Problem detail token/focus pass, Quiz bank fix + restyle, Playground Run/Roast split; update listed tests | `app/learn/**`, `components/library/**`, `app/lessons/**` (restyle only), `app/problems/**`, `app/practice/**`, `app/quiz/**`, `app/playground/page.tsx`, `__tests__/problems.ui.test.tsx`, `playground.ui.test.tsx`, new quiz language test | 2 (after A/B) |
+| E | **Arena & account surfaces restyle**: Battle lobby/room, Leaderboard, Settings, Login, Onboarding, auth copy fixes; update listed tests | `app/battle/**`, `app/leaderboard/page.tsx`, `app/settings/**`, `app/login/page.tsx`, `app/onboarding/page.tsx`, `__tests__/settings.test.tsx` (+ multi-language test if owned by E), no Navbar edits | 2 (after A/B) |
+| F | **Visual/layout QA + Antigravity critique + fixes**: run audit script, lint/tests/build, dev-server route smoke, 3 VM QA threads, local Antigravity visual critique; write `docs/designs/ui-redesign/qa-report.md`; file+fix issues | `scripts/design-audit.sh`, `docs/designs/ui-redesign/qa-report.md`, fixes | 3 (after C/D/E merge) |
+| G | **EGM fresh review + merge**: fresh goldfish reviewer reads design/diff only; write `docs/designs/ui-redesign/review-egm.md` with findings + resolutions; merge final PR to `main` | `docs/designs/ui-redesign/review-egm.md` | 4 |
 
 Notes:
-- Wave 2 issues B–E may run in parallel on separate VMs only if their file lists stay disjoint;
-  if overlap appears (e.g. `Navbar.tsx` touched by E for auth), merge B first and rebase E.
-  Otherwise run sequentially in the order B → D → C → E.
-- Every issue body includes acceptance criteria from this doc, a reminder to update agent-notes
-  (`last`), keep tests green, and update SITEMAP/tests where behavior intentionally changes.
-- `docs/designs/ui-redesign/design.md` is updated with review outcomes before implementation
-  starts; fresh EGM goldfish review of this draft is recorded in `review-egm.md`.
+- File sets for B, C, D, E are disjoint by construction (`Navbar*`, `LanguageSwitcher`,
+  `ConditionalLayout`, `MobileBottomNav`, `lib/navigation.ts` belong only to B). C consumes
+  `NAV_ITEMS` from B, so merge B before C. D and E do not touch navbar/layout/globals/ui
+  primitives (unless a missing primitive requires a follow-up to A — then a small dedicated
+  issue, not cross-branch edits). If any overlap appears, sequence the merge and rebase.
+- `__tests__/multi-language-switching.test.tsx` belongs to issue E (LanguageSwitcher is in
+  `components/`; B must not edit that test unless B owns the component).
+- Every issue body includes acceptance criteria from this doc, a reminder to update
+  agent-notes (`last`), keep tests green (with only the listed intentional updates), run
+  `scripts/design-audit.sh` when it exists, and update SITEMAP/tests where behavior
+  intentionally changes.
+- `docs/designs/ui-redesign/review-egm.md` records the two goldfish reviews' blocking findings
+  and how each was resolved in this revision before implementation starts.
 
 ## 9. Verification & acceptance
 
 - `npm run lint` → 0 errors (warnings should not increase; cleanup encouraged).
-- `npm test` → all 547+ tests pass; new behavior changes covered by updated/new tests where
-  feasible (quiz language, counts, dead-end link, playground split, onboarding options).
-- `npm run build` succeeds in `codelol/`.
-- Automated grep checks: no `from-violet-400 via-fuchsia-400 to-cyan-400`, no `text-[9px]`/
-  `text-[10px]`, no unused `--accent-lip`/`--color-electric-lime`, no `outline-none` without a
-  focus-visible companion (reviewed list), no `bg-zinc-950` in redesigned pages (legacy shims
-  removed where owned).
-- 3 VM QA threads (visual/layout/UX-functional) report no open Critical/Important findings.
-- Antigravity visual critique has no unresolved Critical/Important findings.
-- Fresh EGM reviewer has no blocking gaps; all PRs linked to issues and merged to `main`.
+- `npm test` → **all tests pass**, including the intentionally updated assertions listed below
+  (replace "547+" with current count; no test may be deleted or skipped to pass).
+- `npm run build` succeeds in `codelol/` with no network access for fonts (`next/font/local`
+  files committed under `codelol/app/fonts/` with OFL license texts).
+
+### Intentionally updated tests (must be listed in the relevant issue)
+
+| Test | Old assertion | New assertion |
+|------|---------------|---------------|
+| `__tests__/layout.test.tsx` | mocks `next/font/google` `Geist`/`Geist_Mono` | mocks `next/font/local` variables (`--font-bricolage`, `--font-plex`, `--font-jetbrains`) |
+| `__tests__/multi-language-switching.test.tsx:47` | expects `bg-pink-600` on click | expects the token-based active state (e.g. `aria-current`/accent-soft class) |
+| `__tests__/settings.test.tsx:92` | expects `/emerald/` on success toast | expects semantic success token/class + `role="status"` |
+| `__tests__/problems.ui.test.tsx:126,145` | expects neon shadow classes | expects new semantic success/failure classes + icon/text |
+| `__tests__/playground.ui.test.tsx:102` | queries button `/Submit & Roast/i` | queries separate **Run** and **Roast me** buttons |
+| `__tests__/lessons` / `lessonExplanationPage` / `languageRouting` | page imports unchanged | must keep passing unchanged (no redirect/deletion) |
+
+### Automated audit gate
+
+Add `scripts/design-audit.sh` (run by QA and by F/G; not part of the pre-commit hook) that
+greps `codelol/app` + `codelol/components` and fails on:
+- gradient wordmark `from-violet-400 via-fuchsia-400 to-cyan-400`
+- `text-[9px]` or `text-[10px]`
+- dead tokens `--accent-lip`, `--color-electric-lime`, `--color-hyper-violet`
+- bare `outline-none` not paired with `focus-visible` (allow explicit exempt list reviewed in PR)
+- legacy `bg-zinc-950` / `bg-zinc-900/90` / `bg-[#13151a]` outside the audit's allowlist (all
+  owned pages migrated)
+- emoji used as structural chrome (inventory printed for manual QA review; jokes/roasts exempt)
+
+### QA matrix & artifacts
+
+- Routes × viewports `{375, 768, 1280}` × states (default, loading, empty, error where present):
+  `/`, `/learn`, `/lessons`, `/lessons/[id]`, `/practice`, `/problems`, `/problems/[id]`,
+  `/quiz`, `/playground`, `/battle`, `/battle/[room_code]`, `/leaderboard`, `/settings`,
+  `/login`, `/onboarding`, `/error`, `/not-found`.
+- 3 VM QA threads (visual / layout+responsive / UX+functional+a11y) + Antigravity visual
+  critique; findings and severity counts committed to
+  `docs/designs/ui-redesign/qa-report.md`. Critical = broken flow/crash/unreadable or
+  contrast <3:1; Important = obvious inconsistency/overflow/contrast <4.5:1/a11y violation;
+  Minor = polish. No open Critical/Important at merge.
+- If local Antigravity (`antigravity` / `gemini-4-hydrogen`) is unavailable at QA time, fallback
+  to a fresh-context VM design review and record which reviewer ran.
+- Fresh EGM goldfish review findings + resolution committed to
+  `docs/designs/ui-redesign/review-egm.md` (no blocking findings open); every PR linked to its
+  issue and merged to `main`.
