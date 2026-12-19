@@ -1,17 +1,21 @@
-// agent-notes: { ctx: "Interactive Library client combining sidebar, live compiler, and exercises in hyper-violet theme", deps: ["@/lib/lessons/unifiedTopics", "./LibrarySidebar", "./LibraryHeader", "./LiveExampleCard", "./InteractiveCompiler", "./PracticeExercise", "@/lib/supabase/client"], state: active, last: "sato@2026-10-13" }
+// agent-notes: { ctx: "Interactive Library client combining sidebar, live compiler, and exercises in hyper-violet theme", deps: ["@/lib/lessons/unifiedTopics", "./LibrarySidebar", "./LibraryHeader", "./LiveExampleCard", "./InteractiveCompiler", "./PracticeExercise", "@/lib/supabase/client"], state: active, last: "sato@2026-12-20" }
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { getUnifiedTopics, UnifiedTopic, SupportedTutorialLanguage } from '@/lib/lessons/unifiedTopics';
+import { getUnifiedTopics, SupportedTutorialLanguage } from '@/lib/lessons/unifiedTopics';
+import { LANGUAGES, normalizeSupportedLanguage } from '@/lib/languages';
 import { LibrarySidebar } from './LibrarySidebar';
 import { LibraryHeader } from './LibraryHeader';
 import { LiveExampleCard } from './LiveExampleCard';
 import { InteractiveCompiler } from './InteractiveCompiler';
 import { Bugsy } from '@/components/Bugsy';
+import { PageShell } from '@/components/ui/PageShell';
+import { buttonClasses } from '@/components/ui/Button';
+import { Spinner } from '@/components/ui/Spinner';
 import { createClient } from '@/lib/supabase/client';
 import { recordDailyWorkoutStreak } from '@/lib/progress';
 import confetti from 'canvas-confetti';
-import { ChevronLeft, ChevronRight, CheckCircle2, Circle, Flame, Code2, AlertTriangle, ListOrdered, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CheckCircle2, Circle, Flame, Code2, AlertTriangle, ListOrdered, Play, BookOpen, XCircle } from 'lucide-react';
 import { getHumorLanguageMeta, normalizeHumorPreference } from '@/lib/humorLanguages';
 import type { HumorPreference } from '@/lib/python/types';
 
@@ -216,14 +220,19 @@ export default function InteractiveLibraryClient({
   };
 
   if (!activeTopic) {
-    return <div className="p-12 text-center text-zinc-400">Loading library content...</div>;
+    return (
+      <PageShell variant="wide">
+        <div className="py-12">
+          <Spinner label="Loading library content" />
+        </div>
+      </PageShell>
+    );
   }
 
   const isCurrentLearned = learnedTopicIds.has(activeTopic.id);
 
   return (
-    <div className="flex flex-col min-h-screen bg-zinc-950 text-zinc-100 overflow-x-hidden">
-      {/* Top Header */}
+    <PageShell variant="wide" className="flex flex-col gap-5">
       <LibraryHeader
         activeLanguage={activeLang}
         onLanguageChange={handleSelectLanguage}
@@ -235,7 +244,7 @@ export default function InteractiveLibraryClient({
       />
 
       {/* Main Layout: Left Sidebar + Center Reading Stage */}
-      <div className="flex flex-1 max-w-7xl w-full mx-auto">
+      <div className="flex w-full min-w-0 flex-1 items-start">
         <LibrarySidebar
           language={activeLang}
           topics={topics}
@@ -246,211 +255,202 @@ export default function InteractiveLibraryClient({
           onCloseMobile={() => setIsMobileSidebarOpen(false)}
         />
 
-        <main className="flex-1 min-w-0 px-4 sm:px-8 py-5 sm:py-8 max-w-4xl mx-auto w-full">
-          {/* Breadcrumbs & Previous/Next Buttons */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 sm:pb-6 mb-5 sm:mb-6 border-b border-zinc-800/80 gap-3">
-            <div className="text-xs sm:text-sm text-zinc-400 truncate">
-              <span className="text-violet-400 font-bold uppercase tracking-wider">{activeLang}</span>
-              <span className="mx-2 text-zinc-600">/</span>
-              <span className="text-zinc-400">{activeTopic.chapter}</span>
-              <span className="mx-2 text-zinc-600">/</span>
-              <span className="text-zinc-200 font-medium">{activeTopic.title}</span>
-            </div>
+        <main className="min-w-0 flex-1 px-0 sm:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-4xl">
+            {/* Breadcrumbs & Previous/Next Buttons */}
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-5 flex flex-col gap-3 border-b border-line pb-4 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:pb-5"
+            >
+              <ol className="flex min-w-0 items-center gap-2 text-small text-muted">
+                <li className="shrink-0 font-mono text-label font-medium text-accent-strong">
+                  {LANGUAGES[normalizeSupportedLanguage(activeLang)]?.label || activeLang}
+                </li>
+                <li aria-hidden="true" className="text-faint">/</li>
+                <li className="truncate">{activeTopic.chapter}</li>
+                <li aria-hidden="true" className="text-faint">/</li>
+                <li className="truncate font-medium text-foreground" aria-current="page">
+                  {activeTopic.title}
+                </li>
+              </ol>
 
-            <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto flex-shrink-0">
-              <button
-                type="button"
-                onClick={() => prevTopic && handleSelectTopic(prevTopic.id)}
-                disabled={!prevTopic}
-                className={`
-                  inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all
-                  ${
-                    prevTopic
-                      ? 'bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800 hover:text-white cursor-pointer'
-                      : 'opacity-40 text-zinc-600 cursor-not-allowed border border-transparent'
-                  }
-                `}
-              >
-                <ChevronLeft size={16} />
-                <span className="hidden sm:inline">Previous</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => nextTopic && handleSelectTopic(nextTopic.id)}
-                disabled={!nextTopic}
-                className={`
-                  inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-[transform,opacity]
-                  ${
-                    nextTopic
-                      ? 'bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white cursor-pointer'
-                      : 'opacity-40 text-[#6c7280] cursor-not-allowed'
-                  }
-                `}
-              >
-                <span>Next</span>
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          </div>
-
-          {/* Lesson Header */}
-          <article className="space-y-8">
-            <header className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wider bg-violet-500/10 text-violet-300 border border-violet-500/30">
-                  <span>{activeTopic.sticker}</span>
-                  <span>{activeTopic.chapter}</span>
-                </span>
+              <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:w-auto sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => prevTopic && handleSelectTopic(prevTopic.id)}
+                  disabled={!prevTopic}
+                  className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+                >
+                  <ChevronLeft size={15} aria-hidden="true" />
+                  <span>Previous</span>
+                </button>
 
                 <button
                   type="button"
-                  onClick={() => handleToggleLearned(activeTopic.id)}
-                  className={`
-                    flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer
-                    ${
-                      isCurrentLearned
-                        ? 'bg-violet-600/20 text-violet-300 border border-violet-500/40 shadow-sm'
-                        : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
-                    }
-                  `}
+                  onClick={() => nextTopic && handleSelectTopic(nextTopic.id)}
+                  disabled={!nextTopic}
+                  className={buttonClasses({ variant: 'primary', size: 'sm' })}
                 >
-                  {isCurrentLearned ? (
-                    <>
-                      <CheckCircle2 size={14} className="text-cyan-400" />
-                      <span>Learned ✓</span>
-                    </>
-                  ) : (
-                    <>
-                      <Circle size={14} className="text-zinc-500" />
-                      <span>Mark as Learned</span>
-                    </>
-                  )}
+                  <span>Next</span>
+                  <ChevronRight size={15} aria-hidden="true" />
                 </button>
               </div>
+            </nav>
 
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-zinc-100 tracking-tight flex items-center gap-3">
-                <span>{activeTopic.title}</span>
-              </h1>
-            </header>
+            {/* Lesson */}
+            <article className="space-y-7">
+              <header className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 font-mono text-label font-medium text-muted">
+                    <BookOpen size={13} aria-hidden="true" />
+                    <span>{activeTopic.chapter}</span>
+                  </span>
 
-            {/* Concept Explanation */}
-            <section className="space-y-4">
-              <div className="bg-zinc-900/40 p-4 sm:p-6 rounded-2xl border border-zinc-800/80 shadow-sm space-y-4">
-                {humorPref !== 'general' && (() => {
-                  const meta = getHumorLanguageMeta(humorPref);
-                  return (
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800/70">
-                      <span className="text-xs font-semibold text-pink-300">
-                        Explanation Style
-                      </span>
-                      <div className="inline-flex rounded-xl bg-zinc-950 p-1 border border-zinc-800">
-                        <button
-                          type="button"
-                          onClick={() => setScriptStyle('native')}
-                          className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                            scriptStyle === 'native'
-                              ? 'bg-violet-600 text-white'
-                              : 'text-zinc-400 hover:text-zinc-200'
-                          }`}
-                        >
-                          {meta.nativeLabel}
-                        </button>
-                        {meta.romanizedLabel && (
+                  <button
+                    type="button"
+                    onClick={() => handleToggleLearned(activeTopic.id)}
+                    aria-pressed={isCurrentLearned}
+                    className={buttonClasses({
+                      variant: 'secondary',
+                      size: 'sm',
+                      className: isCurrentLearned
+                        ? 'border-success/40 bg-success/10 text-success hover:border-success/50 hover:bg-success/15'
+                        : '',
+                    })}
+                  >
+                    {isCurrentLearned ? (
+                      <>
+                        <CheckCircle2 size={14} aria-hidden="true" />
+                        <span>Learned</span>
+                      </>
+                    ) : (
+                      <>
+                        <Circle size={14} aria-hidden="true" />
+                        <span>Mark as learned</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <h1 className="font-display text-title font-bold text-foreground">{activeTopic.title}</h1>
+              </header>
+
+              {/* Concept Explanation */}
+              <section className="space-y-4">
+                <div className="space-y-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6">
+                  {humorPref !== 'general' && (() => {
+                    const meta = getHumorLanguageMeta(humorPref);
+                    return (
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+                        <span className="text-label font-medium text-muted">Explanation style</span>
+                        <div className="inline-flex rounded-control border border-line bg-background p-0.5">
                           <button
                             type="button"
-                            onClick={() => setScriptStyle('romanized')}
-                            className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                              scriptStyle === 'romanized'
-                                ? 'bg-violet-600 text-white'
-                                : 'text-zinc-400 hover:text-zinc-200'
+                            aria-pressed={scriptStyle === 'native'}
+                            onClick={() => setScriptStyle('native')}
+                            className={`focus-ring min-h-9 rounded-control px-2.5 py-1 text-label font-medium transition-colors ${
+                              scriptStyle === 'native'
+                                ? 'bg-accent text-accent-ink'
+                                : 'text-muted hover:text-foreground'
                             }`}
                           >
-                            {meta.romanizedLabel}
+                            {meta.nativeLabel}
                           </button>
-                        )}
+                          {meta.romanizedLabel && (
+                            <button
+                              type="button"
+                              aria-pressed={scriptStyle === 'romanized'}
+                              onClick={() => setScriptStyle('romanized')}
+                              className={`focus-ring min-h-9 rounded-control px-2.5 py-1 text-label font-medium transition-colors ${
+                                scriptStyle === 'romanized'
+                                  ? 'bg-accent text-accent-ink'
+                                  : 'text-muted hover:text-foreground'
+                              }`}
+                            >
+                              {meta.romanizedLabel}
+                            </button>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })()}
+                    );
+                  })()}
 
-                <p className="text-base sm:text-lg text-zinc-200 leading-relaxed font-normal whitespace-pre-line">
-                  {humorPref === 'general'
-                    ? activeTopic.explanation
-                    : humorPref === 'tamil'
-                      ? scriptStyle === 'romanized'
-                        ? activeTopic.explanationTanglish || activeTopic.explanationTamil || activeTopic.explanation
-                        : activeTopic.explanationTamil || activeTopic.explanation
-                      : scriptStyle === 'romanized'
-                        ? activeTopic.regionalContent?.[humorPref]?.explanationRomanized || activeTopic.explanation
-                        : activeTopic.regionalContent?.[humorPref]?.explanationNative || activeTopic.explanation}
-                </p>
-
-                {(() => {
-                  const deepDiveText =
-                    humorPref === 'general'
-                      ? activeTopic.extendedExplanation
+                  <p className="whitespace-pre-line text-body leading-relaxed text-foreground">
+                    {humorPref === 'general'
+                      ? activeTopic.explanation
                       : humorPref === 'tamil'
                         ? scriptStyle === 'romanized'
-                          ? activeTopic.extendedExplanationTanglish || activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
-                          : activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
+                          ? activeTopic.explanationTanglish || activeTopic.explanationTamil || activeTopic.explanation
+                          : activeTopic.explanationTamil || activeTopic.explanation
                         : scriptStyle === 'romanized'
-                          ? activeTopic.regionalContent?.[humorPref]?.extendedRomanized || activeTopic.extendedExplanation
-                          : activeTopic.regionalContent?.[humorPref]?.extendedNative || activeTopic.extendedExplanation;
-                  if (!deepDiveText) return null;
-                  return (
-                    <div className="pt-3 border-t border-zinc-800/70 text-sm sm:text-base text-zinc-300 leading-relaxed whitespace-pre-line">
-                      {deepDiveText}
+                          ? activeTopic.regionalContent?.[humorPref]?.explanationRomanized || activeTopic.explanation
+                          : activeTopic.regionalContent?.[humorPref]?.explanationNative || activeTopic.explanation}
+                  </p>
+
+                  {(() => {
+                    const deepDiveText =
+                      humorPref === 'general'
+                        ? activeTopic.extendedExplanation
+                        : humorPref === 'tamil'
+                          ? scriptStyle === 'romanized'
+                            ? activeTopic.extendedExplanationTanglish || activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
+                            : activeTopic.extendedExplanationTamil || activeTopic.extendedExplanation
+                          : scriptStyle === 'romanized'
+                            ? activeTopic.regionalContent?.[humorPref]?.extendedRomanized || activeTopic.extendedExplanation
+                            : activeTopic.regionalContent?.[humorPref]?.extendedNative || activeTopic.extendedExplanation;
+                    if (!deepDiveText) return null;
+                    return (
+                      <div className="whitespace-pre-line border-t border-line pt-3 text-small leading-relaxed text-muted">
+                        {deepDiveText}
+                      </div>
+                    );
+                  })()}
+
+                  {activeTopic.keyPoints && activeTopic.keyPoints.length > 0 && (
+                    <div className="border-t border-line pt-3">
+                      <h2 className="mb-2 font-display text-small font-semibold text-foreground">
+                        {humorPref === 'tamil'
+                          ? scriptStyle === 'romanized'
+                            ? 'Mukkiya Kurippugal & Syntax Rules'
+                            : 'முக்கிய குறிப்புகள் & Syntax Rules'
+                          : 'Key takeaways & Syntax rules'}
+                      </h2>
+                      <ul className="list-disc space-y-1.5 pl-5 text-body text-foreground">
+                        {activeTopic.keyPoints.map((pt, idx) => (
+                          <li key={idx} className="leading-relaxed">{pt}</li>
+                        ))}
+                      </ul>
                     </div>
-                  );
-                })()}
+                  )}
 
-                {activeTopic.keyPoints && activeTopic.keyPoints.length > 0 && (
-                  <div className="pt-3 border-t border-zinc-800/70">
-                    <h2 className="text-xs font-semibold text-[#d8b4fe] mb-2">
-                      {humorPref === 'tamil'
-                        ? scriptStyle === 'romanized'
-                          ? 'Mukkiya Kurippugal & Syntax Rules'
-                          : 'முக்கிய குறிப்புகள் & Syntax Rules'
-                        : 'Key Takeaways & Syntax Rules'}
-                    </h2>
-                    <ul className="space-y-1.5 text-sm text-zinc-300 list-disc list-inside">
-                      {activeTopic.keyPoints.map((pt, idx) => (
-                        <li key={idx} className="leading-relaxed">{pt}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                  {activeTopic.syntaxBlueprint && (
+                    <div className="space-y-2 border-t border-line pt-3">
+                      <h2 className="flex items-center gap-1.5 text-label font-medium text-muted">
+                        <Code2 size={14} aria-hidden="true" />
+                        <span>Syntax blueprint</span>
+                      </h2>
+                      <pre className="overflow-x-auto whitespace-pre-wrap rounded-control border border-line bg-background p-3 font-mono text-small text-foreground">
+                        {activeTopic.syntaxBlueprint.pattern}
+                      </pre>
+                      <p className="text-small leading-relaxed text-muted">
+                        {activeTopic.syntaxBlueprint.rule}
+                      </p>
+                    </div>
+                  )}
 
-                {activeTopic.syntaxBlueprint && (
-                  <div className="pt-3 border-t border-zinc-800/70 space-y-2">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
-                      <Code2 size={14} />
-                      <span>Syntax Blueprint</span>
-                    </h2>
-                    <pre className="p-3 rounded-xl bg-zinc-950 border border-purple-500/25 text-xs sm:text-sm font-mono text-purple-200 overflow-x-auto whitespace-pre-wrap">
-                      {activeTopic.syntaxBlueprint.pattern}
-                    </pre>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
-                      {activeTopic.syntaxBlueprint.rule}
-                    </p>
-                  </div>
-                )}
-
-                {activeTopic.examples &&
-                  activeTopic.examples.length > 1 && (
-                    <div className="pt-3 border-t border-zinc-800/70 space-y-3">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-                        More Worked Examples ({activeTopic.examples.length - 1})
+                  {activeTopic.examples && activeTopic.examples.length > 1 && (
+                    <div className="space-y-3 border-t border-line pt-3">
+                      <h2 className="text-label font-medium text-muted">
+                        More worked examples ({activeTopic.examples.length - 1})
                       </h2>
                       <div className="grid grid-cols-1 gap-3">
                         {activeTopic.examples.slice(1).map((ex, idx) => (
                           <div
                             key={idx}
-                            className="rounded-xl bg-zinc-950/85 border border-zinc-800/90 p-4 space-y-2.5"
+                            className="space-y-2.5 rounded-control border border-line bg-background p-4"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <p className="text-xs font-semibold text-zinc-200">
+                              <p className="text-small font-semibold text-foreground">
                                 {ex.title || `Example ${idx + 1}`}
                               </p>
                               <button
@@ -459,18 +459,16 @@ export default function InteractiveLibraryClient({
                                   setCompilerOverrideCode(ex.code);
                                   handleScrollToCompiler();
                                 }}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-purple-600/20 hover:bg-purple-600/35 text-purple-300 border border-purple-500/30 transition-colors cursor-pointer shrink-0"
+                                className={buttonClasses({ variant: 'secondary', size: 'sm' })}
                               >
-                                <Play size={10} className="fill-purple-300" />
-                                <span>Try in Compiler</span>
+                                <Play size={13} aria-hidden="true" />
+                                <span>Try in compiler</span>
                               </button>
                             </div>
                             {ex.explanation && (
-                              <p className="text-xs text-zinc-400 leading-relaxed">
-                                {ex.explanation}
-                              </p>
+                              <p className="text-small leading-relaxed text-muted">{ex.explanation}</p>
                             )}
-                            <pre className="text-xs font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap bg-black/50 p-3 rounded-lg border border-zinc-800/70">
+                            <pre className="overflow-x-auto whitespace-pre-wrap rounded-control border border-line bg-surface p-3 font-mono text-small text-foreground">
                               {ex.code}
                             </pre>
                           </div>
@@ -479,160 +477,167 @@ export default function InteractiveLibraryClient({
                     </div>
                   )}
 
-                {activeTopic.stepByStepWalkthrough && activeTopic.stepByStepWalkthrough.length > 0 && (
-                  <div className="pt-3 border-t border-zinc-800/70 space-y-2.5">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                      <ListOrdered size={14} />
-                      <span>Step-by-Step Code Walkthrough</span>
-                    </h2>
-                    <div className="space-y-2">
-                      {activeTopic.stepByStepWalkthrough.map((step, idx) => (
-                        <div
-                          key={idx}
-                          className="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800/70 text-xs"
-                        >
-                          <code className="font-mono text-emerald-300 bg-zinc-900 px-2 py-1 rounded border border-zinc-800 shrink-0 max-w-full overflow-x-auto">
-                            L{step.lineNumber}: {step.line}
-                          </code>
-                          <span className="text-zinc-300 leading-relaxed">{step.note}</span>
-                        </div>
-                      ))}
+                  {activeTopic.stepByStepWalkthrough && activeTopic.stepByStepWalkthrough.length > 0 && (
+                    <div className="space-y-2.5 border-t border-line pt-3">
+                      <h2 className="flex items-center gap-1.5 text-label font-medium text-muted">
+                        <ListOrdered size={14} aria-hidden="true" />
+                        <span>Step-by-step code walkthrough</span>
+                      </h2>
+                      <div className="space-y-2">
+                        {activeTopic.stepByStepWalkthrough.map((step, idx) => (
+                          <div
+                            key={idx}
+                            className="flex flex-col gap-2 rounded-control border border-line bg-background p-2.5 text-small sm:flex-row sm:items-center"
+                          >
+                            <code className="max-w-full shrink-0 overflow-x-auto rounded-control border border-line bg-surface px-2 py-1 font-mono text-small text-accent-strong">
+                              L{step.lineNumber}: {step.line}
+                            </code>
+                            <span className="leading-relaxed text-foreground">{step.note}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {activeTopic.commonMistakes && activeTopic.commonMistakes.length > 0 && (
-                  <div className="pt-3 border-t border-zinc-800/70 space-y-2.5">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                      <AlertTriangle size={14} />
-                      <span>Common Mistakes &amp; Traps</span>
-                    </h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {activeTopic.commonMistakes.map((item, idx) => (
-                        <div
-                          key={idx}
-                          className="rounded-xl bg-amber-950/15 border border-amber-500/25 p-3.5 space-y-1.5 text-xs"
-                        >
-                          <p className="font-bold text-amber-300">✗ {item.mistake}</p>
-                          <p className="text-zinc-400 leading-relaxed">{item.why}</p>
-                          <p className="text-emerald-300 font-medium">✓ Fix: {item.fix}</p>
-                        </div>
-                      ))}
+                  {activeTopic.commonMistakes && activeTopic.commonMistakes.length > 0 && (
+                    <div className="space-y-2.5 border-t border-line pt-3">
+                      <h2 className="flex items-center gap-1.5 text-label font-medium text-muted">
+                        <AlertTriangle size={14} className="text-warning" aria-hidden="true" />
+                        <span>Common mistakes &amp; traps</span>
+                      </h2>
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {activeTopic.commonMistakes.map((item, idx) => (
+                          <div
+                            key={idx}
+                            className="space-y-1.5 rounded-control border border-line bg-background p-3.5 text-small"
+                          >
+                            <p className="flex items-start gap-1.5 font-medium text-foreground">
+                              <XCircle size={14} className="mt-0.5 shrink-0 text-danger" aria-hidden="true" />
+                              <span>{item.mistake}</span>
+                            </p>
+                            <p className="leading-relaxed text-muted">{item.why}</p>
+                            <p className="flex items-start gap-1.5 font-medium text-success">
+                              <CheckCircle2 size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                              <span>Fix: {item.fix}</span>
+                            </p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
 
-              {/* Bugsy Meme / Humor Card */}
-              {(() => {
-                const meta = getHumorLanguageMeta(humorPref);
-                const funnyText =
-                  humorPref === 'general'
-                    ? activeTopic.funnyLineGeneral || activeTopic.funnyLineTamil
-                    : humorPref === 'tamil'
-                      ? activeTopic.funnyLineTamil || activeTopic.funnyLineGeneral
-                      : activeTopic.regionalContent?.[humorPref]?.funnyLine || activeTopic.funnyLineGeneral;
-                if (!funnyText) return null;
-                return (
-                  <div className="p-4 rounded-2xl border border-pink-500/30 bg-gradient-to-r from-pink-950/30 to-purple-950/20 flex items-start gap-3 shadow-md">
-                    <div className="flex-shrink-0 pt-0.5">
-                      <Bugsy size={28} mood="happy" />
+                {/* Bugsy Meme / Humor Card */}
+                {(() => {
+                  const meta = getHumorLanguageMeta(humorPref);
+                  const funnyText =
+                    humorPref === 'general'
+                      ? activeTopic.funnyLineGeneral || activeTopic.funnyLineTamil
+                      : humorPref === 'tamil'
+                        ? activeTopic.funnyLineTamil || activeTopic.funnyLineGeneral
+                        : activeTopic.regionalContent?.[humorPref]?.funnyLine || activeTopic.funnyLineGeneral;
+                  if (!funnyText) return null;
+                  return (
+                    <div className="flex items-start gap-3 rounded-card border border-line bg-accent-soft p-4">
+                      <div className="shrink-0 pt-0.5">
+                        <Bugsy size={28} mood="happy" />
+                      </div>
+                      <div>
+                        <span className="mb-1 flex items-center gap-1 text-label font-medium text-accent-strong">
+                          <Flame size={13} aria-hidden="true" />
+                          {meta.roastHeader}
+                        </span>
+                        <p className="text-small font-medium italic text-foreground">
+                          &quot;{funnyText}&quot;
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <span className="text-xs font-bold text-pink-400 uppercase tracking-wider flex items-center gap-1 mb-1">
-                        <Flame size={13} />
-                        {meta.roastHeader}
-                      </span>
-                      <p className="text-pink-200 text-sm italic font-medium">
-                        &quot;{funnyText}&quot;
-                      </p>
-                    </div>
-                  </div>
-                );
-              })()}
-            </section>
+                  );
+                })()}
+              </section>
 
-            {/* Live Example Card */}
-            <section>
-              <LiveExampleCard
-                title={`${activeTopic.title} Example`}
-                explanation={
-                  humorPref === 'general'
-                    ? activeTopic.exampleNote ||
-                      `Walk through this ${activeLang.toUpperCase()} snippet for "${activeTopic.title}" and tweak it live.`
-                    : humorPref === 'tamil'
-                      ? scriptStyle === 'romanized'
-                        ? activeTopic.exampleNoteTanglish || activeTopic.exampleNoteTamil || activeTopic.exampleNote
-                        : activeTopic.exampleNoteTamil || activeTopic.exampleNote
-                      : scriptStyle === 'romanized'
-                        ? activeTopic.regionalContent?.[humorPref]?.exampleNoteRomanized || activeTopic.exampleNote
-                        : activeTopic.regionalContent?.[humorPref]?.exampleNoteNative || activeTopic.exampleNote
-                }
-                funnyNote={
-                  humorPref === 'general'
-                    ? activeTopic.exampleFunnyNote
-                    : humorPref === 'tamil'
-                      ? scriptStyle === 'romanized'
-                        ? activeTopic.exampleFunnyNoteTanglish || activeTopic.exampleFunnyNoteTamil || activeTopic.exampleFunnyNote
-                        : activeTopic.exampleFunnyNoteTamil || activeTopic.exampleFunnyNote
-                      : scriptStyle === 'romanized'
-                        ? activeTopic.regionalContent?.[humorPref]?.exampleFunnyRomanized || activeTopic.exampleFunnyNote
-                        : activeTopic.regionalContent?.[humorPref]?.exampleFunnyNative || activeTopic.exampleFunnyNote
-                }
-                code={activeTopic.codeExample}
-                expectedOutput={activeTopic.expectedOutput}
-                language={activeLang}
-                onTryItYourself={handleScrollToCompiler}
-              />
-            </section>
-
-            {/* Live Interactive Compiler */}
-            <section>
-              <InteractiveCompiler
-                initialCode={compilerOverrideCode ?? activeTopic.codeExample}
-                examples={activeTopic.examples}
-                isTeachingMode={true}
-                language={activeLang}
-                expectedOutput={activeTopic.expectedOutput}
-                humorPref={humorPref}
-                topicTitle={activeTopic.title}
-                onCodeRunSuccess={() => {
-                  if (!learnedTopicIds.has(activeTopic.id)) {
-                    handleToggleLearned(activeTopic.id);
+              {/* Live Example Card */}
+              <section>
+                <LiveExampleCard
+                  title={`${activeTopic.title} example`}
+                  explanation={
+                    humorPref === 'general'
+                      ? activeTopic.exampleNote ||
+                        `Walk through this ${LANGUAGES[normalizeSupportedLanguage(activeLang)]?.label || activeLang} snippet for "${activeTopic.title}" and tweak it live.`
+                      : humorPref === 'tamil'
+                        ? scriptStyle === 'romanized'
+                          ? activeTopic.exampleNoteTanglish || activeTopic.exampleNoteTamil || activeTopic.exampleNote
+                          : activeTopic.exampleNoteTamil || activeTopic.exampleNote
+                        : scriptStyle === 'romanized'
+                          ? activeTopic.regionalContent?.[humorPref]?.exampleNoteRomanized || activeTopic.exampleNote
+                          : activeTopic.regionalContent?.[humorPref]?.exampleNoteNative || activeTopic.exampleNote
                   }
-                }}
-              />
-            </section>
+                  funnyNote={
+                    humorPref === 'general'
+                      ? activeTopic.exampleFunnyNote
+                      : humorPref === 'tamil'
+                        ? scriptStyle === 'romanized'
+                          ? activeTopic.exampleFunnyNoteTanglish || activeTopic.exampleFunnyNoteTamil || activeTopic.exampleFunnyNote
+                          : activeTopic.exampleFunnyNoteTamil || activeTopic.exampleFunnyNote
+                        : scriptStyle === 'romanized'
+                          ? activeTopic.regionalContent?.[humorPref]?.exampleFunnyRomanized || activeTopic.exampleFunnyNote
+                          : activeTopic.regionalContent?.[humorPref]?.exampleFunnyNative || activeTopic.exampleFunnyNote
+                  }
+                  code={activeTopic.codeExample}
+                  expectedOutput={activeTopic.expectedOutput}
+                  language={activeLang}
+                  onTryItYourself={handleScrollToCompiler}
+                />
+              </section>
 
-            {/* Bottom Navigation */}
-            <footer className="pt-8 mt-8 flex items-center justify-between gap-4">
-              {prevTopic ? (
-                <button
-                  type="button"
-                  onClick={() => handleSelectTopic(prevTopic.id)}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#13151a] hover:bg-[#191c23] border border-white/[0.10] text-sm font-medium text-[#f4f4f6] transition-colors cursor-pointer"
-                >
-                  <ChevronLeft size={16} />
-                  <span>Previous</span>
-                </button>
-              ) : (
-                <div />
-              )}
+              {/* Live Interactive Compiler */}
+              <section>
+                <InteractiveCompiler
+                  initialCode={compilerOverrideCode ?? activeTopic.codeExample}
+                  examples={activeTopic.examples}
+                  isTeachingMode={true}
+                  language={activeLang}
+                  expectedOutput={activeTopic.expectedOutput}
+                  humorPref={humorPref}
+                  topicTitle={activeTopic.title}
+                  onCodeRunSuccess={() => {
+                    if (!learnedTopicIds.has(activeTopic.id)) {
+                      handleToggleLearned(activeTopic.id);
+                    }
+                  }}
+                />
+              </section>
 
-              {nextTopic && (
-                <button
-                  type="button"
-                  onClick={() => handleSelectTopic(nextTopic.id)}
-                  className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-sm font-semibold text-white transition-all cursor-pointer ml-auto"
-                >
-                  <span>Next</span>
-                  <ChevronRight size={16} />
-                </button>
-              )}
-            </footer>
-          </article>
+              {/* Bottom Navigation */}
+              <footer className="mt-2 flex items-center justify-between gap-4 border-t border-line pt-6">
+                {prevTopic ? (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTopic(prevTopic.id)}
+                    className={buttonClasses({ variant: 'secondary', size: 'md' })}
+                  >
+                    <ChevronLeft size={16} aria-hidden="true" />
+                    <span>Previous</span>
+                  </button>
+                ) : (
+                  <div />
+                )}
+
+                {nextTopic && (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTopic(nextTopic.id)}
+                    className={buttonClasses({ variant: 'primary', size: 'md', className: 'ml-auto' })}
+                  >
+                    <span>Next</span>
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                )}
+              </footer>
+            </article>
+          </div>
         </main>
       </div>
-    </div>
+    </PageShell>
   );
 }

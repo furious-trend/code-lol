@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Python tutorial workspace delegating to unified interactive library platform", deps: ["./UnifiedTutorialClient", "@/lib/python/curriculum", "@/lib/python/types"], state: active, last: "sato@2026-10-13" }
+// agent-notes: { ctx: "Python tutorial workspace delegating to unified interactive library platform", deps: ["./UnifiedTutorialClient", "@/lib/python/curriculum", "@/lib/python/types"], state: active, last: "sato@2026-12-20" }
 'use client';
 
 import React from 'react';
@@ -15,7 +15,7 @@ export default function LearnPagePythonClient({
   initialHumorPref = 'general',
 }: Props) {
   return (
-    <div data-testid="learn-page-python-client" className="w-full h-full">
+    <div data-testid="learn-page-python-client" className="w-full">
       <UnifiedTutorialClient
         initialLanguage="python"
         initialTopicId={initialLevelId}

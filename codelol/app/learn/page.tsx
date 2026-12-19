@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Learn page routing with deterministic language cascade, mounting interactive library platform", deps: ["./LearnPageClient", "./LearnPagePythonClient", "@/lib/lessons", "@/lib/supabase/server"], state: active, last: "sato@2026-10-13" }
+// agent-notes: { ctx: "Learn page routing with deterministic language cascade, mounting interactive library platform", deps: ["./LearnPageClient", "./LearnPagePythonClient", "@/lib/lessons", "@/lib/supabase/server"], state: active, last: "sato@2026-12-20" }
 import { createClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
 import LearnPageClient from "./LearnPageClient";
@@ -90,7 +90,7 @@ export default async function LearnPage({
   }
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-4rem)] bg-zinc-950">
+    <div className="flex min-h-[calc(100dvh-4rem)] flex-col bg-background">
       <Suspense fallback={<Loading />}>
         {learningLanguage === "python" ? (
           <LearnPagePythonClient

@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Interactive Library left navigation sidebar with topic filtering and chapter trees in hyper-violet theme", deps: ["@/lib/lessons/unifiedTopics"], state: active, last: "sato@2026-10-13" }
+// agent-notes: { ctx: "Learn workspace sidebar with topic search, chapter tree and learned state", deps: ["lucide-react", "@/lib/lessons/unifiedTopics"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -16,13 +16,15 @@ interface LibrarySidebarProps {
   className?: string;
 }
 
-const languageTitles: Record<string, { title: string; icon: string }> = {
-  python: { title: 'Python Library', icon: '🐍' },
-  javascript: { title: 'JavaScript Library', icon: '🟨' },
-  c: { title: 'C Library', icon: '⚡' },
-  cpp: { title: 'C++ Library', icon: '🔷' },
-  java: { title: 'Java Library', icon: '☕' },
-  sql: { title: 'SQL Library', icon: '🗄️' },
+const languageTitles: Record<string, { title: string; monogram: string }> = {
+  python: { title: 'Python library', monogram: 'Py' },
+  javascript: { title: 'JavaScript library', monogram: 'JS' },
+  typescript: { title: 'TypeScript library', monogram: 'TS' },
+  c: { title: 'C library', monogram: 'C' },
+  cpp: { title: 'C++ library', monogram: 'C++' },
+  java: { title: 'Java library', monogram: 'Jv' },
+  rust: { title: 'Rust library', monogram: 'Rs' },
+  sql: { title: 'SQL library', monogram: 'SQL' },
 };
 
 export function LibrarySidebar({
@@ -39,8 +41,8 @@ export function LibrarySidebar({
   const [collapsedChapters, setCollapsedChapters] = useState<Record<string, boolean>>({});
 
   const langInfo = languageTitles[language.toLowerCase()] || {
-    title: `${language.toUpperCase()} Library`,
-    icon: '💻',
+    title: `${language.toUpperCase()} library`,
+    monogram: language.slice(0, 2).toUpperCase(),
   };
 
   const filteredTopics = useMemo(() => {
@@ -78,57 +80,70 @@ export function LibrarySidebar({
 
   return (
     <aside
+      aria-label="Library topics"
       className={`
-        w-72 sm:w-80 flex-shrink-0 bg-zinc-950/95 border-r border-zinc-800/80 flex flex-col h-[calc(100vh-4rem)] sticky top-16 z-30 transition-all duration-300
-        ${isOpenMobile ? 'fixed inset-y-0 left-0 top-16 z-50 flex shadow-2xl' : 'hidden lg:flex'}
+        h-[calc(100dvh-4rem)] w-72 shrink-0 flex-col border-r border-line bg-surface transition-colors duration-200 sm:w-80
+        sticky top-16 z-30
+        ${isOpenMobile ? 'fixed inset-y-0 left-0 top-16 z-50 flex shadow-pop' : 'hidden lg:flex'}
         ${className}
       `}
     >
       {/* Sidebar Header */}
-      <div className="p-4 border-b border-zinc-800/80 bg-zinc-900/60 backdrop-blur">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2 font-semibold text-[#f4f4f6] text-base tracking-tight">
-            <span className="text-lg">{langInfo.icon}</span>
-            <span>{langInfo.title}</span>
+      <div className="border-b border-line bg-background/60 p-4">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="inline-flex h-7 min-w-7 items-center justify-center rounded-control border border-line bg-surface-raised px-1.5 font-mono text-label font-medium text-accent-strong"
+            >
+              {langInfo.monogram}
+            </span>
+            <span className="truncate font-display text-base font-semibold text-foreground">{langInfo.title}</span>
           </div>
           {onCloseMobile && (
             <button
+              type="button"
               onClick={onCloseMobile}
-              className="lg:hidden text-zinc-400 hover:text-white p-1 rounded-md"
+              className="focus-ring inline-flex min-h-11 min-w-11 items-center justify-center rounded-control text-muted transition-colors hover:bg-surface-raised hover:text-foreground lg:hidden"
               aria-label="Close navigation"
             >
-              <X size={18} />
+              <X size={18} aria-hidden="true" />
             </button>
           )}
         </div>
 
         {/* Search Input */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 w-4 h-4" />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+            aria-hidden="true"
+          />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter library topics..."
-            className="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-zinc-900/90 border border-zinc-800 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition-all shadow-inner"
+            aria-label="Filter library topics"
+            className="focus-ring w-full rounded-control border border-line bg-background py-2 pl-9 pr-9 text-small text-foreground placeholder:text-faint"
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+              className="focus-ring absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-control text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
               aria-label="Clear filter"
             >
-              <X size={14} />
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>
       </div>
 
       {/* Chapters & Topics List */}
-      <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4 custom-scrollbar text-sm">
+      <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto px-2.5 py-3 text-small">
         {groupedChapters.length === 0 ? (
-          <div className="p-6 text-center text-zinc-400 text-xs">
-            No topics found matching &quot;{searchQuery}&quot;
+          <div className="px-3 py-6 text-center text-small text-muted">
+            No topics match &ldquo;{searchQuery}&rdquo;
           </div>
         ) : (
           groupedChapters.map((chapter) => {
@@ -138,11 +153,16 @@ export function LibrarySidebar({
                 <button
                   type="button"
                   onClick={() => toggleChapter(chapter.title)}
-                  className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-violet-300 hover:bg-violet-950/20 rounded-lg transition-colors group text-left"
+                  aria-expanded={!isCollapsed}
+                  className="focus-ring group flex min-h-11 w-full items-center justify-between rounded-control px-2 py-1.5 text-left text-label font-medium text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
                 >
                   <span className="truncate pr-2">{chapter.title}</span>
-                  <span className="text-zinc-600 group-hover:text-violet-400 transition-colors">
-                    {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+                  <span className="shrink-0 text-muted transition-colors group-hover:text-foreground">
+                    {isCollapsed ? (
+                      <ChevronRight size={14} aria-hidden="true" />
+                    ) : (
+                      <ChevronDown size={14} aria-hidden="true" />
+                    )}
                   </span>
                 </button>
 
@@ -160,27 +180,26 @@ export function LibrarySidebar({
                               onSelectTopic(topic.id);
                               onCloseMobile?.();
                             }}
+                            aria-current={isActive ? 'page' : undefined}
                             className={`
-                              w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs md:text-sm font-medium transition-all text-left
+                              focus-ring flex min-h-11 w-full items-center justify-between gap-2 rounded-control px-2.5 py-1.5 text-left text-small transition-colors
                               ${
                                 isActive
-                                  ? 'bg-violet-600/20 text-violet-300 font-semibold border-l-4 border-violet-500 shadow-[0_0_15px_rgba(139,92,246,0.2)]'
-                                  : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/80 border-l-4 border-transparent'
+                                  ? 'bg-accent-soft font-semibold text-accent-strong'
+                                  : 'text-muted hover:bg-surface-raised hover:text-foreground'
                               }
                             `}
                           >
-                            <span className="truncate flex items-center gap-2">
-                              <span className="text-xs opacity-75">{topic.sticker}</span>
-                              <span className="truncate">{topic.title}</span>
-                            </span>
+                            <span className="truncate">{topic.title}</span>
 
                             {isLearned && (
                               <span
                                 data-testid={`learned-${topic.id}`}
-                                className="flex-shrink-0 text-cyan-400 ml-1.5 drop-shadow-[0_0_8px_rgba(34,211,238,0.5)]"
+                                className="ml-1.5 shrink-0 text-success"
                                 title="Completed"
                               >
-                                <CheckCircle2 size={13} className="fill-cyan-500/20" />
+                                <CheckCircle2 size={14} aria-hidden="true" />
+                                <span className="sr-only">Completed</span>
                               </span>
                             )}
                           </button>
@@ -196,14 +215,12 @@ export function LibrarySidebar({
       </div>
 
       {/* Footer Stats */}
-      <div className="p-3 bg-zinc-950/80 text-xs text-zinc-400 flex items-center justify-between">
+      <div className="flex items-center justify-between border-t border-line bg-background/60 p-3 text-label text-muted">
         <span className="flex items-center gap-1.5">
-          <BookOpen size={14} className="text-violet-400" />
+          <BookOpen size={14} className="text-accent-strong" aria-hidden="true" />
           <span>{topics.length} topics</span>
         </span>
-        <span className="text-cyan-400 font-medium">
-          {learnedTopicIds.size} completed
-        </span>
+        <span className="font-medium text-success">{learnedTopicIds.size} completed</span>
       </div>
     </aside>
   );

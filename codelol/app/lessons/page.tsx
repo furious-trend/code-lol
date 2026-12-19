@@ -1,10 +1,11 @@
-// agent-notes: { ctx: "Interactive Library hub combining sidebar index, content, and live compiler in hyper-violet theme", deps: ["./PythonLessonsView", "@/components/library/InteractiveLibraryClient", "@/lib/supabase/client"], state: active, last: "sato@2026-10-13" }
+// agent-notes: { ctx: "Interactive Library hub combining sidebar index, content, and live compiler in hyper-violet theme", deps: ["./PythonLessonsView", "@/components/library/InteractiveLibraryClient", "@/lib/supabase/client"], state: active, last: "sato@2026-12-20" }
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { PythonLessonsView } from './PythonLessonsView';
 import InteractiveLibraryClient from '@/components/library/InteractiveLibraryClient';
+import { Spinner } from '@/components/ui/Spinner';
 import { HumorPreference } from '@/lib/python/types';
 
 function LessonsPageContent() {
@@ -60,7 +61,7 @@ function LessonsPageContent() {
   }, [supabase]);
 
   return (
-    <div className="min-h-screen bg-zinc-950">
+    <div className="min-h-[calc(100dvh-4rem)] bg-background">
       {learningLanguage === 'python' ? (
         <PythonLessonsView humorPref={humorPref} />
       ) : (
@@ -77,8 +78,8 @@ export default function LessonsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-zinc-950 p-6 md:p-12 font-sans flex items-center justify-center">
-          <div className="text-zinc-500 font-bold animate-pulse">Loading Library...</div>
+        <div className="flex min-h-[calc(100dvh-8rem)] items-center justify-center">
+          <Spinner label="Loading library" />
         </div>
       }
     >
