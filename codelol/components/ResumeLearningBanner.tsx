@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Dynamic resume learning banner rendering last-visited topic or problem from localStorage", deps: ["lucide-react", "next/link"], state: active, last: "antigravity@2026-11-24" }
+// agent-notes: { ctx: "Resume learning banner reading last visited topic or problem from localStorage", deps: ["lucide-react", "next/link"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -39,30 +39,30 @@ export function ResumeLearningBanner() {
   if (!lastItem) return null;
 
   return (
-    <div className="w-full max-w-2xl mx-auto px-2 animate-in fade-in slide-in-from-top-3 duration-500">
+    <div className="mx-auto w-full max-w-2xl px-2">
       <Link
         href={lastItem.url}
-        className="group flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#13151a] border border-white/[0.10] hover:border-[#a855f7]/50 hover:bg-[#191c23] text-[#f4f4f6] transition-colors cursor-pointer"
+        className="focus-ring group flex items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3 text-foreground shadow-card transition-colors hover:border-line-strong hover:bg-surface-raised"
         aria-label={`Resume learning: ${lastItem.title}`}
       >
-        <div className="flex items-center gap-3 overflow-hidden">
-          <div className="w-8 h-8 rounded-lg bg-[#191c23] border border-white/[0.10] flex items-center justify-center text-[#a855f7] shrink-0">
-            <Sparkles size={16} strokeWidth={1.5} className="text-[#a855f7]" />
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-line bg-background text-accent-strong">
+            <Sparkles size={16} strokeWidth={1.5} aria-hidden="true" />
           </div>
-          <div className="text-left truncate">
-            <div className="text-[11px] font-mono text-[#a1a6b3] flex items-center gap-1.5">
+          <div className="min-w-0 text-left">
+            <div className="flex items-center gap-1.5 font-mono text-label text-muted">
               <span>Continue where you left off</span>
-              <span className="text-[#6c7280]">·</span>
-              <span className="text-[#f4f4f6] font-medium">{lastItem.language.toUpperCase()}</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-foreground">{lastItem.language}</span>
             </div>
-            <div className="text-sm font-semibold text-[#f4f4f6] truncate">
+            <div className="truncate text-small font-semibold text-foreground">
               {lastItem.title}
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 text-xs font-medium text-[#a855f7] shrink-0">
+        <div className="flex shrink-0 items-center gap-1.5 text-small font-medium text-accent-strong">
           <span className="hidden sm:inline">Resume</span>
-          <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+          <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </div>
       </Link>
     </div>

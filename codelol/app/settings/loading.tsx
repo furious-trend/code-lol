@@ -1,10 +1,10 @@
+// agent-notes: { ctx: "Settings route loading state with shared token Spinner", deps: ["@/components/ui/Spinner"], state: "active", last: "sato@2026-12-20" }
+import { Spinner } from "@/components/ui/Spinner";
+
 export default function Loading() {
   return (
-    <div className="flex h-[calc(100vh-4rem)] items-center justify-center bg-zinc-950 text-white">
-      <div className="flex flex-col items-center gap-4">
-        <div className="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-lg font-bold text-emerald-400 animate-pulse">Loading Settings...</p>
-      </div>
+    <div className="flex min-h-[calc(100dvh-8rem)] items-center justify-center">
+      <Spinner label="Loading settings" />
     </div>
   );
 }
