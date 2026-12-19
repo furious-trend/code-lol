@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Interactive multi-language Playground with drafts, beginner error tips, and AI roasts", deps: ["@monaco-editor/react", "@/lib/executor", "@/lib/beginnerErrors", "@/hooks/useRoast"], state: "active", last: "sato@2026-11-26" }
+// agent-notes: { ctx: "Interactive multi-language Playground with drafts, beginner error tips, and AI roasts", deps: ["@monaco-editor/react", "@/lib/executor", "@/lib/beginnerErrors", "@/hooks/useRoast"], state: "active", last: "sato@2026-12-20" }
 'use client'
 
 import { useState, useEffect, useRef, Suspense } from 'react';
@@ -208,7 +208,9 @@ function PlaygroundContent() {
     }
   };
 
-  runActionRef.current = handleRunAndRoast;
+  useEffect(() => {
+    runActionRef.current = handleRunAndRoast;
+  });
 
   const handleEditorMount: OnMount = (editor, monaco) => {
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {

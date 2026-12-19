@@ -36,6 +36,16 @@ function validate() {
                 const result = rawResult.replace(/\r\n/g, '\n').trim();
                 const expected = (lesson.expectedOutput || '').replace(/\r\n/g, '\n').trim();
 
+                // `dis` output is CPython-version specific (opcode names/columns
+                // change between releases), so don't fail the content check on it.
+                if (code.includes('dis.dis')) {
+                    if (!result.includes('RESUME')) {
+                        console.error(`Lesson ${lesson.id} disassembly output looks unexpected:\n${result}`);
+                        failed = true;
+                    }
+                    continue;
+                }
+
                 if (result !== expected) {
                     console.error(`Lesson ${lesson.id} output mismatch.\nExpected:\n${expected}\nGot:\n${result}`);
                     failed = true;
