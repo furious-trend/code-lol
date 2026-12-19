@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Problem solver page with solution gating, progressive hints, Ctrl+Enter shortcuts, and roast feedback", deps: ["@/lib/problems", "@/lib/executor", "@/lib/progress", "@/components/Bugsy"], state: "active", last: "sato@2026-10-31" }
+// agent-notes: { ctx: "Problem solver page with solution gating, progressive hints, Ctrl+Enter shortcuts, and roast feedback", deps: ["@/lib/problems", "@/lib/executor", "@/lib/progress", "@/components/Bugsy"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
@@ -27,6 +27,25 @@ import { translateBeginnerError } from '@/lib/beginnerErrors';
 import { MobileSymbolBar } from '@/components/MobileSymbolBar';
 import { normalizeHumorPreference } from '@/lib/humorLanguages';
 import type { HumorPreference } from '@/lib/python/types';
+import { buttonClasses } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Spinner } from '@/components/ui/Spinner';
+import {
+  FileText,
+  Code2,
+  Terminal,
+  Lightbulb,
+  Lock,
+  Unlock,
+  Flag,
+  CheckCircle2,
+  XCircle,
+  ChevronLeft,
+  ArrowRight,
+  RotateCcw,
+  Copy,
+  Check,
+} from 'lucide-react';
 
 function getSearchParam(key: string): string | null {
   if (typeof window !== 'undefined' && window.location && window.location.search) {
@@ -70,9 +89,9 @@ export default function ProblemSolverPage() {
   const [testResults, setTestResults] = useState<{passed: number, total: number, log: string[]} | null>(null);
   const [rawOutput, setRawOutput] = useState('');
   const [quizAnswered, setQuizAnswered] = useState<number | null>(null);
-  const [loadingMsg, setLoadingMsg] = useState('⏳ Compiling... please wait');
-  const [successMsg, setSuccessMsg] = useState('🎉 Accepted! All tests passed.');
-  const [nudgeMsg, setNudgeMsg] = useState('One more? Bugsy dares you 😏');
+  const [loadingMsg, setLoadingMsg] = useState('Compiling... please wait');
+  const [successMsg, setSuccessMsg] = useState('Accepted! All tests passed.');
+  const [nudgeMsg, setNudgeMsg] = useState('One more? Bugsy dares you.');
   
   const [showMilestone, setShowMilestone] = useState(false);
   const [milestoneData, setMilestoneData] = useState<{milestone: number, type: 'problem' | 'level'} | null>(null);
@@ -302,11 +321,21 @@ export default function ProblemSolverPage() {
 
   if (!problem) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] bg-zinc-950 text-zinc-50 p-6 text-center">
-        <h1 className="text-4xl font-bold mb-4">Problem not found 😢</h1>
-        <button onClick={() => router.push('/problems')} className="px-6 py-2 bg-blue-600 rounded-full hover:bg-blue-500 font-bold transition-colors">
-          Go Back
-        </button>
+      <div className="mx-auto w-full max-w-2xl px-4 py-16 sm:px-6">
+        <EmptyState
+          title="Problem not found"
+          description="This challenge may have moved or the link is out of date. Pick another one from the arena."
+          icon={<FileText size={28} strokeWidth={1.75} />}
+          action={
+            <button
+              type="button"
+              onClick={() => router.push('/problems')}
+              className={buttonClasses({ variant: 'primary' })}
+            >
+              Back to Problems
+            </button>
+          }
+        />
       </div>
     );
   }
@@ -318,7 +347,7 @@ export default function ProblemSolverPage() {
         components={{
           strong: ({node, ...props}) => <strong {...props} />,
           pre: ({node, ...props}) => (
-            <pre className="bg-zinc-900 p-4 rounded-xl border border-zinc-800 my-4 text-sm font-mono overflow-x-auto" {...props} />
+            <pre className="my-4 overflow-x-auto rounded-card border border-line bg-surface p-4 font-mono text-sm" {...props} />
           ),
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
           code: ({node, className, children, ...props}: unknown & { node?: unknown, className?: string, children?: React.ReactNode }) => {
@@ -328,12 +357,12 @@ export default function ProblemSolverPage() {
                 {children}
               </code>
             ) : (
-              <code className="bg-zinc-800 text-pink-400 px-1 py-0.5 rounded" {...props}>
+              <code className="rounded-control bg-surface-raised px-1 py-0.5 text-accent-strong" {...props}>
                 {children}
               </code>
             );
           },
-          p: ({node, ...props}) => <p className="mb-4 text-zinc-300 leading-relaxed" {...props} />
+          p: ({node, ...props}) => <p className="mb-4 leading-relaxed text-foreground" {...props} />
         }}
       >
         {text}
@@ -400,9 +429,9 @@ export default function ProblemSolverPage() {
     }
     
     if (isLessonRead) {
-      setSuccessMsg("🏆 Module Complete! Both lesson read & challenge conquered!");
+      setSuccessMsg("Module complete! Both lesson read and challenge conquered.");
     } else if (moduleId) {
-      setSuccessMsg("🎉 Accepted! Next: Read the curriculum lesson to 100% finish this module!");
+      setSuccessMsg("Accepted! Next: read the curriculum lesson to 100% finish this module.");
     } else {
       setSuccessMsg(getRandomSuccessMessage());
     }
@@ -785,84 +814,99 @@ return (async () => {
     }
   };
 
-  let badgeColor = "text-green-400 bg-green-400/10 border-green-400/20";
-  if (problem.difficulty === "Intermediate") badgeColor = "text-yellow-400 bg-yellow-400/10 border-yellow-400/20";
-  if (problem.difficulty === "Expert") badgeColor = "text-red-400 bg-red-400/10 border-red-400/20";
+  let badgeColor = "border-success/30 bg-success/10 text-success";
+  if (problem.difficulty === "Intermediate") badgeColor = "border-warning/30 bg-warning/10 text-warning";
+  if (problem.difficulty === "Expert") badgeColor = "border-danger/40 bg-danger/10 text-danger";
 
   return (
     <>
     {/* Mobile Workspace Tabs (< lg) */}
-    <div className="flex lg:hidden bg-zinc-900 border-b border-zinc-800 sticky top-16 z-30 p-1.5 gap-1 backdrop-blur-md">
+    <div className="sticky top-16 z-30 flex gap-1 border-b border-line bg-surface p-1.5 lg:hidden">
       <button
         type="button"
         onClick={() => setMobileTab('desc')}
-        className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+        aria-pressed={mobileTab === 'desc'}
+        className={`focus-ring flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control py-2 text-small font-medium transition-colors ${
           mobileTab === 'desc'
-            ? 'bg-blue-600 text-white shadow-md'
-            : 'text-zinc-400 hover:text-zinc-200'
+            ? 'bg-accent-soft text-accent-strong'
+            : 'text-muted hover:text-foreground'
         }`}
         aria-label="View Problem Description"
       >
-        <span>📝 Problem</span>
+        <FileText size={14} aria-hidden="true" />
+        <span>Problem</span>
       </button>
       <button
         type="button"
         onClick={() => setMobileTab('editor')}
-        className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+        aria-pressed={mobileTab === 'editor'}
+        className={`focus-ring flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control py-2 text-small font-medium transition-colors ${
           mobileTab === 'editor'
-            ? 'bg-blue-600 text-white shadow-md'
-            : 'text-zinc-400 hover:text-zinc-200'
+            ? 'bg-accent-soft text-accent-strong'
+            : 'text-muted hover:text-foreground'
         }`}
         aria-label="View Code Editor"
       >
-        <span>💻 Code</span>
+        <Code2 size={14} aria-hidden="true" />
+        <span>Code</span>
       </button>
       <button
         type="button"
         onClick={() => setMobileTab('output')}
-        className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+        aria-pressed={mobileTab === 'output'}
+        className={`focus-ring flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control py-2 text-small font-medium transition-colors ${
           mobileTab === 'output'
-            ? 'bg-blue-600 text-white shadow-md'
-            : 'text-zinc-400 hover:text-zinc-200'
+            ? 'bg-accent-soft text-accent-strong'
+            : 'text-muted hover:text-foreground'
         }`}
         aria-label="View Output and Roast"
       >
-        <span>⚡ Output</span>
+        <Terminal size={14} aria-hidden="true" />
+        <span>Output</span>
         {(testResults || rawOutput || roastData || isRoasting) && (
-          <span className="w-2 h-2 rounded-full bg-pink-400 animate-pulse" />
+          <span className="h-2 w-2 rounded-full bg-warning" aria-hidden="true" />
         )}
       </button>
     </div>
 
-    <div className="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)] bg-zinc-950 text-zinc-50 font-sans">
+    <div className="flex min-h-[calc(100dvh-4rem)] flex-col bg-background font-sans text-foreground lg:flex-row">
       {/* Left Panel: Problem Description + Test Cases & Roast */}
-      <div className={`w-full lg:w-1/2 flex-col h-auto lg:h-[calc(100vh-4rem)] lg:border-r border-zinc-800 ${mobileTab === 'editor' ? 'hidden lg:flex' : 'flex'}`}>
+      <div className={`h-auto w-full flex-col border-line lg:h-[calc(100dvh-4rem)] lg:w-1/2 lg:border-r ${mobileTab === 'editor' ? 'hidden lg:flex' : 'flex'}`}>
         
         {/* Problem Description Area (Scrollable) */}
         <div className={`flex-1 p-6 md:p-8 overflow-y-auto ${mobileTab === 'desc' ? 'block' : 'hidden lg:block'}`}>
-          <div className="mb-6 pb-6 border-b border-zinc-800">
+          <div className="mb-6 border-b border-line pb-6">
             <div className="flex items-center justify-between mb-4">
-              <Link href={`/practice?lang=${activeLang}`} className="text-zinc-400 hover:text-blue-400 inline-block font-medium transition-colors text-sm">
-                ← Back to Practice ({activeLang.toUpperCase()})
+              <Link
+                href={`/practice?lang=${activeLang}`}
+                className="focus-ring inline-flex items-center gap-1 rounded-control text-small font-medium text-muted transition-colors hover:text-foreground"
+              >
+                <ChevronLeft size={15} aria-hidden="true" />
+                Back to Practice ({LANGUAGES[normalizeSupportedLanguage(activeLang)]?.label || activeLang})
               </Link>
               {moduleId && (
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-mono font-bold">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 font-mono text-label font-medium text-muted">
                     Module {moduleId}
                   </span>
                   <Link
                     href={`/learn?lang=${activeLang}&topic=${moduleId}`}
-                    className="text-xs text-zinc-400 hover:text-blue-400 flex items-center gap-1 transition-colors font-medium"
+                    className="focus-ring inline-flex items-center gap-1.5 rounded-control text-label font-medium text-muted transition-colors hover:text-accent-strong"
                   >
-                    <span>Curriculum Lesson 📖</span>
-                    {isLessonRead ? <span className="text-green-400">✅</span> : <span className="text-zinc-400">○</span>}
+                    {isLessonRead ? (
+                      <CheckCircle2 size={14} className="text-success" aria-hidden="true" />
+                    ) : (
+                      <FileText size={14} aria-hidden="true" />
+                    )}
+                    <span>Curriculum lesson</span>
+                    <span className="sr-only">{isLessonRead ? '(read)' : '(not read)'}</span>
                   </Link>
                 </div>
               )}
             </div>
             
-            <div className="flex items-center gap-4 mt-2">
-              <h1 className="text-3xl font-bold">{problem.title}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <h1 className="font-display text-title font-bold text-foreground">{problem.title}</h1>
               <select 
                 value={activeLang}
                 onChange={async (e) => {
@@ -899,7 +943,8 @@ return (async () => {
                   }
                   router.refresh();
                 }}
-                className="bg-zinc-900 border border-zinc-800 rounded-lg p-2 text-sm text-zinc-200 focus:outline-none focus:border-blue-500 cursor-pointer ml-auto"
+                aria-label="Problem language"
+                className="focus-ring ml-auto cursor-pointer rounded-control border border-line bg-surface-raised px-2.5 py-2 text-small text-foreground"
               >
                 {activeLang === 'sql' ? (
                   <option value="sql">SQL (SQLite)</option>
@@ -914,35 +959,45 @@ return (async () => {
             </div>
 
             {/* Left Panel Tabs: Description vs Solution */}
-            <div className="flex items-center gap-6 mt-4 border-b border-zinc-800">
+            <div className="mt-4 flex items-center gap-2 border-b border-line">
               <button
                 type="button"
+                aria-pressed={activeWorkspaceTab === 'problem'}
                 onClick={() => setActiveWorkspaceTab('problem')}
-                className={`pb-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+                className={`focus-ring -mb-px flex min-h-11 items-center gap-2 border-b-2 px-2 pb-2 text-small font-medium transition-colors ${
                   activeWorkspaceTab === 'problem'
-                    ? 'border-blue-500 text-blue-400'
-                    : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                    ? 'border-accent-strong text-accent-strong'
+                    : 'border-transparent text-muted hover:text-foreground'
                 }`}
               >
-                <span>📝 Problem Description</span>
+                <FileText size={15} aria-hidden="true" />
+                <span>Problem description</span>
               </button>
               <button
                 type="button"
+                aria-pressed={activeWorkspaceTab === 'solution'}
                 onClick={() => setActiveWorkspaceTab('solution')}
-                className={`pb-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+                className={`focus-ring -mb-px flex min-h-11 items-center gap-2 border-b-2 px-2 pb-2 text-small font-medium transition-colors ${
                   activeWorkspaceTab === 'solution'
-                    ? 'border-emerald-500 text-emerald-400'
-                    : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                    ? 'border-success text-success'
+                    : 'border-transparent text-muted hover:text-foreground'
                 }`}
               >
-                <span>{isSolved ? '🔓 Solution & Breakdown' : isForfeited ? '🏳️ Solution (Forfeited)' : '🔒 Official Solution'}</span>
+                {isSolved ? (
+                  <Unlock size={15} aria-hidden="true" />
+                ) : isForfeited ? (
+                  <Flag size={15} aria-hidden="true" />
+                ) : (
+                  <Lock size={15} aria-hidden="true" />
+                )}
+                <span>{isSolved ? 'Solution & Breakdown' : isForfeited ? 'Solution (Forfeited)' : 'Official Solution'}</span>
                 {isSolved && (
-                  <span className="bg-emerald-500/20 text-emerald-400 text-[10px] px-2 py-0.5 rounded-full font-bold">
-                    PASSED
+                  <span className="rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-label font-medium text-success">
+                    Passed
                   </span>
                 )}
                 {isForfeited && !isSolved && (
-                  <span className="bg-amber-500/20 text-amber-400 text-[10px] px-2 py-0.5 rounded-full font-bold">
+                  <span className="rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-label font-medium text-warning">
                     0 XP
                   </span>
                 )}
@@ -958,65 +1013,69 @@ return (async () => {
               </div>
 
               {/* Progressive Hints Section */}
-              <div className="mt-6 p-4 rounded-xl border border-zinc-800 bg-zinc-900/60 backdrop-blur">
+              <div className="mt-6 rounded-card border border-line bg-surface p-4">
                 <button
                   onClick={() => setShowHints(!showHints)}
                   type="button"
-                  className="flex items-center justify-between w-full font-bold text-sm text-yellow-400 hover:text-yellow-300 transition-colors cursor-pointer"
+                  aria-expanded={showHints}
+                  className="focus-ring flex min-h-11 w-full items-center justify-between rounded-control text-left text-small font-semibold text-foreground sm:min-h-9"
                 >
-                  <span className="flex items-center gap-2">💡 Progressive Hints</span>
-                  <span className="text-xs text-zinc-400 font-semibold">{showHints ? 'Hide Hints' : 'Reveal Hints'}</span>
+                  <span className="flex items-center gap-2">
+                    <Lightbulb size={16} className="text-warning" aria-hidden="true" />
+                    <span>Progressive Hints</span>
+                  </span>
+                  <span className="text-label font-medium text-muted">{showHints ? 'Hide hints' : 'Reveal hints'}</span>
                 </button>
                 {showHints && (
-                  <div className="mt-4 space-y-4 text-xs sm:text-sm text-zinc-300 animate-in fade-in duration-200">
-                    <div className="p-3 rounded-lg bg-zinc-950/70 border border-zinc-800">
-                      <p className="font-semibold text-yellow-400 mb-1 flex items-center gap-1.5">
-                        <span>🔍</span> Hint 1: Gentle Nudge (Logic Concept)
+                  <div className="mt-4 space-y-4 text-small text-foreground">
+                    <div className="rounded-control border border-line bg-background/70 p-3">
+                      <p className="mb-1 flex items-center gap-1.5 font-semibold text-warning">
+                        <span>Hint 1: Gentle Nudge (Logic Concept)</span>
                       </p>
-                      <p className="text-zinc-300 leading-relaxed">{hints?.english || "Break the task down into sequential steps."}</p>
+                      <p className="leading-relaxed text-foreground">{hints?.english || "Break the task down into sequential steps."}</p>
                     </div>
 
                     {/* Hint 2: Syntax Clue */}
-                    <div className="p-3 rounded-lg bg-zinc-950/70 border border-zinc-800">
-                      <div className="flex items-center justify-between">
-                        <p className="font-semibold text-blue-400 flex items-center gap-1.5">
-                          <span>⌨️</span> Hint 2: Syntax Clue ({activeLang.toUpperCase()})
+                    <div className="rounded-control border border-line bg-background/70 p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="flex items-center gap-1.5 font-semibold text-accent-strong">
+                          <span>Hint 2: Syntax Clue ({LANGUAGES[normalizeSupportedLanguage(activeLang)]?.label || activeLang})</span>
                         </p>
                         {!showHint2 && (
                           <button
                             type="button"
                             onClick={() => setShowHint2(true)}
-                            className="text-[11px] font-bold text-blue-400 hover:text-blue-300 underline cursor-pointer"
+                            className="focus-ring min-h-11 rounded-control px-1 text-small font-medium text-accent-strong underline underline-offset-2 hover:text-foreground sm:min-h-0"
                           >
                             Reveal Syntax Clue
                           </button>
                         )}
                       </div>
                       {showHint2 ? (
-                        <p className="text-zinc-300 mt-2 font-mono text-xs bg-zinc-900 p-2 rounded border border-zinc-800">
+                        <p className="mt-2 rounded-control border border-line bg-surface p-2 font-mono text-small text-foreground">
                           {refSolution.syntaxClue}
                         </p>
                       ) : (
-                        <p className="text-zinc-400 text-xs mt-1 italic">Click above if you need the exact function or operator syntax.</p>
+                        <p className="mt-1 text-small italic text-muted">Use the button above if you need the exact function or operator syntax.</p>
                       )}
                     </div>
 
                     {hints?.tamilRoast && (
-                      <div className="p-3 rounded-lg bg-pink-950/30 border border-pink-500/20 text-pink-300 font-medium">
-                        <p className="font-bold text-pink-400 mb-1">Bugsy&apos;s Tamil Roast 🌶️:</p>
+                      <div className="rounded-control border border-accent-strong/30 bg-accent-soft p-3 font-medium text-foreground">
+                        <p className="mb-1 font-semibold text-accent-strong">Bugsy&apos;s Tamil Roast:</p>
                         <p>{hints.tamilRoast}</p>
                       </div>
                     )}
 
                     {!isSolved && !isForfeited && (
-                      <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between">
-                        <span className="text-[11px] text-zinc-400">Still stuck after hints?</span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/80 pt-2">
+                        <span className="text-label text-muted">Still stuck after hints?</span>
                         <button
                           type="button"
                           onClick={() => setShowForfeitModal(true)}
-                          className="text-[11px] font-bold text-red-400 hover:text-red-300 transition-colors cursor-pointer"
+                          className="focus-ring min-h-11 rounded-control px-1 text-small font-medium text-danger transition-colors hover:text-foreground sm:min-h-0"
                         >
-                          🏳️ Give up & reveal solution (0 XP)
+                          Give up &amp; reveal solution (0 XP)
                         </button>
                       </div>
                     )}
@@ -1026,14 +1085,26 @@ return (async () => {
 
               {/* Solution Status Bar (Only shown after solve or forfeit) */}
               {(isSolved || isForfeited) && (
-                <div className="mt-6 p-4 rounded-xl border border-zinc-800/80 bg-zinc-900/40 flex items-center justify-between gap-4">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-surface p-4">
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">{isSolved ? '🔓' : '🏳️'}</span>
+                    <span
+                      className={`flex h-9 w-9 items-center justify-center rounded-full border ${
+                        isSolved
+                          ? 'border-success/30 bg-success/10 text-success'
+                          : 'border-warning/30 bg-warning/10 text-warning'
+                      }`}
+                    >
+                      {isSolved ? (
+                        <Unlock size={18} aria-hidden="true" />
+                      ) : (
+                        <Flag size={18} aria-hidden="true" />
+                      )}
+                    </span>
                     <div>
-                      <p className="text-sm font-bold text-zinc-200">
+                      <p className="text-small font-semibold text-foreground">
                         {isSolved ? 'Official Solution Unlocked!' : 'Solution Revealed (Forfeited)'}
                       </p>
-                      <p className="text-xs text-zinc-400">
+                      <p className="text-label text-muted">
                         {isSolved ? 'Compare your algorithm with the reference solution.' : 'Reviewed with 0 XP awarded.'}
                       </p>
                     </div>
@@ -1041,29 +1112,30 @@ return (async () => {
                   <button
                     type="button"
                     onClick={() => setActiveWorkspaceTab('solution')}
-                    className="px-3.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-300 transition-colors"
+                    className={buttonClasses({ variant: 'secondary', size: 'sm' })}
                   >
-                    View Solution →
+                    View solution
+                    <ArrowRight size={14} aria-hidden="true" />
                   </button>
                 </div>
               )}
 
               {problem.miniQuizQuestion && (
-                <div className="mt-10 bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-lg mb-4">
-                  <h3 className="text-xl font-bold text-pink-400 mb-4 flex items-center gap-2">
-                    <span>🧠</span> Quick Brain Check
+                <div className="mb-4 mt-10 rounded-card border border-line bg-surface p-6">
+                  <h3 className="mb-4 flex items-center gap-2 font-display text-section font-semibold text-foreground">
+                    Quick Brain Check
                   </h3>
-                  <p className="text-zinc-200 text-lg mb-6">{problem.miniQuizQuestion.question}</p>
+                  <p className="mb-6 text-body text-foreground">{problem.miniQuizQuestion.question}</p>
                   <div className="flex flex-col gap-3">
                     {problem.miniQuizQuestion.options.map((opt: string, idx: number) => {
                       const isCorrect = idx === problem.miniQuizQuestion!.correctAnswerIndex;
                       const isSelected = quizAnswered === idx;
                       
-                      let btnClass = "bg-zinc-800 hover:bg-zinc-700 text-zinc-300";
+                      let btnClass = "border-line bg-surface-raised text-foreground hover:bg-surface";
                       if (quizAnswered !== null) {
-                        if (isCorrect) btnClass = "bg-green-600/20 text-green-400 border-green-500/50";
-                        else if (isSelected && !isCorrect) btnClass = "bg-red-600/20 text-red-400 border-red-500/50";
-                        else btnClass = "bg-zinc-950 text-zinc-600 opacity-50 border-zinc-900";
+                        if (isCorrect) btnClass = "border-success/50 bg-success/10 text-success";
+                        else if (isSelected && !isCorrect) btnClass = "border-danger/50 bg-danger/10 text-danger";
+                        else btnClass = "border-line bg-background text-faint opacity-50";
                       }
 
                       return (
@@ -1080,10 +1152,15 @@ return (async () => {
                                 : {}
                               : {}
                           }
-                          className={`text-left font-medium py-3 px-5 rounded-xl transition-all border border-transparent ${btnClass} ${quizAnswered === null ? 'hover:scale-[1.02]' : ''}`}
+                          className={`focus-ring inline-flex items-center justify-between gap-2 rounded-control border px-5 py-3 text-left font-medium transition-colors ${btnClass}`}
                         >
-                          {opt} {quizAnswered !== null && isCorrect && "✅"}
-                          {quizAnswered !== null && isSelected && !isCorrect && "❌"}
+                          <span>{opt}</span>
+                          {quizAnswered !== null && isCorrect && (
+                            <CheckCircle2 size={16} className="shrink-0 text-success" aria-hidden="true" />
+                          )}
+                          {quizAnswered !== null && isSelected && !isCorrect && (
+                            <XCircle size={16} className="shrink-0 text-danger" aria-hidden="true" />
+                          )}
                         </motion.button>
                       );
                     })}
@@ -1091,17 +1168,17 @@ return (async () => {
                   
                   {quizAnswered !== null && (
                     <div className="mt-6 text-center animate-in fade-in slide-in-from-bottom-2 duration-300 flex flex-col items-center gap-4">
-                      <p className={`text-xl font-black tracking-wide ${quizAnswered === problem.miniQuizQuestion.correctAnswerIndex ? 'text-green-400 uppercase' : 'text-red-500 uppercase'}`}>
-                        {quizAnswered === problem.miniQuizQuestion.correctAnswerIndex 
-                          ? "BIG BRAIN ENERGY! 🧠 Now go run that code!" 
-                          : "Faaaaaaah! 🤬 Are you even trying?! Bro literally just guessed! 🗑️"}
+                      <p className={`text-section font-semibold ${quizAnswered === problem.miniQuizQuestion.correctAnswerIndex ? 'text-success' : 'text-danger'}`}>
+                        {quizAnswered === problem.miniQuizQuestion.correctAnswerIndex
+                          ? 'Big brain energy! Now go run that code.'
+                          : 'Not quite! Check the hint and try again.'}
                       </p>
                       
                       {quizAnswered === problem.miniQuizQuestion.correctAnswerIndex && (
                         <ReactionMedia
                           src={getResultGif(true, humorPref)}
                           alt="Success Meme"
-                          className="w-64 rounded-xl border border-green-500/30 shadow-[0_0_30px_rgba(74,222,128,0.2)]"
+                          className="w-64 rounded-card border border-success/30"
                         />
                       )}
 
@@ -1109,7 +1186,7 @@ return (async () => {
                         <ReactionMedia
                           src={getResultGif(false, humorPref)}
                           alt="Fail Meme"
-                          className="w-64 rounded-xl border border-red-500/30 shadow-[0_0_30px_rgba(239,68,68,0.2)]"
+                          className="w-64 rounded-card border border-danger/40"
                         />
                       )}
                     </div>
@@ -1122,86 +1199,93 @@ return (async () => {
             <div className="py-2 space-y-6">
               {!isSolved && !isForfeited ? (
                 /* Locked Solution Card */
-                <div className="p-8 rounded-2xl border border-zinc-800 bg-zinc-900/60 backdrop-blur text-center flex flex-col items-center my-4 shadow-xl">
-                  <div className="w-16 h-16 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-3xl mb-4 shadow-xl">
-                    🔒
+                <div className="my-4 flex flex-col items-center rounded-card border border-line bg-surface p-6 text-center sm:p-8">
+                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-line bg-surface-raised text-muted">
+                    <Lock size={24} strokeWidth={1.75} aria-hidden="true" />
                   </div>
-                  <h3 className="text-xl font-bold text-zinc-100">Solution Locked</h3>
-                  <p className="text-sm text-zinc-400 mt-2 max-w-md">
+                  <h3 className="font-display text-section font-semibold text-foreground">Solution Locked</h3>
+                  <p className="mt-2 max-w-md text-small text-muted">
                     Pass all test cases to unlock the official solution and breakdown.
                   </p>
 
-                    <div className="mt-8 flex flex-col sm:flex-row items-center gap-3">
+                    <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
                       <button
                         type="button"
                         onClick={() => setActiveWorkspaceTab('problem')}
-                        className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors shadow-lg shadow-blue-500/20"
+                        className={buttonClasses({ variant: 'primary' })}
                       >
-                        ← Back to Challenge
+                        <ChevronLeft size={15} aria-hidden="true" />
+                        Back to Challenge
                       </button>
                       <button
                         type="button"
                         onClick={() => setShowForfeitModal(true)}
-                        className="px-5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold text-xs transition-colors"
+                        className={buttonClasses({ variant: 'danger' })}
                       >
-                        🏳️ I Give Up (Reveal Solution)
+                        <Flag size={15} aria-hidden="true" />
+                        I Give Up (Reveal Solution)
                       </button>
                     </div>
-                    <p className="text-[11px] text-zinc-500 mt-3">
-                      ⚠️ Giving up will reveal the code immediately, but awards 0 XP for this challenge.
+                    <p className="mt-3 text-label text-faint">
+                      Giving up reveals the code immediately, but awards 0 XP for this challenge.
                     </p>
                 </div>
               ) : (
                 /* Unlocked Solution Display */
                 <div className="space-y-6 animate-in fade-in duration-300">
                   {isSolved ? (
-                    <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-semibold flex items-center gap-3">
-                      <span className="text-2xl">🏆</span>
+                    <div className="flex items-start gap-3 rounded-card border border-success/30 bg-success/10 p-4 text-small text-success">
+                      <CheckCircle2 size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
                       <div>
-                        <p className="font-bold">Challenge Passed! Compare your approach with the reference solution.</p>
-                        <p className="text-xs text-emerald-400/80 mt-0.5">Full XP awarded. Study the breakdown below to optimize your solution.</p>
+                        <p className="font-semibold text-foreground">Challenge Passed! Compare your approach with the reference solution.</p>
+                        <p className="mt-0.5 text-label text-muted">Full XP awarded. Study the breakdown below to optimize your solution.</p>
                       </div>
                     </div>
                   ) : (
-                    <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-sm font-semibold flex items-center gap-3">
-                      <span className="text-2xl">🏳️</span>
+                    <div className="flex items-start gap-3 rounded-card border border-warning/30 bg-warning/10 p-4 text-small text-warning">
+                      <Flag size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
                       <div>
-                        <p className="font-bold">Challenge Forfeited (0 XP Awarded).</p>
-                        <p className="text-xs text-amber-400/80 mt-0.5">Study the official solution and breakdown, then try solving similar problems without peeking!</p>
+                        <p className="font-semibold text-foreground">Challenge Forfeited (0 XP Awarded).</p>
+                        <p className="mt-0.5 text-label text-muted">Study the official solution and breakdown, then try solving similar problems without peeking!</p>
                       </div>
                     </div>
                   )}
 
                   {/* Reference Code Box */}
-                  <div className="rounded-2xl border border-zinc-800 bg-zinc-900/90 overflow-hidden shadow-2xl">
-                    <div className="px-5 py-3 border-b border-zinc-800 bg-zinc-950/80 flex items-center justify-between">
+                  <div className="overflow-hidden rounded-card border border-line bg-surface">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-background/80 px-4 py-3 sm:px-5">
                       <div className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                        <span className="font-mono text-xs font-bold text-zinc-300">
-                          Official Reference Solution ({activeLang.toUpperCase()})
+                        <span className="h-2.5 w-2.5 rounded-full bg-success" aria-hidden="true" />
+                        <span className="font-mono text-label font-medium text-foreground">
+                          Official Reference Solution ({LANGUAGES[normalizeSupportedLanguage(activeLang)]?.label || activeLang})
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={handleCopySolution}
-                        className="px-3 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-mono font-medium transition-colors flex items-center gap-1.5"
+                        className={buttonClasses({ variant: 'secondary', size: 'sm' })}
                       >
-                        <span>{copiedSolution ? '✅' : '📋'}</span>
-                        <span>{copiedSolution ? 'Copied!' : 'Copy Code'}</span>
+                        {copiedSolution ? (
+                          <Check size={14} aria-hidden="true" />
+                        ) : (
+                          <Copy size={14} aria-hidden="true" />
+                        )}
+                        <span>{copiedSolution ? 'Copied' : 'Copy code'}</span>
                       </button>
                     </div>
 
-                    <pre className="p-5 font-mono text-sm text-emerald-300/90 overflow-x-auto leading-relaxed bg-zinc-950/90">
+                    <pre className="overflow-x-auto bg-background p-4 font-mono text-small leading-relaxed text-foreground sm:p-5">
                       <code>{refSolution.code}</code>
                     </pre>
                   </div>
 
                   {/* Breakdown Explanation */}
-                  <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 backdrop-blur">
-                    <h4 className="text-base font-bold text-zinc-200 mb-3 flex items-center gap-2">
-                      <span>💡</span> Logic Breakdown & Approach
+                  <div className="rounded-card border border-line bg-surface p-5 sm:p-6">
+                    <h4 className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-foreground">
+                      <Lightbulb size={16} className="text-warning" aria-hidden="true" />
+                      Logic Breakdown &amp; Approach
                     </h4>
-                    <p className="text-sm text-zinc-300 leading-relaxed">
+                    <p className="text-small leading-relaxed text-foreground">
                       {refSolution.explanation}
                     </p>
                   </div>
@@ -1217,15 +1301,15 @@ return (async () => {
           role="region"
           aria-live="polite"
           aria-label="Execution output and test results"
-          className={`border-t border-zinc-800 bg-zinc-950 p-5 md:p-6 overflow-y-auto transition-shadow duration-500 ${
+          className={`overflow-y-auto border-t border-line bg-background p-4 transition-colors sm:p-5 md:p-6 ${
             mobileTab === 'output' ? 'block flex-1' : 'hidden lg:block lg:h-[46%] shrink-0'
           } ${
-            testResults && testResults.passed === testResults.total 
-              ? 'shadow-[inset_0_0_20px_rgba(34,197,94,0.3)] border border-green-500/30' 
+            testResults && testResults.passed === testResults.total
+              ? 'border border-success/30'
               : ''
           }`}
         >
-          <h3 className="font-bold text-zinc-400 mb-4 uppercase tracking-wider text-sm border-b border-zinc-800 pb-2">Test Cases, Output &amp; Roast</h3>
+          <h3 className="mb-4 border-b border-line pb-2 font-display text-section font-semibold text-foreground">Test cases, output &amp; roast</h3>
           
           <div className="mb-4">
             <AiRoastControls
@@ -1246,40 +1330,56 @@ return (async () => {
 
           {/* Beginner Friendly Guidance Tip */}
           {beginnerTip && (
-            <div className="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm flex items-start gap-3 shadow-sm animate-in fade-in duration-300">
-              <span className="text-2xl flex-shrink-0">💡</span>
+            <div className="mb-6 flex items-start gap-2.5 rounded-card border border-warning/30 bg-warning/10 p-4 text-small text-foreground">
+              <Lightbulb size={16} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
               <div>
-                <p className="font-extrabold text-amber-300 text-xs uppercase tracking-wider">{beginnerTip.title}</p>
-                <p className="text-sm text-zinc-200 mt-1 leading-relaxed">{beginnerTip.hint}</p>
+                <p className="font-semibold text-warning">{beginnerTip.title}</p>
+                <p className="mt-1 leading-relaxed text-foreground">{beginnerTip.hint}</p>
               </div>
             </div>
           )}
 
           {testResults ? (
-            <div className="space-y-4 animate-in fade-in duration-300">
-              <div className={`text-xl font-bold flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-lg ${testResults.passed === testResults.total ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'}`}>
-                <div>
-                  {testResults.passed === testResults.total 
-                    ? successMsg 
-                    : `❌ Failed: ${testResults.passed} / ${testResults.total} tests passed.`}
+            <div className="space-y-4">
+              <div
+                role="status"
+                aria-live="polite"
+                className={`flex flex-col justify-between gap-4 rounded-card border p-4 md:flex-row md:items-center ${
+                  testResults.passed === testResults.total
+                    ? 'border-success/30 bg-success/10 text-success'
+                    : 'border-danger/40 bg-danger/10 text-danger'
+                }`}
+              >
+                <div className="flex items-start gap-2.5">
+                  {testResults.passed === testResults.total ? (
+                    <CheckCircle2 size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <XCircle size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  )}
+                  <span className="text-body font-semibold">
+                    {testResults.passed === testResults.total
+                      ? successMsg
+                      : `Failed: ${testResults.passed} / ${testResults.total} tests passed.`}
+                  </span>
                 </div>
                 {testResults.passed === testResults.total && nextProblem && (
-                  <div className="flex flex-col items-end gap-2">
-                    <span className="text-xs text-green-500/70 font-bold uppercase tracking-wider">{nudgeMsg}</span>
+                  <div className="flex flex-col items-start gap-2 md:items-end">
+                    <span className="text-label font-medium text-muted">{nudgeMsg}</span>
                     <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                      <Link 
+                      <Link
                         href={`/problems/${nextProblem.id}`}
-                        className="bg-green-600 hover:bg-green-500 text-white text-sm py-2 px-6 rounded-full shadow-lg shadow-green-500/20 text-center inline-block"
+                        className={buttonClasses({ variant: 'primary', size: 'sm' })}
                       >
-                        Next Level ➡️
+                        Next Level
+                        <ArrowRight size={14} aria-hidden="true" />
                       </Link>
                     </motion.div>
                   </div>
                 )}
               </div>
-              <ul className="space-y-2 mt-4 max-h-40 overflow-y-auto pr-1 custom-scrollbar">
+              <ul className="custom-scrollbar mt-4 max-h-40 space-y-2 overflow-y-auto pr-1">
                 {testResults.log.map((l, i) => (
-                  <li key={i} className={`font-mono text-xs sm:text-sm p-3 rounded-lg border ${l.includes('PASS') ? 'bg-green-400/5 border-green-500/20 text-green-300' : 'bg-red-400/5 border-red-500/20 text-red-300'}`}>
+                  <li key={i} className={`rounded-control border p-3 font-mono text-small ${l.includes('PASS') ? 'border-success/30 bg-success/5 text-foreground' : 'border-danger/40 bg-danger/5 text-foreground'}`}>
                     {l}
                   </li>
                 ))}
@@ -1289,18 +1389,25 @@ return (async () => {
                   {suiteResults.map((res, idx) => (
                     <div
                       key={res.index ?? idx}
-                      className={`p-3 rounded-lg border text-xs font-mono ${
+                      className={`rounded-control border p-3 font-mono text-small ${
                         res.passed
-                          ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-200'
-                          : 'bg-red-500/5 border-red-500/20 text-red-200'
+                          ? 'border-success/30 bg-success/10 text-foreground'
+                          : 'border-danger/40 bg-danger/10 text-foreground'
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="font-bold">Case {idx + 1}: {res.passed ? 'PASS' : 'FAIL'}</span>
-                        <span className="text-zinc-400">{res.runtimeMs}ms</span>
+                      <div className="mb-1 flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 font-medium">
+                          {res.passed ? (
+                            <CheckCircle2 size={14} className="text-success" aria-hidden="true" />
+                          ) : (
+                            <XCircle size={14} className="text-danger" aria-hidden="true" />
+                          )}
+                          Case {idx + 1}: {res.passed ? 'PASS' : 'FAIL'}
+                        </span>
+                        <span className="text-muted">{res.runtimeMs}ms</span>
                       </div>
                       {!res.passed && (
-                        <div className="text-zinc-300 space-y-0.5">
+                        <div className="space-y-0.5 text-muted">
                           <div>Expected: {res.expectedOutput}</div>
                           <div>Got: {res.actualOutput || res.stderr || '(empty)'}</div>
                         </div>
@@ -1311,23 +1418,27 @@ return (async () => {
               )}
             </div>
           ) : rawOutput ? (
-            <div className="text-red-400 font-mono text-xs sm:text-sm whitespace-pre-wrap break-words bg-red-400/5 border border-red-500/20 p-4 rounded-xl max-h-40 overflow-y-auto custom-scrollbar">
+            <div className="custom-scrollbar max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-card border border-danger/40 bg-danger/10 p-4 font-mono text-small text-danger">
               {rawOutput}
             </div>
           ) : (
-            <div className="text-zinc-600 italic p-6 bg-zinc-900/50 rounded-xl text-center">
+            <div className="rounded-card border border-dashed border-line bg-surface/60 p-6 text-center text-small italic text-muted">
               Run your code to see the test results and roast here!
             </div>
           )}
           
           {(isRoasting || roastError || roastData) && (
-            <div className="mt-6 pt-6 border-t border-zinc-800 animate-in fade-in slide-in-from-top-4 duration-500">
+            <div className="mt-6 border-t border-line pt-6">
               {isRoasting && (
-                <div className="flex flex-col items-center gap-2 py-4 text-pink-400">
-                  <span className="animate-pulse font-bold tracking-widest text-lg">{roastStatus === 'Roasting...' ? loadingMsg : roastStatus} 🔥</span>
+                <div className="flex items-center justify-center py-4 text-accent-strong">
+                  <Spinner label={roastStatus === 'Roasting...' ? loadingMsg : roastStatus} />
                 </div>
               )}
-              {roastError && <div className="text-red-400 text-sm p-4 bg-red-500/10 rounded-lg">{roastError}</div>}
+              {roastError && (
+                <div role="alert" className="rounded-control border border-danger/40 bg-danger/10 p-4 text-small text-danger">
+                  {roastError}
+                </div>
+              )}
               {roastData && !isRoasting && (
                  <RoastCard 
                    roast={roastData.roast}
@@ -1345,7 +1456,7 @@ return (async () => {
       </div>
 
       {/* Right Panel: Write Program (Code Editor) */}
-      <div className={`w-full lg:w-1/2 flex-col h-auto lg:h-[calc(100vh-4rem)] ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
+      <div className={`h-auto w-full flex-col lg:h-[calc(100dvh-4rem)] lg:w-1/2 ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
         <motion.div 
           data-testid="editor-wrapper"
           animate={
@@ -1354,53 +1465,53 @@ return (async () => {
               : { x: 0 }
           }
           transition={{ duration: 0.35 }}
-          className={`flex-1 flex flex-col p-6 bg-zinc-900 transition-shadow duration-300 ${
-            mobileTab === 'editor' ? 'h-[calc(100vh-10rem)]' : 'h-full'
+          className={`flex flex-1 flex-col bg-surface p-4 transition-colors duration-300 sm:p-6 ${
+            mobileTab === 'editor' ? 'min-h-[calc(100dvh-10rem)]' : 'h-full'
           } ${
-            testResults && testResults.passed !== testResults.total 
-              ? 'shadow-[0_0_15px_rgba(239,68,68,0.5)] border-l border-red-500/50' 
-              : 'border-l border-zinc-800'
+            testResults && testResults.passed !== testResults.total
+              ? 'border-l border-danger/50'
+              : 'border-l border-line'
           }`}
         >
           <div className="flex justify-between items-center mb-4">
             <div className="flex items-center gap-3">
-              <h3 className="font-bold text-zinc-400 font-mono text-xs flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <h3 className="flex items-center gap-1.5 font-mono text-label font-medium text-muted">
+                <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
                 {activeLang === 'javascript' ? 'index.js' : LANGUAGES[normalizeSupportedLanguage(activeLang)].fileName}
               </h3>
-              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">
-                <kbd className="text-zinc-400">Ctrl</kbd>+<kbd className="text-zinc-400">Enter</kbd> to Run
+              <span className="hidden items-center gap-1 rounded-control border border-line bg-background px-2 py-0.5 font-mono text-label text-muted sm:inline-flex">
+                <kbd>Ctrl/Cmd</kbd>+<kbd>Enter</kbd> to run
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleResetCode}
-                className="px-2.5 py-1.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold transition-colors flex items-center gap-1.5 border border-zinc-700/60 active:scale-95 cursor-pointer"
+                className={buttonClasses({ variant: 'ghost', size: 'sm' })}
                 title="Reset code back to original starter template"
                 aria-label="Reset code to default"
               >
-                <span>↺</span>
+                <RotateCcw size={14} aria-hidden="true" />
                 <span>Reset</span>
               </button>
               <button
                 type="button"
                 onClick={handleRunSampleTests}
                 disabled={isSubmitting || isRunningSamples || isRoasting}
-                className="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition-colors flex items-center gap-1.5 border border-zinc-700 disabled:opacity-50 cursor-pointer"
+                className={buttonClasses({ variant: 'secondary', size: 'sm' })}
                 aria-label="Run sample tests"
               >
-                {isRunningSamples ? 'Running...' : 'Run Sample Tests'}
+                {isRunningSamples ? 'Running…' : 'Run Sample Tests'}
               </button>
-              <motion.button 
+              <motion.button
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 420, damping: 30 }}
                 onClick={handleSubmit}
                 disabled={isSubmitting || isRunningSamples || isRoasting}
-                className="bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white font-semibold py-2 px-4 sm:px-5 rounded-lg text-xs sm:text-sm transition-all flex items-center gap-2 disabled:opacity-50"
+                className={buttonClasses({ variant: 'primary', size: 'sm' })}
                 aria-label="Run automated test cases and roast"
               >
-                {isSubmitting || isRoasting ? 'Compiling...' : 'Submit & Roast'}
+                {isSubmitting || isRoasting ? 'Compiling…' : 'Submit & Roast'}
               </motion.button>
             </div>
           </div>
@@ -1429,7 +1540,8 @@ return (async () => {
             onChange={handleCodeChange}
             onKeyDown={handleKeyDown}
             spellCheck={false}
-            className="flex-1 w-full bg-zinc-950 text-zinc-300 font-mono p-4 rounded-2xl border border-zinc-800 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 resize-none shadow-inner"
+            aria-label="Code editor"
+            className="focus-ring min-h-[320px] w-full flex-1 resize-none rounded-card border border-line bg-background p-4 font-mono text-small text-foreground"
           />
         </motion.div>
       </div>
@@ -1438,51 +1550,56 @@ return (async () => {
     {/* Forfeit Confirmation Modal */}
     <AnimatePresence>
       {showForfeitModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="forfeit-dialog-title"
+        >
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 15 }}
             transition={{ duration: 0.2 }}
-            className="w-full max-w-lg rounded-3xl bg-zinc-900 border border-zinc-800 p-6 md:p-8 shadow-2xl relative text-center flex flex-col items-center"
+            className="relative flex w-full max-w-lg flex-col items-center rounded-panel border border-line bg-surface p-6 text-center shadow-pop md:p-8"
           >
             <div className="mb-4">
               <Bugsy mood="dizzy" size={64} />
             </div>
 
-            <h3 className="text-2xl font-black text-white">Wait! Give Up Already? 🏳️</h3>
+            <h3 id="forfeit-dialog-title" className="font-display text-section font-semibold text-foreground">Wait! Give Up Already? 🏳️</h3>
 
             {/* Humor Quote */}
-            <div className="my-5 p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 text-sm leading-relaxed w-full">
+            <div className="my-5 w-full rounded-card border border-line bg-background p-4 text-small leading-relaxed">
               {humorPref === 'tamil' ? (
-                <p className="text-pink-300 font-medium italic">
+                <p className="font-medium italic text-accent-strong">
                   &ldquo;Enna thala, 2 nimishathula surrender aayitiya? Exam hall-la bit adikkura maari solution-ah paaka poriya? Appa kattina fees-ku konjam kooda yosikka maatiya da?!&rdquo;
                 </p>
               ) : (
-                <p className="text-amber-300 font-medium italic">
+                <p className="font-medium italic text-warning">
                   &ldquo;Giving up already? StackOverflow is weeping. Revealing the solution will forfeit XP for this challenge.&rdquo;
                 </p>
               )}
             </div>
 
-            <p className="text-xs text-zinc-400 mb-6">
-              Revealing the solution will mark this challenge as completed, but with <strong className="text-red-400">0 XP</strong> added to your profile and leaderboard ranking.
+            <p className="mb-6 text-small text-muted">
+              Revealing the solution will mark this challenge as completed, but with <strong className="text-danger">0 XP</strong> added to your profile and leaderboard ranking.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
+            <div className="flex w-full flex-col items-center gap-3 sm:flex-row">
               <button
                 type="button"
                 onClick={() => setShowForfeitModal(false)}
-                className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm transition-colors"
+                className={buttonClasses({ variant: 'secondary', className: 'w-full sm:flex-1' })}
               >
-                Never Mind, I&apos;ll Keep Trying! 💪
+                Never Mind, I&apos;ll Keep Trying!
               </button>
               <button
                 type="button"
                 onClick={handleConfirmForfeit}
-                className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition-colors shadow-lg shadow-red-600/20"
+                className={buttonClasses({ variant: 'danger', className: 'w-full sm:flex-1' })}
               >
-                Yes, Show Solution (0 XP) 🏳️
+                Yes, Show Solution (0 XP)
               </button>
             </div>
           </motion.div>

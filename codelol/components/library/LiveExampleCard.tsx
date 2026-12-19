@@ -1,8 +1,9 @@
-// agent-notes: { ctx: "Live Example Card with syntax container and Try It Live button in hyper-violet theme", deps: [], state: active, last: "sato@2026-10-13" }
+// agent-notes: { ctx: "Live example card with code block, expected output and Try It Live action", deps: ["lucide-react", "@/components/ui/Button"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import React, { useState } from 'react';
 import { Copy, Check, Sparkles } from 'lucide-react';
+import { buttonClasses } from '@/components/ui/Button';
 
 interface LiveExampleCardProps {
   title?: string;
@@ -15,12 +16,11 @@ interface LiveExampleCardProps {
 }
 
 export function LiveExampleCard({
-  title = 'Example Program',
+  title = 'Example program',
   explanation,
   funnyNote,
   code,
   expectedOutput,
-  language = 'python',
   onTryItYourself,
 }: LiveExampleCardProps) {
   const [copied, setCopied] = useState(false);
@@ -34,22 +34,26 @@ export function LiveExampleCard({
   };
 
   return (
-    <div className="my-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 shadow-xl overflow-hidden transition-all hover:border-violet-500/40">
+    <div className="my-6 overflow-hidden rounded-card border border-line bg-surface shadow-card">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-zinc-800/80 bg-zinc-900/90">
-        <h3 className="font-bold text-base text-zinc-100 flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-violet-500 inline-block shadow-[0_0_8px_rgba(139,92,246,0.6)] animate-pulse"></span>
-          <span>{title}</span>
+      <div className="flex items-center justify-between gap-3 border-b border-line bg-background/60 px-4 py-3 sm:px-5">
+        <h3 className="flex min-w-0 items-center gap-2 font-display text-base font-semibold text-foreground">
+          <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+          <span className="truncate">{title}</span>
         </h3>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={handleCopy}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-zinc-400 hover:text-zinc-200 bg-zinc-800/70 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
-            title="Copy Code"
+            className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 text-label font-medium text-muted transition-colors hover:bg-surface-raised hover:text-foreground sm:min-h-9"
+            title="Copy code"
           >
-            {copied ? <Check size={13} className="text-cyan-400" /> : <Copy size={13} />}
+            {copied ? (
+              <Check size={14} className="text-success" aria-hidden="true" />
+            ) : (
+              <Copy size={14} aria-hidden="true" />
+            )}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
@@ -57,23 +61,21 @@ export function LiveExampleCard({
 
       {/* Explanation */}
       {explanation && (
-        <div className="px-5 pt-3 pb-2 text-sm text-zinc-400 font-normal leading-relaxed border-b border-zinc-800/40">
+        <div className="border-b border-line px-4 py-3 text-small font-normal leading-relaxed text-muted sm:px-5">
           {explanation}
         </div>
       )}
 
       {/* Code Container */}
-      <div className="p-4 bg-zinc-950 font-mono text-xs sm:text-sm text-cyan-300 overflow-x-auto whitespace-pre leading-relaxed select-text border-b border-zinc-800/60">
+      <div className="overflow-x-auto whitespace-pre border-b border-line bg-background p-4 font-mono text-small leading-relaxed text-foreground select-text sm:text-sm">
         {code}
       </div>
 
       {/* Expected Output */}
       {expectedOutput && expectedOutput.trim().length > 0 && (
-        <div className="px-5 py-2.5 bg-zinc-950/70 border-b border-zinc-800/60 flex flex-col sm:flex-row sm:items-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 shrink-0">
-            Expected Output:
-          </span>
-          <pre className="text-xs font-mono text-emerald-300 whitespace-pre-wrap break-words">
+        <div className="flex flex-col gap-1.5 border-b border-line bg-background/60 px-4 py-3 sm:flex-row sm:items-center sm:gap-3 sm:px-5">
+          <span className="shrink-0 text-label font-medium text-success">Expected output</span>
+          <pre className="whitespace-pre-wrap break-words font-mono text-small text-foreground">
             {expectedOutput}
           </pre>
         </div>
@@ -81,27 +83,27 @@ export function LiveExampleCard({
 
       {/* Funny Note Callout */}
       {funnyNote && (
-        <div className="px-5 py-3 bg-pink-950/20 border-b border-zinc-800/60 flex items-start gap-2.5">
-          <Sparkles size={15} className="text-pink-400 flex-shrink-0 mt-0.5" />
-          <p className="text-xs sm:text-sm text-pink-200/90 italic leading-relaxed">
-            <span className="font-bold not-italic text-pink-400 mr-1.5">Example Funny Note:</span>
+        <div className="flex items-start gap-2.5 border-b border-line bg-accent-soft px-4 py-3 sm:px-5">
+          <Sparkles size={15} className="mt-0.5 shrink-0 text-accent-strong" aria-hidden="true" />
+          <p className="text-small leading-relaxed text-foreground">
+            <span className="mr-1.5 font-semibold text-accent-strong">Example note:</span>
             {funnyNote}
           </p>
         </div>
       )}
 
-      {/* Footer with "Try It Live »" Button */}
-      <div className="px-5 py-3.5 bg-zinc-900/90 flex items-center justify-between">
-        <span className="text-xs text-zinc-500 font-mono hidden sm:inline-block">
+      {/* Footer */}
+      <div className="flex items-center justify-between gap-3 bg-background/60 px-4 py-3 sm:px-5">
+        <span className="hidden font-mono text-label text-muted sm:inline-block">
           Run or edit live in the interactive compiler
         </span>
         <button
           type="button"
           onClick={onTryItYourself}
-          className="ml-auto inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] transition-all cursor-pointer"
+          className={buttonClasses({ variant: 'primary', size: 'sm', className: 'ml-auto' })}
         >
-          <span>Try It Live</span>
-          <span>→</span>
+          <span>Try it live</span>
+          <span aria-hidden="true">→</span>
         </button>
       </div>
     </div>

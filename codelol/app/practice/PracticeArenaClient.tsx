@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "LeetCode/HackerRank-style DSA & SQL Practice Arena with concept teaching, templates, sample/hidden test cases, and no answer spoilers", deps: ["@/lib/practice/arenaProblems", "@/lib/executor"], state: "active", last: "antigravity@2026-12-10" }
+// agent-notes: { ctx: "LeetCode/HackerRank-style DSA & SQL Practice Arena with concept teaching, templates, sample/hidden test cases, and no answer spoilers", deps: ["@/lib/practice/arenaProblems", "@/lib/executor"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -11,8 +11,15 @@ import {
 } from '@/lib/practice/arenaProblems';
 import { executeCode } from '@/lib/executor';
 import { recordDailyWorkoutStreak } from '@/lib/progress';
+import { PageShell } from '@/components/ui/PageShell';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { buttonClasses } from '@/components/ui/Button';
+import { cardClasses } from '@/components/ui/Card';
+import { ModeSwitcher } from '@/components/practice/ModeSwitcher';
 import {
   CheckCircle2,
+  XCircle,
   Play,
   Send,
   RotateCcw,
@@ -152,6 +159,13 @@ export default function PracticeArenaClient() {
       return next;
     });
     void recordDailyWorkoutStreak('program');
+  };
+
+  const clearFilters = () => {
+    setActiveCategory('All');
+    setDifficultyFilter('All');
+    setSearchQuery('');
+    setPage(1);
   };
 
   const handleReset = () => {
@@ -412,42 +426,44 @@ console.log(JSON.stringify(_results));
   // ── List / Catalog View ───────────────────────────────────────────────────────
   if (viewMode === 'list') {
     return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-50 px-4 sm:px-8 py-8">
-        <div className="max-w-6xl mx-auto space-y-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-zinc-800 pb-6">
-            <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-violet-500/10 text-violet-300 border border-violet-500/30 mb-3">
-                <Cpu size={13} /> LeetCode &amp; HackerRank Style Arena
-              </span>
-              <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-                DSA &amp; Database Problems
-              </h1>
-              <p className="text-sm sm:text-base text-zinc-400 mt-2 max-w-2xl">
-                Learn the core concept first, then write your own solution using starter templates and real test cases—without spoilers or revealed answers.
-              </p>
-            </div>
-            <div className="px-4 py-3 rounded-2xl bg-zinc-900 border border-zinc-800 text-right shrink-0">
-              <div className="text-xs font-bold uppercase tracking-wider text-zinc-400">Solved</div>
-              <div className="text-2xl font-black text-emerald-400">
-                {solvedIds.size} <span className="text-sm text-zinc-500 font-medium">/ {ARENA_PROBLEMS.length}</span>
-              </div>
-            </div>
-          </div>
+      <PageShell variant="default">
+        <PageHeader
+          meta="Problems"
+          title="DSA & Database Problems"
+          description="Learn the core concept first, then write your own solution using starter templates and real test cases—without spoilers or revealed answers."
+          actions={<ModeSwitcher active="problems" />}
+        />
 
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <p className="inline-flex items-center gap-2 text-small text-muted">
+            <Cpu size={15} className="text-accent-strong" aria-hidden="true" />
+            LeetCode &amp; HackerRank style arena
+          </p>
+          <div className={cardClasses({ className: 'flex items-baseline gap-2 px-4 py-2' })}>
+            <span className="text-label font-medium text-muted">Solved</span>
+            <span className="font-display text-section font-semibold tabular-nums text-success">
+              {solvedIds.size}
+            </span>
+            <span className="text-small text-muted">/ {ARENA_PROBLEMS.length}</span>
+          </div>
+        </div>
+
+        <div className="mt-6 space-y-5">
           {/* Category Filter Tabs */}
-          <div className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
+                aria-pressed={activeCategory === cat}
                 onClick={() => {
                   setActiveCategory(cat);
                   setPage(1);
                 }}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                className={`focus-ring inline-flex min-h-11 items-center gap-2 rounded-control border px-3.5 py-2 text-small font-medium transition-colors sm:min-h-9 ${
                   activeCategory === cat
-                    ? 'bg-violet-600 text-white shadow-lg shadow-violet-900/30'
-                    : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
+                    ? 'border-accent-strong/50 bg-accent-soft text-accent-strong'
+                    : 'border-line bg-surface text-muted hover:bg-surface-raised hover:text-foreground'
                 }`}
               >
                 {cat === 'Data Structures' && <Layers size={14} />}
@@ -465,16 +481,17 @@ console.log(JSON.stringify(_results));
           {/* Search & Difficulty Filter Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" size={15} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" size={15} />
               <input
-                type="text"
+                type="search"
+                aria-label="Search problems"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Search 700+ problems by title or topic..."
-                className="w-full pl-9 pr-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500"
+                placeholder={`Search ${ARENA_PROBLEMS.length} problems by title or topic`}
+                className="focus-ring w-full rounded-control border border-line bg-surface py-2 pl-9 pr-4 text-small text-foreground placeholder:text-faint"
               />
             </div>
 
@@ -483,27 +500,44 @@ console.log(JSON.stringify(_results));
                 <button
                   key={diff}
                   type="button"
+                  aria-pressed={difficultyFilter === diff}
                   onClick={() => {
                     setDifficultyFilter(diff);
                     setPage(1);
                   }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                  className={`focus-ring min-h-11 cursor-pointer rounded-control border px-3 py-1.5 text-small font-medium transition-colors sm:min-h-9 ${
                     difficultyFilter === diff
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                      : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-zinc-200'
+                      ? 'border-accent-strong/50 bg-accent-soft text-accent-strong'
+                      : 'border-line bg-surface text-muted hover:text-foreground'
                   }`}
                 >
                   {diff}
                 </button>
               ))}
-              <span className="text-xs text-zinc-500 font-mono pl-2">
-                {filteredProblems.length} problems
+              <span className="pl-1 font-mono text-label text-muted">
+                {filteredProblems.length} of {ARENA_PROBLEMS.length} problems
               </span>
             </div>
           </div>
 
           {/* Problem Table / Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredProblems.length === 0 ? (
+            <EmptyState
+              title="No problems match those filters"
+              description="Try a different category, difficulty, or search term."
+              icon={<Search size={28} strokeWidth={1.75} />}
+              action={
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className={buttonClasses({ variant: 'primary', size: 'sm' })}
+                >
+                  Clear filters
+                </button>
+              }
+            />
+          ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {pagedProblems.map((p) => {
               const trackInfo = trackIndexMap.get(p.id);
               const isSolved = solvedIds.has(p.id);
@@ -515,10 +549,10 @@ console.log(JSON.stringify(_results));
               const diff = p.difficulty || 'Easy';
               const diffBadge =
                 diff === 'Hard'
-                  ? 'text-rose-400 bg-rose-500/10 border-rose-500/30'
+                  ? 'border-danger/40 bg-danger/10 text-danger'
                   : diff === 'Medium'
-                  ? 'text-amber-300 bg-amber-500/10 border-amber-500/30'
-                  : 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30';
+                    ? 'border-warning/30 bg-warning/10 text-warning'
+                    : 'border-success/30 bg-success/10 text-success';
 
               return (
                 <button
@@ -530,57 +564,60 @@ console.log(JSON.stringify(_results));
                     setSelectedId(p.id);
                     setViewMode('workspace');
                   }}
-                  className={`text-left p-5 rounded-2xl border transition-all flex flex-col justify-between gap-4 ${
+                  className={`focus-ring flex flex-col justify-between gap-4 rounded-card border p-5 text-left transition-colors ${
                     !isUnlocked
-                      ? 'bg-zinc-900/30 border-zinc-800/60 opacity-60 cursor-not-allowed'
+                      ? 'cursor-not-allowed border-line/60 bg-surface/30 opacity-60'
                       : isSolved
-                      ? 'bg-emerald-950/20 border-emerald-500/40 hover:border-emerald-400 cursor-pointer'
-                      : 'bg-zinc-900/60 border-zinc-800 hover:border-violet-500/50 hover:bg-zinc-900 cursor-pointer'
+                        ? 'cursor-pointer border-success/40 bg-success/10 hover:border-success'
+                        : 'cursor-pointer border-line bg-surface hover:border-accent-strong/50 hover:bg-surface-raised'
                   }`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-mono text-zinc-400">#{p.number} · {p.category}</span>
+                      <span className="font-mono text-label text-muted">
+                        #{p.number} {p.category}
+                      </span>
                       <div className="flex items-center gap-2">
-                        <span className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${diffBadge}`}>
+                        <span className={`rounded-control border px-2 py-0.5 text-label font-medium ${diffBadge}`}>
                           {diff}
                         </span>
                         {isSolved ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-400 font-bold">
-                            <CheckCircle2 size={14} /> Solved
+                          <span className="inline-flex items-center gap-1 font-medium text-success">
+                            <CheckCircle2 size={14} aria-hidden="true" /> Solved
                           </span>
                         ) : !isUnlocked ? (
-                          <span className="inline-flex items-center gap-1 text-zinc-400 font-bold">
-                            <Lock size={13} /> Locked
+                          <span className="inline-flex items-center gap-1 font-medium text-muted">
+                            <Lock size={13} aria-hidden="true" /> Locked
                           </span>
                         ) : (
-                          <span className="text-cyan-400 font-bold">Unlocked</span>
+                          <span className="font-medium text-muted">Open</span>
                         )}
                       </div>
                     </div>
-                    <h2 className="text-lg font-bold text-zinc-100">{p.title}</h2>
-                    <p className="text-xs font-semibold text-violet-400">{p.topic}</p>
-                    <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
+                    <h2 className="text-base font-semibold text-foreground">{p.title}</h2>
+                    <p className="text-label font-medium text-accent-strong">{p.topic}</p>
+                    <p className="text-xs text-muted line-clamp-2 leading-relaxed">
                       {p.conceptLesson.summary}
                     </p>
                   </div>
-                  <div className="pt-3 border-t border-zinc-800/70 flex items-center justify-between text-xs font-bold">
-                    <span className="text-zinc-400">{p.category === 'Databases' ? 'SQLite Query' : '5 Languages'}</span>
+                  <div className="flex items-center justify-between gap-2 border-t border-line/70 pt-3 text-label font-medium">
+                    <span className="text-muted">{p.category === 'Databases' ? 'SQLite query' : '5 languages'}</span>
                     {isUnlocked ? (
-                      <span className="text-cyan-400">Solve Challenge →</span>
+                      <span className="text-accent-strong">Solve challenge</span>
                     ) : (
-                      <span className="text-zinc-500">Solve #{trackInfo?.prevNumber ?? p.number - 1} to unlock</span>
+                      <span className="text-faint">Solve #{trackInfo?.prevNumber ?? p.number - 1} to unlock</span>
                     )}
                   </div>
                 </button>
               );
             })}
           </div>
+          )}
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between pt-4 border-t border-zinc-800/80 text-xs">
-              <span className="text-zinc-400">
+            <div className="flex items-center justify-between pt-4 border-t border-line/80 text-xs">
+              <span className="text-muted">
                 Page {safePage} of {totalPages}
               </span>
               <div className="flex items-center gap-2">
@@ -588,7 +625,7 @@ console.log(JSON.stringify(_results));
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 disabled:opacity-40 cursor-pointer"
+                  className={buttonClasses({ variant: 'secondary', size: 'sm' })}
                 >
                   Previous
                 </button>
@@ -596,7 +633,7 @@ console.log(JSON.stringify(_results));
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 disabled:opacity-40 cursor-pointer"
+                  className={buttonClasses({ variant: 'secondary', size: 'sm' })}
                 >
                   Next
                 </button>
@@ -604,7 +641,7 @@ console.log(JSON.stringify(_results));
             </div>
           )}
         </div>
-      </div>
+      </PageShell>
     );
   }
 
@@ -612,34 +649,40 @@ console.log(JSON.stringify(_results));
   const allPassed = caseResults && caseResults.length > 0 && caseResults.every((c) => c.passed);
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-zinc-950 text-zinc-50 flex flex-col lg:flex-row">
+    <div className="flex min-h-[calc(100dvh-4rem)] flex-col bg-background text-foreground lg:flex-row">
       {/* LEFT SIDE: Concept Lesson + Problem + Test Cases & Results */}
-      <div className="w-full lg:w-1/2 lg:h-[calc(100vh-4rem)] flex flex-col border-b lg:border-b-0 lg:border-r border-zinc-800">
+      <div className="flex w-full flex-col border-b border-line lg:h-[calc(100dvh-4rem)] lg:w-1/2 lg:border-b-0 lg:border-r">
         {/* Top Bar */}
-        <div className="px-5 py-3 bg-zinc-900/90 border-b border-zinc-800 flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2.5 sm:px-5">
           <button
             type="button"
             onClick={() => setViewMode('list')}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-300 hover:text-white cursor-pointer"
+            className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-small font-medium text-muted hover:text-foreground sm:min-h-9"
           >
-            <ChevronLeft size={16} /> All Arena Problems
+            <ChevronLeft size={16} aria-hidden="true" /> All problems
           </button>
 
-          <div className="flex items-center gap-2">
+          <div role="group" aria-label="Problem view" className="flex items-center gap-1">
             <button
               type="button"
+              aria-pressed={leftTab === 'concept'}
               onClick={() => setLeftTab('concept')}
-              className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
-                leftTab === 'concept' ? 'bg-violet-600 text-white' : 'text-zinc-400 hover:text-zinc-200'
+              className={`focus-ring min-h-11 rounded-control px-3 py-1 text-small font-medium transition-colors sm:min-h-9 ${
+                leftTab === 'concept'
+                  ? 'bg-accent-soft text-accent-strong'
+                  : 'text-muted hover:text-foreground'
               }`}
             >
-              Concept &amp; Problem
+              Concept &amp; problem
             </button>
             <button
               type="button"
+              aria-pressed={leftTab === 'hints'}
               onClick={() => setLeftTab('hints')}
-              className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
-                leftTab === 'hints' ? 'bg-amber-600 text-white' : 'text-zinc-400 hover:text-zinc-200'
+              className={`focus-ring min-h-11 rounded-control px-3 py-1 text-small font-medium transition-colors sm:min-h-9 ${
+                leftTab === 'hints'
+                  ? 'bg-accent-soft text-accent-strong'
+                  : 'text-muted hover:text-foreground'
               }`}
             >
               Hints ({revealedHints}/{problem.hints.length})
@@ -650,17 +693,17 @@ console.log(JSON.stringify(_results));
         {/* Scrollable Concept + Statement */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
           <div>
-            <div className="flex items-center gap-2 text-xs text-violet-400 font-bold uppercase tracking-wider mb-1">
-              <span>#{problem.number} · {problem.category}</span>
-              <span>·</span>
+            <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-label text-muted">
+              <span>#{problem.number}</span>
+              <span>{problem.category}</span>
               <span>{problem.topic}</span>
               {solvedIds.has(problem.id) && (
-                <span className="ml-auto inline-flex items-center gap-1 text-emerald-400">
-                  <CheckCircle2 size={14} /> Accepted
+                <span className="ml-auto inline-flex items-center gap-1 text-success">
+                  <CheckCircle2 size={14} aria-hidden="true" /> Accepted
                 </span>
               )}
             </div>
-            <h1 className="text-2xl font-black text-white">{problem.title}</h1>
+            <h1 className="font-display text-title font-bold text-foreground">{problem.title}</h1>
           </div>
 
           {leftTab === 'concept' ? (() => {
@@ -686,48 +729,52 @@ console.log(JSON.stringify(_results));
             return (
             <>
               {/* Concept Teaching Card (NO Answer Revealed) */}
-              <div className="p-4 rounded-2xl bg-violet-950/30 border border-violet-500/30 space-y-2.5">
+              <div className="p-4 rounded-card bg-accent-soft border border-accent-strong/40 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-300">
-                    <BookOpen size={14} /> Learn the Concept First
+                  <div className="flex items-center gap-2 text-small font-semibold text-accent-strong">
+                    <BookOpen size={15} aria-hidden="true" /> Learn the Concept First
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-0.5 flex items-center text-[11px]">
+                    <div className="flex items-center gap-0.5 rounded-control border border-line bg-surface p-0.5 text-label">
                       <button
                         type="button"
+                        aria-pressed={explanationLang === 'english'}
                         onClick={() => setExplanationLang('english')}
-                        className={`px-2 py-0.5 rounded-md font-bold cursor-pointer ${
-                          explanationLang === 'english' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                        className={`focus-ring rounded-control px-2 py-1 font-medium ${
+                          explanationLang === 'english' ? 'bg-surface-raised text-foreground' : 'text-muted hover:text-foreground'
                         }`}
                       >
                         English
                       </button>
                       <button
                         type="button"
+                        aria-pressed={explanationLang === 'tamil'}
                         onClick={() => setExplanationLang('tamil')}
-                        className={`px-2 py-0.5 rounded-md font-bold cursor-pointer ${
-                          explanationLang === 'tamil' ? 'bg-pink-600 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                        className={`focus-ring rounded-control px-2 py-1 font-medium ${
+                          explanationLang === 'tamil' ? 'bg-accent-soft text-accent-strong' : 'text-muted hover:text-foreground'
                         }`}
                       >
-                        Tamil 🌶️
+                        Tamil
                       </button>
                     </div>
                     {explanationLang === 'tamil' && (
-                      <div className="bg-zinc-900 border border-pink-500/40 rounded-lg p-0.5 flex items-center text-[11px]">
+                      <div className="flex items-center gap-0.5 rounded-control border border-accent-strong/40 bg-surface p-0.5 text-label">
                         <button
                           type="button"
+                          aria-pressed={tamilStyle === 'tamil'}
                           onClick={() => setTamilStyle('tamil')}
-                          className={`px-2 py-0.5 rounded-md font-bold cursor-pointer ${
-                            tamilStyle === 'tamil' ? 'bg-pink-600 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                          className={`focus-ring rounded-control px-2 py-1 font-medium ${
+                            tamilStyle === 'tamil' ? 'bg-accent-soft text-accent-strong' : 'text-muted hover:text-foreground'
                           }`}
                         >
                           தமிழ்
                         </button>
                         <button
                           type="button"
+                          aria-pressed={tamilStyle === 'tanglish'}
                           onClick={() => setTamilStyle('tanglish')}
-                          className={`px-2 py-0.5 rounded-md font-bold cursor-pointer ${
-                            tamilStyle === 'tanglish' ? 'bg-pink-600 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                          className={`focus-ring rounded-control px-2 py-1 font-medium ${
+                            tamilStyle === 'tanglish' ? 'bg-accent-soft text-accent-strong' : 'text-muted hover:text-foreground'
                           }`}
                         >
                           Tanglish
@@ -736,39 +783,38 @@ console.log(JSON.stringify(_results));
                     )}
                   </div>
                 </div>
-                <p className="text-sm text-zinc-200 leading-relaxed">{activeSummary}</p>
-                <p className="text-xs text-cyan-300 leading-relaxed">
+                <p className="text-sm text-foreground leading-relaxed">{activeSummary}</p>
+                <p className="text-xs text-accent-strong leading-relaxed">
                   <strong>{explanationLang === 'tamil' ? (tamilStyle === 'tanglish' ? 'Key Idea:' : 'முக்கிய யோசனை:') : 'Key Idea:'}</strong> {activeKeyIdea}
                 </p>
-                <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-mono text-zinc-400">
+                <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1 font-mono text-label text-muted">
                   <span>{problem.conceptLesson.complexity}</span>
-                  <span>·</span>
-                  <span className="text-amber-300">{explanationLang === 'tamil' ? (tamilStyle === 'tanglish' ? 'Watch out:' : 'கவனம்:') : 'Watch out:'} {activePitfall}</span>
+                  <span className="text-warning">{explanationLang === 'tamil' ? (tamilStyle === 'tanglish' ? 'Watch out:' : 'கவனம்:') : 'Watch out:'} {activePitfall}</span>
                 </div>
               </div>
 
               {/* Statement */}
               <div className="space-y-2">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Problem Statement</h2>
-                <p className="text-sm text-zinc-200 whitespace-pre-line leading-relaxed">{problem.statement}</p>
+                <h2 className="text-label font-medium text-muted">Problem statement</h2>
+                <p className="text-sm text-foreground whitespace-pre-line leading-relaxed">{problem.statement}</p>
               </div>
 
               {/* Examples */}
               <div className="space-y-2.5">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Examples</h2>
+                <h2 className="text-label font-medium text-muted">Examples</h2>
                 {problem.examples.map((ex, i) => (
-                  <div key={i} className="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 font-mono text-xs space-y-1">
-                    <div><span className="text-zinc-400">Input:</span> <span className="text-cyan-300">{ex.input}</span></div>
-                    <div><span className="text-zinc-400">Output:</span> <span className="text-emerald-300">{ex.output}</span></div>
-                    {ex.explanation && <div className="text-zinc-400 font-sans pt-0.5">{ex.explanation}</div>}
+                  <div key={i} className="p-3.5 rounded-card bg-surface border border-line font-mono text-xs space-y-1">
+                    <div><span className="text-muted">Input:</span> <span className="text-accent-strong">{ex.input}</span></div>
+                    <div><span className="text-muted">Output:</span> <span className="text-success">{ex.output}</span></div>
+                    {ex.explanation && <div className="text-muted font-sans pt-0.5">{ex.explanation}</div>}
                   </div>
                 ))}
               </div>
 
               {/* Constraints */}
               <div className="space-y-1.5">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Constraints</h2>
-                <ul className="list-disc list-inside text-xs font-mono text-zinc-400 space-y-1">
+                <h2 className="text-label font-medium text-muted">Constraints</h2>
+                <ul className="list-disc list-inside text-xs font-mono text-muted space-y-1">
                   {problem.constraints.map((c, i) => (
                     <li key={i}>{c}</li>
                   ))}
@@ -778,12 +824,12 @@ console.log(JSON.stringify(_results));
             );
           })() : (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
+              <div className="p-4 rounded-card bg-warning/10 border border-warning/30 text-xs text-foreground">
                 No solution code is revealed here—use these step-by-step conceptual hints to guide your own solution.
               </div>
               {problem.hints.slice(0, revealedHints).map((h, i) => (
-                <div key={i} className="p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-sm text-zinc-200 flex gap-3">
-                  <Lightbulb size={16} className="text-amber-400 shrink-0 mt-0.5" />
+                <div key={i} className="p-4 rounded-card bg-surface border border-line text-sm text-foreground flex gap-3">
+                  <Lightbulb size={16} className="text-warning shrink-0 mt-0.5" />
                   <span><strong>Hint {i + 1}:</strong> {h}</span>
                 </div>
               ))}
@@ -791,9 +837,9 @@ console.log(JSON.stringify(_results));
                 <button
                   type="button"
                   onClick={() => setRevealedHints((r) => r + 1)}
-                  className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer"
+                  className={buttonClasses({ variant: 'primary', size: 'sm' })}
                 >
-                  Reveal Next Hint ({revealedHints + 1}/{problem.hints.length})
+                  Reveal next hint ({revealedHints + 1}/{problem.hints.length})
                 </button>
               )}
             </div>
@@ -801,15 +847,16 @@ console.log(JSON.stringify(_results));
         </div>
 
         {/* LEFT BOTTOM: Test Cases & Results */}
-        <div className="h-[42%] shrink-0 border-t border-zinc-800 bg-zinc-950 p-5 overflow-y-auto space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-              Test Cases {runMode ? `(${runMode === 'submit' ? 'Full Submit' : 'Sample Run'})` : ''}
+        <div className="h-[42%] shrink-0 space-y-3 overflow-y-auto border-t border-line bg-background p-4 sm:p-5" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-label font-medium text-muted">
+              Test cases {runMode ? `(${runMode === 'submit' ? 'full submit' : 'sample run'})` : ''}
             </h3>
             {allPassed && (
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-bold text-emerald-400">
-                  {runMode === 'submit' ? 'Accepted ✓ Next level unlocked!' : 'Sample Cases Passed ✓'}
+              <div role="status" className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 text-small font-medium text-success">
+                  <CheckCircle2 size={15} aria-hidden="true" />
+                  {runMode === 'submit' ? 'Accepted — next level unlocked' : 'Sample cases passed'}
                 </span>
                 {runMode === 'submit' && (() => {
                   const idx = ARENA_PROBLEMS.findIndex((ap) => ap.id === problem.id);
@@ -819,9 +866,9 @@ console.log(JSON.stringify(_results));
                     <button
                       type="button"
                       onClick={() => setSelectedId(nextProb.id)}
-                      className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                      className={buttonClasses({ variant: 'primary', size: 'sm' })}
                     >
-                      Next: #{nextProb.number} →
+                      Next: #{nextProb.number}
                     </button>
                   );
                 })()}
@@ -838,16 +885,17 @@ console.log(JSON.stringify(_results));
                 ? codeLines[errorLineNum - 1]
                 : null;
             return (
-              <div className="p-3.5 rounded-xl bg-rose-950/30 border border-rose-500/30 text-xs font-mono text-rose-300 space-y-2">
+              <div role="alert" className="space-y-2 rounded-card border border-danger/40 bg-danger/10 p-3.5 font-mono text-xs text-danger">
                 {errorLineNum && (
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-200 font-bold">
-                    <span>📍 Error on Line {errorLineNum}</span>
+                  <div className="inline-flex items-center gap-1.5 rounded-control border border-danger/40 bg-danger/15 px-2.5 py-0.5 font-medium text-danger">
+                    <XCircle size={14} aria-hidden="true" />
+                    <span>Error on line {errorLineNum}</span>
                   </div>
                 )}
                 <pre className="whitespace-pre-wrap">{runtimeError}</pre>
                 {offendingLine !== null && (
-                  <div className="p-2 rounded-lg bg-zinc-950/80 border border-rose-500/20 text-zinc-200">
-                    <span className="text-rose-400 mr-2">Line {errorLineNum} |</span>
+                  <div className="p-2 rounded-control bg-background/80 border border-danger/30 text-foreground">
+                    <span className="text-danger mr-2">Line {errorLineNum} |</span>
                     <span>{offendingLine || '(empty line)'}</span>
                   </div>
                 )}
@@ -858,17 +906,28 @@ console.log(JSON.stringify(_results));
               {caseResults.map((r, i) => (
                 <div
                   key={i}
-                  className={`p-3 rounded-xl border text-xs font-mono space-y-1 ${
+                  className={`p-3 rounded-card border text-xs font-mono space-y-1 ${
                     r.passed
-                      ? 'bg-emerald-950/20 border-emerald-500/30 text-emerald-200'
-                      : 'bg-rose-950/20 border-rose-500/30 text-rose-200'
+                      ? 'bg-success/10 border-success/30 text-foreground'
+                      : 'bg-danger/10 border-danger/40 text-danger'
                   }`}
                 >
-                  <div className="font-bold flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2 font-medium">
                     <span>{r.label}</span>
-                    <span>{r.passed ? 'PASS ✓' : 'FAIL ✗'}</span>
+                    <span
+                      className={`inline-flex items-center gap-1 ${
+                        r.passed ? 'text-success' : 'text-danger'
+                      }`}
+                    >
+                      {r.passed ? (
+                        <CheckCircle2 size={14} aria-hidden="true" />
+                      ) : (
+                        <XCircle size={14} aria-hidden="true" />
+                      )}
+                      {r.passed ? 'Passed' : 'Failed'}
+                    </span>
                   </div>
-                  <div className="text-zinc-400">Input: {r.input}</div>
+                  <div className="text-muted">Input: {r.input}</div>
                   <div>Expected: {r.expected}</div>
                   <div>Actual: {r.actual}</div>
                 </div>
@@ -877,10 +936,10 @@ console.log(JSON.stringify(_results));
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {problem.sampleCases.map((tc, i) => (
-                <div key={i} className="p-3 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono space-y-1">
-                  <div className="font-bold text-zinc-300">{tc.label}</div>
-                  <div className="text-zinc-400">Input: {tc.inputDisplay}</div>
-                  <div className="text-emerald-400">Expected: {tc.expectedDisplay}</div>
+                <div key={i} className="p-3 rounded-card bg-surface border border-line text-xs font-mono space-y-1">
+                  <div className="font-bold text-muted">{tc.label}</div>
+                  <div className="text-muted">Input: {tc.inputDisplay}</div>
+                  <div className="text-success">Expected: {tc.expectedDisplay}</div>
                 </div>
               ))}
             </div>
@@ -889,18 +948,18 @@ console.log(JSON.stringify(_results));
       </div>
 
       {/* RIGHT SIDE: Template Code Editor */}
-      <div className="w-full lg:w-1/2 lg:h-[calc(100vh-4rem)] flex flex-col bg-zinc-900 p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div className="flex w-full flex-col bg-surface p-4 sm:p-6 lg:h-[calc(100dvh-4rem)] lg:w-1/2">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           {problem.category === 'Databases' ? (
-            <span className="px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono font-bold text-cyan-400">
-              SQLite (In-Browser SQL)
+            <span className="rounded-control border border-line bg-background px-3 py-1.5 font-mono text-label font-medium text-accent-strong">
+              SQLite (in-browser SQL)
             </span>
           ) : (
             <select
               value={lang}
               onChange={(e) => setLang(e.target.value as ArenaDsaLanguage)}
               aria-label="Select programming language"
-              className="px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-bold text-zinc-100"
+              className="focus-ring rounded-control border border-line bg-background px-3 py-1.5 text-small font-medium text-foreground"
             >
               {DSA_LANGUAGES.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -910,29 +969,29 @@ console.log(JSON.stringify(_results));
             </select>
           )}
 
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="ml-auto flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200 cursor-pointer"
+              className={buttonClasses({ variant: 'ghost', size: 'sm' })}
             >
-              <RotateCcw size={13} /> Reset
+              <RotateCcw size={14} aria-hidden="true" /> Reset
             </button>
             <button
               type="button"
               onClick={() => handleExecute('sample')}
               disabled={isRunning}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold text-cyan-300 disabled:opacity-50 cursor-pointer"
+              className={buttonClasses({ variant: 'secondary', size: 'sm' })}
             >
-              <Play size={13} /> {isRunning && runMode === 'sample' ? 'Running...' : 'Run Sample'}
+              <Play size={14} aria-hidden="true" /> {isRunning && runMode === 'sample' ? 'Running…' : 'Run Sample'}
             </button>
             <button
               type="button"
               onClick={() => handleExecute('submit')}
               disabled={isRunning}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-900/30 disabled:opacity-50 cursor-pointer"
+              className={buttonClasses({ variant: 'primary', size: 'sm' })}
             >
-              <Send size={13} /> {isRunning && runMode === 'submit' ? 'Submitting...' : 'Submit Tests'}
+              <Send size={14} aria-hidden="true" /> {isRunning && runMode === 'submit' ? 'Submitting…' : 'Submit Tests'}
             </button>
           </div>
         </div>
@@ -948,8 +1007,9 @@ console.log(JSON.stringify(_results));
           }}
           spellCheck={false}
           aria-label="Arena code editor"
-          className="flex-1 w-full bg-zinc-950 text-zinc-100 font-mono text-sm p-4 rounded-2xl border border-zinc-800 focus:outline-none focus:border-violet-500 resize-none"
+          className="focus-ring min-h-[320px] w-full flex-1 resize-none rounded-card border border-line bg-background p-4 font-mono text-sm text-foreground"
         />
+        <p className="mt-2 hidden font-mono text-label text-faint sm:block">Ctrl/Cmd + Enter runs your code</p>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Individual lesson deep-dive explanation page with interactive concepts and code", deps: ["@/lib/lessons", "@/components/RoastCard"], state: "active", last: "sato@2026-10-31" }
+// agent-notes: { ctx: "Individual lesson deep-dive explanation page with interactive concepts and code", deps: ["@/lib/lessons", "@/components/RoastCard"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -9,6 +9,11 @@ import { allLessons } from '@/lib/lessons';
 import { useRoast } from '@/hooks/useRoast';
 import { RoastCard } from '@/components/RoastCard';
 import { useMemeSound } from '@/hooks/useMemeSound';
+import { PageShell } from '@/components/ui/PageShell';
+import { buttonClasses } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Spinner } from '@/components/ui/Spinner';
+import { CheckCircle2, ChevronLeft, ChevronRight, AlertTriangle, Code2, Lightbulb } from 'lucide-react';
 
 
 export default function LessonExplanationPage() {
@@ -220,37 +225,49 @@ export default function LessonExplanationPage() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] bg-zinc-950 text-zinc-50 p-6 text-center">
-        <div className="animate-spin text-4xl mb-4">⚙️</div>
-        <h1 className="text-2xl font-bold text-zinc-400">Loading lesson...</h1>
-      </div>
+      <PageShell variant="default">
+        <div className="flex min-h-[50vh] items-center justify-center">
+          <Spinner label="Loading lesson" />
+        </div>
+      </PageShell>
     );
   }
 
   if (!lesson && !isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] bg-zinc-950 text-zinc-50 p-6 text-center">
-        <h1 className="text-4xl font-bold mb-4">Lesson not found 😢</h1>
-        <button onClick={() => router.push('/learn')} className="px-6 py-2 bg-pink-600 rounded-full hover:bg-pink-500 font-bold transition-colors">
-          Go to Learn
-        </button>
-      </div>
+      <PageShell variant="default">
+        <div className="mx-auto max-w-2xl py-10">
+          <EmptyState
+            title="Lesson not found"
+            description="This lesson may have moved or the link is out of date. Pick a language track from Learn to keep going."
+            icon={<AlertTriangle size={26} />}
+            action={
+              <button
+                type="button"
+                onClick={() => router.push('/learn')}
+                className={buttonClasses({ variant: 'primary' })}
+              >
+                Go to Learn
+              </button>
+            }
+          />
+        </div>
+      </PageShell>
     );
   }
 
   const handleNext = () => {
     if (currentSlide < examples.length - 1) {
-      setCurrentSlide(s => s + 1);
+      setCurrentSlide((s) => s + 1);
       clearRoast();
     } else {
-      // Auto-transition to the execution page
       router.push(isPython ? `/learn?language=python&level=${lesson.id}` : `/learn?level=${lesson.id}`);
     }
   };
 
   const handlePrev = () => {
     if (currentSlide > 0) {
-      setCurrentSlide(s => s - 1);
+      setCurrentSlide((s) => s - 1);
       clearRoast();
     }
   };
@@ -258,74 +275,73 @@ export default function LessonExplanationPage() {
   const currentExample = examples[currentSlide];
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-zinc-950 text-zinc-50 p-4 md:p-8 flex flex-col items-center justify-center">
-      
-      {/* Book Container */}
-      <div className="w-full max-w-6xl bg-zinc-900 border-4 border-zinc-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col lg:flex-row relative">
-        
-        {/* Book Binding/Gutter effect */}
-        <div className="hidden lg:block absolute left-1/2 top-0 bottom-0 w-8 -ml-4 bg-gradient-to-r from-zinc-900 via-zinc-950 to-zinc-900 border-x border-zinc-800/50 shadow-inner z-10 pointer-events-none"></div>
-
+    <PageShell variant="default" className="py-6 sm:py-8">
+      <div className="overflow-hidden rounded-panel border border-line bg-surface shadow-card lg:grid lg:grid-cols-2">
         {/* LEFT PAGE: Concept & Jokes */}
-        <div className="w-full lg:w-1/2 flex flex-col p-8 md:p-12 bg-zinc-900 border-b lg:border-b-0 lg:border-r border-zinc-800/50 min-h-[500px]">
-          
+        <div className="flex min-h-[500px] flex-col border-b border-line p-5 sm:p-8 lg:border-b-0 lg:border-r">
           <div className="flex-1">
-            <div className="flex items-center gap-4 mb-8">
-              <button 
+            <div className="mb-7 flex items-center gap-3">
+              <button
+                type="button"
                 onClick={() => router.push('/learn')}
-                className="text-zinc-400 hover:text-white transition-colors p-2 rounded-full hover:bg-zinc-800 bg-zinc-950/50 border border-zinc-800"
+                className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'shrink-0 px-2' })}
                 aria-label="Go back to Learn"
               >
-                ←
+                <ChevronLeft size={17} aria-hidden="true" />
               </button>
-              <div className="flex items-center gap-3">
-                <span className="text-4xl">{lesson.sticker}</span>
-                <div>
-                  <h1 className="text-2xl md:text-3xl font-black text-pink-400">{lesson.title}</h1>
-                  <p className="text-zinc-500 text-xs font-mono uppercase tracking-widest mt-1">Chapter {lesson.chapter} • Page {currentSlide + 1}</p>
-                </div>
+              <div className="min-w-0">
+                <h1 className="font-display text-title font-bold text-foreground">{lesson.title}</h1>
+                <p className="mt-1 font-mono text-label text-muted">
+                  Chapter {lesson.chapter} · Page {currentSlide + 1}
+                </p>
               </div>
             </div>
 
             {currentSlide === 0 && lesson.biteSized && (
-              <div className="mb-8 space-y-6">
-                <div className="p-6 bg-zinc-950/50 rounded-2xl border border-zinc-800 border-dashed">
-                  <h3 className="text-xl font-bold text-white mb-2">Meaning</h3>
-                  <p className="text-zinc-300 leading-relaxed">
+              <div className="mb-8 space-y-5">
+                <div className="rounded-card border border-dashed border-line bg-background p-5">
+                  <h3 className="mb-2 font-display text-section font-semibold text-foreground">Meaning</h3>
+                  <p className="text-body leading-relaxed text-foreground">
                     {humorPref === 'general' && lesson.biteSized.meaningGeneral ? lesson.biteSized.meaningGeneral : lesson.biteSized.meaning}
                   </p>
                 </div>
                 {((humorPref === 'tamil' && lesson.biteSized.funnyEgTamil) || (humorPref === 'general' && (lesson.biteSized.funnyEgGeneral || lesson.biteSized.funnyEgTamil))) && (
-                  <div className="p-6 bg-pink-950/20 rounded-2xl border border-pink-900/50">
-                    <h3 className="text-lg font-bold text-pink-400 mb-2">Funny Eg ({humorPref === 'tamil' ? 'Tamil' : 'General'})</h3>
-                    <p className="text-pink-200/90 leading-relaxed italic">
+                  <div className="rounded-card border border-line bg-accent-soft p-5">
+                    <h3 className="mb-2 font-display text-section font-semibold text-accent-strong">
+                      Funny example ({humorPref === 'tamil' ? 'Tamil' : 'General'})
+                    </h3>
+                    <p className="text-small italic leading-relaxed text-foreground">
                       &quot;{humorPref === 'general' && lesson.biteSized.funnyEgGeneral ? lesson.biteSized.funnyEgGeneral : lesson.biteSized.funnyEgTamil}&quot;
                     </p>
                   </div>
                 )}
               </div>
             )}
-            
+
             {currentSlide === 0 && !lesson.biteSized && lesson.deepConcept && (
-              <div className="mb-8 space-y-6">
-                <div className="p-6 bg-zinc-950/50 rounded-2xl border border-zinc-800 border-dashed">
-                  <h3 className="text-xl font-bold text-white mb-2">What is it?</h3>
-                  <p className="text-zinc-300 leading-relaxed">{lesson.deepConcept.whatIsIt}</p>
+              <div className="mb-8 space-y-5">
+                <div className="rounded-card border border-dashed border-line bg-background p-5">
+                  <h3 className="mb-2 font-display text-section font-semibold text-foreground">What is it?</h3>
+                  <p className="text-body leading-relaxed text-foreground">{lesson.deepConcept.whatIsIt}</p>
                 </div>
-                <div className="p-6 bg-zinc-950/50 rounded-2xl border border-zinc-800 border-dashed">
-                  <h3 className="text-xl font-bold text-white mb-2">Under the Hood</h3>
-                  <p className="text-zinc-300 leading-relaxed">{lesson.deepConcept.underTheHood}</p>
+                <div className="rounded-card border border-dashed border-line bg-background p-5">
+                  <h3 className="mb-2 font-display text-section font-semibold text-foreground">Under the Hood</h3>
+                  <p className="text-body leading-relaxed text-foreground">{lesson.deepConcept.underTheHood}</p>
                 </div>
               </div>
             )}
-            
+
             {currentSlide === 0 && !lesson.biteSized && lesson.humor && lesson.humor[humorPref] && (
-              <div className="mb-8 space-y-6">
-                <div className="p-6 bg-pink-950/20 rounded-2xl border border-pink-900/50">
-                  <h3 className="text-lg font-bold text-pink-400 mb-2">Analogy ({humorPref === 'tamil' ? 'Tamil' : 'General'})</h3>
-                  <p className="text-pink-200/90 leading-relaxed italic">&quot;{lesson.humor[humorPref].analogy}&quot;</p>
+              <div className="mb-8 space-y-5">
+                <div className="rounded-card border border-line bg-accent-soft p-5">
+                  <h3 className="mb-2 font-display text-section font-semibold text-accent-strong">
+                    Analogy ({humorPref === 'tamil' ? 'Tamil' : 'General'})
+                  </h3>
+                  <p className="text-small italic leading-relaxed text-foreground">
+                    &quot;{lesson.humor[humorPref].analogy}&quot;
+                  </p>
                   {lesson.humor[humorPref].punchline && (
-                    <p className="text-pink-300 mt-2 font-bold">{lesson.humor[humorPref].punchline}</p>
+                    <p className="mt-2 text-small font-semibold text-accent-strong">{lesson.humor[humorPref].punchline}</p>
                   )}
                 </div>
               </div>
@@ -341,26 +357,30 @@ export default function LessonExplanationPage() {
               >
                 {hasWorkoutSteps ? (
                   <>
-                    <h2 className="text-xl font-bold mb-4 text-white">{currentExample?.title || "Workout Step"}</h2>
+                    <h2 className="mb-3 font-display text-section font-semibold text-foreground">
+                      {currentExample?.title || 'Workout step'}
+                    </h2>
                     {isPython && currentExample?.explanation && (
-                      <p className="text-zinc-300 mb-4 leading-relaxed">
+                      <p className="mb-4 text-body leading-relaxed text-foreground">
                         {currentExample.explanation}
                       </p>
                     )}
-                    <p className="text-lg text-zinc-300 leading-relaxed font-medium">
+                    <p className="text-body font-medium leading-relaxed text-foreground">
                       {currentExample?.lineExplanation}
                     </p>
                     {currentExample?.memeNote && (
-                      <p className="mt-4 text-sm text-yellow-400 italic font-mono">
-                        Note: {currentExample.memeNote}
+                      <p className="mt-4 flex items-start gap-1.5 font-mono text-small italic text-muted">
+                        <Lightbulb size={14} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
+                        <span>Note: {currentExample.memeNote}</span>
                       </p>
                     )}
                     {(currentExample?.proudTamil || currentExample?.proudGeneral) && (
-                      <div className="mt-4 p-4 rounded-xl bg-emerald-950/30 border border-emerald-900/50 shadow-[0_0_15px_rgba(16,185,129,0.15)]">
-                        <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 block mb-1">
-                          🎉 Proud Victory Quote
+                      <div className="mt-4 rounded-card border border-success/30 bg-success/10 p-4">
+                        <span className="mb-1 flex items-center gap-1.5 text-label font-medium text-success">
+                          <CheckCircle2 size={14} aria-hidden="true" />
+                          Proud victory quote
                         </span>
-                        <p className="text-sm text-emerald-200 font-medium italic">
+                        <p className="text-small font-medium italic text-foreground">
                           &quot;{humorPref === 'tamil' ? currentExample.proudTamil || currentExample.proudGeneral : currentExample.proudGeneral || currentExample.proudTamil}&quot;
                         </p>
                       </div>
@@ -368,38 +388,40 @@ export default function LessonExplanationPage() {
                   </>
                 ) : (
                   <>
-                    <h2 className="text-xl font-bold mb-4 text-white">The Concept</h2>
-                    <p className="text-lg text-zinc-300 leading-relaxed font-medium">
-                      {currentExample?.explanation || "No explanation provided for this example."}
+                    <h2 className="mb-3 font-display text-section font-semibold text-foreground">The concept</h2>
+                    <p className="text-body font-medium leading-relaxed text-foreground">
+                      {currentExample?.explanation || 'No explanation provided for this example.'}
                     </p>
                   </>
                 )}
               </motion.div>
             </AnimatePresence>
           </div>
-          
-          <div className="mt-6 pt-6 border-t border-zinc-800/50 flex justify-between items-center lg:justify-start">
-            <button 
+
+          <div className="mt-6 flex items-center justify-between border-t border-line pt-5 lg:justify-start">
+            <button
+              type="button"
               onClick={handlePrev}
               disabled={currentSlide === 0}
-              className="px-6 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-full font-bold disabled:opacity-30 transition-all flex items-center gap-2"
+              className={buttonClasses({ variant: 'secondary', size: 'sm' })}
             >
-              ← Prev Page
+              <ChevronLeft size={15} aria-hidden="true" />
+              <span>Previous page</span>
             </button>
-            <div className="lg:hidden text-zinc-500 text-sm font-mono">
+            <div className="font-mono text-label text-muted lg:hidden">
               {currentSlide + 1} / {examples.length}
             </div>
           </div>
         </div>
 
         {/* RIGHT PAGE: Code & Execution */}
-        <div className="w-full lg:w-1/2 flex flex-col p-8 md:p-12 bg-zinc-950 relative min-h-[500px]">
-          
+        <div className="relative flex min-h-[500px] flex-col bg-background p-5 sm:p-8">
           <div className="flex-1">
-            <h2 className="text-xl font-bold mb-6 text-zinc-100 flex items-center gap-2">
-              <span className="text-pink-500">{"</>"}</span> The Code
+            <h2 className="mb-5 flex items-center gap-2 font-display text-section font-semibold text-foreground">
+              <Code2 size={18} className="text-accent-strong" aria-hidden="true" />
+              The code
             </h2>
-            
+
             <AnimatePresence mode="wait">
               <motion.div
                 key={`code-${currentSlide}`}
@@ -407,89 +429,91 @@ export default function LessonExplanationPage() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.3 }}
-                className="relative group/code delay-100"
+                className="relative"
               >
-                <div className="bg-[#0c0c0c] p-6 rounded-2xl border border-zinc-800 font-mono text-sm md:text-base text-zinc-300 overflow-x-auto shadow-inner shadow-black/50">
-                  <pre><code>{currentExample?.code || "// No code available"}</code></pre>
+                <div className="overflow-x-auto rounded-card border border-line bg-surface p-5 pr-4 font-mono text-small text-foreground sm:p-6">
+                  <pre><code>{currentExample?.code || '// No code available'}</code></pre>
                 </div>
-                <motion.button 
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleExplain(currentExample?.code || "")}
+                <button
+                  type="button"
+                  onClick={() => handleExplain(currentExample?.code || '')}
                   disabled={isRoasting || !currentExample?.code}
-                  className="absolute top-4 right-4 bg-pink-600 hover:bg-pink-500 text-white text-xs font-bold py-2 px-4 rounded-xl opacity-90 hover:opacity-100 transition-colors shadow-lg hover:shadow-pink-500/20 disabled:opacity-50"
+                  className={buttonClasses({
+                    variant: 'secondary',
+                    size: 'sm',
+                    className: 'mt-3 w-full sm:absolute sm:right-3 sm:top-3 sm:mt-0 sm:w-auto',
+                  })}
                 >
-                  {isRoasting ? 'Thinking...' : 'Explain this 🤔'}
-                </motion.button>
+                  {isRoasting ? 'Thinking...' : 'Explain this'}
+                </button>
               </motion.div>
             </AnimatePresence>
 
             {/* Roast Results */}
             {(isRoasting || roastError || roastData) && (
-              <div className="mt-6 animate-in fade-in slide-in-from-top-4 duration-500">
+              <div className="mt-6 space-y-3">
                 {isRoasting && (
-                  <div className="flex justify-center py-4 text-pink-400">
-                    <span className="animate-pulse font-bold tracking-widest text-lg">{roastStatus} 🔥</span>
+                  <div className="rounded-card border border-line bg-surface p-4">
+                    <Spinner label={roastStatus || 'Bugsy is reading your code'} />
                   </div>
                 )}
-                {roastError && <div className="text-red-400 text-sm text-center bg-red-950/30 p-4 rounded-xl border border-red-900/50">{roastError}</div>}
+                {roastError && (
+                  <div role="alert" className="rounded-control border border-danger/40 bg-danger/10 p-4 text-small text-danger">
+                    {roastError}
+                  </div>
+                )}
                 {roastData && !isRoasting && (
-                   <div className="scale-95 origin-top">
-                     <RoastCard 
-                       roast={roastData.roast}
-                       fix={roastData.fix}
-                       mood={roastData.mood}
-                       gifUrl={roastData.gifUrl}
-                       onDismiss={() => clearRoast()}
-                       onReplayAudio={() => playMemeSound(false, humorPref)}
-                     />
-                   </div>
+                  <div>
+                    <RoastCard
+                      roast={roastData.roast}
+                      fix={roastData.fix}
+                      mood={roastData.mood}
+                      gifUrl={roastData.gifUrl}
+                      onDismiss={() => clearRoast()}
+                      onReplayAudio={() => playMemeSound(false, humorPref)}
+                    />
+                  </div>
                 )}
               </div>
             )}
           </div>
 
           {/* Right Page Footer (Next/Execution) */}
-          <div className="mt-8 pt-6 border-t border-zinc-800/50 flex flex-col sm:flex-row items-center justify-between gap-4">
-            
+          <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-line pt-5 sm:flex-row">
             {/* Desktop page indicator */}
-            <div className="hidden lg:flex gap-2">
+            <div className="hidden items-center gap-2 lg:flex" aria-hidden="true">
               {examples.map((_: any, idx: number) => (
-                <div 
-                  key={idx} 
-                  className={`w-2 h-2 rounded-full transition-all ${currentSlide === idx ? 'bg-pink-500 scale-125' : 'bg-zinc-800'}`}
+                <span
+                  key={idx}
+                  className={`h-2 w-2 rounded-full transition-colors ${
+                    currentSlide === idx ? 'bg-accent-strong' : 'bg-line-strong'
+                  }`}
                 />
               ))}
             </div>
 
             {currentSlide === examples.length - 1 ? (
-              <motion.button 
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.95 }}
+              <button
+                type="button"
                 onClick={handleNext}
-                className="w-full sm:w-auto px-8 py-3 bg-pink-600 hover:bg-pink-500 text-white rounded-full font-bold transition-colors shadow-lg shadow-pink-600/20 flex items-center justify-center gap-3 animate-in zoom-in duration-300 group"
+                className={buttonClasses({ variant: 'primary', className: 'w-full sm:w-auto' })}
               >
-                <span>Code It Now</span>
-                <span className="group-hover:translate-x-1 transition-transform">🚀</span>
-              </motion.button>
+                <span>Code it now</span>
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
             ) : (
-              <motion.button 
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.95 }}
+              <button
+                type="button"
                 onClick={handleNext}
-                className="w-full sm:w-auto px-8 py-3 bg-zinc-100 hover:bg-white text-zinc-900 rounded-full font-bold transition-colors flex items-center justify-center gap-2 group"
+                className={buttonClasses({ variant: 'secondary', className: 'w-full sm:w-auto' })}
               >
-                <span>Turn Page</span>
-                <span className="group-hover:translate-x-1 transition-transform">➔</span>
-              </motion.button>
+                <span>Turn page</span>
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
             )}
           </div>
-          
         </div>
-        
       </div>
-      
-    </div>
+    </PageShell>
   );
 }
-
