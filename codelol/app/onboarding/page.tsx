@@ -1,45 +1,65 @@
+// agent-notes: { ctx: "Immersive three-step onboarding wizard for username, humor style and learning language", deps: ["@/lib/supabase/client", "@/components/Bugsy", "@/lib/humorLanguages", "@/lib/languages"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AlertCircle, CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { Bugsy } from '@/components/Bugsy';
+import { HUMOR_LANGUAGES } from '@/lib/humorLanguages';
+import { LANGUAGE_LIST } from '@/lib/languages';
+import type { HumorPreference } from '@/lib/python/types';
+import { buttonClasses } from '@/components/ui/Button';
 
-const slideVariants = {
-  enter: (direction: number) => ({
-    x: direction > 0 ? 80 : -80,
-    opacity: 0,
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-  },
-  exit: (direction: number) => ({
-    x: direction > 0 ? -80 : 80,
-    opacity: 0,
-  }),
+const HUMOR_TITLES: Record<HumorPreference, string> = {
+  general: 'General Meme Sense',
+  tamil: 'Tamil Comedy Sense',
+  kannada: 'Kannada Comedy Sense',
+  malayalam: 'Malayalam Comedy Sense',
+  telugu: 'Telugu Comedy Sense',
+  hindi: 'Hindi Comedy Sense',
+};
+
+const HUMOR_SUBTITLES: Record<HumorPreference, string> = {
+  general: 'Global dev memes and tech humor',
+  tamil: 'Kollywood and local references',
+  kannada: 'Sandalwood and local references',
+  malayalam: 'Mollywood and local references',
+  telugu: 'Tollywood and local references',
+  hindi: 'Bollywood and local references',
+};
+
+const LANGUAGE_SUBTITLES: Record<string, string> = {
+  javascript: 'The language of the web. Build interactive sites.',
+  typescript: 'Typed JavaScript for larger apps.',
+  python: 'Great for beginners, data science, and AI.',
+  c: 'Low-level memory and systems programming.',
+  cpp: 'Games, performance, and systems.',
+  java: 'Enterprise backends and Android.',
+  rust: 'Memory safety without garbage collection.',
+  sql: 'Query and shape relational databases.',
 };
 
 // Deterministic confetti particles for celebratory animation
 const CONFETTI_PARTICLES = Array.from({ length: 24 }, (_, i) => {
   const angle = (i / 24) * 2 * Math.PI;
   const distance = 120 + (i % 6) * 35;
-  const colors = ['bg-indigo-500', 'bg-purple-500', 'bg-blue-400', 'bg-pink-400'];
+  const colors = ['bg-accent', 'bg-accent-strong', 'bg-success', 'bg-warning'];
   return {
     id: i,
     x: Math.cos(angle) * distance,
     y: Math.sin(angle) * distance,
     scale: 0.8 + (i % 4) * 0.3,
     rotate: (i * 45) % 360,
-    duration: 1.2 + (i % 5) * 0.2,
     color: colors[i % colors.length],
   };
 });
 
+const INPUT_CLASSES =
+  'focus-ring w-full rounded-control border border-line bg-background px-3.5 py-3 pr-10 text-body text-foreground placeholder:text-faint transition-colors hover:border-line-strong';
+
 export default function Onboarding() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [direction, setDirection] = useState(1);
 
   // Step 1 State
   const [username, setUsername] = useState('');
@@ -47,10 +67,10 @@ export default function Onboarding() {
   const [isUsernameAvailable, setIsUsernameAvailable] = useState<boolean | null>(null);
 
   // Step 2 State
-  const [humorPref, setHumorPref] = useState<'general' | 'tamil' | null>(null);
+  const [humorPref, setHumorPref] = useState<HumorPreference | null>(null);
 
   // Step 3 State
-  const [langPref, setLangPref] = useState<'javascript' | 'python' | null>(null);
+  const [langPref, setLangPref] = useState<string | null>(null);
 
   // General State
   const [loading, setLoading] = useState(false);
@@ -81,7 +101,7 @@ export default function Onboarding() {
 
       if (queryError) {
         console.error('Error checking username:', queryError);
-        setError('Error checking username availability');
+        setError("We couldn't check that username. Try again in a moment.");
         setCheckingUsername(false);
         return false;
       }
@@ -100,6 +120,7 @@ export default function Onboarding() {
     } catch (err: unknown) {
       console.error('Check username error:', err);
       setCheckingUsername(false);
+      setError("We couldn't check that username. Try again in a moment.");
       return false;
     }
   };
@@ -117,7 +138,6 @@ export default function Onboarding() {
     }
 
     setError('');
-    setDirection(1);
     setStep(2);
   };
 
@@ -127,7 +147,6 @@ export default function Onboarding() {
       return;
     }
     setError('');
-    setDirection(1);
     setStep(3);
   };
 
@@ -143,7 +162,7 @@ export default function Onboarding() {
     try {
       const { data: { user }, error: userError } = await supabase.auth.getUser();
       if (userError || !user) {
-        setError('User not found. Please log in again.');
+        setError("We couldn't find your account. Sign in again and retry.");
         setLoading(false);
         return;
       }
@@ -163,9 +182,9 @@ export default function Onboarding() {
         if (profileError.code === '23505') {
           setError('That username was just taken, try another');
           setStep(1);
-          setDirection(-1);
         } else {
-          setError(profileError.message);
+          console.error('Onboarding save failed:', profileError);
+          setError("We couldn't save your setup. Try again in a moment.");
         }
         setLoading(false);
       } else {
@@ -177,8 +196,8 @@ export default function Onboarding() {
         }, 1500);
       }
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Failed to complete setup';
-      setError(message);
+      console.error('Onboarding error:', err);
+      setError("We couldn't save your setup. Try again in a moment.");
       setLoading(false);
     }
   };
@@ -186,307 +205,219 @@ export default function Onboarding() {
   const handleBack = () => {
     if (step > 1) {
       setError('');
-      setDirection(-1);
       setStep((prev) => (prev - 1) as 1 | 2 | 3);
     }
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, ease: "easeOut" as const }
-    }
-  };
+  const stepTitle =
+    step === 1 ? 'Choose Username' : step === 2 ? 'Pick Your Vibe' : 'Choose Your Language';
+  const stepDescription =
+    step === 1
+      ? 'This is how other coders will see you in arenas'
+      : step === 2
+        ? 'Choose the humor style that fits you best'
+        : 'What language do you want to master first?';
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-950 text-white overflow-hidden p-4 relative">
-      <motion.div 
-        className="absolute inset-0 z-0 opacity-20 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-indigo-900 via-zinc-950 to-zinc-950"
-        animate={{ backgroundPosition: ["0% 0%", "100% 100%", "0% 0%"] }}
-        transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-      />
-      
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="relative z-10 w-full max-w-md p-8 rounded-3xl bg-zinc-900/60 backdrop-blur-2xl border border-zinc-800/50 shadow-2xl"
-      >
-        {/* Top Header with Bugsy and Progress */}
-        <div className="flex flex-col items-center mb-6 relative">
-          <div className="absolute -top-14 -left-8 z-20">
-            <Bugsy mood={success ? "laughing" : step === 2 ? "happy" : "idle"} size={64} />
+    <div className="relative flex min-h-[100dvh] items-start justify-center overflow-hidden bg-background px-4 py-8 text-foreground sm:items-center">
+      <div className="relative w-full max-w-lg rounded-panel border border-line bg-surface p-5 shadow-card sm:p-8">
+        {/* Header: Bugsy inside the flow + progress */}
+        <div className="mb-6 flex items-start gap-3">
+          <div className="shrink-0">
+            <Bugsy mood={success ? 'laughing' : step === 2 ? 'happy' : 'idle'} size={52} />
           </div>
-
-          <div className="flex items-center justify-between w-full px-2 mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">
-              Step {step} of 3
-            </span>
-            <div className="flex items-center gap-1.5">
-              {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    i === step
-                      ? 'w-10 bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.6)]'
-                      : i < step
-                      ? 'w-4 bg-emerald-500'
-                      : 'w-4 bg-zinc-800'
-                  }`}
-                />
-              ))}
+          <div className="min-w-0 flex-1 pt-1">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <span className="font-mono text-label font-medium text-muted">Step {step} of 3</span>
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                {[1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      i === step ? 'w-8 bg-accent' : i < step ? 'w-4 bg-success' : 'w-4 bg-line'
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
+            <h1 className="font-display text-title font-bold text-foreground">{stepTitle}</h1>
+            <p className="mt-1 text-small text-muted">{stepDescription}</p>
           </div>
-
-          <h1 className="text-2xl font-semibold text-[#f4f4f6] text-center">
-            {step === 1 ? 'Choose Username' : step === 2 ? 'Pick Your Vibe' : 'Choose Your Language'}
-          </h1>
-          <p className="text-zinc-400 mt-1 text-xs text-center font-medium">
-            {step === 1
-              ? 'This is how other coders will see you in arenas'
-              : step === 2
-              ? 'Choose the humor style that fits you best'
-              : 'What language do you want to master first?'}
-          </p>
         </div>
 
         {/* Inline Error Message */}
-        <AnimatePresence mode="wait">
-          {error && (
-            <motion.div 
-              key="error"
-              initial={{ opacity: 0, height: 0, y: -10 }} 
-              animate={{ opacity: 1, height: 'auto', y: 0 }}
-              exit={{ opacity: 0, height: 0, y: -10 }}
-              className="bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-xl text-sm font-medium text-center mb-4"
-            >
-              {error}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {error && (
+          <div
+            role="alert"
+            className="mb-4 flex items-start gap-2 rounded-control border border-danger/40 bg-danger/10 p-3 text-small font-medium text-danger"
+          >
+            <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
 
         {/* Step Wizard Content */}
-        <div className="relative overflow-hidden min-h-[220px]">
-          <AnimatePresence mode="wait" custom={direction}>
-            {step === 1 && (
-              <motion.div
-                key="step1"
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.35, ease: "easeInOut" }}
-                className="space-y-4 pt-2"
-              >
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider ml-1">
-                    Username
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      placeholder="Enter your username"
-                      value={username}
-                      onChange={(e) => {
-                        setUsername(e.target.value);
-                        setIsUsernameAvailable(null);
-                        setError('');
-                      }}
-                      onBlur={() => {
-                        if (username.trim()) {
-                          checkUsernameUniqueness(username);
-                        }
-                      }}
-                      required
-                      className="w-full bg-zinc-950/50 border border-zinc-800 rounded-xl px-4 py-3.5 pr-11 text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all"
-                    />
-                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center">
-                      {checkingUsername ? (
-                        <div className="w-5 h-5 border-2 border-indigo-400/30 border-t-indigo-400 rounded-full animate-spin" />
-                      ) : isUsernameAvailable === true ? (
-                        <svg className="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                        </svg>
-                      ) : isUsernameAvailable === false ? (
-                        <svg className="w-5 h-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                      ) : null}
-                    </div>
+        <div className="min-h-[220px]">
+          {step === 1 && (
+            <div className="space-y-4 pt-2">
+              <div>
+                <label htmlFor="onboarding-username" className="mb-1.5 block text-label font-medium text-muted">
+                  Username
+                </label>
+                <div className="relative">
+                  <input
+                    id="onboarding-username"
+                    type="text"
+                    placeholder="Enter your username"
+                    value={username}
+                    onChange={(e) => {
+                      setUsername(e.target.value);
+                      setIsUsernameAvailable(null);
+                      setError('');
+                    }}
+                    onBlur={() => {
+                      if (username.trim()) {
+                        checkUsernameUniqueness(username);
+                      }
+                    }}
+                    required
+                    className={INPUT_CLASSES}
+                  />
+                  <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center" aria-hidden="true">
+                    {checkingUsername ? (
+                      <Loader2 size={18} className="animate-spin text-accent-strong" />
+                    ) : isUsernameAvailable === true ? (
+                      <CheckCircle2 size={18} className="text-success" />
+                    ) : isUsernameAvailable === false ? (
+                      <XCircle size={18} className="text-danger" />
+                    ) : null}
                   </div>
                 </div>
-              </motion.div>
-            )}
+              </div>
+            </div>
+          )}
 
-            {step === 2 && (
-              <motion.div
-                key="step2"
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.35, ease: "easeInOut" }}
-                className="space-y-3 pt-1"
-              >
-                <button 
-                  type="button"
-                  onClick={() => { setHumorPref('general'); setError(''); }}
-                  className={`p-4 rounded-xl border transition-all text-left flex items-center justify-between w-full ${humorPref === 'general' ? 'border-indigo-500 bg-indigo-500/10 shadow-[0_0_20px_rgba(99,102,241,0.2)]' : 'border-zinc-800 bg-zinc-950/50 text-zinc-400 hover:border-zinc-700'}`}
-                >
-                  <div>
-                    <div className={`text-base font-bold mb-0.5 ${humorPref === 'general' ? 'text-indigo-400' : 'text-zinc-300'}`}>General Meme Sense</div>
-                    <div className="text-xs opacity-70">Global Dev Memes & Tech Humor</div>
-                  </div>
-                  {humorPref === 'general' && (
-                    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-4 h-4 rounded-full bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
-                  )}
-                </button>
-                <button 
-                  type="button"
-                  onClick={() => { setHumorPref('tamil'); setError(''); }}
-                  className={`p-4 rounded-xl border transition-all text-left flex items-center justify-between w-full ${humorPref === 'tamil' ? 'border-purple-500 bg-purple-500/10 shadow-[0_0_20px_rgba(168,85,247,0.2)]' : 'border-zinc-800 bg-zinc-950/50 text-zinc-400 hover:border-zinc-700'}`}
-                >
-                  <div>
-                    <div className={`text-base font-bold mb-0.5 ${humorPref === 'tamil' ? 'text-purple-400' : 'text-zinc-300'}`}>Tamil Comedy Sense</div>
-                    <div className="text-xs opacity-70">Kollywood & Local References</div>
-                  </div>
-                  {humorPref === 'tamil' && (
-                    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-4 h-4 rounded-full bg-purple-500 shadow-[0_0_10px_rgba(168,85,247,0.5)]" />
-                  )}
-                </button>
-              </motion.div>
-            )}
+          {step === 2 && (
+            <div role="radiogroup" aria-label="Humor style" className="space-y-3 pt-1">
+              {HUMOR_LANGUAGES.map((lang) => {
+                const active = humorPref === lang.id;
+                return (
+                  <button
+                    key={lang.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => {
+                      setHumorPref(lang.id);
+                      setError('');
+                    }}
+                    className={`focus-ring flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-control border p-4 text-left transition-colors ${
+                      active
+                        ? 'border-accent-strong/60 bg-accent-soft'
+                        : 'border-line bg-background hover:border-line-strong hover:bg-surface-raised'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className={`text-body font-semibold ${active ? 'text-accent-strong' : 'text-foreground'}`}>
+                        {HUMOR_TITLES[lang.id]}
+                      </div>
+                      <div className="text-small text-muted">{HUMOR_SUBTITLES[lang.id]}</div>
+                    </div>
+                    {active && (
+                      <span className="h-4 w-4 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
-            {step === 3 && (
-              <motion.div
-                key="step3"
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.35, ease: "easeInOut" }}
-                className="space-y-3 pt-1"
-              >
-                <button 
-                  type="button"
-                  onClick={() => { setLangPref('javascript'); setError(''); }}
-                  className={`p-4 rounded-xl border transition-all text-left flex items-center justify-between w-full ${langPref === 'javascript' ? 'border-yellow-500 bg-yellow-500/10 shadow-[0_0_20px_rgba(234,179,8,0.2)]' : 'border-zinc-800 bg-zinc-950/50 text-zinc-400 hover:border-zinc-700'}`}
-                >
-                  <div>
-                    <div className={`text-base font-bold mb-0.5 ${langPref === 'javascript' ? 'text-yellow-400' : 'text-zinc-300'}`}>JavaScript (JS)</div>
-                    <div className="text-xs opacity-70">The language of the web. Build interactive sites.</div>
-                  </div>
-                  {langPref === 'javascript' && (
-                    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-4 h-4 rounded-full bg-yellow-500 shadow-[0_0_10px_rgba(234,179,8,0.5)]" />
-                  )}
-                </button>
-                <button 
-                  type="button"
-                  onClick={() => { setLangPref('python'); setError(''); }}
-                  className={`p-4 rounded-xl border transition-all text-left flex items-center justify-between w-full ${langPref === 'python' ? 'border-blue-500 bg-blue-500/10 shadow-[0_0_20px_rgba(59,130,246,0.2)]' : 'border-zinc-800 bg-zinc-950/50 text-zinc-400 hover:border-zinc-700'}`}
-                >
-                  <div>
-                    <div className={`text-base font-bold mb-0.5 ${langPref === 'python' ? 'text-blue-400' : 'text-zinc-300'}`}>Python</div>
-                    <div className="text-xs opacity-70">Great for beginners, data science, and AI.</div>
-                  </div>
-                  {langPref === 'python' && (
-                    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-4 h-4 rounded-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]" />
-                  )}
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {step === 3 && (
+            <div
+              role="radiogroup"
+              aria-label="Primary learning language"
+              className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2"
+            >
+              {LANGUAGE_LIST.map((lang) => {
+                const active = langPref === lang.id;
+                return (
+                  <button
+                    key={lang.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => {
+                      setLangPref(lang.id);
+                      setError('');
+                    }}
+                    className={`focus-ring flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-control border p-3.5 text-left transition-colors ${
+                      active
+                        ? 'border-accent-strong/60 bg-accent-soft'
+                        : 'border-line bg-background hover:border-line-strong hover:bg-surface-raised'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className={`text-body font-semibold ${active ? 'text-accent-strong' : 'text-foreground'}`}>
+                        {lang.label}
+                      </div>
+                      <div className="text-small text-muted">
+                        {LANGUAGE_SUBTITLES[lang.id] || 'Start learning this language.'}
+                      </div>
+                    </div>
+                    {active && (
+                      <span className="h-4 w-4 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Footer Navigation Buttons */}
-        <div className="flex items-center gap-3 pt-6">
+        <div className="flex items-center gap-3 border-t border-line pt-6">
           <button
             type="button"
             onClick={handleBack}
             disabled={step === 1 || loading}
-            className={`px-5 h-12 rounded-xl border border-zinc-800 text-sm font-semibold transition-all ${
-              step === 1 ? 'opacity-40 cursor-not-allowed text-zinc-600' : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
-            }`}
+            className={buttonClasses({ variant: 'secondary', className: 'px-5' })}
           >
             Back
           </button>
 
-          <motion.button
+          <button
             type="button"
             onClick={step === 1 ? handleStep1Next : step === 2 ? handleStep2Next : handleStep3Finish}
             disabled={loading || checkingUsername}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="flex-1 h-11 bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white rounded-lg font-semibold disabled:opacity-50 flex items-center justify-center transition-all overflow-hidden"
+            className={buttonClasses({ variant: 'primary', className: 'flex-1' })}
           >
-            <AnimatePresence mode="wait">
-              {loading || checkingUsername ? (
-                <motion.div 
-                  key="loading"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"
-                />
-              ) : success ? (
-                <motion.div 
-                  key="success"
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="flex items-center gap-2"
-                >
-                  <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span>Ready!</span>
-                </motion.div>
-              ) : (
-                <motion.span
-                  key="label"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                >
-                  {step === 3 ? 'Finish' : 'Next'}
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </motion.button>
+            {loading || checkingUsername ? (
+              <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+            ) : success ? (
+              <>
+                <CheckCircle2 size={16} aria-hidden="true" />
+                <span>Ready!</span>
+              </>
+            ) : (
+              <span>{step === 3 ? 'Finish' : 'Next'}</span>
+            )}
+          </button>
         </div>
 
         {/* Celebratory particles on success */}
-        <AnimatePresence>
-          {success && (
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden rounded-3xl"
-            >
-              {CONFETTI_PARTICLES.map((p) => (
-                <motion.div
-                  key={p.id}
-                  initial={{ x: 0, y: 0, scale: 0, opacity: 1 }}
-                  animate={{ 
-                    x: p.x, 
-                    y: p.y,
-                    scale: p.scale,
-                    opacity: 0,
-                    rotate: p.rotate
-                  }}
-                  transition={{ duration: p.duration, ease: "easeOut" }}
-                  className={`absolute w-3 h-3 rounded-sm ${p.color}`}
-                />
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+        {success && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden rounded-panel">
+            {CONFETTI_PARTICLES.map((p) => (
+              <span
+                key={p.id}
+                className={`absolute h-3 w-3 rounded-sm ${p.color}`}
+                style={{ transform: `translate(${p.x * 0.35}px, ${p.y * 0.35}px) scale(${p.scale}) rotate(${p.rotate}deg)` }}
+                aria-hidden="true"
+              />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,15 +1,31 @@
-// agent-notes: { ctx: "Battle room page with multiplayer HUD, live progress meters, and dynamic countdown timer", deps: ["@/hooks/useBattle", "@/lib/battles", "@/lib/problems", "@/lib/executor", "@/components/Bugsy"], state: "active", last: "sato@2026-10-31" }
+// agent-notes: { ctx: "Battle room page with multiplayer HUD, live progress meters, and dynamic countdown timer", deps: ["@/hooks/useBattle", "@/lib/battles", "@/lib/problems", "@/lib/executor", "@/components/Bugsy"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useBattle } from '@/hooks/useBattle';
 import { startBattle, updateParticipantProgress, finishBattle, joinBattle } from '@/lib/battles';
 import { problems } from '@/lib/problems';
 import { ARENA_PROBLEMS, ArenaDsaLanguage } from '@/lib/practice/arenaProblems';
 import { executeCode } from '@/lib/executor';
-import { MessageSquare, Send, Share2, Copy, Check } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  Crown,
+  MessageSquare,
+  Send,
+  Share2,
+  Swords,
+  XCircle,
+} from 'lucide-react';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Spinner } from '@/components/ui/Spinner';
+import { buttonClasses } from '@/components/ui/Button';
 import { Bugsy } from '@/components/Bugsy';
 import Link from 'next/link';
 import Confetti from 'react-confetti';
@@ -540,54 +556,89 @@ let _log = [];
   };
 
   if (loading && !battle) {
-    return <div className="min-h-screen bg-zinc-950 flex items-center justify-center text-white">Loading...</div>;
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-background px-4">
+        <Spinner label="Loading battle" />
+      </div>
+    );
   }
 
   if (!battle) {
-    return <div className="min-h-screen bg-zinc-950 flex items-center justify-center text-white text-2xl font-bold">Battle not found 😢</div>;
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-12">
+        <div className="w-full max-w-lg">
+          <EmptyState
+            title="Battle not found"
+            description="That lobby code may be wrong, expired, or the room already closed."
+            icon={<AlertCircle size={26} />}
+            action={
+              <button
+                type="button"
+                onClick={() => router.push('/battle')}
+                className={buttonClasses({ variant: 'primary' })}
+              >
+                Back to lobby
+              </button>
+            }
+          />
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="flex flex-col h-screen bg-zinc-950 text-zinc-50 font-sans overflow-hidden">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
       {showConfetti && <Confetti recycle={false} numberOfPieces={500} />}
-      
+
       {/* Header */}
-      <header className="h-16 border-b border-zinc-800/80 flex items-center justify-between px-4 md:px-6 shrink-0 bg-zinc-950/90 backdrop-blur-md z-10">
-        <div className="flex items-center gap-3">
-          <Link href="/battle" className="text-xs font-semibold text-zinc-400 hover:text-white px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition-all">
-            ← Exit Arena
+      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-background/95 px-4 py-3 backdrop-blur-md md:px-6">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Link
+            href="/battle"
+            className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'shrink-0' })}
+          >
+            <ArrowLeft size={14} aria-hidden="true" />
+            <span>Exit arena</span>
           </Link>
-          <div className="h-5 w-px bg-zinc-800 hidden sm:block"></div>
+          <div className="hidden h-5 w-px bg-line sm:block" />
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest hidden sm:inline">Room</span>
-            <span className="text-xs md:text-sm font-mono font-black px-2.5 py-1 rounded-md bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 tracking-wider">
+            <span className="hidden text-label text-muted sm:inline">Room</span>
+            <span className="rounded-control border border-line bg-surface px-2.5 py-1 font-mono text-small font-semibold tracking-wider text-accent-strong">
               {battle.room_code}
             </span>
           </div>
         </div>
-        
+
         {battle.status === 'active' && (
-          <div className={`flex items-center gap-2 px-4 py-1 rounded-full font-mono font-black text-lg md:text-xl tracking-wider transition-all ${
-            timeRemaining !== null && timeRemaining <= 30
-              ? 'bg-red-500/20 border border-red-500/80 text-red-400 shadow-[0_0_25px_rgba(239,68,68,0.4)] animate-pulse'
-              : timeRemaining !== null && timeRemaining <= 60
-              ? 'bg-amber-500/20 border border-amber-500/50 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.25)]'
-              : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400'
-          }`}>
-            <span className="text-sm">⏱️</span>
+          <div
+            role="timer"
+            aria-label="Time remaining"
+            className={`flex items-center gap-1.5 rounded-control border px-3 py-1 font-mono text-section font-semibold tabular-nums ${
+              timeRemaining !== null && timeRemaining <= 30
+                ? 'border-danger/60 bg-danger/10 text-danger'
+                : timeRemaining !== null && timeRemaining <= 60
+                  ? 'border-warning/50 bg-warning/10 text-warning'
+                  : 'border-line bg-surface text-foreground'
+            }`}
+          >
+            <Clock size={15} aria-hidden="true" />
             <span>{formatTime(timeRemaining)}</span>
           </div>
         )}
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-zinc-300 bg-zinc-900/90 px-3 py-1.5 rounded-lg border border-zinc-800 max-w-[140px] sm:max-w-xs truncate">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="max-w-[140px] truncate text-small font-medium text-foreground sm:max-w-xs">
             {problem?.title}
           </span>
-          <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md border ${
-            problem?.difficulty === 'Beginner' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' :
-            problem?.difficulty === 'Intermediate' ? 'bg-amber-500/10 border-amber-500/30 text-amber-400' :
-            'bg-rose-500/10 border-rose-500/30 text-rose-400'
-          }`}>
+          <span
+            className={`shrink-0 rounded-control border px-2 py-0.5 text-label font-medium ${
+              problem?.difficulty === 'Beginner'
+                ? 'border-success/30 bg-success/10 text-success'
+                : problem?.difficulty === 'Intermediate'
+                  ? 'border-warning/30 bg-warning/10 text-warning'
+                  : 'border-danger/40 bg-danger/10 text-danger'
+            }`}
+          >
             {problem?.difficulty}
           </span>
         </div>
@@ -595,34 +646,42 @@ let _log = [];
 
       {/* WAITING STATE */}
       {battle.status === 'waiting' && (
-        <div className="flex-1 flex flex-col items-center justify-center p-6 relative">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-indigo-900/20 via-zinc-950 to-zinc-950 pointer-events-none"></div>
-          
-          <div className="z-10 flex flex-col items-center text-center max-w-2xl w-full">
-            <h2 className="text-4xl md:text-5xl font-semibold mb-4 text-[#f4f4f6] tracking-tight">
+        <div className="flex flex-1 flex-col items-center justify-center px-4 py-8 sm:px-6">
+          <div className="flex w-full max-w-2xl flex-col items-center text-center">
+            <h2 className="font-display text-title font-bold text-foreground">
               Waiting for combatants...
             </h2>
-            <p className="text-zinc-400 text-lg mb-12">Share room code <strong className="text-white font-mono bg-zinc-800 px-2 py-1 rounded">{battle.room_code}</strong> with your friends to join.</p>
-            
-            <div className="grid grid-cols-2 md:flex md:justify-center gap-6 mb-16 w-full">
+            <p className="mt-2 text-body text-muted">
+              Share room code{' '}
+              <strong className="rounded-control border border-line bg-surface-raised px-2 py-0.5 font-mono text-foreground">
+                {battle.room_code}
+              </strong>{' '}
+              with your friends to join.
+            </p>
+
+            <div className="mt-8 grid w-full grid-cols-2 gap-4 sm:flex sm:justify-center">
               {Array.from({ length: battle.max_players }).map((_, i) => {
                 const p = participants[i];
                 return (
-                  <motion.div 
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ delay: i * 0.1 }}
-                    key={p?.id || `empty-${i}`} 
-                    className={`w-32 h-40 rounded-2xl border-2 flex flex-col items-center justify-center p-4 gap-3 ${
-                      p ? 'bg-indigo-900/20 border-indigo-500/50 shadow-[0_0_20px_rgba(99,102,241,0.2)]' : 'bg-zinc-900/50 border-zinc-800 border-dashed'
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: i * 0.05 }}
+                    key={p?.id || `empty-${i}`}
+                    className={`flex h-36 w-full flex-col items-center justify-center gap-2.5 rounded-card border p-4 sm:w-32 ${
+                      p
+                        ? 'border-accent-strong/40 bg-accent-soft'
+                        : 'border-dashed border-line bg-surface/60'
                     }`}
                   >
-                    <div className={`w-16 h-16 rounded-full flex items-center justify-center font-bold text-2xl ${
-                      p ? 'bg-indigo-600 text-white' : 'bg-zinc-800 text-zinc-600'
-                    }`}>
+                    <div
+                      className={`flex h-14 w-14 items-center justify-center rounded-full font-display text-section font-semibold ${
+                        p ? 'bg-accent text-accent-ink' : 'bg-surface-raised text-muted'
+                      }`}
+                    >
                       {p?.profiles?.display_name?.charAt(0).toUpperCase() || '?'}
                     </div>
-                    <div className="font-bold text-sm text-center truncate w-full text-zinc-300">
+                    <div className="w-full truncate text-center text-small font-medium text-foreground">
                       {p?.profiles?.display_name || 'Waiting...'}
                     </div>
                   </motion.div>
@@ -630,74 +689,91 @@ let _log = [];
               })}
             </div>
 
-            {isHost ? (
-              <button
-                onClick={handleStart}
-                disabled={participants.length < 2}
-                className="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white px-12 py-4 rounded-full font-black text-xl shadow-[0_0_30px_rgba(79,70,229,0.4)] transition-all hover:scale-105"
-              >
-                Start Battle ⚔️
-              </button>
-            ) : (
-              <div className="text-zinc-500 font-medium animate-pulse">
-                Waiting for host to start...
-              </div>
-            )}
+            <div className="mt-8">
+              {isHost ? (
+                <button
+                  type="button"
+                  onClick={handleStart}
+                  disabled={participants.length < 2}
+                  className={buttonClasses({ variant: 'primary' })}
+                >
+                  <Swords size={16} aria-hidden="true" />
+                  <span>Start Battle</span>
+                </button>
+              ) : (
+                <p role="status" className="text-small font-medium text-muted">
+                  Waiting for host to start...
+                </p>
+              )}
+            </div>
 
             {/* Share Battle Room Link (Waiting Room) */}
-            <div className="mt-8 w-full max-w-md bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 text-left">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-300 uppercase tracking-wider">
-                  <Share2 size={13} className="text-emerald-400" /> Invite Players
+            <div className="mt-8 w-full rounded-card border border-line bg-surface p-4 text-left shadow-card">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-label font-medium text-muted">
+                  <Share2 size={14} className="text-accent-strong" aria-hidden="true" />
+                  Invite players
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyInviteLink}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-bold text-zinc-200 cursor-pointer"
+                  className={buttonClasses({ variant: 'secondary', size: 'sm' })}
                 >
-                  {copiedInvite ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-                  <span>{copiedInvite ? 'Copied Link' : 'Copy Link'}</span>
+                  {copiedInvite ? (
+                    <Check size={14} className="text-success" aria-hidden="true" />
+                  ) : (
+                    <Copy size={14} aria-hidden="true" />
+                  )}
+                  <span>{copiedInvite ? 'Copied link' : 'Copy link'}</span>
                 </button>
               </div>
-              <p className="text-xs text-zinc-400">
-                Share the invite link or room code <strong className="text-zinc-200 font-mono">{battle.room_code}</strong> to battle up to {battle.max_players} players.
+              <p className="text-small text-muted">
+                Share the invite link or room code{' '}
+                <strong className="font-mono text-foreground">{battle.room_code}</strong> to battle up
+                to {battle.max_players} players.
               </p>
             </div>
 
-            {/* Ephemeral Waiting Room Chat (disappears when match finishes) */}
-            <div className="mt-8 w-full max-w-md bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 text-left">
-              <div className="flex items-center justify-between text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
-                <span className="inline-flex items-center gap-1.5">
-                  <MessageSquare size={13} className="text-indigo-400" /> Arena Chat
+            {/* Ephemeral Waiting Room Chat */}
+            <div className="mt-4 w-full rounded-card border border-line bg-surface p-4 text-left shadow-card">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-label font-medium text-muted">
+                  <MessageSquare size={14} className="text-accent-strong" aria-hidden="true" />
+                  Arena chat
                 </span>
-                <span className="text-[10px] text-zinc-500 normal-case">Clears when match ends</span>
+                <span className="text-label text-muted">Clears when match ends</span>
               </div>
-              <div className="h-28 overflow-y-auto space-y-1.5 mb-3 pr-1 text-xs">
+              <div className="mb-3 h-28 space-y-1.5 overflow-y-auto pr-1 text-small">
                 {chatMessages.length === 0 ? (
-                  <p className="text-zinc-500 italic">No messages yet. Say hi before the match starts!</p>
+                  <p className="italic text-muted">No messages yet. Say hi before the match starts!</p>
                 ) : (
                   chatMessages.map((m) => (
-                    <div key={m.id} className="bg-zinc-950/70 rounded-lg px-2.5 py-1.5 border border-zinc-800/70">
-                      <span className="font-bold text-indigo-400">{m.senderName}: </span>
-                      <span className="text-zinc-200">{m.text}</span>
+                    <div key={m.id} className="rounded-control border border-line bg-background px-2.5 py-1.5">
+                      <span className="font-semibold text-accent-strong">{m.senderName}: </span>
+                      <span className="text-foreground">{m.text}</span>
                     </div>
                   ))
                 )}
                 <div ref={chatEndRef} />
               </div>
               <form onSubmit={handleSendChat} className="flex gap-2">
+                <label htmlFor="waiting-chat-input" className="sr-only">
+                  Message combatants
+                </label>
                 <input
+                  id="waiting-chat-input"
                   type="text"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   placeholder="Message combatants..."
-                  className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+                  className="focus-ring min-h-11 flex-1 rounded-control border border-line bg-background px-3 py-1.5 text-small text-foreground placeholder:text-faint"
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className={buttonClasses({ variant: 'secondary', size: 'sm' })}
                 >
-                  <Send size={12} /> Send
+                  <Send size={13} aria-hidden="true" />
+                  <span>Send</span>
                 </button>
               </form>
             </div>
@@ -707,93 +783,131 @@ let _log = [];
 
       {/* ACTIVE STATE */}
       {battle.status === 'active' && (
-        <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-          
+        <div className="flex flex-1 flex-col md:flex-row">
           {/* Editor & Output (Left 3/4) */}
-          <div className="w-full md:w-3/4 flex flex-col border-r border-zinc-800">
+          <div className="flex min-w-0 flex-1 flex-col border-b border-line md:border-b-0 md:border-r">
             {/* Editor */}
-            <div className="flex-1 flex flex-col bg-zinc-950 p-4 relative">
+            <div className="relative flex min-h-[360px] flex-1 flex-col bg-background p-4 sm:p-5">
               {myParticipantRecord?.finished && (
-                <div className="absolute inset-0 z-20 bg-zinc-950/80 backdrop-blur-sm flex flex-col items-center justify-center">
-                  <Bugsy size={100} mood="happy" />
-                  <h3 className="text-3xl font-black mt-6 mb-2 text-green-400 shadow-green-500/50 drop-shadow-lg">You finished!</h3>
-                  <p className="text-zinc-300 font-medium">Waiting for others or time to run out...</p>
+                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-background/90 px-4 text-center backdrop-blur-sm">
+                  <Bugsy size={96} mood="happy" />
+                  <h3 className="mt-4 font-display text-title font-bold text-success">You finished!</h3>
+                  <p className="mt-1 text-body text-muted">Waiting for others or time to run out...</p>
                 </div>
               )}
-              
-              <div className="flex justify-between items-center mb-3">
+
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-black text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="inline-flex items-center gap-1.5 text-label font-medium text-muted">
+                    <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
                     Editor
                   </span>
-                  <span className="text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">
+                  <span className="rounded-control border border-line bg-surface px-2 py-0.5 font-mono text-label text-muted">
                     {learningLanguage}
                   </span>
                 </div>
-                
+
                 <div className="flex items-center gap-3">
-                  <span className="text-[10px] font-mono text-zinc-500 hidden sm:inline">
-                    Tab: Indent
+                  <span className="hidden font-mono text-label text-muted sm:inline">
+                    Tab: indent
                   </span>
-                  <button 
+                  <button
+                    type="button"
                     onClick={handleSubmit}
                     disabled={isSubmitting || myParticipantRecord?.finished}
-                    className="bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] disabled:opacity-50 text-white text-xs md:text-sm font-semibold px-4 py-2 rounded-lg transition-all"
+                    className={buttonClasses({ variant: 'primary', size: 'sm' })}
                   >
                     {isSubmitting ? 'Compiling...' : 'Submit Code'}
                   </button>
                 </div>
               </div>
+              <label htmlFor="battle-code-editor" className="sr-only">
+                Solution code
+              </label>
               <textarea
+                id="battle-code-editor"
                 ref={textareaRef}
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 onKeyDown={handleKeyDown}
                 spellCheck={false}
                 disabled={myParticipantRecord?.finished}
-                className="flex-1 w-full bg-[#0a0a0f] text-zinc-200 font-mono text-sm p-4 rounded-2xl border border-zinc-800/90 focus:outline-none focus:border-indigo-500/60 focus:ring-1 focus:ring-indigo-500/40 resize-none shadow-inner leading-relaxed"
+                className="focus-ring min-h-[240px] w-full flex-1 resize-none rounded-control border border-line bg-surface p-4 font-mono text-small leading-relaxed text-foreground disabled:opacity-60"
               />
             </div>
 
             {/* Output Console */}
-            <div className="h-1/3 bg-zinc-950/80 border-t border-zinc-800/80 p-4 overflow-y-auto">
-              <span className="text-[11px] font-black text-zinc-500 uppercase tracking-widest mb-2 block font-mono">Terminal Output</span>
+            <div className="border-t border-line bg-surface p-4 sm:p-5">
+              <span className="mb-2 block font-mono text-label font-medium text-muted">
+                Terminal output
+              </span>
               {testResults ? (
-                <div className="space-y-2 font-mono text-sm">
-                  <div className={`font-bold mb-2 flex items-center gap-2 ${testResults.passed === testResults.total ? 'text-green-400' : 'text-red-400'}`}>
-                    <span>{testResults.passed === testResults.total ? '✅' : '❌'}</span>
-                    <span>Tests Passed: {testResults.passed} / {testResults.total}</span>
+                <div className="space-y-2 font-mono text-small">
+                  <div
+                    role="status"
+                    className={`mb-2 flex items-center gap-2 font-semibold ${
+                      testResults.passed === testResults.total ? 'text-success' : 'text-danger'
+                    }`}
+                  >
+                    {testResults.passed === testResults.total ? (
+                      <CheckCircle2 size={16} aria-hidden="true" />
+                    ) : (
+                      <XCircle size={16} aria-hidden="true" />
+                    )}
+                    <span>
+                      Tests Passed: {testResults.passed} / {testResults.total}
+                    </span>
                   </div>
                   {testResults.log.map((l, i) => (
-                    <div key={i} className={`text-xs px-2.5 py-1 rounded ${l.includes('PASS') ? 'text-green-300 bg-green-500/5' : 'text-red-300 bg-red-500/5'}`}>{l}</div>
+                    <div
+                      key={i}
+                      className={`rounded-control border px-2.5 py-1 text-label ${
+                        l.includes('PASS')
+                          ? 'border-success/30 bg-success/10 text-success'
+                          : 'border-danger/30 bg-danger/10 text-danger'
+                      }`}
+                    >
+                      {l}
+                    </div>
                   ))}
                 </div>
               ) : rawOutput ? (
-                <div className="text-red-400 font-mono text-xs whitespace-pre-wrap bg-red-500/5 p-3 rounded-xl border border-red-500/20">{rawOutput}</div>
+                <div
+                  role="alert"
+                  className="whitespace-pre-wrap rounded-control border border-danger/40 bg-danger/10 p-3 font-mono text-label text-danger"
+                >
+                  {rawOutput}
+                </div>
               ) : (
-                <div className="text-zinc-600 font-mono text-xs italic">Submit your code to execute test cases...</div>
+                <div className="font-mono text-small italic text-muted">
+                  Submit your code to execute test cases...
+                </div>
               )}
 
               {(isRoasting || roastError || roastData) && (
-                <div className="mt-4 pt-4 border-t border-zinc-800 animate-in fade-in slide-in-from-top-4 duration-500">
+                <div className="mt-4 space-y-3 border-t border-line pt-4">
                   {isRoasting && (
-                    <div className="flex justify-center py-2 text-indigo-400">
-                      <span className="animate-pulse font-bold tracking-widest text-sm">{roastStatus} 🔥</span>
+                    <Spinner label={roastStatus || 'Bugsy is warming up a roast'} />
+                  )}
+                  {roastError && (
+                    <div
+                      role="alert"
+                      className="rounded-control border border-danger/40 bg-danger/10 p-3 text-small text-danger"
+                    >
+                      {roastError}
                     </div>
                   )}
-                  {roastError && <div className="text-red-400 text-xs p-2 bg-red-500/10 rounded-lg">{roastError}</div>}
                   {roastData && !isRoasting && (
-                     <div className="scale-90 origin-top">
-                       <RoastCard 
-                         roast={roastData.roast}
-                         fix={roastData.fix}
-                         mood={roastData.mood}
-                         gifUrl={roastData.gifUrl}
-                         onDismiss={() => clearRoast()}
-                         onReplayAudio={() => playMemeSound(false, humorPref)}
-                       />
-                     </div>
+                    <div>
+                      <RoastCard
+                        roast={roastData.roast}
+                        fix={roastData.fix}
+                        mood={roastData.mood}
+                        gifUrl={roastData.gifUrl}
+                        onDismiss={() => clearRoast()}
+                        onReplayAudio={() => playMemeSound(false, humorPref)}
+                      />
+                    </div>
                   )}
                 </div>
               )}
@@ -801,159 +915,200 @@ let _log = [];
           </div>
 
           {/* Leaderboard Sidebar (Right 1/4) */}
-          <div className="w-full md:w-1/4 bg-zinc-950 p-4 overflow-y-auto border-t md:border-t-0 border-zinc-800">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">Live Arena Standings</span>
-              <span className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
+          <aside
+            aria-label="Live arena standings"
+            className="w-full shrink-0 overflow-y-auto border-t border-line bg-surface p-4 md:w-80 md:border-l md:border-t-0"
+          >
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <span className="text-label font-medium text-muted">Live arena standings</span>
+              <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
             </div>
-            
+
             <div className="flex flex-col gap-3">
-              {participants.map(p => {
+              {participants.map((p) => {
                 const totalTests = problem?.testCases.length || 1;
-                const progressPct = (p.passed_tests / totalTests) * 100;
+                const progressPct = Math.min(100, (p.passed_tests / totalTests) * 100);
                 const isMe = p.user_id === currentUserId;
-                
+
                 return (
-                  <div key={p.id} className={`p-4 rounded-2xl border transition-all ${
-                    isMe 
-                      ? 'bg-indigo-950/20 border-indigo-500/40 shadow-[0_0_15px_rgba(99,102,241,0.15)]' 
-                      : 'bg-zinc-900/60 border-zinc-800/80 hover:border-zinc-700'
-                  }`}>
-                    <div className="flex justify-between items-center mb-2.5">
-                      <div className="flex items-center gap-2 truncate pr-2">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-[11px] ${
-                          isMe ? 'bg-indigo-600 text-white' : 'bg-zinc-800 text-zinc-400'
-                        }`}>
+                  <div
+                    key={p.id}
+                    className={`rounded-card border p-4 transition-colors ${
+                      isMe
+                        ? 'border-accent-strong/40 bg-accent-soft'
+                        : 'border-line bg-background'
+                    }`}
+                  >
+                    <div className="mb-2.5 flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <div
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-label font-semibold ${
+                            isMe ? 'bg-accent text-accent-ink' : 'bg-surface-raised text-muted'
+                          }`}
+                        >
                           {p.profiles?.display_name?.charAt(0).toUpperCase() || '?'}
                         </div>
-                        <span className="font-bold text-sm truncate text-white">
-                          {p.profiles?.display_name || 'Unknown'} {isMe && <span className="text-indigo-400 text-xs">(You)</span>}
+                        <span className="truncate text-small font-medium text-foreground">
+                          {p.profiles?.display_name || 'Unknown'}
+                          {isMe && <span className="ml-1 text-label text-accent-strong">(You)</span>}
                         </span>
                       </div>
-                      <span className="text-xs font-mono font-bold text-zinc-300 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">
+                      <span className="rounded-control border border-line bg-surface px-2 py-0.5 font-mono text-label tabular-nums text-muted">
                         {p.passed_tests}/{totalTests}
                       </span>
                     </div>
-                    
+
                     {/* Progress bar */}
-                    <div className="w-full h-2 bg-zinc-950 rounded-full overflow-hidden p-0.5 border border-zinc-800/60">
-                      <div 
-                        className={`h-full transition-[width] duration-300 rounded-full ${
-                          p.finished 
-                            ? 'bg-[#22c55e]' 
-                            : 'bg-[#a855f7]'
+                    <div
+                      role="progressbar"
+                      aria-label={`${p.profiles?.display_name || 'Player'} progress`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(progressPct)}
+                      className="h-2 w-full overflow-hidden rounded-full border border-line bg-background"
+                    >
+                      <div
+                        className={`h-full rounded-full transition-[width] duration-300 ${
+                          p.finished ? 'bg-success' : 'bg-accent'
                         }`}
                         style={{ width: `${progressPct}%` }}
                       />
                     </div>
-                    
-                    <div className="mt-2.5 text-xs font-medium flex justify-between items-center">
+
+                    <div className="mt-2.5 flex items-center justify-between text-label font-medium">
                       {p.finished ? (
-                        <span className="text-emerald-400 font-bold flex items-center gap-1">Finished ✅</span>
+                        <span className="inline-flex items-center gap-1 text-success">
+                          <CheckCircle2 size={13} aria-hidden="true" />
+                          Finished
+                        </span>
                       ) : (
-                        <span className="text-indigo-400/80 font-mono text-[11px] flex items-center gap-1 animate-pulse">In combat ⚔️</span>
+                        <span className="font-mono text-muted">In combat</span>
                       )}
                     </div>
                   </div>
                 );
               })}
             </div>
-            
-            <div className="mt-6 p-3 rounded-xl bg-zinc-900/40 border border-zinc-800/60">
-              <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-1 block">Objective</span>
-              <p className="text-xs font-semibold text-zinc-300">{problem?.title}</p>
+
+            <div className="mt-4 rounded-control border border-line bg-background p-3">
+              <span className="mb-1 block text-label font-medium text-muted">Objective</span>
+              <p className="text-small font-medium text-foreground">{problem?.title}</p>
             </div>
 
-            {/* Ephemeral In-Battle Chat (disappears after match finishes) */}
-            <div className="mt-4 p-3 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex flex-col">
-              <div className="flex items-center justify-between text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
-                <span className="inline-flex items-center gap-1.5">
-                  <MessageSquare size={12} className="text-indigo-400" /> Battle Chat
+            {/* Ephemeral In-Battle Chat */}
+            <div className="mt-4 flex flex-col rounded-card border border-line bg-background p-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-label font-medium text-muted">
+                  <MessageSquare size={13} className="text-accent-strong" aria-hidden="true" />
+                  Battle chat
                 </span>
-                <span className="text-[10px] text-zinc-500 normal-case">Auto-clears</span>
+                <span className="text-label text-muted">Auto-clears</span>
               </div>
-              <div className="h-36 overflow-y-auto space-y-1.5 mb-2.5 pr-1 text-xs">
+              <div className="mb-2.5 h-36 space-y-1.5 overflow-y-auto pr-1 text-small">
                 {chatMessages.length === 0 ? (
-                  <p className="text-zinc-500 italic">Send a quick message to opponents...</p>
+                  <p className="italic text-muted">Send a quick message to opponents...</p>
                 ) : (
                   chatMessages.map((m) => (
-                    <div key={m.id} className="bg-zinc-950/80 rounded-lg px-2.5 py-1.5 border border-zinc-800/60">
-                      <span className="font-bold text-indigo-400">{m.senderName}: </span>
-                      <span className="text-zinc-200">{m.text}</span>
+                    <div key={m.id} className="rounded-control border border-line bg-surface px-2.5 py-1.5">
+                      <span className="font-semibold text-accent-strong">{m.senderName}: </span>
+                      <span className="text-foreground">{m.text}</span>
                     </div>
                   ))
                 )}
                 <div ref={chatEndRef} />
               </div>
               <form onSubmit={handleSendChat} className="flex gap-1.5">
+                <label htmlFor="battle-chat-input" className="sr-only">
+                  Type battle message
+                </label>
                 <input
+                  id="battle-chat-input"
                   type="text"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   placeholder="Type message..."
-                  className="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+                  className="focus-ring min-h-11 min-w-0 flex-1 rounded-control border border-line bg-surface px-2.5 py-1.5 text-small text-foreground placeholder:text-faint"
                 />
                 <button
                   type="submit"
                   aria-label="Send battle message"
-                  className="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center cursor-pointer"
+                  className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'shrink-0' })}
                 >
-                  <Send size={12} />
+                  <Send size={13} aria-hidden="true" />
                 </button>
               </form>
             </div>
-          </div>
+          </aside>
         </div>
       )}
 
       {/* FINISHED STATE */}
       {battle.status === 'finished' && (
-        <div className="flex-1 overflow-y-auto flex flex-col items-center justify-center p-6 relative">
-          <div className="absolute inset-0 bg-gradient-to-b from-zinc-900 to-zinc-950 pointer-events-none"></div>
-          
-          <div className="z-10 flex flex-col items-center max-w-3xl w-full">
-            <h2 className="text-4xl font-semibold mb-8 text-[#a855f7] tracking-tight">
-              Match Over
-            </h2>
+        <div className="flex flex-1 flex-col items-center overflow-y-auto px-4 py-8 sm:px-6">
+          <div className="flex w-full max-w-3xl flex-col items-center">
+            <h2 className="mb-6 font-display text-title font-bold text-foreground">Match over</h2>
 
-            <div className="w-full bg-zinc-900/80 backdrop-blur border border-zinc-800 p-8 rounded-3xl shadow-2xl mb-8 flex flex-col gap-4">
+            <div className="mb-6 flex w-full flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6">
               {rankedParticipants.map((p, index) => {
                 const totalTests = problem?.testCases.length || 1;
-                const isWinner = index === 0 && p.passed_tests > 0; // Must pass at least 1 test to "win"
+                const isWinner = index === 0 && p.passed_tests > 0;
                 const isMe = p.user_id === currentUserId;
-                
+
                 return (
-                  <div key={p.id} className={`flex items-center gap-4 p-4 rounded-2xl border ${
-                    isWinner ? 'bg-yellow-500/10 border-yellow-500/50 scale-[1.02] shadow-[0_0_20px_rgba(234,179,8,0.2)]' 
-                    : isMe ? 'bg-indigo-900/20 border-indigo-500/30' 
-                    : 'bg-zinc-950 border-zinc-800'
-                  } transition-all`}>
-                    
-                    <div className={`text-2xl font-black w-8 text-center ${isWinner ? 'text-yellow-400' : 'text-zinc-500'}`}>
+                  <div
+                    key={p.id}
+                    className={`flex items-center gap-3 rounded-control border p-3 transition-colors sm:gap-4 sm:p-4 ${
+                      isWinner
+                        ? 'border-accent-strong/50 bg-accent-soft'
+                        : isMe
+                          ? 'border-accent-strong/30 bg-surface-raised'
+                          : 'border-line bg-background'
+                    }`}
+                  >
+                    <div
+                      className={`flex w-8 shrink-0 items-center justify-center font-mono text-section font-semibold tabular-nums ${
+                        isWinner ? 'text-accent-strong' : 'text-muted'
+                      }`}
+                    >
                       #{index + 1}
                     </div>
-                    
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-xl ${
-                      isWinner ? 'bg-yellow-500 text-yellow-950' : 'bg-zinc-800 text-zinc-400'
-                    }`}>
+
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-semibold ${
+                        isWinner ? 'bg-accent text-accent-ink' : 'bg-surface-raised text-muted'
+                      }`}
+                    >
                       {p.profiles?.display_name?.charAt(0).toUpperCase() || '?'}
                     </div>
-                    
-                    <div className="flex-1">
-                      <div className={`font-bold text-lg ${isWinner ? 'text-yellow-400' : 'text-zinc-200'}`}>
-                        {p.profiles?.display_name} {isMe && '(You)'} {isWinner && '👑'}
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 truncate text-small font-semibold text-foreground sm:text-body">
+                        <span className="truncate">{p.profiles?.display_name}</span>
+                        {isMe && <span className="shrink-0 text-label text-accent-strong">(You)</span>}
+                        {isWinner && (
+                          <Crown size={15} className="shrink-0 text-warning" aria-label="Winner" />
+                        )}
                       </div>
-                      <div className="text-xs text-zinc-500">
+                      <div className="text-label text-muted">
                         Level {p.profiles?.current_level}
                       </div>
                     </div>
-                    
-                    <div className="text-right">
-                      <div className={`font-black text-xl ${p.passed_tests === totalTests ? 'text-green-400' : 'text-zinc-400'}`}>
+
+                    <div className="shrink-0 text-right">
+                      <div
+                        className={`font-mono text-body font-semibold tabular-nums ${
+                          p.passed_tests === totalTests ? 'text-success' : 'text-muted'
+                        }`}
+                      >
                         {p.passed_tests} / {totalTests}
                       </div>
-                      <div className="text-xs text-zinc-500 font-mono">
-                        {p.solved_at ? new Date(p.solved_at).toLocaleTimeString([], {minute: '2-digit', second: '2-digit'}) : 'DNF'}
+                      <div className="font-mono text-label text-muted">
+                        {p.solved_at
+                          ? new Date(p.solved_at).toLocaleTimeString([], {
+                              minute: '2-digit',
+                              second: '2-digit',
+                            })
+                          : 'DNF'}
                       </div>
                     </div>
                   </div>
@@ -961,25 +1116,26 @@ let _log = [];
               })}
             </div>
 
-            <div className="bg-zinc-900/50 border border-zinc-800 p-6 rounded-2xl flex flex-col md:flex-row items-center gap-6 text-left max-w-2xl w-full mb-8">
-              <Bugsy size={80} mood={iAmWinner ? 'happy' : 'idle'} />
+            <div className="mb-8 flex w-full max-w-2xl flex-col items-center gap-4 rounded-card border border-line bg-surface p-5 text-left shadow-card sm:flex-row sm:p-6">
+              <Bugsy size={76} mood={iAmWinner ? 'happy' : 'idle'} />
               <div>
-                <h3 className="font-bold text-xl mb-1 text-white">
-                  {iAmWinner ? "Flawless victory! 🏆" : "Tough break, kid. 🩹"}
+                <h3 className="mb-1 font-display text-section font-semibold text-foreground">
+                  {iAmWinner ? 'Flawless victory!' : 'Tough break, kid.'}
                 </h3>
-                <p className="text-zinc-400">
-                  {iAmWinner 
-                    ? "Your code was faster than light and cleaner than my freshly detailed shell. Well done!" 
-                    : "Hey, second place is just the first loser. Dust yourself off and try again. Your code looked like spaghetti anyway."}
+                <p className="text-small text-muted">
+                  {iAmWinner
+                    ? 'Your code was faster than light and cleaner than my freshly detailed shell. Well done!'
+                    : 'Hey, second place is just the first loser. Dust yourself off and try again. Your code looked like spaghetti anyway.'}
                 </p>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={() => router.push('/battle')}
-              className="bg-zinc-800 hover:bg-zinc-700 text-white px-8 py-3 rounded-full font-bold transition-colors"
+              className={buttonClasses({ variant: 'secondary' })}
             >
-              Back to Lobby / Rematch
+              Back to lobby / Rematch
             </button>
           </div>
         </div>
