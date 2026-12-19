@@ -1,11 +1,11 @@
+// agent-notes: { ctx: "Root layout render test with local font mocks", deps: ["../app/layout"], state: active, last: "sato@2026-12-20" }
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import RootLayout from '../app/layout';
 import React from 'react';
 
-vi.mock('next/font/google', () => ({
-  Geist: () => ({ variable: 'mock-geist-sans' }),
-  Geist_Mono: () => ({ variable: 'mock-geist-mono' }),
+vi.mock('next/font/local', () => ({
+  default: () => ({ variable: 'mock-font-variable' }),
 }));
 
 // Mock the nested components so we only test the layout structure
