@@ -1,9 +1,11 @@
-// agent-notes: { ctx: "Daily joke card with client-side shuffle and copy to clipboard", deps: ["@/lib/jokes", "framer-motion"], state: "active", last: "sato@2026-10-31" }
+// agent-notes: { ctx: "Daily joke card with shuffle, clipboard copy status and token styling", deps: ["@/lib/jokes", "framer-motion", "lucide-react", "@/components/ui/Card"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getRandomJoke, getJokeOfTheDay } from '@/lib/jokes';
+import { Check, Copy, Quote, Shuffle } from 'lucide-react';
+import { getRandomJoke } from '@/lib/jokes';
+import { cardClasses } from '@/components/ui/Card';
 
 interface DailyJokeCardProps {
   initialJoke: string;
@@ -14,17 +16,15 @@ export function DailyJokeCard({ initialJoke }: DailyJokeCardProps) {
   const [copied, setCopied] = useState(false);
   const [isShuffling, setIsShuffling] = useState(false);
 
-  // Ensure the joke updates automatically whenever the user's local calendar day changes
-  useEffect(() => {
-    setCurrentJoke(getJokeOfTheDay());
-  }, []);
-
   const handleShuffle = () => {
+    if (isShuffling) return;
     setIsShuffling(true);
     setTimeout(() => {
       let next = getRandomJoke();
-      while (next === currentJoke && next.length > 1) {
+      let attempts = 0;
+      while (next === currentJoke && next.length > 1 && attempts < 5) {
         next = getRandomJoke();
+        attempts += 1;
       }
       setCurrentJoke(next);
       setIsShuffling(false);
@@ -40,35 +40,35 @@ export function DailyJokeCard({ initialJoke }: DailyJokeCardProps) {
   };
 
   return (
-    <div className="sm:col-span-1 lg:col-span-2 bg-[#13151a] border border-white/[0.08] hover:border-[#a855f7]/35 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-mono uppercase tracking-wider text-[#d8b4fe]">
-            Roast &amp; Humor Feed
+    <div className={cardClasses({ className: 'flex h-full flex-col justify-between gap-4 p-5 sm:p-6' })}>
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2 font-mono text-label text-muted">
+            <Quote size={14} strokeWidth={1.75} aria-hidden="true" />
+            Roast &amp; humor feed
           </span>
           <div className="flex items-center gap-1">
             <button
               onClick={handleShuffle}
               type="button"
-              className="px-2 py-1 rounded-md text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] transition-colors text-xs flex items-center gap-1 cursor-pointer"
-              title="Shuffle joke"
+              aria-label="Shuffle joke"
+              className="focus-ring inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-control px-2 text-small text-muted transition-colors hover:bg-surface-raised hover:text-foreground sm:min-h-9 sm:min-w-9"
             >
-              <svg className={`w-3.5 h-3.5 ${isShuffling ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
+              <Shuffle size={14} strokeWidth={1.75} className={isShuffling ? 'animate-spin' : ''} aria-hidden="true" />
               <span className="hidden sm:inline">Shuffle</span>
             </button>
             <button
               onClick={handleCopy}
               type="button"
-              className="p-1.5 rounded-md text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] transition-colors text-xs cursor-pointer"
-              title="Copy joke"
+              aria-label={copied ? 'Joke copied' : 'Copy joke'}
+              className="focus-ring inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-control px-2 text-small text-muted transition-colors hover:bg-surface-raised hover:text-foreground sm:min-h-9 sm:min-w-9"
             >
-              {copied ? 'Copied' : (
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                </svg>
+              {copied ? (
+                <Check size={14} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Copy size={14} strokeWidth={1.75} aria-hidden="true" />
               )}
+              <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
             </button>
           </div>
         </div>
@@ -80,17 +80,15 @@ export function DailyJokeCard({ initialJoke }: DailyJokeCardProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="text-sm leading-relaxed text-[#f4f4f6]"
+            className="text-body text-foreground"
           >
             {currentJoke}
           </motion.p>
         </AnimatePresence>
-      </div>
-
-      <div className="flex items-center justify-end mt-6 pt-4 border-t border-zinc-800/60">
-        <span className="text-2xl group-hover:scale-125 transition-transform duration-300 cursor-default">😂</span>
+        <span className="sr-only" role="status" aria-live="polite">
+          {copied ? 'Joke copied to clipboard' : ''}
+        </span>
       </div>
     </div>
   );
 }
-

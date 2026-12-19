@@ -1,6 +1,6 @@
-// agent-notes: { ctx: "Home page with vibrant hero, circular logo, and Bento workspace grid", deps: ["@/lib/supabase/server", "@/lib/jokes", "@/components/HomeHeroClient", "@/components/HomeProgressHub", "@/components/DailyJokeCard"], state: "active", last: "antigravity@2026-12-13" }
+// agent-notes: { ctx: "Home page with Bugsy hero, real progress strip, bento navigation and humor band", deps: ["@/lib/supabase/server", "@/lib/jokes", "@/components/HomeHeroClient", "@/components/HomeProgressHub", "@/components/DailyJokeCard", "@/components/ui/PageShell", "@/components/ui/Card"], state: "active", last: "sato@2026-12-20" }
 import Link from "next/link";
-import { BookOpen, PenLine, Code2, Swords, Trophy, Terminal } from "lucide-react";
+import { BookOpen, Code2, PenLine, Swords, Terminal, Trophy } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getJokeOfTheDay } from "@/lib/jokes";
 import { WelcomeToast } from "@/components/WelcomeToast";
@@ -10,8 +10,50 @@ import { HomeProgressHub } from "@/components/HomeProgressHub";
 import { getEffectiveStreak } from "@/lib/progress";
 import { HomeHeroClient } from "@/components/HomeHeroClient";
 import { ARENA_PROBLEMS } from "@/lib/practice/arenaProblems";
+import { PageShell } from "@/components/ui/PageShell";
+import { cardClasses } from "@/components/ui/Card";
 
 const ARENA_PROBLEM_IDS = new Set(ARENA_PROBLEMS.map((p) => p.id));
+
+const DESTINATIONS = [
+  {
+    href: "/learn",
+    title: "Learn",
+    description: "Structured chapters across Python, JavaScript, TypeScript, Rust, C, C++, Java, and SQL, with English and Tamil explanations.",
+    icon: BookOpen,
+    emphasized: true,
+  },
+  {
+    href: "/problems",
+    title: "Problems",
+    description: "Solve DSA and SQL problems with real test cases and instant feedback.",
+    icon: Code2,
+  },
+  {
+    href: "/battle",
+    title: "Battle",
+    description: "Real-time multiplayer coding showdowns with live test progress.",
+    icon: Swords,
+  },
+  {
+    href: "/practice",
+    title: "Practice",
+    description: "Review the concepts you have learned with focused practice.",
+    icon: PenLine,
+  },
+  {
+    href: "/leaderboard",
+    title: "Leaderboard",
+    description: "Compare solved problems and streaks with other coders.",
+    icon: Trophy,
+  },
+  {
+    href: "/playground",
+    title: "Playground",
+    description: "Experiment freely with code in the interactive editor.",
+    icon: Terminal,
+  },
+] as const;
 
 export default async function Home() {
   const supabase = await createClient();
@@ -49,121 +91,59 @@ export default async function Home() {
   const joke = getJokeOfTheDay();
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-4rem)] px-4 sm:px-6 lg:px-8 py-6 sm:py-10 gap-10 text-zinc-50 font-sans max-w-6xl mx-auto w-full relative overflow-x-hidden">
+    <PageShell variant="default" className="relative flex flex-col gap-8 sm:gap-12">
       <WelcomeToast />
 
-      {/* Centered Vibrant Hero */}
       <HomeHeroClient resumeBanner={<ResumeLearningBanner />} />
 
-      {/* Bento Grid */}
-      <section className="w-full pb-12 z-10">
-        <div className="flex items-baseline justify-between mb-4">
-          <h2 className="text-xl font-bold tracking-tight text-zinc-100">
-            Where to next?
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
-          {/* Learn Tracks: Large col-span-4 */}
-          <Link
-            href="/learn"
-            className="sm:col-span-2 lg:col-span-4 group bg-zinc-900/90 border border-zinc-800 hover:border-violet-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-4"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <BookOpen size={18} strokeWidth={1.75} className="text-violet-400" aria-hidden="true" />
-                <h3 className="text-base font-bold text-zinc-100 group-hover:text-violet-300 transition-colors">Learn</h3>
-              </div>
-            </div>
-            <p className="text-sm text-zinc-400 leading-relaxed">
-              Structured chapters across Python, JS, TypeScript, Rust, C, C++, Java, and SQL with English &amp; Tamil explanations.
-            </p>
-            <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-zinc-300">
-              {['Python', 'TypeScript', 'Rust', 'Java', 'C++', 'SQL'].map((l) => (
-                <span key={l} className="px-2.5 py-0.5 rounded-md bg-zinc-950 border border-zinc-800">
-                  {l}
+      <section aria-label="Where to next?" className="space-y-4">
+        <h2 className="font-display text-section font-semibold text-foreground">
+          Where to next?
+        </h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {DESTINATIONS.map(({ href, title, description, icon: Icon, ...rest }) => {
+            const emphasized = 'emphasized' in rest && rest.emphasized;
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={cardClasses({
+                  interactive: true,
+                  className: `focus-ring group flex flex-col gap-3 p-5 sm:p-6 ${
+                    emphasized ? "sm:col-span-2 lg:col-span-1 border-accent-strong/50 bg-surface-raised" : ""
+                  }`,
+                })}
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 items-center justify-center rounded-control border border-line bg-background text-muted transition-colors group-hover:text-accent-strong"
+                >
+                  <Icon size={18} strokeWidth={1.75} />
                 </span>
-              ))}
-            </div>
-          </Link>
+                <div className="space-y-1">
+                  <h3 className="font-display text-base font-semibold text-foreground">
+                    {title}
+                  </h3>
+                  <p className="text-small text-muted">{description}</p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
-          {/* Battle Arena: col-span-2 */}
-          <Link
-            href="/battle"
-            className="sm:col-span-1 lg:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-rose-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-3"
-          >
-            <div className="flex items-center justify-between">
-              <Swords size={18} strokeWidth={1.75} className="text-rose-400" aria-hidden="true" />
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 font-mono text-[10px] font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                2–4P LIVE
-              </span>
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-zinc-100 group-hover:text-rose-300 transition-colors mb-1">Battle Arena</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Real-time multiplayer coding showdowns with live test progress.
-              </p>
-            </div>
-          </Link>
-
-          {/* 700+ Problems: col-span-2 */}
-          <Link
-            href="/problems"
-            className="sm:col-span-1 lg:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-cyan-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-3"
-          >
-            <div className="flex items-center justify-between">
-              <Code2 size={18} strokeWidth={1.75} className="text-cyan-400" aria-hidden="true" />
-              <span className="text-xs font-mono text-cyan-300/80 tabular-nums">700+</span>
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-zinc-100 group-hover:text-cyan-300 transition-colors mb-1">DSA &amp; SQL Problems</h3>
-              <div className="flex items-center gap-1.5 mt-2 font-mono text-[10px]">
-                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Easy</span>
-                <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">Medium</span>
-                <span className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300">Hard</span>
-              </div>
-            </div>
-          </Link>
-
-          {/* Streak & Activity: col-span-2 */}
+      <section aria-label="Progress and daily humor" className="grid gap-4 lg:grid-cols-5">
+        <div className="lg:col-span-3">
           <HomeProgressHub
             initialStreak={currentStreak}
             initialProblemsCompleted={problemsCompleted}
+            totalBankProblems={ARENA_PROBLEMS.length}
           />
-
-          {/* Roast & Humor Showcase: col-span-2 */}
+        </div>
+        <div className="lg:col-span-2">
           <DailyJokeCard initialJoke={joke} />
-
-          {/* Practice, Ranks, Playground */}
-          <Link
-            href="/practice"
-            className="sm:col-span-1 lg:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-sky-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col gap-2"
-          >
-            <PenLine size={18} strokeWidth={1.75} className="text-sky-400" aria-hidden="true" />
-            <h3 className="text-sm font-bold text-zinc-100 group-hover:text-sky-300 transition-colors">Practice</h3>
-            <p className="text-xs text-zinc-400">Practice every concept from Learn step by step.</p>
-          </Link>
-
-          <Link
-            href="/leaderboard"
-            className="sm:col-span-1 lg:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-amber-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col gap-2"
-          >
-            <Trophy size={18} strokeWidth={1.75} className="text-amber-400" aria-hidden="true" />
-            <h3 className="text-sm font-bold text-zinc-100 group-hover:text-amber-300 transition-colors">Ranks</h3>
-            <p className="text-xs text-zinc-400">Compare completed problems and streaks with coders.</p>
-          </Link>
-
-          <Link
-            href="/playground"
-            className="sm:col-span-1 lg:col-span-2 group bg-zinc-900/90 border border-zinc-800 hover:border-emerald-500/60 hover:bg-zinc-900 rounded-2xl p-5 transition-colors flex flex-col gap-2"
-          >
-            <Terminal size={18} strokeWidth={1.75} className="text-emerald-400" aria-hidden="true" />
-            <h3 className="text-sm font-bold text-zinc-100 group-hover:text-emerald-300 transition-colors">Playground</h3>
-            <p className="text-xs text-zinc-400">Experiment freely with code in our interactive editor.</p>
-          </Link>
         </div>
       </section>
-    </div>
+    </PageShell>
   );
 }

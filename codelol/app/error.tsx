@@ -1,8 +1,11 @@
 'use client';
 
+// agent-notes: { ctx: "Global error boundary with Bugsy, recovery actions and token styling", deps: ["next/link", "@/components/Bugsy", "@/components/ui/Button", "@/components/ui/PageShell"], state: "active", last: "sato@2026-12-20" }
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { Bugsy } from '@/components/Bugsy';
+import { buttonClasses } from '@/components/ui/Button';
+import { PageShell } from '@/components/ui/PageShell';
 
 export default function ErrorBoundary({
   error,
@@ -16,27 +19,24 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-zinc-950 p-6 text-center text-zinc-50 font-sans">
-      <Bugsy size={120} mood="dizzy" />
-      <h2 className="text-4xl font-black text-red-500 mt-8 mb-4">Well, that escalated quickly.</h2>
-      <p className="text-zinc-400 text-lg max-w-md mb-8">
-        Our code just threw a tantrum. Bugsy is trying to sweep it under the rug, but we might need to try again.
-      </p>
-      
-      <div className="flex flex-col sm:flex-row gap-4 items-center">
-        <button 
-          onClick={reset}
-          className="bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-8 rounded-full transition-all hover:scale-105 active:scale-95 shadow-lg shadow-red-500/20"
-        >
-          Try Again
-        </button>
-        <Link 
-          href="/"
-          className="bg-zinc-800 hover:bg-zinc-700 text-white font-bold py-3 px-8 rounded-full transition-all"
-        >
-          Flee to Home
-        </Link>
+    <PageShell variant="narrow" fill className="items-center justify-center text-center">
+      <div className="flex flex-col items-center gap-4">
+        <Bugsy size={112} mood="dizzy" />
+        <h1 className="font-display text-title font-bold text-foreground">
+          That escalated quickly.
+        </h1>
+        <p className="max-w-md text-body text-muted">
+          Our code just threw a tantrum. Bugsy is trying to sweep it under the rug, but we can try again.
+        </p>
+        <div className="mt-2 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+          <button type="button" onClick={reset} className={buttonClasses({ variant: 'primary' })}>
+            Try again
+          </button>
+          <Link href="/" className={buttonClasses({ variant: 'secondary' })}>
+            Back home
+          </Link>
+        </div>
       </div>
-    </div>
+    </PageShell>
   );
 }
