@@ -1567,7 +1567,7 @@ return (async () => {
               <Bugsy mood="dizzy" size={64} />
             </div>
 
-            <h3 id="forfeit-dialog-title" className="font-display text-section font-semibold text-foreground">Wait! Give Up Already? 🏳️</h3>
+            <h3 id="forfeit-dialog-title" className="font-display text-section font-semibold text-foreground">Wait! Give Up Already?</h3>
 
             {/* Humor Quote */}
             <div className="my-5 w-full rounded-card border border-line bg-background p-4 text-small leading-relaxed">

@@ -253,7 +253,7 @@ describe('ProblemSolverPage - Solution Gating & Progressive Hints', () => {
     const giveUpBtn = screen.getByText(/I Give Up \(Reveal Solution\)/i);
     fireEvent.click(giveUpBtn);
 
-    expect(screen.getByText(/Wait! Give Up Already\? 🏳️/i)).toBeDefined();
+    expect(screen.getByText(/Wait! Give Up Already\?/i)).toBeDefined();
     expect(screen.getByText(/Giving up already\? StackOverflow is weeping/i)).toBeDefined();
     
     // Clicking cancel closes the modal
@@ -357,7 +357,7 @@ describe('ProblemSolverPage - Solution Gating & Progressive Hints', () => {
 
     // Clicking it triggers the forfeit dialog
     fireEvent.click(stuckBtn);
-    expect(screen.getByText(/Wait! Give Up Already\? 🏳️/i)).toBeDefined();
+    expect(screen.getByText(/Wait! Give Up Already\?/i)).toBeDefined();
   });
 });
 

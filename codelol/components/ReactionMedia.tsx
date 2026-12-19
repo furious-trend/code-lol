@@ -1,6 +1,8 @@
+// agent-notes: { ctx: "Reaction media renderer for gif and video memes with muted autoplay and tap-to-unmute", deps: ["@/hooks/useMemeSound", "lucide-react"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { Volume2 } from 'lucide-react';
 import { stopMemeSound } from '@/hooks/useMemeSound';
 
 interface ReactionMediaProps {
@@ -80,16 +82,16 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
 
     if (hasError) {
       return (
-        <div className="p-4 text-xs text-zinc-400 text-center">
+        <div className="p-4 text-center text-small text-muted">
           Meme video could not be loaded.
         </div>
       );
     }
 
     return (
-      <div className="relative w-full flex justify-center min-h-[160px] items-center">
+      <div className="relative flex min-h-[160px] w-full items-center justify-center">
         {!isVideoReady && (
-          <div className="absolute inset-0 flex items-center justify-center bg-zinc-950/80 text-xs text-zinc-400 font-mono animate-pulse pointer-events-none">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/80 font-mono text-small text-muted motion-safe:animate-pulse">
             Loading meme...
           </div>
         )}
@@ -124,20 +126,15 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
               }
               setNeedsUnmuteTap(false);
             }}
-            className="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-amber-500/50 text-amber-300 text-xs font-semibold shadow-lg transition-colors"
+            className="focus-ring absolute right-2 top-2 inline-flex min-h-9 items-center gap-1.5 rounded-control border border-warning/40 bg-surface px-2.5 py-1 text-small font-semibold text-warning shadow-card transition-colors hover:bg-warning/10"
           >
-            🔊 Tap for sound
+            <Volume2 size={13} aria-hidden="true" />
+            Tap for sound
           </button>
         )}
       </div>
     );
   }
 
-  return (
-    <img
-      src={src}
-      alt={alt}
-      className={className}
-    />
-  );
+  return <img src={src} alt={alt} className={className} />;
 }

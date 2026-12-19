@@ -244,7 +244,7 @@ function PlaygroundContent() {
               setExecStatus('ready');
               clearRoast();
             }}
-            className="flex-1 sm:flex-none bg-surface border border-line rounded-lg p-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong focus:border-accent-strong cursor-pointer min-w-[130px]"
+            className="focus-ring min-w-[130px] flex-1 cursor-pointer rounded-control border border-line bg-surface p-2 text-small text-foreground focus:border-accent-strong sm:flex-none"
           >
             {LANGUAGE_LIST.map((lang) => (
               <option key={lang.id} value={lang.id}>
@@ -266,7 +266,7 @@ function PlaygroundContent() {
                 await supabaseClient.from('profiles').update({ humor_preference: val }).eq('id', user.id);
               }
             }}
-            className="flex-1 sm:flex-none bg-surface border border-line rounded-lg p-2 text-sm text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong focus:border-accent-strong cursor-pointer min-w-[125px]"
+            className="focus-ring min-w-[125px] flex-1 cursor-pointer rounded-control border border-line bg-surface p-2 text-small text-muted focus:border-accent-strong sm:flex-none"
           >
             {HUMOR_LANGUAGES.map((lang) => (
               <option key={lang.id} value={lang.id}>
@@ -400,7 +400,7 @@ function PlaygroundContent() {
                 onChange={(e) => setStdin(e.target.value)}
                 rows={2}
                 placeholder="Enter input lines passed to your program..."
-                className="w-full bg-surface border border-line rounded-lg px-3 py-1.5 text-xs font-mono text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong focus:border-accent-strong resize-y"
+                className="focus-ring w-full resize-y rounded-control border border-line bg-surface px-3 py-1.5 font-mono text-small text-foreground focus:border-accent-strong"
               />
             </div>
           )}
