@@ -19,7 +19,7 @@ const DESTINATIONS = [
   {
     href: "/learn",
     title: "Learn",
-    description: "Structured chapters across Python, JavaScript, TypeScript, Rust, C, C++, Java, and SQL, with English and Tamil explanations.",
+    description: "Structured chapters across Python, JavaScript, TypeScript, Rust, C, C++, Java, and SQL, with English and regional language explanations.",
     icon: BookOpen,
     emphasized: true,
   },

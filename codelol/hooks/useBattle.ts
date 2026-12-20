@@ -38,18 +38,20 @@ export function useBattle(roomCode: string | null) {
     loadData();
   }, [loadData]);
 
+  const battleId = battle?.id;
+
   // Subscribe to real-time updates
   useEffect(() => {
-    if (!battle) return;
+    if (!battleId) return;
 
     const supabase = createClient();
 
     // Listen to battle updates (e.g., status changing to 'active' or 'finished')
     const battleChannel = supabase
-      .channel(`battle-${battle.id}`)
+      .channel(`battle-${battleId}`)
       .on(
         'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'battles', filter: `id=eq.${battle.id}` },
+        { event: 'UPDATE', schema: 'public', table: 'battles', filter: `id=eq.${battleId}` },
         (payload) => {
           setBattle(payload.new as Battle);
         }
@@ -57,11 +59,11 @@ export function useBattle(roomCode: string | null) {
       // Listen to participants joining or updating progress
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'battle_participants', filter: `battle_id=eq.${battle.id}` },
-        async (payload) => {
+        { event: '*', schema: 'public', table: 'battle_participants', filter: `battle_id=eq.${battleId}` },
+        async () => {
           // It's easiest to just refetch participants to ensure we get their profile data
           // since INSERT/UPDATE payloads on battle_participants don't include joined relations (profiles).
-          const p = await getBattleParticipants(battle.id);
+          const p = await getBattleParticipants(battleId);
           setParticipants(p);
         }
       )
@@ -70,7 +72,7 @@ export function useBattle(roomCode: string | null) {
     return () => {
       supabase.removeChannel(battleChannel);
     };
-  }, [battle?.id]);
+  }, [battleId]);
 
   return {
     battle,
