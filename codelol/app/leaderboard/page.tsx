@@ -41,6 +41,15 @@ export default function Leaderboard() {
   const [error, setError] = useState('');
   const [retryNonce, setRetryNonce] = useState(0);
   const supabase = useMemo(() => createClient(), []);
+  const problemOptions = useMemo(
+    () =>
+      ARENA_PROBLEMS.map((p) => (
+        <option key={p.id} value={p.id}>
+          #{p.number} [{p.category}] {p.title} ({p.difficulty || 'Easy'})
+        </option>
+      )),
+    []
+  );
 
   useEffect(() => {
     if (error) console.error('Leaderboard fetch failed:', error);
@@ -303,11 +312,7 @@ export default function Leaderboard() {
             onChange={(e) => setSelectedProblemId(e.target.value)}
             className="focus-ring min-h-11 w-full max-w-md cursor-pointer rounded-control border border-line bg-surface px-3 py-2 text-small font-medium text-foreground transition-colors hover:border-line-strong"
           >
-            {ARENA_PROBLEMS.map((p) => (
-              <option key={p.id} value={p.id}>
-                #{p.number} [{p.category}] {p.title} ({p.difficulty || 'Easy'})
-              </option>
-            ))}
+            {problemOptions}
           </select>
         </div>
       )}

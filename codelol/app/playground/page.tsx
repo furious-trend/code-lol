@@ -4,7 +4,17 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import Editor, { type OnMount } from '@monaco-editor/react';
+import dynamic from 'next/dynamic';
+import type { OnMount } from '@monaco-editor/react';
+
+const Editor = dynamic(() => import('@monaco-editor/react'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full min-h-[260px] items-center justify-center font-mono text-small text-muted">
+      Loading editor…
+    </div>
+  ),
+});
 import { getAllLessons } from '@/lib/lessons/index';
 
 

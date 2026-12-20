@@ -2,7 +2,16 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Editor from '@monaco-editor/react';
+import dynamic from 'next/dynamic';
+
+const Editor = dynamic(() => import('@monaco-editor/react'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full min-h-[240px] items-center justify-center font-mono text-small text-muted">
+      Loading editor…
+    </div>
+  ),
+});
 import { runCode, normalizeOutput } from '@/lib/runCode';
 import { LANGUAGES, normalizeSupportedLanguage } from '@/lib/languages';
 import type { ExecutionResult, ExecutionStatus } from '@/lib/executors/types';

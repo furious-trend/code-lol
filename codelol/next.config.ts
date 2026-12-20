@@ -13,6 +13,13 @@ const WORKSPACE_ISOLATION_HEADERS = [
   },
 ];
 
+const STATIC_IMMUTABLE_HEADERS = [
+  {
+    key: "Cache-Control",
+    value: "public, max-age=31536000, immutable",
+  },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
@@ -51,6 +58,18 @@ const nextConfig: NextConfig = {
       {
         source: "/learn",
         headers: WORKSPACE_ISOLATION_HEADERS,
+      },
+      {
+        source: "/wasm/:path*",
+        headers: STATIC_IMMUTABLE_HEADERS,
+      },
+      {
+        source: "/workers/:path*",
+        headers: STATIC_IMMUTABLE_HEADERS,
+      },
+      {
+        source: "/sql-wasm.wasm",
+        headers: STATIC_IMMUTABLE_HEADERS,
       },
     ];
   },

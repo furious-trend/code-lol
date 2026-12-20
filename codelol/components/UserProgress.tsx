@@ -20,15 +20,18 @@ export function UserProgress() {
 
     syncProgress();
 
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') syncProgress();
+    };
+
     window.addEventListener('storage', syncProgress);
     window.addEventListener('codelol-progress-update', syncProgress);
-
-    const interval = setInterval(syncProgress, 2000);
+    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
       window.removeEventListener('storage', syncProgress);
       window.removeEventListener('codelol-progress-update', syncProgress);
-      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);
 
