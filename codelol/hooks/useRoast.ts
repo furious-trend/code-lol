@@ -44,7 +44,7 @@ export function useRoast() {
 
     setRoastError('');
     setRoastData(null);
-    setRoastStatus('Roasting your code... 🔥');
+    setRoastStatus('Critic is reviewing your scene...');
 
     let isDone = false;
     const timeoutId = setTimeout(() => {
@@ -109,13 +109,22 @@ export function useRoast() {
         }
       } catch { /* ignore */ }
 
-      // Server fallback path
+      // Server critic path (Mistral AI + contextual fallback)
       const roastRes = await fetch('/api/roast', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ code, output, isSuccess, humorPref, language }),
+        body: JSON.stringify({
+          code,
+          output,
+          stdout: output || '',
+          error: isSuccess ? 'None' : (output || 'Error'),
+          isSuccess,
+          passed: Boolean(isSuccess),
+          humorPref,
+          language,
+        }),
       });
 
       const roastResponseData = await roastRes.json();
@@ -140,12 +149,13 @@ export function useRoast() {
 
       if (runIdRef.current !== myRunId) return; // stale
 
+      const roastText = roastResponseData.roast || roastResponseData.message || '';
       const mood: RoastMood = roastResponseData.mood || 'facepalm';
       const gifUrl = preselectedGifUrl;
 
       const finalResult: RoastResult = {
-        roast: roastResponseData.roast,
-        fix: roastResponseData.fix,
+        roast: roastText,
+        fix: roastResponseData.fix || '',
         mood: mood,
         gifUrl: gifUrl,
         source: 'server-fallback',

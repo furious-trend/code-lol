@@ -145,4 +145,77 @@ describe('/api/roast route', () => {
     const response = await POST(request);
     expect(response.status).toBe(429);
   });
+
+  it('calls Mistral mistral-small-latest when MISTRAL_API_KEY is configured', async () => {
+    const prevKey = process.env.MISTRAL_API_KEY;
+    const prevFetch = global.fetch;
+    process.env.MISTRAL_API_KEY = 'test-mistral-key';
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [{ message: { content: 'Standing ovation! Clean code, zero drama.' } }],
+      }),
+    }) as any;
+
+    try {
+      const request = createRequest({
+        language: 'python',
+        code: 'print("hello")',
+        stdout: 'hello',
+        error: 'None',
+        passed: true,
+      });
+      const response = await POST(request);
+      expect(response.status).toBe(200);
+      const data = await response.json();
+      expect(data.fallback).toBe(false);
+      expect(data.message).toBe('Standing ovation! Clean code, zero drama.');
+      expect(global.fetch).toHaveBeenCalledWith(
+        'https://api.mistral.ai/v1/chat/completions',
+        expect.objectContaining({
+          method: 'POST',
+          headers: expect.objectContaining({
+            Authorization: 'Bearer test-mistral-key',
+          }),
+        })
+      );
+    } finally {
+      if (prevKey === undefined) delete process.env.MISTRAL_API_KEY;
+      else process.env.MISTRAL_API_KEY = prevKey;
+      global.fetch = prevFetch;
+    }
+  });
+
+  it('retries once on Mistral 429 and falls back cleanly when Mistral remains busy', async () => {
+    const prevKey = process.env.MISTRAL_API_KEY;
+    const prevFetch = global.fetch;
+    process.env.MISTRAL_API_KEY = 'test-mistral-key';
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 429,
+      json: async () => ({}),
+    }) as any;
+
+    try {
+      const request = createRequest({
+        language: 'javascript',
+        code: 'console.log(',
+        stdout: '',
+        error: 'SyntaxError: Unexpected end of input',
+        passed: false,
+      });
+      const response = await POST(request);
+      expect(response.status).toBe(200);
+      const data = await response.json();
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+      expect(data.fallback).toBe(true);
+      expect(typeof data.message).toBe('string');
+      expect(data.message.length).toBeGreaterThan(0);
+    } finally {
+      if (prevKey === undefined) delete process.env.MISTRAL_API_KEY;
+      else process.env.MISTRAL_API_KEY = prevKey;
+      global.fetch = prevFetch;
+    }
+  });
 });
