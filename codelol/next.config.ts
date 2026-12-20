@@ -60,6 +60,10 @@ const nextConfig: NextConfig = {
         headers: WORKSPACE_ISOLATION_HEADERS,
       },
       {
+        source: "/practice",
+        headers: WORKSPACE_ISOLATION_HEADERS,
+      },
+      {
         source: "/wasm/:path*",
         headers: STATIC_IMMUTABLE_HEADERS,
       },

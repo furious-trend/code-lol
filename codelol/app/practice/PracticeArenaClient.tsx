@@ -161,7 +161,8 @@ export default function PracticeArenaClient() {
     setRunMode(null);
     setRevealedHints(0);
     setLeftTab('concept');
-  }, [problem, lang]);
+    clearRoast();
+  }, [problem, lang, clearRoast]);
 
   const markSolved = (id: string) => {
     setSolvedIds((prev) => {
@@ -190,6 +191,16 @@ export default function PracticeArenaClient() {
     }
     setCaseResults(null);
     setRuntimeError(null);
+    clearRoast();
+  };
+
+  const extractMarkedJson = (rawOutput: string, marker: string) => {
+    const idx = rawOutput.lastIndexOf(marker);
+    if (idx !== -1) {
+      return rawOutput.slice(idx + marker.length).trim();
+    }
+    const lines = rawOutput.trim().split('\n');
+    return (lines[lines.length - 1] || '[]').trim();
   };
 
   const triggerPracticeRoast = (
@@ -349,6 +360,7 @@ for tc in _cases:
             "expected": json.dumps(tc["expected"]),
             "actual": "Error: " + str(e),
         })
+print("===ARENA_RESULTS===")
 print(json.dumps(_results))
 `;
       const res = await executeCode('python', runner);
@@ -357,7 +369,7 @@ print(json.dumps(_results))
         void triggerPracticeRoast(false, res.error, 'python');
         return;
       }
-      const parsed: CaseResult[] = JSON.parse((res.output || '[]').trim());
+      const parsed: CaseResult[] = JSON.parse(extractMarkedJson(res.output || '', '===ARENA_RESULTS==='));
       setCaseResults(parsed);
       const allPassed = parsed.length > 0 && parsed.every((r) => r.passed);
       if (mode === 'submit' && allPassed) {
@@ -407,6 +419,7 @@ const _results = _cases.map(tc => {
     };
   }
 });
+console.log('===ARENA_RESULTS===');
 console.log(JSON.stringify(_results));
 `;
       const res = await executeCode('javascript', runner);
@@ -415,7 +428,7 @@ console.log(JSON.stringify(_results));
         void triggerPracticeRoast(false, res.error, 'javascript');
         return;
       }
-      const parsed: CaseResult[] = JSON.parse((res.output || '[]').trim());
+      const parsed: CaseResult[] = JSON.parse(extractMarkedJson(res.output || '', '===ARENA_RESULTS==='));
       setCaseResults(parsed);
       const allPassed = parsed.length > 0 && parsed.every((r) => r.passed);
       if (mode === 'submit' && allPassed) {
