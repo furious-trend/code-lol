@@ -496,7 +496,7 @@ export default function ProblemsDashboardClient({
                               <Link
                                 href={challengeHref}
                                 className={buttonClasses({
-                                  variant: 'primary',
+                                  variant: 'secondary',
                                   size: 'sm',
                                   className: 'w-full',
                                 })}

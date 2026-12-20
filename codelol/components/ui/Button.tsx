@@ -5,7 +5,7 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type ButtonSize = 'md' | 'sm';
 
 const BASE =
-  'focus-ring inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+  'focus-ring inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-colors disabled:cursor-not-allowed disabled:border disabled:border-line disabled:bg-surface-raised disabled:text-faint disabled:opacity-100 disabled:shadow-none disabled:translate-y-0';
 
 const SIZES: Record<ButtonSize, string> = {
   md: 'min-h-11 px-4 py-2 text-sm sm:min-h-10',

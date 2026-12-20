@@ -57,10 +57,10 @@ export function AiRoastControls({ humorPref, onHumorPrefChange, language: _langu
   return (
     <div className="flex flex-col gap-2 rounded-card border border-line bg-surface p-3 text-small">
       {/* Language toggle — always visible */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center" role="group" aria-label="Humor language">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center" role="group" aria-label="Roast language">
         <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-muted">
           <Languages size={13} aria-hidden="true" />
-          Language:
+          Roast language
         </span>
         <div className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           {HUMOR_LANGUAGES.map((lang) => {

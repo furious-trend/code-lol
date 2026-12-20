@@ -276,7 +276,8 @@ export default function LessonExplanationPage() {
 
   return (
     <PageShell variant="default" className="py-6 sm:py-8">
-      <div className="overflow-hidden rounded-panel border border-line bg-surface shadow-card lg:grid lg:grid-cols-2">
+      <div className="overflow-hidden rounded-panel border border-line bg-surface shadow-card">
+        <div className="lg:grid lg:grid-cols-2">
         {/* LEFT PAGE: Concept & Jokes */}
         <div className="flex min-h-[500px] flex-col border-b border-line p-5 sm:p-8 lg:border-b-0 lg:border-r">
           <div className="flex-1">
@@ -291,8 +292,9 @@ export default function LessonExplanationPage() {
               </button>
               <div className="min-w-0">
                 <h1 className="font-display text-title font-bold text-foreground">{lesson.title}</h1>
-                <p className="mt-1 font-mono text-label text-muted">
-                  Chapter {lesson.chapter} · Page {currentSlide + 1}
+                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-label text-muted">
+                  <span>{lesson.chapter}</span>
+                  <span>Page {currentSlide + 1}</span>
                 </p>
               </div>
             </div>
@@ -397,21 +399,6 @@ export default function LessonExplanationPage() {
               </motion.div>
             </AnimatePresence>
           </div>
-
-          <div className="mt-6 flex items-center justify-between border-t border-line pt-5 lg:justify-start">
-            <button
-              type="button"
-              onClick={handlePrev}
-              disabled={currentSlide === 0}
-              className={buttonClasses({ variant: 'secondary', size: 'sm' })}
-            >
-              <ChevronLeft size={15} aria-hidden="true" />
-              <span>Previous page</span>
-            </button>
-            <div className="font-mono text-label text-muted lg:hidden">
-              {currentSlide + 1} / {examples.length}
-            </div>
-          </div>
         </div>
 
         {/* RIGHT PAGE: Code & Execution */}
@@ -431,21 +418,22 @@ export default function LessonExplanationPage() {
                 transition={{ duration: 0.3 }}
                 className="relative"
               >
-                <div className="overflow-x-auto rounded-card border border-line bg-surface p-5 pr-4 font-mono text-small text-foreground sm:p-6">
-                  <pre><code>{currentExample?.code || '// No code available'}</code></pre>
+                <div className="overflow-hidden rounded-card border border-line bg-surface">
+                  <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2 sm:px-6">
+                    <span className="font-mono text-label text-muted">Code example</span>
+                    <button
+                      type="button"
+                      onClick={() => handleExplain(currentExample?.code || '')}
+                      disabled={isRoasting || !currentExample?.code}
+                      className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+                    >
+                      {isRoasting ? 'Thinking...' : 'Explain this'}
+                    </button>
+                  </div>
+                  <div className="overflow-x-auto p-5 font-mono text-small text-foreground sm:p-6">
+                    <pre><code>{currentExample?.code || '// No code available'}</code></pre>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleExplain(currentExample?.code || '')}
-                  disabled={isRoasting || !currentExample?.code}
-                  className={buttonClasses({
-                    variant: 'secondary',
-                    size: 'sm',
-                    className: 'mt-3 w-full sm:absolute sm:right-3 sm:top-3 sm:mt-0 sm:w-auto',
-                  })}
-                >
-                  {isRoasting ? 'Thinking...' : 'Explain this'}
-                </button>
               </motion.div>
             </AnimatePresence>
 
@@ -477,42 +465,61 @@ export default function LessonExplanationPage() {
               </div>
             )}
           </div>
-
-          {/* Right Page Footer (Next/Execution) */}
-          <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-line pt-5 sm:flex-row">
-            {/* Desktop page indicator */}
-            <div className="hidden items-center gap-2 lg:flex" aria-hidden="true">
-              {examples.map((_: any, idx: number) => (
-                <span
-                  key={idx}
-                  className={`h-2 w-2 rounded-full transition-colors ${
-                    currentSlide === idx ? 'bg-accent-strong' : 'bg-line-strong'
-                  }`}
-                />
-              ))}
-            </div>
-
-            {currentSlide === examples.length - 1 ? (
-              <button
-                type="button"
-                onClick={handleNext}
-                className={buttonClasses({ variant: 'primary', className: 'w-full sm:w-auto' })}
-              >
-                <span>Code it now</span>
-                <ChevronRight size={16} aria-hidden="true" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleNext}
-                className={buttonClasses({ variant: 'secondary', className: 'w-full sm:w-auto' })}
-              >
-                <span>Turn page</span>
-                <ChevronRight size={16} aria-hidden="true" />
-              </button>
-            )}
-          </div>
         </div>
+        </div>
+
+        {/* Unified pagination footer */}
+      <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-4 sm:px-8">
+        <div className="hidden items-center gap-3 lg:flex">
+          <div className="flex items-center gap-2" aria-hidden="true">
+            {examples.map((_: any, idx: number) => (
+              <span
+                key={idx}
+                className={`h-2 w-2 rounded-full transition-colors ${
+                  currentSlide === idx ? 'bg-accent-strong' : 'bg-line-strong'
+                }`}
+              />
+            ))}
+          </div>
+          <span className="font-mono text-label text-muted">
+            Page {currentSlide + 1} of {examples.length}
+          </span>
+        </div>
+
+        <div className="flex w-full items-center justify-between gap-2 lg:w-auto lg:justify-end">
+          <button
+            type="button"
+            onClick={handlePrev}
+            disabled={currentSlide === 0}
+            className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+          >
+            <ChevronLeft size={15} aria-hidden="true" />
+            <span>Previous</span>
+          </button>
+          <span className="font-mono text-label text-muted lg:hidden">
+            {currentSlide + 1} / {examples.length}
+          </span>
+          {currentSlide === examples.length - 1 ? (
+            <button
+              type="button"
+              onClick={handleNext}
+              className={buttonClasses({ variant: 'primary', size: 'sm' })}
+            >
+              <span>Code it now</span>
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleNext}
+              className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+            >
+              <span>Turn page</span>
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
       </div>
     </PageShell>
   );

@@ -1473,14 +1473,14 @@ return (async () => {
               : 'border-l border-line'
           }`}
         >
-          <div className="flex justify-between items-center mb-4">
-            <div className="flex items-center gap-3">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
               <h3 className="flex items-center gap-1.5 font-mono text-label font-medium text-muted">
                 <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
                 {activeLang === 'javascript' ? 'index.js' : LANGUAGES[normalizeSupportedLanguage(activeLang)].fileName}
               </h3>
-              <span className="hidden items-center gap-1 rounded-control border border-line bg-background px-2 py-0.5 font-mono text-label text-muted sm:inline-flex">
-                <kbd>Ctrl/Cmd</kbd>+<kbd>Enter</kbd> to run
+              <span className="hidden items-center gap-1 whitespace-nowrap rounded-control border border-line bg-background px-2 py-0.5 font-mono text-label text-muted lg:inline-flex">
+                <kbd>Ctrl/Cmd</kbd>+<kbd>Enter</kbd>
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -1501,7 +1501,7 @@ return (async () => {
                 className={buttonClasses({ variant: 'secondary', size: 'sm' })}
                 aria-label="Run sample tests"
               >
-                {isRunningSamples ? 'Running…' : 'Run Sample Tests'}
+                {isRunningSamples ? 'Running…' : 'Run Sample'}
               </button>
               <motion.button
                 whileTap={{ scale: 0.97 }}

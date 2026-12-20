@@ -294,11 +294,11 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
                     onClick={() => setHumorPref(lang.id)}
                     className={`focus-ring min-h-11 cursor-pointer rounded-control border p-3.5 text-left transition-colors ${
                       active
-                        ? 'border-success/50 bg-success/10'
+                        ? 'border-accent-strong/60 bg-accent-soft'
                         : 'border-line bg-background hover:border-line-strong hover:bg-surface-raised'
                     }`}
                   >
-                    <div className={`mb-1 text-small font-semibold ${active ? 'text-success' : 'text-foreground'}`}>
+                    <div className={`mb-1 text-small font-semibold ${active ? 'text-accent-strong' : 'text-foreground'}`}>
                       {copy.title}
                     </div>
                     <div className="text-small text-muted">{copy.subtext}</div>

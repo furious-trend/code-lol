@@ -21,7 +21,7 @@ import { defineCodeLolMonacoTheme } from '@/lib/monacoTheme';
 import { getRandomLoadingMessage, getRandomEmptyMessage } from '@/lib/funnyCopy';
 import { createClient } from '@/lib/supabase/client';
 import { translateBeginnerError } from '@/lib/beginnerErrors';
-import { HUMOR_LANGUAGES, normalizeHumorPreference } from '@/lib/humorLanguages';
+import { normalizeHumorPreference } from '@/lib/humorLanguages';
 import type { HumorPreference } from '@/lib/python/types';
 import { Code2, Lightbulb, RotateCcw, Terminal, XCircle } from 'lucide-react';
 import { Spinner } from '@/components/ui/Spinner';
@@ -230,7 +230,7 @@ function PlaygroundContent() {
           <p className="text-muted text-small">Write, run, and experiment with your code.</p>
         </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
           <select 
             value={language}
             aria-label="Programming Language"
@@ -253,32 +253,10 @@ function PlaygroundContent() {
             ))}
           </select>
           
-          <select 
-            value={humorPref}
-            aria-label="Humor Language"
-            onChange={async (e) => {
-              const val = normalizeHumorPreference(e.target.value);
-              setHumorPref(val);
-              localStorage.setItem('guest_humor', val);
-              const supabaseClient = createClient();
-              const { data: { user } } = await supabaseClient.auth.getUser();
-              if (user) {
-                await supabaseClient.from('profiles').update({ humor_preference: val }).eq('id', user.id);
-              }
-            }}
-            className="focus-ring min-w-[125px] flex-1 cursor-pointer rounded-control border border-line bg-surface p-2 text-small text-muted focus:border-accent-strong sm:flex-none"
-          >
-            {HUMOR_LANGUAGES.map((lang) => (
-              <option key={lang.id} value={lang.id}>
-                {lang.nativeLabel}
-              </option>
-            ))}
-          </select>
-          
           <button
             type="button"
             onClick={handleResetCode}
-            className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'col-span-2 sm:col-span-1 gap-1.5' })}
+            className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'shrink-0 gap-1.5' })}
             title="Reset code back to original template"
             aria-label="Reset code to default"
           >
@@ -290,7 +268,7 @@ function PlaygroundContent() {
             type="button"
             onClick={handleRoastMe}
             disabled={isRoasting || isRunning}
-            className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'col-span-1' })}
+            className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'flex-1 whitespace-nowrap sm:flex-none' })}
           >
             {isRoasting ? 'Roasting…' : 'Roast me'}
           </button>
@@ -299,7 +277,7 @@ function PlaygroundContent() {
             type="button"
             onClick={handleRun}
             disabled={isRunning}
-            className={buttonClasses({ variant: 'primary', size: 'sm', className: 'col-span-1' })}
+            className={buttonClasses({ variant: 'primary', size: 'sm', className: 'flex-1 whitespace-nowrap sm:flex-none' })}
           >
             {isRunning ? 'Running…' : 'Run'}
           </button>
@@ -363,14 +341,10 @@ function PlaygroundContent() {
         
         {/* Editor Area */}
         <div className={`flex-1 border border-line rounded-card overflow-hidden bg-surface flex-col min-h-[300px] ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
-          <div className="bg-surface border-b border-line p-2 px-4 flex items-center justify-between gap-2">
-            <div className="flex items-center">
-              <div className="flex gap-2">
-                <div className="w-3 h-3 rounded-full bg-danger/80"></div>
-                <div className="w-3 h-3 rounded-full bg-warning/80"></div>
-                <div className="w-3 h-3 rounded-full bg-success/80"></div>
-              </div>
-              <span className="ml-4 text-xs font-mono text-muted">{LANGUAGES[language].fileName}</span>
+          <div className="bg-surface border-b border-line px-4 py-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+              <span className="text-xs font-mono text-muted">{LANGUAGES[language].fileName}</span>
             </div>
             <div className="flex items-center gap-2">
               {language !== 'sql' && (
@@ -404,7 +378,7 @@ function PlaygroundContent() {
               />
             </div>
           )}
-          <div className="flex-1 relative">
+          <div className="relative h-[50dvh] min-h-[280px] lg:h-auto lg:flex-1">
             <Editor
               height="100%"
               language={LANGUAGES[language].monacoId}
@@ -424,7 +398,7 @@ function PlaygroundContent() {
               options={{
                 minimap: { enabled: false },
                 fontSize: 14,
-                fontFamily: 'var(--font-geist-mono), monospace',
+                fontFamily: 'var(--font-jetbrains), monospace',
                 padding: { top: 16, bottom: 16 },
                 scrollBeyondLastLine: false,
                 roundedSelection: false,
