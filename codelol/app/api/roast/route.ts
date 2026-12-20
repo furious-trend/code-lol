@@ -1,10 +1,7 @@
-// agent-notes: { ctx: "Token-efficient Mistral AI (mistral-small-latest) regional roast agent for 6 languages with 429 retry and zero-token fallback", deps: ["@/lib/fallbackRoasts", "@/lib/roastLanguages", "@/lib/rateLimit", "@/lib/supabase/server"], state: "active", last: "antigravity@2026-12-20" }
+// agent-notes: { ctx: "Token-efficient Mistral AI (mistral-small-latest) regional roast agent for 6 languages with 429 retry and no local fallback jokes", deps: ["@/lib/roastLanguages", "@/lib/rateLimit", "@/lib/supabase/server"], state: "active", last: "antigravity@2026-12-20" }
 
 import { NextResponse } from 'next/server';
-import { getRandomFallback, SupportedLanguage } from '@/lib/fallbackRoasts';
-import { normalizeHumorPreference } from '@/lib/humorLanguages';
 import {
-  getRegionalFallback,
   normalizeRoastLanguage,
   type RoastLanguage,
 } from '@/lib/roastLanguages';
@@ -138,38 +135,12 @@ export async function POST(request: Request) {
       ? normalizeRoastLanguage(rawRoastLang)
       : normalizeRoastLanguage(humorPref);
 
-    const buildFallbackResponse = () => {
-      // Preserve language-specific technical roast dictionary when called without explicit roastLang
-      if (!rawRoastLang && humorPref === 'tamil' && language) {
-        const fb = getRandomFallback(
-          resolvedPassed,
-          normalizeHumorPreference(humorPref),
-          undefined,
-          language as SupportedLanguage,
-          resolvedError !== 'None' ? resolvedError : resolvedStdout
-        );
-        return NextResponse.json({
-          ...fb,
-          fallback: true,
-          message: fb.roast,
-          roastLang: resolvedRoastLang,
-        });
-      }
-
-      const regionalText = getRegionalFallback(resolvedRoastLang, !isErrorCase);
-      return NextResponse.json({
-        roast: regionalText,
-        message: regionalText,
-        fix: '',
-        mood: isErrorCase ? 'facepalm' : 'happy',
-        fallback: true,
-        roastLang: resolvedRoastLang,
-      });
-    };
-
     const mistralKey = process.env.MISTRAL_API_KEY?.trim();
     if (!mistralKey) {
-      return buildFallbackResponse();
+      return NextResponse.json(
+        { error: 'MISTRAL_API_KEY is not configured on the server.', fallback: true },
+        { status: 503 }
+      );
     }
 
     const systemPrompt = buildSystemPrompt(resolvedRoastLang);
@@ -199,21 +170,27 @@ export async function POST(request: Request) {
           roastLang: resolvedRoastLang,
         });
       }
-    } catch (mistralErr) {
-      console.warn('Mistral AI request failed, using zero-token regional fallback:', mistralErr);
-    }
 
-    return buildFallbackResponse();
+      const status = result.status === 429 ? 429 : result.status === 402 ? 402 : 502;
+      const errMsg =
+        result.status === 402
+          ? 'Mistral AI quota/billing required (HTTP 402). Check your Mistral account.'
+          : result.status === 429
+            ? 'Mistral AI rate limit reached (HTTP 429). Please wait a second and try again.'
+            : `Mistral AI returned HTTP ${result.status}.`;
+      return NextResponse.json({ error: errMsg, fallback: true }, { status });
+    } catch (mistralErr) {
+      console.error('Mistral AI request failed:', mistralErr);
+      return NextResponse.json(
+        { error: 'Failed to reach Mistral AI. Please try again.', fallback: true },
+        { status: 502 }
+      );
+    }
   } catch (err) {
     console.error('Error roasting code:', err);
-    const fallbackMsg = getRegionalFallback('Tamil (Tanglish)', false);
-    return NextResponse.json({
-      roast: fallbackMsg,
-      message: fallbackMsg,
-      fix: '',
-      mood: 'dead',
-      gifKeyword: 'explosion',
-      fallback: true,
-    });
+    return NextResponse.json(
+      { error: 'Failed to process roast request.', fallback: true },
+      { status: 500 }
+    );
   }
 }

@@ -137,20 +137,6 @@ export function useRoast() {
       const roastResponseData = await roastRes.json();
 
       if (!roastRes.ok) {
-        if (roastRes.status === 429) {
-          // Graceful client-side fallback when server /api/roast is rate-limited
-          const { getRandomFallback } = await import('@/lib/fallbackRoasts');
-          const localFallback = getRandomFallback(!!isSuccess, humorPref, undefined, language as any, output);
-          if (runIdRef.current !== myRunId) return;
-          setRoastData({
-            roast: localFallback.roast,
-            fix: localFallback.fix,
-            mood: (localFallback.mood as RoastMood) || 'facepalm',
-            gifUrl: preselectedGifUrl,
-            source: 'server-fallback',
-          });
-          return;
-        }
         throw new Error(roastResponseData.error || 'Failed to connect to the roasting service.');
       }
 

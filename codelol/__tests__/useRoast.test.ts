@@ -214,7 +214,7 @@ describe('useRoast AI integration', () => {
     expect(result.current.roastData?.roast).toBe('Second roast');
   });
 
-  it('falls back to local fallbackRoasts when /api/roast returns 429 rate limit', async () => {
+  it('surfaces the server error message when /api/roast returns 429 (no local jokes)', async () => {
     mockGetAiStatusSnapshot.mockReturnValue({ status: 'idle' });
     fetchMock.mockResolvedValueOnce({
       ok: false,
@@ -228,7 +228,7 @@ describe('useRoast AI integration', () => {
       await result.current.handleRoast('console.log(1)', '1', true, '', 'general', 'javascript');
     });
 
-    expect(result.current.roastError).toBe('');
-    expect(result.current.roastData?.roast).toBeTruthy();
+    expect(result.current.roastError).toContain('Slow down!');
+    expect(result.current.roastData).toBeNull();
   });
 });
