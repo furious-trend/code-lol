@@ -12,7 +12,10 @@ async function fetchWithCachedRedirect(targetUrl: string, rangeHeader: string | 
 
   const cached = resolvedUrlCache.get(targetUrl);
   if (cached && cached.expiresAt > Date.now()) {
-    const fastRes = await fetch(cached.url, { headers: forwardHeaders });
+    const fastRes = await fetch(cached.url, {
+      headers: forwardHeaders,
+      signal: AbortSignal.timeout(8000),
+    });
     if (fastRes.ok || fastRes.status === 206) {
       return fastRes;
     }
@@ -22,6 +25,7 @@ async function fetchWithCachedRedirect(targetUrl: string, rangeHeader: string | 
   const upstream = await fetch(targetUrl, {
     headers: forwardHeaders,
     redirect: 'follow',
+    signal: AbortSignal.timeout(8000),
   });
 
   if ((upstream.ok || upstream.status === 206) && upstream.url && upstream.url !== targetUrl) {

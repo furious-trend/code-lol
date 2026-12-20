@@ -23,10 +23,14 @@ export function getOnlineCompilerKeys(): string[] {
   const multi = process.env.ONLINECOMPILER_API_KEYS || '';
   const single = process.env.ONLINECOMPILER_API_KEY || '';
   const raw = multi.trim() ? multi : single;
-  return raw
-    .split(',')
-    .map((k) => k.trim())
-    .filter((k) => k.length > 0);
+  return Array.from(
+    new Set(
+      raw
+        .split(',')
+        .map((k) => k.trim())
+        .filter((k) => k.length > 0)
+    )
+  );
 }
 
 export async function POST(request: Request) {

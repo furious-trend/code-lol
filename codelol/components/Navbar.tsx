@@ -13,8 +13,7 @@ import { NAV_ITEMS } from '@/lib/navigation'
 export const navLinks = NAV_ITEMS.map(({ label, href }) => ({ name: label, path: href }))
 
 export default async function Navbar() {
-  const supabase = await createClient()
-  const cookieStore = await cookies()
+  const [supabase, cookieStore] = await Promise.all([createClient(), cookies()])
   const cookieLang = cookieStore.get('learning_language')?.value
   const isLocalGuestCookie = cookieStore.get('codelol_local_guest')?.value === '1'
   const { data: { user } } = await supabase.auth.getUser()

@@ -1,7 +1,7 @@
 'use client';
 // agent-notes: { ctx: "Leaderboard page for global and per-problem rankings with fallback querying", deps: ["@/lib/supabase/client", "@/lib/problems", "@/lib/practice/arenaProblems", "@/components/ui/PageShell"], state: "active", last: "sato@2026-12-20" }
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertCircle, Crown, RefreshCw, Trophy } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -40,7 +40,7 @@ export default function Leaderboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [retryNonce, setRetryNonce] = useState(0);
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
     if (error) console.error('Leaderboard fetch failed:', error);

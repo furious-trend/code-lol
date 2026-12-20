@@ -14,6 +14,13 @@ const WORKSPACE_ISOLATION_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'framer-motion'],
+  },
   // Allow local network IP for HMR
   allowedDevOrigins: ['192.168.75.229'],
   // Pin Turbopack's workspace root to this directory to prevent it from
