@@ -255,7 +255,7 @@ export default function InteractiveLibraryClient({
           onCloseMobile={() => setIsMobileSidebarOpen(false)}
         />
 
-        <main className="min-w-0 flex-1 px-0 sm:px-6 lg:px-8">
+        <div className="min-w-0 flex-1 px-0 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-4xl">
             {/* Breadcrumbs & Previous/Next Buttons */}
             <nav
@@ -332,7 +332,7 @@ export default function InteractiveLibraryClient({
                   </button>
                 </div>
 
-                <h1 className="font-display text-title font-bold text-foreground">{activeTopic.title}</h1>
+                <h2 className="font-display text-title font-bold text-foreground">{activeTopic.title}</h2>
               </header>
 
               {/* Concept Explanation */}
@@ -636,7 +636,7 @@ export default function InteractiveLibraryClient({
               </footer>
             </article>
           </div>
-        </main>
+        </div>
       </div>
     </PageShell>
   );

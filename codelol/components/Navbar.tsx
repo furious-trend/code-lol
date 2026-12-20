@@ -61,7 +61,7 @@ export default async function Navbar() {
           {user && <div className="hidden xl:block"><UserProgress /></div>}
           <Link
             href="/settings"
-            className="focus-ring flex items-center gap-1.5 rounded-control border border-line bg-surface px-2 py-1.5 text-xs text-foreground transition-colors hover:bg-surface-raised sm:px-2.5"
+            className="focus-ring flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-2 py-1.5 text-xs text-foreground transition-colors hover:bg-surface-raised sm:px-2.5"
             aria-label="Settings"
           >
             <Settings size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -76,7 +76,7 @@ export default async function Navbar() {
               <form action={handleLogout}>
                 <button
                   type="submit"
-                  className="focus-ring whitespace-nowrap rounded-control border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-raised sm:px-3.5 sm:text-sm"
+                  className="focus-ring inline-flex min-h-11 items-center whitespace-nowrap rounded-control border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-raised sm:px-3.5 sm:text-sm"
                 >
                   Log out
                 </button>
@@ -85,7 +85,7 @@ export default async function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="focus-ring whitespace-nowrap rounded-control border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-raised sm:px-3.5 sm:text-sm"
+              className="focus-ring inline-flex min-h-11 items-center whitespace-nowrap rounded-control border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-raised sm:px-3.5 sm:text-sm"
             >
               Log in
             </Link>

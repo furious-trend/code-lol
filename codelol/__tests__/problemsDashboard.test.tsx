@@ -1,5 +1,5 @@
 /**
- * agent-notes: { ctx: "TDD test for problems dashboard client", deps: ["app/problems/ProblemsDashboardClient.tsx"], state: active, last: "tara@2026-09-10" }
+ * agent-notes: { ctx: "TDD test for problems dashboard client", deps: ["app/problems/ProblemsDashboardClient.tsx"], state: active, last: "sato@2026-12-20" }
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -72,7 +72,7 @@ describe('ProblemsDashboardClient', () => {
     render(<ProblemsDashboardClient initialCompletedProblems={completedProblems} />);
     
     expect(screen.getByText('Solve & Conquer')).toBeTruthy();
-    expect(screen.getByText(/Curriculum Problems/)).toBeTruthy();
+    expect(screen.getByText(/Curriculum problems/)).toBeTruthy();
     expect(screen.getByText('Syntax Basics')).toBeTruthy();
     expect(screen.getByText('Intermediate Topics')).toBeTruthy();
     expect(screen.queryByText(/Tier/i)).toBeNull();

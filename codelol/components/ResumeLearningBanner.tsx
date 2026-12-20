@@ -50,9 +50,8 @@ export function ResumeLearningBanner() {
             <Sparkles size={16} strokeWidth={1.5} aria-hidden="true" />
           </div>
           <div className="min-w-0 text-left">
-            <div className="flex items-center gap-1.5 font-mono text-label text-muted">
+            <div className="flex flex-wrap items-center gap-x-2 font-mono text-label text-muted">
               <span>Continue where you left off</span>
-              <span aria-hidden="true">·</span>
               <span className="text-foreground">{lastItem.language}</span>
             </div>
             <div className="truncate text-small font-semibold text-foreground">

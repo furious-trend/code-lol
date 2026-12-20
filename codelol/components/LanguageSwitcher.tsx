@@ -111,7 +111,7 @@ export function LanguageSwitcher() {
         value={activeLang}
         onChange={handleChange}
         aria-label="Select programming language"
-        className="focus-ring min-h-11 max-w-[108px] cursor-pointer truncate rounded-control border border-line bg-surface px-2 py-1.5 text-small font-medium text-foreground transition-colors hover:border-line-strong sm:min-h-9 sm:max-w-none"
+        className="focus-ring min-h-11 max-w-[108px] cursor-pointer truncate rounded-control border border-line bg-surface px-2 py-1.5 text-small font-medium text-foreground transition-colors hover:border-line-strong sm:max-w-none"
       >
         {LANGUAGE_OPTIONS.map((lang) => (
           <option key={lang.id} value={lang.id}>

@@ -4,8 +4,10 @@
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, CheckCircle2, Loader2, XCircle } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowLeft, AlertCircle, CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { Bugsy } from '@/components/Bugsy';
+import { Wordmark } from '@/components/ui/Wordmark';
 import { HUMOR_LANGUAGES } from '@/lib/humorLanguages';
 import { LANGUAGE_LIST } from '@/lib/languages';
 import type { HumorPreference } from '@/lib/python/types';
@@ -210,7 +212,7 @@ export default function Onboarding() {
   };
 
   const stepTitle =
-    step === 1 ? 'Choose Username' : step === 2 ? 'Pick Your Vibe' : 'Choose Your Language';
+    step === 1 ? 'Choose username' : step === 2 ? 'Pick your vibe' : 'Choose your language';
   const stepDescription =
     step === 1
       ? 'This is how other coders will see you in arenas'
@@ -219,8 +221,19 @@ export default function Onboarding() {
         : 'What language do you want to master first?';
 
   return (
-    <div className="relative flex min-h-[100dvh] items-start justify-center overflow-hidden bg-background px-4 py-8 text-foreground sm:items-center">
-      <div className="relative w-full max-w-lg rounded-panel border border-line bg-surface p-5 shadow-card sm:p-8">
+    <div className="relative flex min-h-dvh items-start justify-center overflow-hidden bg-background px-4 pb-10 pt-10 text-foreground sm:items-center sm:py-8">
+      <div className="relative w-full max-w-lg">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <Link
+            href="/"
+            className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-small font-medium text-muted transition-colors hover:bg-surface-raised hover:text-foreground sm:min-h-9"
+          >
+            <ArrowLeft size={15} aria-hidden="true" />
+            <span>Back to home</span>
+          </Link>
+          <Wordmark href="/" size="sm" />
+        </div>
+        <div className="rounded-panel border border-line bg-surface p-5 shadow-card sm:p-8">
         {/* Header: Bugsy inside the flow + progress */}
         <div className="mb-6 flex items-start gap-3">
           <div className="shrink-0">
@@ -417,6 +430,7 @@ export default function Onboarding() {
             ))}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

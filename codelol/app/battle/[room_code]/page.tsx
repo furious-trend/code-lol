@@ -698,7 +698,7 @@ let _log = [];
                   className={buttonClasses({ variant: 'primary' })}
                 >
                   <Swords size={16} aria-hidden="true" />
-                  <span>Start Battle</span>
+                  <span>Start battle</span>
                 </button>
               ) : (
                 <p role="status" className="text-small font-medium text-muted">
@@ -817,7 +817,7 @@ let _log = [];
                     disabled={isSubmitting || myParticipantRecord?.finished}
                     className={buttonClasses({ variant: 'primary', size: 'sm' })}
                   >
-                    {isSubmitting ? 'Compiling...' : 'Submit Code'}
+                    {isSubmitting ? 'Compiling...' : 'Submit code'}
                   </button>
                 </div>
               </div>

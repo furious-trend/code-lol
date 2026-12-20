@@ -190,7 +190,7 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
       localStorage.setItem('guest_humor', humorPref);
       localStorage.setItem('guest_lang', langPref);
       localStorage.setItem('guest_name', trimmedName);
-      showToast({ type: 'success', msg: 'Local settings saved! (Profile partially stored for guest)' });
+      showToast({ type: 'success', msg: 'Saved on this device. Sign in to sync your profile.' });
       setIsSaving(false);
       return;
     }
@@ -380,7 +380,7 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
                   onClick={() => setSoundMuted((prev) => !prev)}
                   className={`focus-ring relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors ${
                     soundMuted
-                      ? 'border-success/50 bg-success/70'
+                      ? 'border-accent bg-accent'
                       : 'border-line-strong bg-surface-raised'
                   }`}
                 >
@@ -422,7 +422,7 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
               disabled={isSaving}
               className={buttonClasses({ variant: 'primary' })}
             >
-              {isSaving ? 'Saving…' : 'Save Changes'}
+              {isSaving ? 'Saving…' : 'Save changes'}
             </button>
           </div>
         </div>

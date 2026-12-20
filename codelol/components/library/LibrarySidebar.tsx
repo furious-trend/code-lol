@@ -1,7 +1,7 @@
 // agent-notes: { ctx: "Learn workspace sidebar with topic search, chapter tree and learned state", deps: ["lucide-react", "@/lib/lessons/unifiedTopics"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { UnifiedTopic } from '@/lib/lessons/unifiedTopics';
 import { Search, X, CheckCircle2, ChevronDown, ChevronRight, BookOpen } from 'lucide-react';
 
@@ -39,6 +39,50 @@ export function LibrarySidebar({
 }: LibrarySidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [collapsedChapters, setCollapsedChapters] = useState<Record<string, boolean>>({});
+  const asideRef = useRef<HTMLElement>(null);
+  const onCloseRef = useRef(onCloseMobile);
+
+  useEffect(() => {
+    onCloseRef.current = onCloseMobile;
+  }, [onCloseMobile]);
+
+  useEffect(() => {
+    if (!isOpenMobile) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const node = asideRef.current;
+    const focusable = node?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled])');
+    focusable?.[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onCloseRef.current?.();
+        return;
+      }
+      if (event.key === 'Tab') {
+        const items = node?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled])');
+        if (!items || items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      (previouslyFocused && document.contains(previouslyFocused)
+        ? previouslyFocused
+        : document.querySelector<HTMLElement>('[aria-label="Toggle library menu"]')
+      )?.focus();
+    };
+  }, [isOpenMobile]);
 
   const langInfo = languageTitles[language.toLowerCase()] || {
     title: `${language.toUpperCase()} library`,
@@ -79,12 +123,23 @@ export function LibrarySidebar({
   };
 
   return (
-    <aside
+    <>
+      {isOpenMobile && (
+        <div
+          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+          onClick={() => onCloseMobile?.()}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+      ref={asideRef}
+      role={isOpenMobile ? 'dialog' : undefined}
+      aria-modal={isOpenMobile ? 'true' : undefined}
       aria-label="Library topics"
       className={`
         h-[calc(100dvh-4rem)] w-72 shrink-0 flex-col border-r border-line bg-surface transition-colors duration-200 sm:w-80
         sticky top-16 z-30
-        ${isOpenMobile ? 'fixed inset-y-0 left-0 top-16 z-50 flex shadow-pop' : 'hidden lg:flex'}
+        ${isOpenMobile ? 'fixed bottom-0 left-0 top-16 z-50 flex shadow-pop' : 'hidden lg:flex'}
         ${className}
       `}
     >
@@ -223,5 +278,6 @@ export function LibrarySidebar({
         <span className="font-medium text-success">{learnedTopicIds.size} completed</span>
       </div>
     </aside>
+    </>
   );
 }

@@ -55,9 +55,8 @@ export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksPro
             </Link>
           );
         })}
-        <CommandPalette />
       </div>
-
+      <CommandPalette />
     </>
   );
 }

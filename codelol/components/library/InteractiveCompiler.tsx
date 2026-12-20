@@ -304,11 +304,11 @@ export function InteractiveCompiler({
                 <span>Executing...</span>
               </>
             ) : isCoolingDown ? (
-              <span>Cooldown (2s)...</span>
+              <span>Wait a moment…</span>
             ) : (
               <>
                 <Play size={14} aria-hidden="true" />
-                <span>Run Code</span>
+                <span>Run</span>
               </>
             )}
           </button>
@@ -372,7 +372,7 @@ export function InteractiveCompiler({
           options={{
             minimap: { enabled: false },
             fontSize: 14,
-            fontFamily: 'var(--font-geist-mono), ui-monospace, monospace',
+            fontFamily: 'var(--font-jetbrains), ui-monospace, monospace',
             padding: { top: 16, bottom: 16 },
             scrollBeyondLastLine: false,
             wordWrap: 'on',
@@ -483,7 +483,7 @@ export function InteractiveCompiler({
             </div>
           ) : (
             <p className="italic text-muted">
-              Click &apos;Run Code&apos; to compile and see live terminal output.
+              Click &apos;Run&apos; to compile and see live terminal output.
             </p>
           )}
         </div>

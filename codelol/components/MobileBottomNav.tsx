@@ -62,6 +62,8 @@ export function MobileBottomNav() {
 
   useEffect(() => {
     if (!moreOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMoreOpen(false);
@@ -84,7 +86,10 @@ export function MobileBottomNav() {
     document.addEventListener('keydown', onKeyDown);
     const firstLink = sheetRef.current?.querySelector<HTMLElement>('a[href]');
     firstLink?.focus();
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [moreOpen]);
 
   if (isImmersiveRoute(pathname)) return null;
@@ -157,7 +162,7 @@ export function MobileBottomNav() {
                 type="button"
                 onClick={closeSheet}
                 aria-label="Close menu"
-                className="focus-ring rounded-control p-2 text-muted hover:bg-surface-raised hover:text-foreground"
+                className="focus-ring inline-flex min-h-11 min-w-11 items-center justify-center rounded-control p-2 text-muted hover:bg-surface-raised hover:text-foreground"
               >
                 <X size={18} aria-hidden="true" />
               </button>

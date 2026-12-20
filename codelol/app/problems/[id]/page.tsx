@@ -990,7 +990,7 @@ return (async () => {
                 ) : (
                   <Lock size={15} aria-hidden="true" />
                 )}
-                <span>{isSolved ? 'Solution & Breakdown' : isForfeited ? 'Solution (Forfeited)' : 'Official Solution'}</span>
+                <span>{isSolved ? 'Solution & breakdown' : isForfeited ? 'Solution (forfeited)' : 'Official solution'}</span>
                 {isSolved && (
                   <span className="rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-label font-medium text-success">
                     Passed
@@ -1022,7 +1022,7 @@ return (async () => {
                 >
                   <span className="flex items-center gap-2">
                     <Lightbulb size={16} className="text-warning" aria-hidden="true" />
-                    <span>Progressive Hints</span>
+                    <span>Progressive hints</span>
                   </span>
                   <span className="text-label font-medium text-muted">{showHints ? 'Hide hints' : 'Reveal hints'}</span>
                 </button>
@@ -1102,7 +1102,7 @@ return (async () => {
                     </span>
                     <div>
                       <p className="text-small font-semibold text-foreground">
-                        {isSolved ? 'Official Solution Unlocked!' : 'Solution Revealed (Forfeited)'}
+                        {isSolved ? 'Official solution unlocked!' : 'Solution revealed (forfeited)'}
                       </p>
                       <p className="text-label text-muted">
                         {isSolved ? 'Compare your algorithm with the reference solution.' : 'Reviewed with 0 XP awarded.'}
@@ -1203,7 +1203,7 @@ return (async () => {
                   <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-line bg-surface-raised text-muted">
                     <Lock size={24} strokeWidth={1.75} aria-hidden="true" />
                   </div>
-                  <h3 className="font-display text-section font-semibold text-foreground">Solution Locked</h3>
+                  <h3 className="font-display text-section font-semibold text-foreground">Solution locked</h3>
                   <p className="mt-2 max-w-md text-small text-muted">
                     Pass all test cases to unlock the official solution and breakdown.
                   </p>
@@ -1223,10 +1223,10 @@ return (async () => {
                         className={buttonClasses({ variant: 'danger' })}
                       >
                         <Flag size={15} aria-hidden="true" />
-                        I Give Up (Reveal Solution)
+                        I give up (reveal solution)
                       </button>
                     </div>
-                    <p className="mt-3 text-label text-faint">
+                    <p className="mt-3 text-label text-muted">
                       Giving up reveals the code immediately, but awards 0 XP for this challenge.
                     </p>
                 </div>
@@ -1237,7 +1237,7 @@ return (async () => {
                     <div className="flex items-start gap-3 rounded-card border border-success/30 bg-success/10 p-4 text-small text-success">
                       <CheckCircle2 size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
                       <div>
-                        <p className="font-semibold text-foreground">Challenge Passed! Compare your approach with the reference solution.</p>
+                        <p className="font-semibold text-foreground">Challenge passed! Compare your approach with the reference solution.</p>
                         <p className="mt-0.5 text-label text-muted">Full XP awarded. Study the breakdown below to optimize your solution.</p>
                       </div>
                     </div>
@@ -1511,7 +1511,7 @@ return (async () => {
                 className={buttonClasses({ variant: 'primary', size: 'sm' })}
                 aria-label="Run automated test cases and roast"
               >
-                {isSubmitting || isRoasting ? 'Compiling…' : 'Submit & Roast'}
+                {isSubmitting || isRoasting ? 'Compiling…' : 'Submit & roast'}
               </motion.button>
             </div>
           </div>

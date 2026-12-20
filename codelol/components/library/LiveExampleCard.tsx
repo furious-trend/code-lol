@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Copy, Check, Sparkles } from 'lucide-react';
+import { Copy, Check, Sparkles, ArrowRight } from 'lucide-react';
 import { buttonClasses } from '@/components/ui/Button';
 
 interface LiveExampleCardProps {
@@ -103,7 +103,7 @@ export function LiveExampleCard({
           className={buttonClasses({ variant: 'primary', size: 'sm', className: 'ml-auto' })}
         >
           <span>Try it live</span>
-          <span aria-hidden="true">→</span>
+          <ArrowRight size={14} aria-hidden="true" />
         </button>
       </div>
     </div>

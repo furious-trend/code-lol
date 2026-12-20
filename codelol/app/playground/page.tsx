@@ -26,6 +26,7 @@ import type { HumorPreference } from '@/lib/python/types';
 import { Code2, Lightbulb, RotateCcw, Terminal, XCircle } from 'lucide-react';
 import { Spinner } from '@/components/ui/Spinner';
 import { buttonClasses } from '@/components/ui/Button';
+import { PageShell } from '@/components/ui/PageShell';
 
 function getDraftKey(lang: SupportedLanguage): string {
   return `codelol:playground:draft:${lang}`;
@@ -221,15 +222,14 @@ function PlaygroundContent() {
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] p-3 sm:p-4 md:p-8 gap-3 sm:gap-4 bg-background text-foreground font-sans w-full max-w-7xl mx-auto overflow-x-hidden">
+    <PageShell variant="wide" fill className="gap-3 overflow-x-hidden sm:gap-4 lg:h-[calc(100dvh-4rem)]">
 
       {/* Header and Controls */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-title font-bold text-foreground">Playground</h1>
-          <p className="text-muted text-small">Write, run, and experiment with your code.</p>
+          <p className="mt-1 text-small text-muted">Write, run, and experiment with your code.</p>
         </div>
-
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
           <select 
             value={language}
@@ -360,7 +360,7 @@ function PlaygroundContent() {
                   {showStdin ? 'Hide Stdin' : 'Custom Input (stdin)'}
                 </button>
               )}
-              <span className="hidden sm:inline text-label font-mono text-faint">Ctrl/Cmd+Enter</span>
+              <span className="hidden sm:inline text-label font-mono text-muted">Ctrl/Cmd+Enter</span>
             </div>
           </div>
           {showStdin && language !== 'sql' && (
@@ -570,7 +570,7 @@ function PlaygroundContent() {
         </div>
         
       </div>
-    </div>
+    </PageShell>
   );
 }
 
