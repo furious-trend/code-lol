@@ -1447,6 +1447,7 @@ return (async () => {
                    fix={roastData.fix}
                    mood={roastData.mood}
                    gifUrl={roastData.gifUrl}
+                   output={rawOutput || undefined}
                    language={activeLang}
                    source={roastData.source}
                    onDismiss={() => clearRoast()}

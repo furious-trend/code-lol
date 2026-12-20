@@ -11,6 +11,13 @@ import {
 } from '@/lib/practice/arenaProblems';
 import { executeCode } from '@/lib/executor';
 import { recordDailyWorkoutStreak } from '@/lib/progress';
+import { useRoast } from '@/hooks/useRoast';
+import { useMemeSound } from '@/hooks/useMemeSound';
+import { RoastCard } from '@/components/RoastCard';
+import { AiRoastControls } from '@/components/AiRoastControls';
+import { Spinner } from '@/components/ui/Spinner';
+import { normalizeHumorPreference } from '@/lib/humorLanguages';
+import type { HumorPreference } from '@/lib/python/types';
 import { PageShell } from '@/components/ui/PageShell';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -83,6 +90,10 @@ export default function PracticeArenaClient() {
   const [solvedIds, setSolvedIds] = useState<Set<string>>(new Set());
   const [explanationLang, setExplanationLang] = useState<'english' | 'tamil'>('english');
   const [tamilStyle, setTamilStyle] = useState<'tamil' | 'tanglish'>('tamil');
+  const [humorPref, setHumorPref] = useState<HumorPreference>('general');
+  const [lastRoastOutput, setLastRoastOutput] = useState<string>('');
+  const { isRoasting, roastStatus, roastData, roastError, handleRoast, clearRoast } = useRoast();
+  const { playMemeSound } = useMemeSound();
 
   useEffect(() => {
     try {
@@ -91,8 +102,11 @@ export default function PracticeArenaClient() {
         setSolvedIds(new Set(JSON.parse(saved)));
       }
       const storedHumor = localStorage.getItem('guest_humor');
-      if (storedHumor === 'tamil') {
-        setExplanationLang('tamil');
+      if (storedHumor) {
+        setHumorPref(normalizeHumorPreference(storedHumor));
+        if (storedHumor === 'tamil') {
+          setExplanationLang('tamil');
+        }
       }
     } catch {}
   }, []);
@@ -178,6 +192,16 @@ export default function PracticeArenaClient() {
     setRuntimeError(null);
   };
 
+  const triggerPracticeRoast = (
+    isSuccess: boolean,
+    outputText: string,
+    activeLang: string
+  ) => {
+    setLastRoastOutput(outputText);
+    const playedSound = playMemeSound(isSuccess, humorPref);
+    handleRoast(code, outputText, isSuccess, playedSound, humorPref, activeLang);
+  };
+
   const runSqlCases = async (mode: 'sample' | 'submit') => {
     const schema = mode === 'submit' && problem.hiddenSchemaSql ? problem.hiddenSchemaSql : problem.schemaSql || '';
     const expectedRows =
@@ -256,6 +280,7 @@ print(json.dumps({"actual": actual_rows, "expected": expected_rows}))
     const res = await executeCode('python', pyDriver);
     if (res.error) {
       setRuntimeError(res.error);
+      void triggerPracticeRoast(false, res.error, 'sql');
       return;
     }
     try {
@@ -275,8 +300,15 @@ print(json.dumps({"actual": actual_rows, "expected": expected_rows}))
       if (passed && mode === 'submit') {
         markSolved(problem.id);
       }
+      void triggerPracticeRoast(
+        passed,
+        passed ? JSON.stringify(actualRows) : `Expected: ${JSON.stringify(finalExpectedRows)}, Got: ${JSON.stringify(actualRows)}`,
+        'sql'
+      );
     } catch {
-      setRuntimeError(res.output || 'Could not parse SQL output.');
+      const errOut = res.output || 'Could not parse SQL output.';
+      setRuntimeError(errOut);
+      void triggerPracticeRoast(false, errOut, 'sql');
     }
   };
 
@@ -322,13 +354,23 @@ print(json.dumps(_results))
       const res = await executeCode('python', runner);
       if (res.error) {
         setRuntimeError(res.error);
+        void triggerPracticeRoast(false, res.error, 'python');
         return;
       }
       const parsed: CaseResult[] = JSON.parse((res.output || '[]').trim());
       setCaseResults(parsed);
-      if (mode === 'submit' && parsed.length > 0 && parsed.every((r) => r.passed)) {
+      const allPassed = parsed.length > 0 && parsed.every((r) => r.passed);
+      if (mode === 'submit' && allPassed) {
         markSolved(problem.id);
       }
+      const firstFailed = parsed.find((r) => !r.passed);
+      void triggerPracticeRoast(
+        allPassed,
+        allPassed
+          ? `Passed ${parsed.length}/${parsed.length} test cases!`
+          : `Failed ${firstFailed?.label || 'test'}: expected ${firstFailed?.expected}, got ${firstFailed?.actual}`,
+        'python'
+      );
       return;
     }
 
@@ -370,13 +412,23 @@ console.log(JSON.stringify(_results));
       const res = await executeCode('javascript', runner);
       if (res.error) {
         setRuntimeError(res.error);
+        void triggerPracticeRoast(false, res.error, 'javascript');
         return;
       }
       const parsed: CaseResult[] = JSON.parse((res.output || '[]').trim());
       setCaseResults(parsed);
-      if (mode === 'submit' && parsed.length > 0 && parsed.every((r) => r.passed)) {
+      const allPassed = parsed.length > 0 && parsed.every((r) => r.passed);
+      if (mode === 'submit' && allPassed) {
         markSolved(problem.id);
       }
+      const firstFailed = parsed.find((r) => !r.passed);
+      void triggerPracticeRoast(
+        allPassed,
+        allPassed
+          ? `Passed ${parsed.length}/${parsed.length} test cases!`
+          : `Failed ${firstFailed?.label || 'test'}: expected ${firstFailed?.expected}, got ${firstFailed?.actual}`,
+        'javascript'
+      );
       return;
     }
 
@@ -384,6 +436,7 @@ console.log(JSON.stringify(_results));
     const res = await executeCode(lang, code);
     if (res.error) {
       setRuntimeError(res.error);
+      void triggerPracticeRoast(false, res.error, lang);
       return;
     }
     const out = (res.output || '').trim();
@@ -403,6 +456,11 @@ console.log(JSON.stringify(_results));
     if (mode === 'submit' && passed) {
       markSolved(problem.id);
     }
+    void triggerPracticeRoast(
+      passed,
+      passed ? out : `Expected: ${expectedFirst}, Got: ${out || '(no output)'}`,
+      lang
+    );
   };
 
   const handleExecute = async (mode: 'sample' | 'submit') => {
@@ -410,6 +468,7 @@ console.log(JSON.stringify(_results));
     setRunMode(mode);
     setCaseResults(null);
     setRuntimeError(null);
+    clearRoast();
     try {
       if (problem.category === 'Databases') {
         await runSqlCases(mode);
@@ -417,7 +476,9 @@ console.log(JSON.stringify(_results));
         await runDsaCases(mode);
       }
     } catch (err: unknown) {
-      setRuntimeError(err instanceof Error ? err.message : 'Execution failed');
+      const msg = err instanceof Error ? err.message : 'Execution failed';
+      setRuntimeError(msg);
+      void triggerPracticeRoast(false, msg, problem.category === 'Databases' ? 'sql' : lang);
     } finally {
       setIsRunning(false);
     }
@@ -942,6 +1003,44 @@ console.log(JSON.stringify(_results));
                   <div className="text-success">Expected: {tc.expectedDisplay}</div>
                 </div>
               ))}
+            </div>
+          )}
+
+          <AiRoastControls
+            humorPref={humorPref}
+            onHumorPrefChange={(val) => {
+              setHumorPref(val);
+              try {
+                localStorage.setItem('guest_humor', val);
+              } catch {}
+            }}
+            language={problem.category === 'Databases' ? 'sql' : lang}
+          />
+
+          {(isRoasting || roastError || roastData) && (
+            <div className="pt-2">
+              {isRoasting && (
+                <div className="flex items-center justify-center py-3 text-accent-strong">
+                  <Spinner label={roastStatus || 'Evaluating your code...'} />
+                </div>
+              )}
+              {roastError && !isRoasting && (
+                <div role="alert" className="rounded-control border border-danger/40 bg-danger/10 p-3 text-small text-danger">
+                  {roastError}
+                </div>
+              )}
+              {roastData && !isRoasting && (
+                <RoastCard
+                  roast={roastData.roast}
+                  fix={roastData.fix}
+                  mood={roastData.mood}
+                  gifUrl={roastData.gifUrl}
+                  output={lastRoastOutput || undefined}
+                  language={problem.category === 'Databases' ? 'sql' : lang}
+                  source={roastData.source}
+                  onDismiss={() => clearRoast()}
+                />
+              )}
             </div>
           )}
         </div>
