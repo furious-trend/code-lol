@@ -1,14 +1,18 @@
-// agent-notes: { ctx: "API route providing Mistral AI (mistral-small-latest) code roasts and praises with 429 retry, contextual fallback, and rate limiting", deps: ["@/lib/fallbackRoasts", "@/lib/rateLimit", "@/lib/supabase/server"], state: "active", last: "antigravity@2026-12-20" }
+// agent-notes: { ctx: "Token-efficient Mistral AI (mistral-small-latest) regional roast agent for 6 languages with 429 retry and zero-token fallback", deps: ["@/lib/fallbackRoasts", "@/lib/roastLanguages", "@/lib/rateLimit", "@/lib/supabase/server"], state: "active", last: "antigravity@2026-12-20" }
 
 import { NextResponse } from 'next/server';
 import { getRandomFallback, SupportedLanguage } from '@/lib/fallbackRoasts';
 import { normalizeHumorPreference } from '@/lib/humorLanguages';
+import {
+  getRegionalFallback,
+  normalizeRoastLanguage,
+  type RoastLanguage,
+} from '@/lib/roastLanguages';
 import { checkRateLimit, checkGuestRateLimit } from '@/lib/rateLimit';
 import { createClient } from '@/lib/supabase/server';
 
 const MISTRAL_CHAT_URL = 'https://api.mistral.ai/v1/chat/completions';
 const MISTRAL_MODEL = 'mistral-small-latest';
-const MAX_CODE_CHARS = 1500;
 const MISTRAL_TIMEOUT_MS = 10_000;
 
 interface MistralChatResponse {
@@ -17,6 +21,21 @@ interface MistralChatResponse {
       content?: string;
     };
   }>;
+}
+
+function buildSystemPrompt(roastLang: RoastLanguage): string {
+  return `You are code-lol, a savage, funny Indian cinema-style coding critic.
+Reply in ${roastLang} using natural Romanized everyday slang (NO native script, NO textbook translations, NO emojis overload).
+Max 2 short lines (under 25 words total).
+
+If code FAILED:
+Line 1: One punchy, funny regional roast dialogue (e.g., Tamil: "Onna padika vachathuku naalu maadu vangirukalam!" or "Padi da parama!"; Hindi: "Beta tumse na ho payega!"; Telugu: "Idhi code ah leka comedy ah?"; Kannada: "Yen guru idu, compiler kooda altha ide!"; Malayalam: "Mone ithokke enthu code aanu?").
+Line 2: Briefly roast the exact compiler error in 1 short phrase.
+
+If code PASSED:
+One mass, hype appreciation dialogue (e.g., Tamil: "Periya aalu pah nee! Mass panita po." or "Neeya pah idhu!"; Hindi: "Kya baat hai boss, aag laga di!"; Telugu: "Mass ra mama, next level code!"; Kannada: "Guru, benki code hakidya!"; Malayalam: "Pwoli macha, mass aakki!").
+
+Keep it witty and PG-13. Roast the code, never use slurs.`;
 }
 
 async function callMistral(
@@ -32,8 +51,8 @@ async function callMistral(
     },
     body: JSON.stringify({
       model: MISTRAL_MODEL,
-      max_tokens: 120,
-      temperature: 0.85,
+      max_tokens: 65,
+      temperature: 0.9,
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt },
@@ -63,6 +82,7 @@ export async function POST(request: Request) {
       passed,
       humorPref = 'general',
       language,
+      roastLang: rawRoastLang,
     } = body as {
       code?: string;
       output?: string;
@@ -72,9 +92,10 @@ export async function POST(request: Request) {
       passed?: boolean;
       humorPref?: string;
       language?: string;
+      roastLang?: string;
     };
 
-    console.log('RECEIVED HUMOR PREF:', humorPref, 'LANGUAGE:', language);
+    console.log('RECEIVED HUMOR PREF:', humorPref, 'LANGUAGE:', language, 'ROAST_LANG:', rawRoastLang);
 
     const supabase = await createClient();
     const hasAuth = typeof (supabase as unknown as { auth?: { getUser?: unknown } })?.auth?.getUser === 'function';
@@ -112,18 +133,37 @@ export async function POST(request: Request) {
           ? resolvedStdout
           : 'None';
 
+    const isErrorCase = !resolvedPassed || (resolvedError && resolvedError !== 'None');
+    const resolvedRoastLang: RoastLanguage = rawRoastLang
+      ? normalizeRoastLanguage(rawRoastLang)
+      : normalizeRoastLanguage(humorPref);
+
     const buildFallbackResponse = () => {
-      const fb = getRandomFallback(
-        resolvedPassed,
-        normalizeHumorPreference(humorPref),
-        undefined,
-        language as SupportedLanguage,
-        resolvedError !== 'None' ? resolvedError : resolvedStdout
-      );
+      // Preserve language-specific technical roast dictionary when called without explicit roastLang
+      if (!rawRoastLang && humorPref === 'tamil' && language) {
+        const fb = getRandomFallback(
+          resolvedPassed,
+          normalizeHumorPreference(humorPref),
+          undefined,
+          language as SupportedLanguage,
+          resolvedError !== 'None' ? resolvedError : resolvedStdout
+        );
+        return NextResponse.json({
+          ...fb,
+          fallback: true,
+          message: fb.roast,
+          roastLang: resolvedRoastLang,
+        });
+      }
+
+      const regionalText = getRegionalFallback(resolvedRoastLang, !isErrorCase);
       return NextResponse.json({
-        ...fb,
+        roast: regionalText,
+        message: regionalText,
+        fix: '',
+        mood: isErrorCase ? 'facepalm' : 'happy',
         fallback: true,
-        message: fb.roast,
+        roastLang: resolvedRoastLang,
       });
     };
 
@@ -132,17 +172,12 @@ export async function POST(request: Request) {
       return buildFallbackResponse();
     }
 
-    const isErrorCase = !resolvedPassed || (resolvedError && resolvedError !== 'None');
-    const systemPrompt = isErrorCase
-      ? 'You are a sarcastic, funny senior developer reviewing code. Roast the code bugs, logic, or syntax in 2 punchy sentences. Keep it witty and PG-13, and always roast the code—never the person.'
-      : 'You are an impressed cinema critic watching a clean premiere. Give a dramatic, joyful 2-sentence standing-ovation praise for the clean, working code.';
+    const systemPrompt = buildSystemPrompt(resolvedRoastLang);
 
-    const userPrompt = [
-      `Language: ${language || 'unknown'}`,
-      `Code:\n${code.slice(0, MAX_CODE_CHARS)}`,
-      `Stdout: ${resolvedStdout || '(none)'}`,
-      `Compiler Error: ${resolvedError || 'None'}`,
-    ].join('\n\n');
+    // Ultra token-efficient user prompt
+    const userPrompt = isErrorCase
+      ? `FAILED (${language || 'code'})\nError: ${resolvedError.slice(0, 300)}\nCode:\n${code.slice(0, 400)}`
+      : `PASSED (${language || 'code'})\nCode:\n${code.slice(0, 300)}`;
 
     try {
       let result = await callMistral(mistralKey, systemPrompt, userPrompt);
@@ -161,16 +196,17 @@ export async function POST(request: Request) {
           mood: isErrorCase ? 'facepalm' : 'happy',
           fallback: false,
           source: 'mistral',
+          roastLang: resolvedRoastLang,
         });
       }
     } catch (mistralErr) {
-      console.warn('Mistral AI request failed, using contextual fallback:', mistralErr);
+      console.warn('Mistral AI request failed, using zero-token regional fallback:', mistralErr);
     }
 
     return buildFallbackResponse();
   } catch (err) {
     console.error('Error roasting code:', err);
-    const fallbackMsg = 'Something went completely wrong, but honestly your code probably did too.';
+    const fallbackMsg = getRegionalFallback('Tamil (Tanglish)', false);
     return NextResponse.json({
       roast: fallbackMsg,
       message: fallbackMsg,

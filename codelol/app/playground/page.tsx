@@ -32,6 +32,13 @@ import { getRandomLoadingMessage, getRandomEmptyMessage } from '@/lib/funnyCopy'
 import { createClient } from '@/lib/supabase/client';
 import { translateBeginnerError } from '@/lib/beginnerErrors';
 import { normalizeHumorPreference } from '@/lib/humorLanguages';
+import {
+  DEFAULT_ROAST_LANGUAGE,
+  ROAST_LANGUAGES,
+  ROAST_LANG_STORAGE_KEY,
+  normalizeRoastLanguage,
+  type RoastLanguage,
+} from '@/lib/roastLanguages';
 import type { HumorPreference } from '@/lib/python/types';
 import { Code2, Lightbulb, RotateCcw, Terminal, XCircle } from 'lucide-react';
 import { Spinner } from '@/components/ui/Spinner';
@@ -86,7 +93,17 @@ function PlaygroundContent() {
   const { isRoasting, roastStatus, roastData, roastError, handleRoast, clearRoast } = useRoast();
   const { playMemeSound } = useMemeSound();
   const [humorPref, setHumorPref] = useState<HumorPreference>('general');
+  const [roastLang, setRoastLang] = useState<RoastLanguage>(DEFAULT_ROAST_LANGUAGE);
   const [learningLanguage, setLearningLanguage] = useState<SupportedLanguage>('javascript');
+
+  useEffect(() => {
+    try {
+      const savedRoastLang = localStorage.getItem(ROAST_LANG_STORAGE_KEY);
+      if (savedRoastLang) {
+        setRoastLang(normalizeRoastLanguage(savedRoastLang));
+      }
+    } catch {}
+  }, []);
   const runActionRef = useRef<() => void>(() => {});
 
   const beginnerTip = translateBeginnerError(output || roastError, language);
@@ -217,7 +234,7 @@ function PlaygroundContent() {
     setMobileTab('output');
     setLoadingMsg(getRandomLoadingMessage());
     const currentOutput = output || 'Code has not been run yet.';
-    await handleRoast(code, currentOutput, lastRunSuccess ?? false, '', humorPref, language);
+    await handleRoast(code, currentOutput, lastRunSuccess ?? false, '', humorPref, language, roastLang);
     playMemeSound(lastRunSuccess === true, humorPref);
   };
 
@@ -259,6 +276,25 @@ function PlaygroundContent() {
             {LANGUAGE_LIST.map((lang) => (
               <option key={lang.id} value={lang.id}>
                 {lang.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Roast vibe and language"
+            value={roastLang}
+            onChange={(e) => {
+              const next = normalizeRoastLanguage(e.target.value);
+              setRoastLang(next);
+              try {
+                localStorage.setItem(ROAST_LANG_STORAGE_KEY, next);
+              } catch {}
+            }}
+            className="focus-ring min-w-[148px] flex-1 cursor-pointer rounded-control border border-accent/40 bg-accent-soft/40 p-2 text-small text-foreground focus:border-accent-strong sm:flex-none"
+          >
+            {ROAST_LANGUAGES.map((rl) => (
+              <option key={rl} value={rl}>
+                {rl}
               </option>
             ))}
           </select>

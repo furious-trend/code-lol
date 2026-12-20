@@ -33,7 +33,8 @@ export function useRoast() {
     isSuccess?: boolean,
     soundUrl?: string,
     humorPref: HumorPreference = 'general',
-    language?: string
+    language?: string,
+    roastLang?: string
   ) => {
     if (!code.trim()) {
       setRoastError('Please provide some code to roast!');
@@ -109,7 +110,12 @@ export function useRoast() {
         }
       } catch { /* ignore */ }
 
-      // Server critic path (Mistral AI + contextual fallback)
+      const resolvedRoastLang =
+        roastLang ||
+        (typeof window !== 'undefined' ? window.localStorage.getItem('codelol_roast_lang') : null) ||
+        'Tamil (Tanglish)';
+
+      // Server critic path (Mistral AI + zero-token regional fallback)
       const roastRes = await fetch('/api/roast', {
         method: 'POST',
         headers: {
@@ -124,6 +130,7 @@ export function useRoast() {
           passed: Boolean(isSuccess),
           humorPref,
           language,
+          roastLang: resolvedRoastLang,
         }),
       });
 
