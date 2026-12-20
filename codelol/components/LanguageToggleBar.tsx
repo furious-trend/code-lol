@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Instant multi-language switcher bar for lessons and arena", deps: ["@/lib/supabase/client"], state: active, last: "sato@2026-10-12" }
+// agent-notes: { ctx: "Instant multi-language switcher bar for lessons and arena", deps: ["@/lib/supabase/client"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import { Suspense } from 'react';
@@ -6,11 +6,11 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
 export const SUPPORTED_LANGUAGES = [
-  { id: 'javascript', label: 'JavaScript', icon: '🟨' },
-  { id: 'python', label: 'Python', icon: '🐍' },
-  { id: 'c', label: 'C', icon: '⚡' },
-  { id: 'cpp', label: 'C++', icon: '🔷' },
-  { id: 'java', label: 'Java', icon: '☕' },
+  { id: 'javascript', label: 'JavaScript', monogram: 'JS' },
+  { id: 'python', label: 'Python', monogram: 'Py' },
+  { id: 'c', label: 'C', monogram: 'CL' },
+  { id: 'cpp', label: 'C++', monogram: 'CP' },
+  { id: 'java', label: 'Java', monogram: 'Jv' },
 ] as const;
 
 export type SupportedLanguage = typeof SUPPORTED_LANGUAGES[number]['id'];
@@ -80,8 +80,12 @@ function LanguageToggleBarInner({ activeLanguage, onLanguageChange, className = 
   };
 
   return (
-    <div className={`flex flex-wrap items-center justify-center gap-2 py-2 px-3 bg-zinc-900/80 backdrop-blur border border-zinc-800 rounded-2xl ${className}`}>
-      <span className="text-zinc-500 text-xs font-bold uppercase tracking-wider mr-1 hidden sm:inline-block">Track:</span>
+    <div
+      role="group"
+      aria-label="Learning language"
+      className={`flex flex-wrap items-center justify-center gap-2 rounded-card border border-line bg-surface p-2.5 ${className}`}
+    >
+      <span className="mr-1 hidden text-label font-medium text-muted sm:inline-block">Track</span>
       <div className="flex flex-wrap items-center gap-1.5">
         {SUPPORTED_LANGUAGES.map((item) => {
           const isActive = activeLanguage === item.id;
@@ -90,13 +94,14 @@ function LanguageToggleBarInner({ activeLanguage, onLanguageChange, className = 
               key={item.id}
               onClick={() => handleSelect(item.id)}
               type="button"
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold transition-all cursor-pointer ${
+              aria-pressed={isActive}
+              className={`focus-ring inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border px-3 py-1.5 text-small font-medium transition-colors sm:min-h-9 ${
                 isActive
-                  ? 'bg-pink-600 text-white shadow-lg shadow-pink-600/30 scale-105'
-                  : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/80'
+                  ? 'border-accent-strong/60 bg-accent-soft text-accent-strong'
+                  : 'border-transparent text-muted hover:bg-surface-raised hover:text-foreground'
               }`}
             >
-              <span>{item.icon}</span>
+              <span className="font-mono text-label" aria-hidden="true">{item.monogram}</span>
               <span>{item.label}</span>
             </button>
           );
@@ -110,12 +115,13 @@ export function LanguageToggleBar(props: LanguageToggleBarProps) {
   return (
     <Suspense
       fallback={
-        <div className={`flex flex-wrap items-center justify-center gap-2 py-2 px-3 bg-zinc-900/80 backdrop-blur border border-zinc-800 rounded-2xl ${props.className || ''}`}>
-          <span className="text-zinc-500 text-xs font-bold uppercase tracking-wider mr-1 hidden sm:inline-block">Track:</span>
+        <div className={`flex flex-wrap items-center justify-center gap-2 rounded-card border border-line bg-surface p-2.5 ${props.className || ''}`}>
+          <span className="mr-1 hidden text-label font-medium text-muted sm:inline-block">Track</span>
           <div className="flex flex-wrap items-center gap-1.5 opacity-60">
             {SUPPORTED_LANGUAGES.map((item) => (
-              <div key={item.id} className="px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold text-zinc-400">
-                <span>{item.icon}</span> <span>{item.label}</span>
+              <div key={item.id} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-small font-medium text-muted">
+                <span className="font-mono text-label" aria-hidden="true">{item.monogram}</span>
+                <span>{item.label}</span>
               </div>
             ))}
           </div>

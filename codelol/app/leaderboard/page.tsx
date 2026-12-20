@@ -1,10 +1,18 @@
 'use client';
-// agent-notes: { ctx: "Leaderboard page for global and per-problem rankings with fallback querying", deps: ["@/lib/supabase/client", "@/lib/problems", "framer-motion"], state: "active", last: "sato@2026-10-31" }
+// agent-notes: { ctx: "Leaderboard page for global and per-problem rankings with fallback querying", deps: ["@/lib/supabase/client", "@/lib/problems", "@/lib/practice/arenaProblems", "@/components/ui/PageShell"], state: "active", last: "sato@2026-12-20" }
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { AlertCircle, Crown, RefreshCw, Trophy } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ARENA_PROBLEMS } from '@/lib/practice/arenaProblems';
+import { PageShell } from '@/components/ui/PageShell';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Spinner } from '@/components/ui/Spinner';
+import { buttonClasses } from '@/components/ui/Button';
+
+const LEADERBOARD_ERROR_COPY = 'Rankings are taking a breather.';
 
 interface GlobalUserScore {
   id: string;
@@ -31,7 +39,12 @@ export default function Leaderboard() {
   
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [retryNonce, setRetryNonce] = useState(0);
   const supabase = createClient();
+
+  useEffect(() => {
+    if (error) console.error('Leaderboard fetch failed:', error);
+  }, [error]);
 
   useEffect(() => {
     let isMounted = true;
@@ -145,7 +158,7 @@ export default function Leaderboard() {
     }
 
     return () => { isMounted = false; };
-  }, [activeTab, selectedProblemId, supabase]);
+  }, [activeTab, selectedProblemId, supabase, retryNonce]);
 
   // Realtime subscriptions
   useEffect(() => {
@@ -244,282 +257,253 @@ export default function Leaderboard() {
     };
   }, [activeTab, selectedProblemId, supabase]);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: { staggerChildren: 0.05 }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 15 },
-    show: { opacity: 1, y: 0 }
-  };
-
   return (
-    <div className="min-h-screen bg-zinc-950 text-white px-4 py-12 relative overflow-hidden">
-      {/* Background radial glows */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-amber-500/10 blur-[130px] rounded-full pointer-events-none" />
-      <div className="absolute top-1/3 right-10 w-[450px] h-[300px] bg-cyan-500/5 blur-[120px] rounded-full pointer-events-none" />
+    <PageShell variant="default">
+      <PageHeader
+        title="Leaderboard"
+        description="Battle through algorithmic gauntlets, outpace rival developers, and climb the rankings."
+      />
 
-      <div className="max-w-5xl mx-auto relative z-10">
-        {/* Header */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-4 shadow-[0_0_15px_rgba(245,158,11,0.2)]">
-            <span>🏆</span> Hall of Champions
+      {/* Tabs */}
+      <div role="tablist" aria-label="Leaderboard scope" className="mt-6 flex flex-wrap justify-center gap-2">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'global'}
+          onClick={() => setActiveTab('global')}
+          className={buttonClasses({
+            variant: activeTab === 'global' ? 'primary' : 'secondary',
+            className: 'min-w-[9rem]',
+          })}
+        >
+          Global
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'problem'}
+          onClick={() => setActiveTab('problem')}
+          className={buttonClasses({
+            variant: activeTab === 'problem' ? 'primary' : 'secondary',
+            className: 'min-w-[9rem]',
+          })}
+        >
+          Per-Problem
+        </button>
+      </div>
+
+      {activeTab === 'problem' && (
+        <div className="mb-8 mt-5 flex flex-col items-center gap-2">
+          <label htmlFor="leaderboard-problem" className="text-label font-medium text-muted">
+            Select challenge arena
+          </label>
+          <select
+            id="leaderboard-problem"
+            value={selectedProblemId}
+            onChange={(e) => setSelectedProblemId(e.target.value)}
+            className="focus-ring min-h-11 w-full max-w-md cursor-pointer rounded-control border border-line bg-surface px-3 py-2 text-small font-medium text-foreground transition-colors hover:border-line-strong"
+          >
+            {ARENA_PROBLEMS.map((p) => (
+              <option key={p.id} value={p.id}>
+                #{p.number} [{p.category}] {p.title} ({p.difficulty || 'Easy'})
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      <div className="mt-8">
+        {loading ? (
+          <div
+            data-testid="leaderboard-loading"
+            className="flex min-h-[240px] flex-col items-center justify-center gap-4"
+          >
+            <Spinner label="Loading rankings" />
           </div>
-          <h1 className="text-3xl md:text-5xl font-semibold text-[#f4f4f6] tracking-tight">
-            Arena Leaderboard
-          </h1>
-          <p className="text-zinc-400 text-sm md:text-base mt-2 max-w-lg mx-auto">
-            Battle through algorithmic gauntlets, outpace rival developers, and ascend the developer pantheon.
-          </p>
-        </div>
-        
-        {/* Tabs */}
-        <div className="flex justify-center gap-3 mb-10">
-          <button 
-            onClick={() => setActiveTab('global')}
-            className={`flex items-center gap-2 px-8 py-3 rounded-xl font-bold transition-all text-sm uppercase tracking-wider ${
-              activeTab === 'global' 
-                ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-zinc-950 shadow-[0_0_25px_rgba(245,158,11,0.4)] scale-105' 
-                : 'bg-zinc-900/80 text-zinc-400 hover:text-white border border-zinc-800 hover:border-zinc-700'
-            }`}
-          >
-            <span>🌐</span> Global
-          </button>
-          <button 
-            onClick={() => setActiveTab('problem')}
-            className={`flex items-center gap-2 px-8 py-3 rounded-xl font-bold transition-all text-sm uppercase tracking-wider ${
-              activeTab === 'problem' 
-                ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-zinc-950 shadow-[0_0_25px_rgba(245,158,11,0.4)] scale-105' 
-                : 'bg-zinc-900/80 text-zinc-400 hover:text-white border border-zinc-800 hover:border-zinc-700'
-            }`}
-          >
-            <span>⚔️</span> Per-Problem
-          </button>
-        </div>
+        ) : error ? (
+          <div className="mx-auto max-w-md">
+            <EmptyState
+              title={LEADERBOARD_ERROR_COPY}
+              description="We couldn't load the standings right now. Check your connection and try again."
+              icon={<AlertCircle size={26} />}
+              action={
+                <button
+                  type="button"
+                  onClick={() => setRetryNonce((n) => n + 1)}
+                  className={buttonClasses({ variant: 'primary', size: 'sm' })}
+                >
+                  <RefreshCw size={14} aria-hidden="true" />
+                  <span>Retry</span>
+                </button>
+              }
+            />
+          </div>
+        ) : (activeTab === 'global' ? globalUsers.length === 0 : problemCompletions.length === 0) ? (
+          <div className="mx-auto max-w-lg">
+            <EmptyState
+              title="No players found"
+              description="The arena is empty. Be the first to solve a problem and claim the podium."
+              icon={<Trophy size={26} />}
+              action={
+                <Link href="/problems" className={buttonClasses({ variant: 'primary', size: 'sm' })}>
+                  Browse problems
+                </Link>
+              }
+            />
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {/* Podium for global when >= 3 users */}
+            {activeTab === 'global' && globalUsers.length >= 3 && (
+              <div className="mx-auto grid max-w-3xl grid-cols-1 items-end gap-3 pt-4 sm:grid-cols-3 sm:gap-4">
+                {/* 2nd Place */}
+                <div className="order-2 flex flex-col items-center rounded-card border border-line-strong bg-surface p-4 text-center shadow-card sm:order-1 md:p-5">
+                  <span className="font-mono text-label font-medium text-muted">Rank 2</span>
+                  <h3 className="mt-1 max-w-full truncate font-display text-base font-semibold text-foreground">
+                    {globalUsers[1].display_name}
+                  </h3>
+                  <div className="mt-2 font-mono text-section font-semibold tabular-nums text-foreground">
+                    {globalUsers[1].rank_points || 0}
+                  </div>
+                  <span className="text-label text-muted">Points</span>
+                </div>
 
-        {activeTab === 'problem' && (
-          <div className="mb-10 flex flex-col items-center gap-2">
-            <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Select Challenge Arena</label>
-            <div className="relative">
-              <select
-                value={selectedProblemId}
-                onChange={(e) => setSelectedProblemId(e.target.value)}
-                className="bg-zinc-900/90 border border-zinc-700 text-white font-bold py-3 px-8 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 appearance-none shadow-xl text-center pr-10 cursor-pointer"
-              >
-                {ARENA_PROBLEMS.map(p => (
-                  <option key={p.id} value={p.id}>#{p.number} [{p.category}] {p.title} ({p.difficulty || 'Easy'})</option>
-                ))}
-              </select>
-              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-400 text-xs">▼</span>
+                {/* 1st Place */}
+                <div className="order-1 flex flex-col items-center rounded-card border border-accent-strong/50 bg-accent-soft p-5 text-center shadow-card sm:order-2 md:p-6">
+                  <Crown size={20} className="text-accent-strong" aria-hidden="true" />
+                  <span className="mt-1 flex items-center gap-1.5 font-mono text-label font-medium text-accent-strong">
+                    <span>Rank 1</span>
+                    <span>Champion</span>
+                  </span>
+                  <h3 className="mt-1 max-w-full truncate font-display text-section font-bold text-foreground">
+                    {globalUsers[0].display_name}
+                  </h3>
+                  <div className="mt-2 font-mono text-title font-bold tabular-nums text-accent-strong">
+                    {globalUsers[0].rank_points || 0}
+                  </div>
+                  <span className="text-label text-muted">Points</span>
+                </div>
+
+                {/* 3rd Place */}
+                <div className="order-3 flex flex-col items-center rounded-card border border-warning/40 bg-warning/10 p-4 text-center shadow-card md:p-5">
+                  <span className="font-mono text-label font-medium text-warning">Rank 3</span>
+                  <h3 className="mt-1 max-w-full truncate font-display text-base font-semibold text-foreground">
+                    {globalUsers[2].display_name}
+                  </h3>
+                  <div className="mt-2 font-mono text-section font-semibold tabular-nums text-foreground">
+                    {globalUsers[2].rank_points || 0}
+                  </div>
+                  <span className="text-label text-muted">Points</span>
+                </div>
+              </div>
+            )}
+
+            {/* List rows */}
+            <div className="space-y-3">
+              {activeTab === 'global' ? (
+                (globalUsers.length >= 3 ? globalUsers.slice(3) : globalUsers).map((user, idx) => {
+                  const actualRank = globalUsers.length >= 3 ? idx + 4 : idx + 1;
+                  return (
+                    <div
+                      key={user.id}
+                      className={`flex items-center justify-between gap-4 rounded-card border p-4 transition-colors sm:p-5 ${
+                        actualRank === 1
+                          ? 'border-accent-strong/50 bg-accent-soft'
+                          : actualRank === 2
+                            ? 'border-line-strong bg-surface'
+                            : actualRank === 3
+                              ? 'border-warning/40 bg-warning/10'
+                              : 'border-line bg-surface hover:border-line-strong'
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                        <div
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control border font-mono text-label font-semibold tabular-nums ${
+                            actualRank === 1
+                              ? 'border-accent-strong/50 bg-surface text-accent-strong'
+                              : actualRank === 2
+                                ? 'border-line-strong bg-surface-raised text-foreground'
+                                : actualRank === 3
+                                  ? 'border-warning/40 bg-surface text-warning'
+                                  : 'border-line bg-background text-muted'
+                          }`}
+                        >
+                          #{actualRank}
+                        </div>
+                        <div className="truncate text-body font-semibold text-foreground">
+                          {user.display_name}
+                        </div>
+                      </div>
+
+                      <div className="flex shrink-0 flex-col items-end">
+                        <span className="font-mono text-section font-semibold tabular-nums text-foreground">
+                          {user.rank_points || 0}
+                        </span>
+                        <span className="text-label text-muted">Points</span>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                problemCompletions.map((comp, index) => (
+                  <div
+                    key={`${comp.user_id}-${index}`}
+                    className={`flex flex-col justify-between gap-4 rounded-card border p-4 transition-colors sm:flex-row sm:items-center sm:p-5 ${
+                      index === 0
+                        ? 'border-accent-strong/50 bg-accent-soft'
+                        : index === 1
+                          ? 'border-line-strong bg-surface'
+                          : index === 2
+                            ? 'border-warning/40 bg-warning/10'
+                            : 'border-line bg-surface hover:border-line-strong'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                      <div
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control border font-mono text-label font-semibold tabular-nums ${
+                          index === 0
+                            ? 'border-accent-strong/50 bg-surface text-accent-strong'
+                            : index === 1
+                              ? 'border-line-strong bg-surface-raised text-foreground'
+                              : index === 2
+                                ? 'border-warning/40 bg-surface text-warning'
+                                : 'border-line bg-background text-muted'
+                        }`}
+                      >
+                        #{index + 1}
+                      </div>
+                      <div className="truncate text-body font-semibold text-foreground">
+                        {comp.profiles?.display_name || 'Unknown User'}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-4 sm:justify-end sm:gap-6">
+                      <div className="flex flex-col">
+                        <span className="font-mono text-small font-semibold text-foreground">
+                          {comp.solve_time_ms ? (comp.solve_time_ms / 1000).toFixed(1) + 's' : 'N/A'}
+                        </span>
+                        <span className="text-label text-muted">Time</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="font-mono text-small font-semibold text-accent-strong">
+                          {comp.time_complexity || 'O(?)'} time
+                        </span>
+                        <span className="text-label text-muted">Complexity</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="font-mono text-small font-semibold text-success">
+                          {comp.points_awarded || 0}
+                        </span>
+                        <span className="text-label text-muted">Score</span>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         )}
-
-        <AnimatePresence mode="wait">
-          {loading ? (
-            <motion.div 
-              key="loading"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex flex-col justify-center items-center py-24 gap-4"
-              data-testid="leaderboard-loading"
-            >
-              <div className="w-12 h-12 border-4 border-amber-500/20 border-t-amber-400 rounded-full animate-spin" />
-              <p className="text-zinc-500 text-xs uppercase tracking-widest font-mono">Loading rankings...</p>
-            </motion.div>
-          ) : error ? (
-            <motion.div 
-              key="error"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="bg-red-500/10 border border-red-500/30 p-8 rounded-2xl text-center max-w-md mx-auto"
-            >
-              <span className="text-3xl mb-2 block">⚠️</span>
-              <p className="text-red-400 font-bold">{error}</p>
-            </motion.div>
-          ) : (activeTab === 'global' ? globalUsers.length === 0 : problemCompletions.length === 0) ? (
-            <motion.div 
-              key="empty"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="bg-zinc-900/50 border border-zinc-800/80 p-16 rounded-3xl text-center max-w-lg mx-auto"
-            >
-              <span className="text-4xl mb-3 block">👾</span>
-              <p className="text-zinc-400 text-lg font-medium">No players found. The arena is empty.</p>
-              <p className="text-zinc-600 text-xs mt-1">Be the first to solve a challenge and crown the podium!</p>
-            </motion.div>
-          ) : (
-            <div className="space-y-6">
-              {/* Podium View for Global when >= 3 users */}
-              {activeTab === 'global' && globalUsers.length >= 3 && (
-                <div className="grid grid-cols-3 gap-3 md:gap-6 items-end pt-8 pb-4 max-w-2xl mx-auto">
-                  {/* Silver - 2nd Place */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="flex flex-col items-center bg-gradient-to-b from-slate-700/20 to-zinc-900/90 border border-slate-400/40 rounded-2xl p-4 md:p-6 text-center relative group hover:border-slate-300 transition-all shadow-[0_4px_25px_rgba(148,163,184,0.1)]"
-                  >
-                    <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-slate-400/20 border border-slate-300 flex items-center justify-center text-xl md:text-2xl mb-2 shadow-[0_0_15px_rgba(203,213,225,0.4)]">
-                      🥈
-                    </div>
-                    <span className="text-[11px] font-black uppercase tracking-widest text-slate-300">#2 Rank</span>
-                    <h3 className="font-bold text-white text-sm md:text-lg truncate max-w-full mt-1">
-                      {globalUsers[1].display_name}
-                    </h3>
-                    <div className="mt-2 text-slate-200 font-black text-base md:text-xl">
-                      {globalUsers[1].rank_points || 0}
-                    </div>
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-zinc-400">Points</span>
-                  </motion.div>
-
-                  {/* Gold - 1st Place (Elevated) */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex flex-col items-center bg-gradient-to-b from-amber-500/25 to-zinc-900/90 border-2 border-amber-400/60 rounded-2xl p-5 md:p-8 text-center relative -translate-y-4 shadow-[0_0_35px_rgba(245,158,11,0.25)] group hover:border-amber-300 transition-all"
-                  >
-                    <div className="absolute -top-3.5 px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-zinc-950 text-[10px] font-black uppercase tracking-widest shadow-md">
-                      Champion
-                    </div>
-                    <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-amber-400/20 border-2 border-amber-300 flex items-center justify-center text-2xl md:text-3xl mb-2 shadow-[0_0_20px_rgba(245,158,11,0.5)]">
-                      👑
-                    </div>
-                    <span className="text-xs font-black uppercase tracking-widest text-amber-400">#1 Rank</span>
-                    <h3 className="font-extrabold text-white text-base md:text-xl truncate max-w-full mt-1">
-                      {globalUsers[0].display_name}
-                    </h3>
-                    <div className="mt-2 text-[#a855f7] font-semibold tabular-nums text-xl md:text-3xl">
-                      {globalUsers[0].rank_points || 0}
-                    </div>
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-amber-500/80">Points</span>
-                  </motion.div>
-
-                  {/* Bronze - 3rd Place */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                    className="flex flex-col items-center bg-gradient-to-b from-orange-900/20 to-zinc-900/90 border border-orange-700/40 rounded-2xl p-4 md:p-6 text-center relative group hover:border-orange-600 transition-all shadow-[0_4px_25px_rgba(194,65,12,0.1)]"
-                  >
-                    <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-orange-700/20 border border-orange-600 flex items-center justify-center text-xl md:text-2xl mb-2 shadow-[0_0_15px_rgba(234,88,12,0.3)]">
-                      🥉
-                    </div>
-                    <span className="text-[11px] font-black uppercase tracking-widest text-orange-400">#3 Rank</span>
-                    <h3 className="font-bold text-white text-sm md:text-lg truncate max-w-full mt-1">
-                      {globalUsers[2].display_name}
-                    </h3>
-                    <div className="mt-2 text-orange-200 font-black text-base md:text-xl">
-                      {globalUsers[2].rank_points || 0}
-                    </div>
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-zinc-400">Points</span>
-                  </motion.div>
-                </div>
-              )}
-
-              {/* List items (all items when <3, or rank #4+ when >=3) */}
-              <motion.div
-                variants={containerVariants}
-                initial="hidden"
-                animate="show"
-                className="space-y-3"
-              >
-                {activeTab === 'global' ? (
-                  (globalUsers.length >= 3 ? globalUsers.slice(3) : globalUsers).map((user, idx) => {
-                    const actualRank = globalUsers.length >= 3 ? idx + 4 : idx + 1;
-                    return (
-                      <motion.div 
-                        key={user.id} 
-                        variants={itemVariants}
-                        className={`flex items-center justify-between p-5 rounded-2xl border transition-all hover:scale-[1.01] ${
-                          actualRank === 1 ? 'bg-amber-500/10 border-amber-500/50 shadow-[0_0_30px_rgba(245,158,11,0.15)]' :
-                          actualRank === 2 ? 'bg-zinc-300/10 border-zinc-400/50 shadow-[0_0_20px_rgba(203,213,225,0.1)]' :
-                          actualRank === 3 ? 'bg-orange-700/10 border-orange-700/50' :
-                          'bg-zinc-900/60 border-zinc-800/80 hover:border-zinc-700'
-                        }`}
-                      >
-                        <div className="flex items-center gap-4 md:gap-6">
-                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-base ${
-                            actualRank === 1 ? 'bg-amber-400/20 text-amber-400 border border-amber-400/40' :
-                            actualRank === 2 ? 'bg-slate-400/20 text-slate-300 border border-slate-400/40' :
-                            actualRank === 3 ? 'bg-orange-700/20 text-orange-400 border border-orange-700/40' :
-                            'bg-zinc-800 text-zinc-400 border border-zinc-700'
-                          }`}>
-                            #{actualRank}
-                          </div>
-                          <div className="text-base md:text-lg font-bold text-white tracking-wide">
-                            {user.display_name}
-                          </div>
-                        </div>
-                        
-                        <div className="flex flex-col items-end">
-                          <span className="text-xl md:text-2xl font-semibold text-[#f4f4f6] tabular-nums">
-                            {user.rank_points || 0}
-                          </span>
-                          <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest font-mono">Points</span>
-                        </div>
-                      </motion.div>
-                    );
-                  })
-                ) : (
-                  problemCompletions.map((comp, index) => (
-                    <motion.div 
-                      key={comp.user_id} 
-                      variants={itemVariants}
-                      className={`flex flex-col md:flex-row items-start md:items-center justify-between p-5 rounded-2xl border transition-all gap-4 ${
-                        index === 0 ? 'bg-amber-500/10 border-amber-500/50 shadow-[0_0_30px_rgba(245,158,11,0.15)]' :
-                        index === 1 ? 'bg-slate-400/10 border-slate-400/40' :
-                        index === 2 ? 'bg-orange-700/10 border-orange-700/40' :
-                        'bg-zinc-900/60 border-zinc-800/80 hover:border-zinc-700'
-                      }`}
-                    >
-                      <div className="flex items-center gap-4 md:gap-6 w-full md:w-auto">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-base ${
-                          index === 0 ? 'bg-amber-400/20 text-amber-400 border border-amber-400/40' :
-                          index === 1 ? 'bg-slate-400/20 text-slate-300 border border-slate-400/40' :
-                          index === 2 ? 'bg-orange-700/20 text-orange-400 border border-orange-700/40' :
-                          'bg-zinc-800 text-zinc-500 border border-zinc-700'
-                        }`}>
-                          #{index + 1}
-                        </div>
-                        <div className="text-base md:text-lg font-bold text-white tracking-wide">
-                          {comp.profiles?.display_name || 'Unknown User'}
-                        </div>
-                      </div>
-                      
-                      <div className="flex flex-wrap items-center gap-6 w-full md:w-auto md:justify-end">
-                        <div className="flex flex-col">
-                          <span className="text-base md:text-lg font-bold text-amber-400">
-                            {comp.solve_time_ms ? (comp.solve_time_ms / 1000).toFixed(1) + 's' : 'N/A'}
-                          </span>
-                          <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest font-mono">Time</span>
-                        </div>
-                        <div className="flex flex-col">
-                          <span className="text-base md:text-lg font-bold text-blue-400">
-                            {comp.time_complexity || 'O(?)'} time
-                          </span>
-                          <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest font-mono">Complexity</span>
-                        </div>
-                        <div className="flex flex-col">
-                          <span className="text-base md:text-lg font-bold text-emerald-400">
-                            {comp.points_awarded || 0}
-                          </span>
-                          <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest font-mono">Score</span>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))
-                )}
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
       </div>
-    </div>
+    </PageShell>
   );
 }

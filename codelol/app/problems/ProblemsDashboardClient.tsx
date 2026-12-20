@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Problems dashboard client with multi-language selector, chapter hierarchy, and dual-gate completion", deps: ["@/lib/problems", "@/lib/progress", "@/lib/supabase/client"], state: "active", last: "sato@2026-10-31" }
+// agent-notes: { ctx: "Practice dashboard client with multi-language selector, chapter hierarchy, dual-gate completion and Problems/Practice switcher", deps: ["@/lib/problems", "@/lib/progress", "@/lib/supabase/client", "@/components/practice/ModeSwitcher", "@/components/ui/PageShell", "@/components/ui/PageHeader", "@/components/ui/EmptyState", "@/components/ui/Button", "@/components/ui/Card"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
@@ -11,7 +11,13 @@ import {
   ModuleProblem,
 } from '@/lib/problems';
 import { isModuleComplete, getModuleCompletionStatus } from '@/lib/progress';
-import { CheckCircle2, Circle, Code2, Trophy, ArrowRight, Sparkles } from 'lucide-react';
+import { CheckCircle2, Circle, Code2, Trophy, ArrowRight, BookOpen } from 'lucide-react';
+import { PageShell } from '@/components/ui/PageShell';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { buttonClasses } from '@/components/ui/Button';
+import { cardClasses } from '@/components/ui/Card';
+import { ModeSwitcher } from '@/components/practice/ModeSwitcher';
 
 function setLanguageCookie(lang: string) {
   if (typeof document !== 'undefined') {
@@ -32,14 +38,14 @@ function getSearchParam(key: string): string | null {
 }
 
 export const PROBLEM_LANGUAGES = [
-  { id: 'javascript', label: 'JavaScript', icon: '🟨' },
-  { id: 'typescript', label: 'TypeScript', icon: '🟦' },
-  { id: 'python', label: 'Python', icon: '🐍' },
-  { id: 'c', label: 'C', icon: '⚡' },
-  { id: 'cpp', label: 'C++', icon: '🔷' },
-  { id: 'java', label: 'Java', icon: '☕' },
-  { id: 'rust', label: 'Rust', icon: '🦀' },
-  { id: 'sql', label: 'SQL', icon: '🗄️' },
+  { id: 'javascript', label: 'JavaScript', monogram: 'JS' },
+  { id: 'typescript', label: 'TypeScript', monogram: 'TS' },
+  { id: 'python', label: 'Python', monogram: 'PY' },
+  { id: 'c', label: 'C', monogram: 'C' },
+  { id: 'cpp', label: 'C++', monogram: 'C++' },
+  { id: 'java', label: 'Java', monogram: 'JV' },
+  { id: 'rust', label: 'Rust', monogram: 'RS' },
+  { id: 'sql', label: 'SQL', monogram: 'SQL' },
 ] as const;
 
 const EMPTY_STRING_ARRAY: string[] = [];
@@ -167,41 +173,48 @@ export default function ProblemsDashboardClient({
     return { totalModules, completedModules, solvedChallenges, readLessons, percent };
   }, [chapterGroups, learnedTopics, completedProblems, activeLanguage]);
 
-  return (
-    <div className="min-h-screen bg-zinc-950 p-4 sm:p-6 md:p-12 font-sans selection:bg-pink-500/30 text-zinc-100">
-      <div className="max-w-6xl mx-auto space-y-10">
-        {/* Header */}
-        <header className="text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#13151a] border border-white/[0.10] text-xs font-mono text-[#d8b4fe]">
-            <Sparkles size={14} /> Curriculum-aligned coding challenges
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-[#f4f4f6]">
-            Solve &amp; Conquer
-          </h1>
-          <p className="text-zinc-400 text-base md:text-lg max-w-2xl mx-auto">
-            Test your programming powers. Conquer challenges aligned with your curriculum and achieve 100% module mastery!
-          </p>
-        </header>
+  const activeLanguageObj =
+    PROBLEM_LANGUAGES.find((l) => l.id === activeLanguage) || PROBLEM_LANGUAGES[0];
 
-        {/* Multi-Language Selector Bar (Hidden on /practice so only selected language shows) */}
+  const handleClearFilters = () => {
+    const fallback = resolveActiveLanguage(
+      null,
+      initialLanguage,
+      typeof window !== 'undefined' ? localStorage.getItem('guest_lang') : null
+    );
+    if (fallback !== activeLanguage) {
+      void handleLanguageChange(fallback);
+    } else {
+      void handleLanguageChange('javascript');
+    }
+  };
+
+  return (
+    <PageShell variant="default">
+      <PageHeader
+        meta="Practice"
+        title="Solve & Conquer"
+        description="Curriculum-aligned challenges. Read the lesson and solve the coding challenge to master each module."
+        actions={<ModeSwitcher active="practice" />}
+      />
+
+      {/* Multi-Language Selector Bar (Hidden on /practice so only selected language shows) */}
+      <section aria-label="Language" className="mt-8">
         {hideLanguageSelector ? (
-          <div className="flex justify-center">
-            {(() => {
-              const activeObj = PROBLEM_LANGUAGES.find((l) => l.id === activeLanguage) || PROBLEM_LANGUAGES[0];
-              return (
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#13151a] border border-white/[0.10] text-sm font-semibold text-[#f4f4f6]">
-                  <span>{activeObj.icon}</span>
-                  <span>{activeObj.label}</span>
-                </div>
-              );
-            })()}
+          <div className="inline-flex items-center gap-2 rounded-control border border-line bg-surface px-3 py-2 text-small font-medium text-foreground">
+            <span className="flex h-6 min-w-7 items-center justify-center rounded border border-line bg-surface-raised px-1 font-mono text-label text-muted">
+              {activeLanguageObj.monogram}
+            </span>
+            <span>{activeLanguageObj.label}</span>
           </div>
         ) : (
-          <div className="w-full overflow-x-auto no-scrollbar">
-            <div className="flex flex-nowrap sm:flex-wrap items-center sm:justify-center gap-2 p-1.5 bg-[#13151a] border border-white/[0.08] rounded-xl w-max sm:w-auto mx-auto snap-x">
-              <span className="text-[#6c7280] text-xs font-mono px-2 hidden sm:inline-block">
-                Language:
-              </span>
+          <div className="no-scrollbar w-full overflow-x-auto">
+            <div
+              role="group"
+              aria-label="Choose language"
+              className="mx-auto flex w-max flex-nowrap items-center gap-1 rounded-card border border-line bg-surface p-1 sm:w-auto sm:flex-wrap sm:justify-center"
+            >
+              <span className="hidden px-2 font-mono text-label text-muted sm:inline">Language</span>
               {PROBLEM_LANGUAGES.map((lang) => {
                 const isActive = activeLanguage === lang.id;
                 return (
@@ -209,13 +222,14 @@ export default function ProblemsDashboardClient({
                     key={lang.id}
                     onClick={() => handleLanguageChange(lang.id)}
                     type="button"
-                    className={`snap-start shrink-0 min-h-[40px] flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                    aria-pressed={isActive}
+                    className={`focus-ring flex min-h-11 shrink-0 items-center gap-2 rounded-control px-3 py-1.5 text-small font-medium transition-colors sm:min-h-9 ${
                       isActive
-                        ? 'bg-[#a855f7] text-white font-semibold'
-                        : 'text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#191c23] bg-[#0e1014] border border-white/[0.08]'
+                        ? 'bg-accent-soft text-accent-strong'
+                        : 'text-muted hover:bg-surface-raised hover:text-foreground'
                     }`}
                   >
-                    <span className="text-base">{lang.icon}</span>
+                    <span className="font-mono text-label" aria-hidden="true">{lang.monogram}</span>
                     <span>{lang.label}</span>
                   </button>
                 );
@@ -223,225 +237,285 @@ export default function ProblemsDashboardClient({
             </div>
           </div>
         )}
+      </section>
 
-        {/* Stats & Dual-Gate Progress Overview */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4 sm:p-6 backdrop-blur">
-          <div className="flex flex-col gap-1">
-            <span className="text-zinc-300 text-xs font-bold uppercase tracking-wider">Module Mastery</span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-amber-400">{stats.completedModules}</span>
-              <span className="text-zinc-400 text-sm font-medium">/ {stats.totalModules}</span>
-            </div>
-            <div className="w-full bg-zinc-800 rounded-full h-1.5 mt-1 overflow-hidden">
-              <div
-                className="bg-gradient-to-r from-amber-400 to-yellow-500 h-full transition-all duration-500 rounded-full"
-                style={{ width: `${stats.percent}%` }}
-              />
-            </div>
+      {/* Stats & Dual-Gate Progress Overview */}
+      <section aria-label="Progress overview" className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className={cardClasses({ className: 'flex flex-col gap-1.5 p-4' })}>
+          <span className="text-label font-medium text-muted">Module mastery</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-display text-2xl font-bold tabular-nums text-accent-strong">
+              {stats.completedModules}
+            </span>
+            <span className="text-small text-muted">/ {stats.totalModules}</span>
           </div>
-
-          <div className="flex flex-col gap-1">
-            <span className="text-zinc-300 text-xs font-bold uppercase tracking-wider">Lessons Read</span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-blue-400">{stats.readLessons}</span>
-              <span className="text-zinc-400 text-sm font-medium">/ {stats.totalModules}</span>
-            </div>
-            <span className="text-zinc-400 text-xs">Library topics studied</span>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <span className="text-zinc-300 text-xs font-bold uppercase tracking-wider">Challenges Solved</span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-green-400">{stats.solvedChallenges}</span>
-              <span className="text-zinc-400 text-sm font-medium">/ {stats.totalModules}</span>
-            </div>
-            <span className="text-zinc-400 text-xs">Code harnesses passed</span>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <span className="text-zinc-300 text-xs font-bold uppercase tracking-wider">Complete Ratio</span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-semibold text-[#a855f7] tabular-nums">{stats.percent}%</span>
-            </div>
-            <span className="text-zinc-400 text-xs">Both lesson & challenge done</span>
+          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-raised">
+            <div
+              className="h-full rounded-full bg-accent transition-all duration-500"
+              style={{ width: `${stats.percent}%` }}
+            />
           </div>
         </div>
 
-        {/* Curriculum Hierarchy Chapter Grid */}
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-            <h2 className="text-xl md:text-2xl font-bold text-blue-400 flex items-center gap-2">
-              <Trophy size={24} className="text-yellow-400" />
-              <span>Curriculum Problems</span>
-              <span className="text-sm font-normal text-zinc-400">
-                ({chapterGroups.length} Chapters in {activeLanguage.toUpperCase()})
-              </span>
-            </h2>
+        <div className={cardClasses({ className: 'flex flex-col gap-1.5 p-4' })}>
+          <span className="text-label font-medium text-muted">Lessons read</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-display text-2xl font-bold tabular-nums text-foreground">
+              {stats.readLessons}
+            </span>
+            <span className="text-small text-muted">/ {stats.totalModules}</span>
           </div>
+          <span className="text-label text-muted">Library topics studied</span>
+        </div>
 
-          {chapterGroups.length === 0 ? (
-            <div className="text-center p-12 bg-zinc-900/50 rounded-3xl border border-zinc-800 text-zinc-400">
-              No challenges available for {activeLanguage.toUpperCase()}.
-            </div>
-          ) : (
-            <div className="space-y-6">
-              {chapterGroups.map((group) => {
-                const chapterTotal = group.problems.length;
-                const chapterCompleted = group.problems.filter((p: ModuleProblem) =>
-                  isModuleComplete(p.moduleId, p.id, activeLanguage, learnedTopics, completedProblems)
-                ).length;
-                const isChapterDone = chapterTotal > 0 && chapterCompleted === chapterTotal;
+        <div className={cardClasses({ className: 'flex flex-col gap-1.5 p-4' })}>
+          <span className="text-label font-medium text-muted">Challenges solved</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-display text-2xl font-bold tabular-nums text-success">
+              {stats.solvedChallenges}
+            </span>
+            <span className="text-small text-muted">/ {stats.totalModules}</span>
+          </div>
+          <span className="text-label text-muted">Code harnesses passed</span>
+        </div>
 
-                return (
-                  <div
-                    key={group.chapterId}
-                    className={`rounded-2xl border transition-all p-5 bg-zinc-900/40 backdrop-blur ${
-                      isChapterDone
-                        ? 'border-green-500/40 shadow-lg shadow-green-500/5'
-                        : 'border-zinc-800/80 hover:border-zinc-700'
-                    }`}
-                  >
-                    {/* Chapter Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-800/60">
-                      <div className="flex items-center gap-3">
-                        <Code2 size={18} className="text-blue-400 shrink-0" />
-                        <h3 className="font-bold text-base sm:text-lg text-zinc-100">{group.chapterTitle}</h3>
-                      </div>
+        <div className={cardClasses({ className: 'flex flex-col gap-1.5 p-4' })}>
+          <span className="text-label font-medium text-muted">Complete ratio</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-display text-2xl font-bold tabular-nums text-accent-strong">
+              {stats.percent}%
+            </span>
+          </div>
+          <span className="text-label text-muted">Lesson and challenge both done</span>
+        </div>
+      </section>
 
-                      <div className="flex items-center gap-2 text-xs font-semibold">
-                        <span
-                          className={`px-2.5 py-1 rounded-full border ${
-                            isChapterDone
-                              ? 'bg-green-500/20 text-green-400 border-green-500/30'
-                              : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+      {/* Curriculum Hierarchy Chapter Grid */}
+      <section className="mt-10 space-y-6">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line pb-3">
+          <h2 className="flex items-center gap-2 font-display text-section font-semibold text-foreground">
+            <Trophy size={20} className="text-accent-strong" aria-hidden="true" />
+            <span>Curriculum problems</span>
+          </h2>
+          <span className="text-small text-muted">
+            {chapterGroups.length} {chapterGroups.length === 1 ? 'chapter' : 'chapters'} in{' '}
+            {activeLanguageObj.label}
+          </span>
+        </div>
+
+        {chapterGroups.length === 0 ? (
+          <EmptyState
+            title={`No challenges for ${activeLanguageObj.label} yet`}
+            description="Try another language or read the lesson library while this track is being built."
+            icon={<Code2 size={28} strokeWidth={1.75} />}
+            action={
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className={buttonClasses({ variant: 'primary', size: 'sm' })}
+                >
+                  Clear filters
+                </button>
+                <Link
+                  href={`/learn?lang=${encodeURIComponent(activeLanguage)}`}
+                  className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+                >
+                  Go to Learn
+                </Link>
+              </div>
+            }
+          />
+        ) : (
+          <div className="space-y-5">
+            {chapterGroups.map((group) => {
+              const chapterTotal = group.problems.length;
+              const chapterCompleted = group.problems.filter((p: ModuleProblem) =>
+                isModuleComplete(p.moduleId, p.id, activeLanguage, learnedTopics, completedProblems)
+              ).length;
+              const isChapterDone = chapterTotal > 0 && chapterCompleted === chapterTotal;
+
+              return (
+                <div
+                  key={group.chapterId}
+                  className={cardClasses({
+                    className: `p-4 sm:p-5 ${
+                      isChapterDone ? 'border-success/40' : ''
+                    }`,
+                  })}
+                >
+                  {/* Chapter Header */}
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <Code2 size={18} className="shrink-0 text-accent-strong" aria-hidden="true" />
+                      <h3 className="font-display text-base font-semibold text-foreground sm:text-lg">
+                        {group.chapterTitle}
+                      </h3>
+                    </div>
+
+                    <span
+                      className={`rounded-full border px-2.5 py-1 font-mono text-label font-medium ${
+                        isChapterDone
+                          ? 'border-success/40 bg-success/10 text-success'
+                          : 'border-line bg-surface-raised text-muted'
+                      }`}
+                    >
+                      {chapterCompleted}/{chapterTotal} modules complete
+                    </span>
+                  </div>
+
+                  {/* Module Cards Grid */}
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {group.problems.map((problem: ModuleProblem) => {
+                      const status = getModuleCompletionStatus(
+                        problem.moduleId,
+                        problem.id,
+                        activeLanguage,
+                        learnedTopics,
+                        completedProblems
+                      );
+                      const isFullyDone = status === 'completed';
+                      const isSolved = status === 'challenge_solved';
+                      const isRead = status === 'lesson_read';
+                      const lessonHref = `/learn?lang=${activeLanguage}&topic=${problem.moduleId}`;
+                      const challengeHref = `/problems/${problem.id}?lang=${activeLanguage}`;
+
+                      return (
+                        <div
+                          key={problem.id}
+                          className={`flex flex-col justify-between rounded-card border p-4 transition-colors ${
+                            isFullyDone
+                              ? 'border-success/40 bg-success/10'
+                              : isSolved
+                                ? 'border-accent-strong/40 bg-accent-soft'
+                                : isRead
+                                  ? 'border-warning/40 bg-warning/10'
+                                  : 'border-line bg-surface-raised/60 hover:border-line-strong'
                           }`}
                         >
-                          {chapterCompleted}/{chapterTotal} Modules Complete
-                        </span>
-                      </div>
-                    </div>
+                          <div className="space-y-2">
+                            {/* Top Indicators */}
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-mono text-label text-muted">{problem.moduleId}</span>
 
-                    {/* Module Cards Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                      {group.problems.map((problem: ModuleProblem) => {
-                        const status = getModuleCompletionStatus(
-                          problem.moduleId,
-                          problem.id,
-                          activeLanguage,
-                          learnedTopics,
-                          completedProblems
-                        );
-                        const isFullyDone = status === 'completed';
-                        const isSolved = status === 'challenge_solved';
-                        const isRead = status === 'lesson_read';
-
-                        return (
-                          <div
-                            key={problem.id}
-                            className={`flex flex-col justify-between p-4 rounded-xl border transition-all ${
-                              isFullyDone
-                                ? 'bg-amber-950/20 border-amber-500/40 shadow-md shadow-amber-500/5'
-                                : isSolved
-                                ? 'bg-green-950/20 border-green-500/30'
-                                : isRead
-                                ? 'bg-blue-950/20 border-blue-500/30'
-                                : 'bg-zinc-900/60 border-zinc-800 hover:border-zinc-700'
-                            }`}
-                          >
-                            <div className="space-y-2">
-                              {/* Top Indicators */}
-                              <div className="flex items-center justify-between text-xs">
-                                <span className="font-mono text-zinc-400 text-[11px]">
-                                  {problem.moduleId}
+                              {isFullyDone ? (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2 py-0.5 text-label font-medium text-success">
+                                  <Trophy size={12} aria-hidden="true" />
+                                  100% complete
                                 </span>
-
-                                {isFullyDone ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30 text-[11px]">
-                                    <Trophy size={11} /> 100% Complete
-                                  </span>
-                                ) : isSolved ? (
-                                  <span className="text-green-400 font-bold text-[11px]">
-                                    Challenge Done
-                                  </span>
-                                ) : isRead ? (
-                                  <span className="text-blue-400 font-bold text-[11px]">
-                                    Lesson Read
-                                  </span>
-                                ) : (
-                                  <span className="text-zinc-400 font-medium text-[11px]">
-                                    Not Started
-                                  </span>
-                                )}
-                              </div>
-
-                              {/* Title */}
-                              <h4 className="font-bold text-sm text-zinc-100 line-clamp-1">
-                                {problem.title}
-                              </h4>
-                              <p className="text-xs text-zinc-400 line-clamp-2">
-                                {problem.description.replace(/```[\s\S]*?```/g, '').trim()}
-                              </p>
+                              ) : isSolved ? (
+                                <span className="text-label font-medium text-accent-strong">
+                                  Challenge done
+                                </span>
+                              ) : isRead ? (
+                                <span className="text-label font-medium text-warning">
+                                  Lesson read
+                                </span>
+                              ) : (
+                                <span className="text-label font-medium text-muted">Not started</span>
+                              )}
                             </div>
 
-                            {/* Dual Gate Status & Actions */}
-                            <div className="mt-4 pt-3 border-t border-zinc-800/60 space-y-2">
-                              <div className="flex items-center justify-between text-xs">
-                                {/* Lesson Read Status */}
-                                <Link
-                                  href={`/learn?lang=${activeLanguage}&topic=${problem.moduleId}`}
-                                  className={`flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded ${
-                                    isRead ? 'text-blue-400 hover:text-blue-300' : 'text-zinc-400 hover:text-zinc-200'
-                                  }`}
-                                  title="Read lesson on Learn"
-                                >
-                                  {isRead ? <CheckCircle2 size={13} /> : <Circle size={13} />}
-                                  <span>Lesson 📖</span>
-                                </Link>
+                            {/* Title */}
+                            <h4 className="line-clamp-1 text-small font-semibold text-foreground">
+                              {problem.title}
+                            </h4>
+                            <p className="line-clamp-2 text-xs leading-relaxed text-muted">
+                              {problem.description.replace(/```[\s\S]*?```/g, '').trim()}
+                            </p>
+                          </div>
 
-                                {/* Challenge Solved Status */}
-                                <Link
-                                  href={`/problems/${problem.id}?lang=${activeLanguage}`}
-                                  className={`flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 rounded ${
-                                    isSolved ? 'text-green-400 hover:text-green-300' : 'text-zinc-400 hover:text-zinc-200'
-                                  }`}
-                                  title="Solve coding challenge"
-                                >
-                                  {isSolved ? <CheckCircle2 size={13} /> : <Circle size={13} />}
-                                  <span>Challenge 💻</span>
-                                </Link>
-                              </div>
-
-                              {/* Action Button */}
+                          {/* Dual Gate Status & Actions */}
+                          <div className="mt-4 space-y-2.5 border-t border-line/70 pt-3">
+                            <div className="flex items-center justify-between gap-2 text-label">
+                              {/* Lesson Read Status */}
                               <Link
-                                href={`/problems/${problem.id}?lang=${activeLanguage}`}
-                                className={`w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold transition-all ${
-                                  isFullyDone
-                                    ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200'
-                                    : isSolved && !isRead
-                                    ? 'bg-blue-600/90 hover:bg-blue-500 text-white shadow-sm'
-                                    : 'bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/20'
+                                href={lessonHref}
+                                className={`focus-ring flex items-center gap-1.5 rounded-control transition-colors ${
+                                  isRead
+                                    ? 'text-warning hover:text-foreground'
+                                    : 'text-muted hover:text-foreground'
                                 }`}
+                                title="Read lesson on Learn"
                               >
-                                {isFullyDone ? (
-                                  <>Practice Again <ArrowRight size={13} /></>
-                                ) : isSolved && !isRead ? (
-                                  <>Finish Module by Reading 📖</>
+                                {isRead ? (
+                                  <CheckCircle2 size={14} aria-hidden="true" />
                                 ) : (
-                                  <>Solve Challenge <Code2 size={13} /></>
+                                  <Circle size={14} aria-hidden="true" />
                                 )}
+                                <BookOpen size={13} aria-hidden="true" />
+                                <span>Lesson</span>
+                              </Link>
+
+                              {/* Challenge Solved Status */}
+                              <Link
+                                href={challengeHref}
+                                className={`focus-ring flex items-center gap-1.5 rounded-control transition-colors ${
+                                  isSolved
+                                    ? 'text-success hover:text-foreground'
+                                    : 'text-muted hover:text-foreground'
+                                }`}
+                                title="Solve coding challenge"
+                              >
+                                {isSolved ? (
+                                  <CheckCircle2 size={14} aria-hidden="true" />
+                                ) : (
+                                  <Circle size={14} aria-hidden="true" />
+                                )}
+                                <Code2 size={13} aria-hidden="true" />
+                                <span>Challenge</span>
                               </Link>
                             </div>
+
+                            {/* Action Button */}
+                            {isFullyDone ? (
+                              <Link
+                                href={challengeHref}
+                                className={buttonClasses({
+                                  variant: 'secondary',
+                                  size: 'sm',
+                                  className: 'w-full',
+                                })}
+                              >
+                                Practice again
+                                <ArrowRight size={13} aria-hidden="true" />
+                              </Link>
+                            ) : isSolved && !isRead ? (
+                              <Link
+                                href={lessonHref}
+                                className={buttonClasses({
+                                  variant: 'secondary',
+                                  size: 'sm',
+                                  className: 'w-full',
+                                })}
+                              >
+                                Finish module by reading
+                                <BookOpen size={14} aria-hidden="true" />
+                              </Link>
+                            ) : (
+                              <Link
+                                href={challengeHref}
+                                className={buttonClasses({
+                                  variant: 'secondary',
+                                  size: 'sm',
+                                  className: 'w-full',
+                                })}
+                              >
+                                Solve challenge
+                                <Code2 size={14} aria-hidden="true" />
+                              </Link>
+                            )}
                           </div>
-                        );
-                      })}
-                    </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </PageShell>
   );
 }

@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Builds complete ArenaProblem entries with real domain-specific starter templates, SQL schemas, and concrete sample/hidden test cases for all 700 questions", deps: ["./arenaProblems", "./questionBank", "./sqlSpecs"], state: "active", last: "antigravity@2026-12-11" }
+// agent-notes: { ctx: "Builds complete ArenaProblem entries with real domain-specific starter templates, SQL schemas, and concrete sample/hidden test cases for all 700 questions", deps: ["./arenaProblems", "./questionBank", "./sqlSpecs"], state: "active", last: "sato@2026-12-20" }
 
 import type { ArenaCategory, ArenaProblem, ArenaTestCase } from './arenaProblems';
 import type { BankEntry } from './questionBank';
@@ -64,9 +64,9 @@ function buildConceptLesson(entry: BankEntry, topic: string): ArenaProblem['conc
 
   if (entry.track === 'Databases') {
     return {
-      summary: `This ${entry.difficulty} SQL challenge focuses on **${topic}**. Break the query into clear clauses: identify the source table(s), filter rows early with WHERE, group or join cleanly, and order the final projection.`,
-      summaryTamil: `இந்த ${diffTa} SQL சவால் **${topic}** கருத்தை அடிப்படையாகக் கொண்டது. வினவலைத் தெளிவான பகுதிகளாகப் பிரிக்கவும்: மூல அட்டவணைகளை (tables) கண்டறிந்து, WHERE மூலம் வரிசைகளை வடிகட்டி, GROUP BY அல்லது JOIN செய்து இறுதி முடிவுகளை வரிசைப்படுத்தவும்.`,
-      summaryTanglish: `Indha ${entry.difficulty} SQL challenge **${topic}** concept-ah focus pannudhu. Query-ah step-by-step-ah pirichukonga: source table(s)-ah identify pannunga, WHERE vachu rows-ah early-ah filter pannunga, clean-ah GROUP BY illa JOIN panni final columns-ah ORDER pannunga.`,
+      summary: `This ${entry.difficulty} SQL challenge focuses on ${topic}. Break the query into clear clauses: identify the source table(s), filter rows early with WHERE, group or join cleanly, and order the final projection.`,
+      summaryTamil: `இந்த ${diffTa} SQL சவால் ${topic} கருத்தை அடிப்படையாகக் கொண்டது. வினவலைத் தெளிவான பகுதிகளாகப் பிரிக்கவும்: மூல அட்டவணைகளை (tables) கண்டறிந்து, WHERE மூலம் வரிசைகளை வடிகட்டி, GROUP BY அல்லது JOIN செய்து இறுதி முடிவுகளை வரிசைப்படுத்தவும்.`,
+      summaryTanglish: `Indha ${entry.difficulty} SQL challenge ${topic} concept-ah focus pannudhu. Query-ah step-by-step-ah pirichukonga: source table(s)-ah identify pannunga, WHERE vachu rows-ah early-ah filter pannunga, clean-ah GROUP BY illa JOIN panni final columns-ah ORDER pannunga.`,
       keyIdea: `Solve "${cleanTitle}" by writing a clean SQLite query against the provided database tables.`,
       keyIdeaTamil: `கொடுக்கப்பட்ட தரவுத்தள அட்டவணைகளுக்கு எதிராகச் சரியான SQLite வினவலை எழுதி "${cleanTitle}" சிக்கலைத் தீர்க்கவும்.`,
       keyIdeaTanglish: `Koduthurukka database tables-ku correct-ana SQLite query ezhudhi "${cleanTitle}" problem-ah solve pannunga.`,
@@ -93,9 +93,9 @@ function buildConceptLesson(entry: BankEntry, topic: string): ArenaProblem['conc
   }
 
   return {
-    summary: `This ${entry.difficulty} **${entry.track}** problem practices **${topic}**. Start by clarifying the input parameters, walking through Sample Case 1 by hand, and choosing the right data structure before coding.`,
-    summaryTamil: `இந்த ${diffTa} **${entry.track}** சிக்கல் **${topic}** கருத்தைப் பயிற்சி செய்கிறது. குறியீடு எழுதுவதற்கு முன் உள்ளீட்டு அளவுருக்களைப் புரிந்துகொண்டு, முதல் மாதிரியைக் கையால் கணக்கிட்டு, சரியான தரவு அமைப்பைத் (data structure) தேர்ந்தெடுக்கவும்.`,
-    summaryTanglish: `Indha ${entry.difficulty} **${entry.track}** problem **${topic}**-ah practice panna help pannum. Code ezhudha munnadi input parameters-ah clarify pannitu, Sample Case 1-ah kaiyala dry-run panni, right data structure-ah choose pannunga.`,
+    summary: `This ${entry.difficulty} ${entry.track} problem practices ${topic}. Start by clarifying the input parameters, walking through Sample Case 1 by hand, and choosing the right data structure before coding.`,
+    summaryTamil: `இந்த ${diffTa} ${entry.track} சிக்கல் ${topic} கருத்தைப் பயிற்சி செய்கிறது. குறியீடு எழுதுவதற்கு முன் உள்ளீட்டு அளவுருக்களைப் புரிந்துகொண்டு, முதல் மாதிரியைக் கையால் கணக்கிட்டு, சரியான தரவு அமைப்பைத் (data structure) தேர்ந்தெடுக்கவும்.`,
+    summaryTanglish: `Indha ${entry.difficulty} ${entry.track} problem ${topic}-ah practice panna help pannum. Code ezhudha munnadi input parameters-ah clarify pannitu, Sample Case 1-ah kaiyala dry-run panni, right data structure-ah choose pannunga.`,
     keyIdea: `Implement \`solve(...)\` for "${cleanTitle}" so it returns the exact expected output for every test case.`,
     keyIdeaTamil: `ஒவ்வொரு சோதனைக்கும் எதிர்பார்க்கப்படும் சரியான வெளியீட்டைத் தருமாறு "${cleanTitle}" என்பதற்கான \`solve(...)\` செயல்பாட்டை உருவாக்கவும்.`,
     keyIdeaTanglish: `Ella test case-kum exact expected output varra maari "${cleanTitle}"-kaga \`solve(...)\` function-ah implement pannunga.`,

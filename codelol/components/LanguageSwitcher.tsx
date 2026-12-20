@@ -1,7 +1,8 @@
-// agent-notes: { ctx: "Global language dropdown switcher with cookie and query sync", deps: ["@/lib/supabase/client"], state: active, last: "sato@2026-10-12" }
+// agent-notes: { ctx: "Global language dropdown switcher with cookie, profile and query sync", deps: ["@/lib/supabase/client"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Globe } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 function setClientLanguageCookie(lang: string) {
@@ -16,6 +17,17 @@ function setClientLanguageStorage(lang: string) {
   }
 }
 
+const LANGUAGE_OPTIONS = [
+  { id: 'javascript', label: 'JavaScript' },
+  { id: 'typescript', label: 'TypeScript' },
+  { id: 'python', label: 'Python' },
+  { id: 'c', label: 'C' },
+  { id: 'cpp', label: 'C++' },
+  { id: 'java', label: 'Java' },
+  { id: 'rust', label: 'Rust' },
+  { id: 'sql', label: 'SQL' },
+] as const;
+
 export function LanguageSwitcher() {
   const [activeLang, setActiveLang] = useState<string>('javascript');
   const supabase = createClient();
@@ -24,7 +36,7 @@ export function LanguageSwitcher() {
     async function loadLang() {
       const searchParams = new URLSearchParams(window.location.search);
       const queryLang = searchParams.get('lang') || searchParams.get('language');
-      if (queryLang && ['javascript', 'python', 'c', 'cpp', 'java', 'sql'].includes(queryLang)) {
+      if (queryLang && LANGUAGE_OPTIONS.some((l) => l.id === queryLang)) {
         setActiveLang(queryLang);
         return;
       }
@@ -46,8 +58,29 @@ export function LanguageSwitcher() {
         // Fall back to local storage
       }
 
+      const cookieMatch = document.cookie.match(/(?:^|; )learning_language=([^;]+)/);
+      if (cookieMatch && cookieMatch[1] && LANGUAGE_OPTIONS.some((l) => l.id === cookieMatch[1])) {
+        setActiveLang(cookieMatch[1]);
+        return;
+      }
+
       const stored = localStorage.getItem('guest_lang');
-      if (stored) setActiveLang(stored);
+      if (stored) {
+        setActiveLang(stored);
+        return;
+      }
+
+      const path = window.location.pathname;
+      if (
+        path === '/learn' ||
+        path === '/lessons' ||
+        path.startsWith('/lessons/') ||
+        path === '/practice' ||
+        path === '/problems' ||
+        path.startsWith('/problems/')
+      ) {
+        setActiveLang('python');
+      }
     }
     loadLang();
   }, [supabase]);
@@ -89,22 +122,23 @@ export function LanguageSwitcher() {
   };
 
   return (
-    <div className="flex items-center gap-1.5 shrink-0">
-      <span className="text-zinc-400 text-xs font-medium hidden md:inline-block">Lang:</span>
+    <div className="flex shrink-0 items-center gap-1.5">
+      <Globe size={15} className="hidden shrink-0 text-muted md:block" aria-hidden="true" />
+      <label htmlFor="global-language-switcher" className="sr-only">
+        Select programming language
+      </label>
       <select
+        id="global-language-switcher"
         value={activeLang}
         onChange={handleChange}
         aria-label="Select programming language"
-        className="bg-[#13151a] border border-white/[0.14] rounded-lg py-1.5 px-2 text-xs sm:text-sm text-[#f4f4f6] focus:outline-none focus:border-[#a855f7] cursor-pointer max-w-[100px] sm:max-w-none truncate"
+        className="focus-ring min-h-11 max-w-[108px] cursor-pointer truncate rounded-control border border-line bg-surface px-2 py-1.5 text-small font-medium text-foreground transition-colors hover:border-line-strong sm:max-w-none"
       >
-        <option value="javascript">JavaScript</option>
-        <option value="typescript">TypeScript</option>
-        <option value="python">Python</option>
-        <option value="c">C</option>
-        <option value="cpp">C++</option>
-        <option value="java">Java</option>
-        <option value="rust">Rust</option>
-        <option value="sql">SQL</option>
+        {LANGUAGE_OPTIONS.map((lang) => (
+          <option key={lang.id} value={lang.id}>
+            {lang.label}
+          </option>
+        ))}
       </select>
     </div>
   );

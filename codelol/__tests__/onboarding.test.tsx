@@ -1,3 +1,4 @@
+// agent-notes: { ctx: "Onboarding wizard tests for steps, validation, roving focus and completion", deps: ["app/onboarding/page.tsx"], state: active, last: "sato@2026-12-20" }
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import Onboarding from '../app/onboarding/page';
@@ -181,5 +182,27 @@ describe('Onboarding 2-Step Wizard', () => {
         onboarding_complete: true,
       }, { onConflict: 'id' });
     });
+  });
+
+  it('supports roving radio focus with arrow keys on Step 2', async () => {
+    render(<Onboarding />);
+
+    fireEvent.change(screen.getByPlaceholderText(/Enter your username/i), { target: { value: 'keyboard_coder' } });
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Pick Your Vibe/i)).toBeTruthy();
+    });
+
+    const radios = screen.getAllByRole('radio') as HTMLButtonElement[];
+    expect(radios[0].tabIndex).toBe(0);
+    expect(radios[1].tabIndex).toBe(-1);
+
+    radios[0].focus();
+    fireEvent.keyDown(radios[0], { key: 'ArrowDown' });
+
+    expect(radios[1].getAttribute('aria-checked')).toBe('true');
+    expect(radios[1].tabIndex).toBe(0);
+    expect(document.activeElement).toBe(radios[1]);
   });
 });

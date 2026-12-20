@@ -1,5 +1,6 @@
 'use client';
 
+// agent-notes: { ctx: "Welcome toast shown after returning to an existing account", deps: ["next/navigation", "framer-motion"], state: "active", last: "sato@2026-12-20" }
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -23,12 +24,14 @@ function ToastContent() {
     <AnimatePresence>
       {show && (
         <motion.div
+          role="status"
+          aria-live="polite"
           initial={{ opacity: 0, y: 50, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.9 }}
-          className="fixed bottom-8 right-8 z-50 px-5 py-3.5 rounded-xl bg-[#13151a] text-[#f4f4f6] font-medium border border-[#a855f7]/40 flex items-center gap-3 shadow-lg"
+          className="fixed bottom-20 right-4 z-50 flex items-center gap-3 rounded-control border border-accent-strong/40 bg-surface px-4 py-3 text-small font-medium text-foreground shadow-pop lg:bottom-8 lg:right-8"
         >
-          <span className="w-2 h-2 rounded-full bg-[#a855f7]" aria-hidden="true" />
+          <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
           Signed in to your existing account.
         </motion.div>
       )}

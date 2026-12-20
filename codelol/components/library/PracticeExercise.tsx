@@ -1,8 +1,9 @@
-// agent-notes: { ctx: "Practice Exercise mini-quiz widget in hyper-violet theme", deps: [], state: active, last: "sato@2026-10-13" }
+// agent-notes: { ctx: "Practice exercise mini-quiz widget with token styling and accessible feedback", deps: ["lucide-react", "@/components/ui/Button"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import React, { useState } from 'react';
 import { HelpCircle, CheckCircle, AlertCircle, RotateCcw } from 'lucide-react';
+import { buttonClasses } from '@/components/ui/Button';
 
 interface QuizData {
   question: string;
@@ -42,13 +43,13 @@ export function PracticeExercise({ quiz, onCorrect, className = '' }: PracticeEx
   };
 
   return (
-    <div className={`my-8 p-6 rounded-3xl border border-zinc-800 bg-zinc-900/70 shadow-xl ${className}`}>
-      <div className="flex items-center gap-2 mb-4 text-violet-400 font-bold uppercase tracking-wider text-xs sm:text-sm">
-        <HelpCircle size={18} />
-        <span>Test Yourself With Exercises</span>
+    <div className={`my-8 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6 ${className}`}>
+      <div className="mb-4 flex items-center gap-2 text-label font-medium text-accent-strong">
+        <HelpCircle size={16} aria-hidden="true" />
+        <span>Test yourself with exercises</span>
       </div>
 
-      <h4 className="text-base sm:text-lg font-bold text-zinc-100 mb-5 leading-snug">
+      <h4 className="mb-5 text-base font-semibold leading-snug text-foreground sm:text-lg">
         {quiz.question}
       </h4>
 
@@ -63,11 +64,11 @@ export function PracticeExercise({ quiz, onCorrect, className = '' }: PracticeEx
                 key={option}
                 htmlFor={inputId}
                 className={`
-                  flex items-center gap-3 p-3.5 rounded-xl border text-xs sm:text-sm cursor-pointer transition-all
+                  flex min-h-11 cursor-pointer items-center gap-3 rounded-control border p-3.5 text-small transition-colors
                   ${
                     isSelected
-                      ? 'border-violet-500 bg-violet-950/30 text-white ring-1 ring-violet-500/50'
-                      : 'border-zinc-800 bg-zinc-950/60 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-900/60'
+                      ? 'border-accent-strong bg-accent-soft text-foreground'
+                      : 'border-line bg-background text-foreground hover:border-line-strong hover:bg-surface-raised'
                   }
                 `}
               >
@@ -81,7 +82,7 @@ export function PracticeExercise({ quiz, onCorrect, className = '' }: PracticeEx
                     setSelectedOption(idx);
                     if (submitted) setSubmitted(false);
                   }}
-                  className="w-4 h-4 text-violet-500 accent-violet-500 cursor-pointer"
+                  className="focus-ring h-4 w-4 cursor-pointer accent-[var(--color-accent)]"
                 />
                 <span className="font-mono">{option}</span>
               </label>
@@ -92,23 +93,23 @@ export function PracticeExercise({ quiz, onCorrect, className = '' }: PracticeEx
         {/* Feedback Banner */}
         {submitted && (
           <div
-            className={`p-4 rounded-xl text-sm flex items-start gap-3 mt-4 animate-in fade-in duration-300 ${
+            role="status"
+            aria-live="polite"
+            className={`mt-4 flex items-start gap-3 rounded-control border p-4 text-small ${
               isCorrect
-                ? 'bg-cyan-950/40 border border-cyan-500/50 text-cyan-300'
-                : 'bg-rose-950/40 border border-rose-500/50 text-rose-300'
+                ? 'border-success/30 bg-success/10 text-success'
+                : 'border-danger/40 bg-danger/10 text-danger'
             }`}
           >
             {isCorrect ? (
-              <CheckCircle className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+              <CheckCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             ) : (
-              <AlertCircle className="w-5 h-5 text-rose-400 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             )}
             <div className="flex-1">
-              <p className="font-bold">
-                {isCorrect ? 'Correct! 🎉' : 'Not quite! Try again.'}
-              </p>
+              <p className="font-semibold">{isCorrect ? 'Correct!' : 'Not quite! Try again.'}</p>
               {quiz.explanation && isCorrect && (
-                <p className="text-xs text-cyan-400/80 mt-1">{quiz.explanation}</p>
+                <p className="mt-1 text-small text-foreground/90">{quiz.explanation}</p>
               )}
             </div>
           </div>
@@ -119,25 +120,18 @@ export function PracticeExercise({ quiz, onCorrect, className = '' }: PracticeEx
           <button
             type="submit"
             disabled={selectedOption === null || (submitted && isCorrect)}
-            className={`
-              px-5 py-2 rounded-lg font-semibold text-sm transition-[transform,opacity]
-              ${
-                selectedOption === null || (submitted && isCorrect)
-                  ? 'bg-[#191c23] text-[#6c7280] cursor-not-allowed'
-                  : 'bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white cursor-pointer'
-              }
-            `}
+            className={buttonClasses({ variant: 'primary', size: 'sm' })}
           >
-            Submit Answer
+            Submit answer
           </button>
 
           {submitted && !isCorrect && (
             <button
               type="button"
               onClick={handleReset}
-              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-zinc-200 bg-zinc-800 hover:bg-zinc-700 transition-colors cursor-pointer"
+              className={buttonClasses({ variant: 'secondary', size: 'sm' })}
             >
-              <RotateCcw size={14} />
+              <RotateCcw size={14} aria-hidden="true" />
               <span>Retry</span>
             </button>
           )}

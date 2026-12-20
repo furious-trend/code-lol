@@ -80,13 +80,15 @@ describe('Leaderboard Page', () => {
     });
   });
 
-  it('shows error message if fetch fails', async () => {
+  it('shows mapped error message with retry if fetch fails', async () => {
     mockLimit.mockResolvedValueOnce({ data: null, error: { message: 'Database connection failed' } });
 
     render(<Leaderboard />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Database connection failed/i)).toBeDefined();
+      expect(screen.getByText(/Rankings are taking a breather/i)).toBeDefined();
     });
+    expect(screen.getByRole('button', { name: /Retry/i })).toBeDefined();
+    expect(screen.queryByText(/Database connection failed/i)).toBeNull();
   });
 });

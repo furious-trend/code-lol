@@ -1,19 +1,32 @@
-// agent-notes: { ctx: "Root layout with metadata, theme surface, conditional Navbar and AmbientJoke", deps: ["./globals.css", "@/components/Navbar", "@/components/AmbientJoke", "@/components/ConditionalLayout"], state: "active", last: "sato@2026-11-26" }
+// agent-notes: { ctx: "Root layout with metadata, local fonts, conditional Navbar/MobileBottomNav and AmbientJoke", deps: ["./globals.css", "@/components/Navbar", "@/components/MobileBottomNav", "@/components/AmbientJoke", "@/components/ConditionalLayout", "@/components/ui/MotionProvider"], state: "active", last: "sato@2026-12-20" }
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { AmbientJoke } from "@/components/AmbientJoke";
 import { ConditionalLayout } from "@/components/ConditionalLayout";
+import { MotionProvider } from "@/components/ui/MotionProvider";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const displayFont = localFont({
+  src: "./fonts/bricolage-grotesque.woff2",
+  variable: "--font-bricolage",
+  weight: "600 800",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const sansFont = localFont({
+  src: "./fonts/ibm-plex-sans.woff2",
+  variable: "--font-plex",
+  weight: "400 600",
+  display: "swap",
+});
+
+const monoFont = localFont({
+  src: "./fonts/jetbrains-mono.woff2",
+  variable: "--font-jetbrains",
+  weight: "400 500",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -32,7 +45,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "CodeLOL — Learn to Code with Humor & Memes",
-    description: "An interactive, gamified platform to learn programming with AI roasts, meme sounds, and multiplayer coding battles.",
+    description: "An interactive, gamified platform to learn programming in JavaScript, Python, C, C++, and Java with AI roasts, meme sounds, and multiplayer coding battles.",
     images: ["/logo.png"],
   },
 };
@@ -45,18 +58,21 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${displayFont.variable} ${sansFont.variable} ${monoFont.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col text-[#f4f4f6] relative bg-[#0c0d10]">
-        <ConditionalLayout>
-          <Navbar />
-        </ConditionalLayout>
-        <main className="flex-1 w-full flex flex-col pb-16 lg:pb-0">
-          {children}
-        </main>
-        <ConditionalLayout>
-          <AmbientJoke />
-        </ConditionalLayout>
+      <body className="min-h-full flex flex-col bg-background text-foreground font-sans relative">
+        <MotionProvider>
+          <ConditionalLayout>
+            <Navbar />
+            <MobileBottomNav />
+          </ConditionalLayout>
+          <main className="flex-1 w-full flex flex-col pb-[calc(env(safe-area-inset-bottom)+4rem)] lg:pb-0">
+            {children}
+          </main>
+          <ConditionalLayout>
+            <AmbientJoke />
+          </ConditionalLayout>
+        </MotionProvider>
       </body>
     </html>
   );

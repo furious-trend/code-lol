@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Live Interactive Compiler component with Monaco runner, terminal console, and Bugsy reactions in hyper-violet theme", deps: ["@monaco-editor/react", "@/lib/executor", "@/hooks/useMemeSound", "@/hooks/useRoast", "@/components/RoastCard", "@/components/Bugsy"], state: active, last: "sato@2026-10-13" }
+// agent-notes: { ctx: "Live Interactive Compiler component with Monaco runner, terminal console, and Bugsy reactions in graphite theme", deps: ["@monaco-editor/react", "@/lib/executor", "@/hooks/useMemeSound", "@/hooks/useRoast", "@/components/RoastCard", "@/components/Bugsy"], state: active, last: "sato@2026-12-20" }
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -12,7 +12,8 @@ import { useRoast } from '@/hooks/useRoast';
 import { RoastCard } from '@/components/RoastCard';
 import { AiRoastControls } from '@/components/AiRoastControls';
 import { Bugsy } from '@/components/Bugsy';
-import { Play, RotateCcw, Copy, Check, Terminal, CheckCircle2, Lightbulb, Eye } from 'lucide-react';
+import { Play, RotateCcw, Copy, Check, Terminal, CheckCircle2, Lightbulb, Eye, Loader2 } from 'lucide-react';
+import { buttonClasses } from '@/components/ui/Button';
 import { translateBeginnerError } from '@/lib/beginnerErrors';
 import type { HumorPreference } from '@/lib/python/types';
 
@@ -195,34 +196,33 @@ export function InteractiveCompiler({
   };
 
   return (
-    <div id="interactive-compiler-section" className={`my-8 rounded-3xl border border-zinc-800 bg-zinc-950 overflow-hidden shadow-2xl ${className}`}>
+    <div id="interactive-compiler-section" className={`my-8 overflow-hidden rounded-card border border-line bg-surface shadow-card ${className}`}>
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between px-3 sm:px-5 py-3 bg-zinc-900 border-b border-zinc-800/80 gap-2 sm:gap-3">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <div className="hidden sm:flex items-center gap-1.5 shrink-0">
-            <span className="w-3 h-3 rounded-full bg-rose-500/80"></span>
-            <span className="w-3 h-3 rounded-full bg-amber-500/80"></span>
-            <span className="w-3 h-3 rounded-full bg-cyan-500/80"></span>
-          </div>
-          <span className="text-xs font-mono font-bold uppercase tracking-wider text-violet-400 sm:pl-2 truncate">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-background/60 px-3 py-3 sm:gap-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <span className="truncate font-mono text-label font-medium text-muted">
             <span className="sm:hidden">{language.toUpperCase()}</span>
-            <span className="hidden sm:inline">Interactive Compiler // {language.toUpperCase()}</span>
+            <span className="hidden sm:inline">
+              Interactive compiler ({LANGUAGES[normalizeSupportedLanguage(language)]?.label || language})
+            </span>
           </span>
           {topicTitle && (
-            <span className="text-xs text-zinc-500 truncate hidden md:inline-block">
-              — {topicTitle}
-            </span>
+            <span className="hidden truncate text-small text-muted md:inline-block">— {topicTitle}</span>
           )}
         </div>
 
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleCopy}
-            className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 bg-zinc-800/80 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
-            title="Copy Code"
+            className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+            title="Copy code"
           >
-            {isCopied ? <Check size={13} className="text-cyan-400" /> : <Copy size={13} />}
+            {isCopied ? (
+              <Check size={14} className="text-success" aria-hidden="true" />
+            ) : (
+              <Copy size={14} aria-hidden="true" />
+            )}
             <span className="hidden sm:inline">{isCopied ? 'Copied' : 'Copy'}</span>
           </button>
 
@@ -230,16 +230,20 @@ export function InteractiveCompiler({
             <button
               type="button"
               onClick={() => setRevealedHintCount((prev) => (prev < hints.length ? prev + 1 : 0))}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg transition-colors cursor-pointer text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30"
+              className={buttonClasses({
+                variant: 'secondary',
+                size: 'sm',
+                className: 'border-warning/40 text-warning hover:bg-warning/10',
+              })}
               title="Reveal progressive hint"
             >
-              <Lightbulb size={13} />
+              <Lightbulb size={14} aria-hidden="true" />
               <span>
                 {revealedHintCount === 0
                   ? 'Hint'
                   : revealedHintCount < hints.length
-                    ? `Next Hint (${revealedHintCount}/${hints.length})`
-                    : 'Hide Hints'}
+                    ? `Next hint (${revealedHintCount}/${hints.length})`
+                    : 'Hide hints'}
               </span>
             </button>
           )}
@@ -248,14 +252,15 @@ export function InteractiveCompiler({
             <button
               type="button"
               onClick={handleTogglePractice}
-              className={`flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg transition-colors cursor-pointer ${
-                showingPractice
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                  : 'text-zinc-400 hover:text-zinc-200 bg-zinc-800/80 hover:bg-zinc-800'
-              }`}
-              title={showingPractice ? 'Load Working Example' : 'Try Practice TODO'}
+              aria-pressed={showingPractice}
+              className={buttonClasses({
+                variant: 'secondary',
+                size: 'sm',
+                className: showingPractice ? 'border-accent-strong/60 bg-accent-soft text-accent-strong' : '',
+              })}
+              title={showingPractice ? 'Load working example' : 'Try practice TODO'}
             >
-              <span className="hidden sm:inline">{showingPractice ? 'Load Example' : 'Practice TODO'}</span>
+              <span className="hidden sm:inline">{showingPractice ? 'Load example' : 'Practice TODO'}</span>
             </button>
           )}
 
@@ -263,25 +268,26 @@ export function InteractiveCompiler({
             <button
               type="button"
               onClick={handleToggleSolution}
-              className={`flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg transition-colors cursor-pointer ${
-                showingSolution
-                  ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                  : 'text-zinc-400 hover:text-zinc-200 bg-zinc-800/80 hover:bg-zinc-800'
-              }`}
-              title={showingSolution ? 'Back to Starter Code' : 'Reveal Solution'}
+              aria-pressed={showingSolution}
+              className={buttonClasses({
+                variant: 'secondary',
+                size: 'sm',
+                className: showingSolution ? 'border-accent-strong/60 bg-accent-soft text-accent-strong' : '',
+              })}
+              title={showingSolution ? 'Back to starter code' : 'Reveal solution'}
             >
-              <Eye size={13} />
-              <span className="hidden sm:inline">{showingSolution ? 'Starter' : 'Reveal Solution'}</span>
+              <Eye size={14} aria-hidden="true" />
+              <span className="hidden sm:inline">{showingSolution ? 'Starter' : 'Reveal solution'}</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={handleReset}
-            className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 bg-zinc-800/80 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
-            title="Reset Code"
+            className={buttonClasses({ variant: 'ghost', size: 'sm' })}
+            title="Reset code"
           >
-            <RotateCcw size={13} />
+            <RotateCcw size={14} aria-hidden="true" />
             <span className="hidden sm:inline">Reset</span>
           </button>
 
@@ -289,26 +295,20 @@ export function InteractiveCompiler({
             type="button"
             onClick={handleRun}
             disabled={isRunning || isCoolingDown}
-            className={`
-              flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all
-              ${
-                isRunning || isCoolingDown
-                  ? 'bg-[#191c23] text-[#6c7280] cursor-not-allowed'
-                  : 'bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white cursor-pointer'
-              }
-            `}
+            aria-label="Run code"
+            className={buttonClasses({ variant: 'primary', size: 'sm' })}
           >
             {isRunning ? (
               <>
-                <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                <Loader2 size={14} className="animate-spin" aria-hidden="true" />
                 <span>Executing...</span>
               </>
             ) : isCoolingDown ? (
-              <span>Cooldown (2s)...</span>
+              <span>Wait a moment…</span>
             ) : (
               <>
-                <Play size={14} className="fill-white" />
-                <span>Run Code</span>
+                <Play size={14} aria-hidden="true" />
+                <span>Run</span>
               </>
             )}
           </button>
@@ -317,10 +317,8 @@ export function InteractiveCompiler({
 
       {/* Example Program Switcher */}
       {examples && examples.length > 1 && (
-        <div className="px-3 sm:px-5 py-2.5 bg-zinc-900/70 border-b border-zinc-800/80 flex items-center gap-2 overflow-x-auto custom-scrollbar">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mr-1 shrink-0">
-            Examples:
-          </span>
+        <div className="custom-scrollbar flex items-center gap-2 overflow-x-auto border-b border-line bg-background/60 px-3 py-2.5 sm:px-5">
+          <span className="mr-1 shrink-0 text-label font-medium text-muted">Examples</span>
           {examples.map((ex, idx) => {
             const isActive = idx === activeExampleIdx;
             return (
@@ -336,10 +334,10 @@ export function InteractiveCompiler({
                   setExecResult(null);
                   clearRoast();
                 }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+                className={`focus-ring min-h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-control border px-2.5 py-1 text-small font-medium transition-colors sm:min-h-9 ${
                   isActive
-                    ? 'bg-purple-600/25 text-purple-200 border border-purple-500/50'
-                    : 'bg-zinc-800/80 text-zinc-400 hover:text-zinc-200 border border-zinc-700/60'
+                    ? 'border-accent-strong/50 bg-accent-soft text-accent-strong'
+                    : 'border-line bg-background text-muted hover:text-foreground'
                 }`}
                 title={ex.explanation || ex.title || `Example ${idx + 1}`}
               >
@@ -352,10 +350,10 @@ export function InteractiveCompiler({
 
       {/* Progressive Hints Drawer */}
       {hints && hints.length > 0 && revealedHintCount > 0 && (
-        <div className="px-5 py-3 bg-amber-950/20 border-b border-amber-500/20 space-y-1.5">
+        <div className="space-y-1.5 border-b border-warning/30 bg-warning/10 px-5 py-3">
           {hints.slice(0, revealedHintCount).map((hint, idx) => (
-            <div key={idx} className="flex items-start gap-2 text-xs text-amber-200">
-              <span className="font-bold text-amber-400 shrink-0">Hint {idx + 1}:</span>
+            <div key={idx} className="flex items-start gap-2 text-small text-foreground">
+              <span className="shrink-0 font-semibold text-warning">Hint {idx + 1}:</span>
               <span>{hint}</span>
             </div>
           ))}
@@ -363,7 +361,7 @@ export function InteractiveCompiler({
       )}
 
       {/* Monaco Surface */}
-      <div className="h-[280px] sm:h-[320px] relative bg-zinc-950">
+      <div className="relative h-[280px] bg-background sm:h-[320px]">
         <Editor
           height="100%"
           language={monacoLangMap[language.toLowerCase()] || LANGUAGES[normalizeSupportedLanguage(language)].monacoId}
@@ -374,7 +372,7 @@ export function InteractiveCompiler({
           options={{
             minimap: { enabled: false },
             fontSize: 14,
-            fontFamily: 'var(--font-geist-mono), ui-monospace, monospace',
+            fontFamily: 'var(--font-jetbrains), ui-monospace, monospace',
             padding: { top: 16, bottom: 16 },
             scrollBeyondLastLine: false,
             wordWrap: 'on',
@@ -385,40 +383,39 @@ export function InteractiveCompiler({
       </div>
 
       {/* Terminal Output */}
-      <div className="border-t border-zinc-800 bg-black flex flex-col">
-        <div className="px-5 py-2.5 bg-zinc-900/90 border-b border-zinc-800/80 flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2 text-zinc-400 font-mono font-medium">
-            <Terminal size={14} className="text-cyan-400" />
-            <span>Terminal Output</span>
+      <div className="flex flex-col border-t border-line bg-background">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-4 py-2.5 sm:px-5">
+          <div className="flex items-center gap-2 font-mono text-label font-medium text-muted">
+            <Terminal size={14} className="text-accent-strong" aria-hidden="true" />
+            <span>Terminal output</span>
           </div>
 
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="ml-auto flex items-center gap-2">
             {!isTeachingMode && matchedExpected !== null && (
-              <div className="flex items-center gap-1.5 text-xs font-semibold">
+              <div className="flex items-center gap-1.5 text-label font-medium">
                 {matchedExpected ? (
-                  <span className="text-cyan-400 flex items-center gap-1">
-                    <CheckCircle2 size={13} /> Output matches expected!
+                  <span className="flex items-center gap-1 text-success">
+                    <CheckCircle2 size={13} aria-hidden="true" /> Output matches expected
                   </span>
                 ) : (
-                  <span className="text-amber-400">Custom output generated</span>
+                  <span className="text-warning">Custom output generated</span>
                 )}
               </div>
             )}
             {execResult && (
-              <span className="text-[11px] font-mono text-zinc-500">
-                {execResult.engine} · {execResult.runtimeMs}ms
+              <span className="flex items-center gap-1.5 font-mono text-label text-muted">
+                <span>{execResult.engine}</span>
+                <span>{execResult.runtimeMs}ms</span>
               </span>
             )}
             {execStatus === 'loading_engine' && (
-              <span className="text-[11px] font-mono text-purple-300 animate-pulse">
-                Warming runtime...
-              </span>
+              <span className="font-mono text-label text-accent-strong">Warming runtime...</span>
             )}
             {(error || output) && (
               <button
                 type="button"
                 onClick={() => setIsOutputExpanded((prev) => !prev)}
-                className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[11px] font-mono cursor-pointer transition-colors"
+                className="focus-ring min-h-9 rounded-control border border-line bg-surface px-2 py-0.5 font-mono text-label text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
               >
                 {isOutputExpanded ? 'Minimize' : 'Expand'}
               </button>
@@ -426,11 +423,11 @@ export function InteractiveCompiler({
           </div>
         </div>
 
-        <div 
+        <div
           role="region"
           aria-live="polite"
           aria-label="Terminal output"
-          className={`p-4 min-h-[96px] overflow-y-auto text-xs sm:text-sm select-text custom-scrollbar ${
+          className={`custom-scrollbar min-h-[96px] select-text overflow-y-auto p-4 text-small sm:text-sm ${
             isOutputExpanded ? 'max-h-[380px]' : 'max-h-[140px]'
           }`}
         >
@@ -440,38 +437,38 @@ export function InteractiveCompiler({
                 const tip = translateBeginnerError(error, language);
                 if (!tip) return null;
                 return (
-                  <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200">
-                    <Lightbulb size={16} className="text-amber-400 shrink-0 mt-0.5" />
-                    <div className="text-xs sm:text-sm font-sans leading-relaxed">
-                      <span className="font-semibold text-amber-300">Beginner Tip ({tip.title}): </span>
+                  <div className="flex items-start gap-2.5 rounded-control border border-warning/30 bg-warning/10 p-3 text-foreground">
+                    <Lightbulb size={16} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
+                    <div className="text-small font-sans leading-relaxed">
+                      <span className="font-semibold text-warning">Beginner tip ({tip.title}): </span>
                       {tip.hint}
                     </div>
                   </div>
                 );
               })()}
-              <pre className="font-mono text-rose-400 whitespace-pre-wrap break-words leading-relaxed">
+              <pre className="whitespace-pre-wrap break-words font-mono leading-relaxed text-danger">
                 {error}
               </pre>
             </div>
           ) : output ? (
             <div className="space-y-3">
               {execResult?.sqlTables && execResult.sqlTables.length > 0 && (
-                <div className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-900/80 p-2">
+                <div className="overflow-x-auto rounded-control border border-line bg-surface p-2">
                   {execResult.sqlTables.map((table, idx) => (
-                    <table key={idx} className="w-full text-left text-xs font-mono border-collapse">
+                    <table key={idx} className="w-full border-collapse text-left text-small font-mono">
                       <thead>
-                        <tr className="border-b border-zinc-700 text-purple-300">
+                        <tr className="border-b border-line text-accent-strong">
                           {table.columns.map((col, cIdx) => (
-                            <th key={cIdx} className="py-1 px-2 font-semibold">{col}</th>
+                            <th key={cIdx} className="px-2 py-1 font-semibold">{col}</th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
                         {table.values.map((row, rIdx) => (
-                          <tr key={rIdx} className="border-b border-zinc-800/60 text-zinc-200">
+                          <tr key={rIdx} className="border-b border-line/60 text-foreground">
                             {row.map((cell, cellIdx) => (
-                              <td key={cellIdx} className="py-1 px-2 whitespace-nowrap">
-                                {cell === null ? <span className="text-zinc-500 italic">NULL</span> : String(cell)}
+                              <td key={cellIdx} className="whitespace-nowrap px-2 py-1">
+                                {cell === null ? <span className="italic text-muted">NULL</span> : String(cell)}
                               </td>
                             ))}
                           </tr>
@@ -481,20 +478,20 @@ export function InteractiveCompiler({
                   ))}
                 </div>
               )}
-              <pre className="text-cyan-300 whitespace-pre-wrap break-words leading-relaxed">
+              <pre className="whitespace-pre-wrap break-words font-mono leading-relaxed text-foreground">
                 {output}
               </pre>
             </div>
           ) : (
-            <p className="text-zinc-600 italic">
-              Click &apos;Run Code ❯&apos; to compile and see live terminal output.
+            <p className="italic text-muted">
+              Click &apos;Run&apos; to compile and see live terminal output.
             </p>
           )}
         </div>
       </div>
 
       {/* Bugsy Reaction Bubble */}
-      <div className="px-4 pt-3 bg-zinc-900/90 border-t border-zinc-800">
+      <div className="border-t border-line bg-surface px-4 pt-3">
         <AiRoastControls
           humorPref={activeHumorPref}
           onHumorPrefChange={setActiveHumorPref}
@@ -503,20 +500,20 @@ export function InteractiveCompiler({
         />
       </div>
       {(isRoasting || roastError || roastData) && (
-        <div className="p-4 bg-zinc-900/90">
+        <div className="space-y-3 border-t border-line bg-surface p-4">
           {isRoasting && (
-            <div className="flex items-center gap-3 text-purple-400 text-xs font-medium animate-pulse">
+            <div className="flex items-center gap-3 text-small text-muted">
               <Bugsy size={24} mood="thinking" />
               <span>{roastStatus || 'Bugsy is evaluating your code...'}</span>
             </div>
           )}
           {roastError && (
-            <div className="text-xs text-rose-400">
+            <div role="alert" className="text-small text-danger">
               Bugsy failed to roast: {roastError}
             </div>
           )}
           {roastData && (
-            <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div>
               <RoastCard
                 roast={roastData.roast}
                 fix={roastData.fix}

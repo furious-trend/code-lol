@@ -1,12 +1,11 @@
-// agent-notes: { ctx: "Client navigation links with active route glow pill and animated mobile drawer", deps: ["next/link", "next/navigation", "framer-motion"], state: "active", last: "sato@2026-10-31" }
 'use client';
 
-import { useState } from 'react';
+// agent-notes: { ctx: "Desktop nav links with aria-current active indicator", deps: ["next/link", "next/navigation", "framer-motion", "./CommandPalette"], state: "active", last: "sato@2026-12-20" }
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { CommandPalette } from './CommandPalette';
-import { MobileBottomNav } from './MobileBottomNav';
+import { isNavActive } from '@/lib/navigation';
 
 interface NavLinkItem {
   name: string;
@@ -20,7 +19,6 @@ interface NavbarClientLinksProps {
 
 export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksProps) {
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const getLocalizedPath = (basePath: string) => {
     if (activeLang && basePath === '/learn') {
@@ -29,43 +27,36 @@ export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksPro
     return basePath;
   };
 
-  const isLinkActive = (path: string) => {
-    if (path === '/') return pathname === '/';
-    return pathname.startsWith(path);
-  };
-
   return (
     <>
-      {/* Desktop Navigation (lg+ only so minimized windows < 1024px never crowd) */}
-      <div className="hidden lg:flex items-center gap-0.5 xl:gap-1.5 text-sm font-medium">
+      {/* Desktop navigation (lg+ only so narrower windows never crowd) */}
+      <div className="hidden items-center gap-0.5 text-sm font-medium lg:flex xl:gap-1.5">
         {navLinks.map((link) => {
-          const active = isLinkActive(link.path);
+          const active = isNavActive(pathname, link.path);
           return (
             <Link
-              key={link.name}
+              key={link.path}
               href={getLocalizedPath(link.path)}
-              className={`relative px-2.5 xl:px-3 py-1.5 rounded-lg transition-colors text-xs xl:text-sm font-medium whitespace-nowrap ${
+              aria-current={active ? 'page' : undefined}
+              className={`focus-ring relative whitespace-nowrap rounded-control px-2 py-1.5 text-[13px] font-medium transition-colors xl:px-3 xl:text-sm ${
                 active
-                  ? 'text-[#f4f4f6] bg-[#191c23] border border-white/[0.10]'
-                  : 'text-[#a1a6b3] hover:text-[#f4f4f6] hover:bg-[#13151a]'
+                  ? 'bg-surface-raised text-foreground'
+                  : 'text-muted hover:bg-surface hover:text-foreground'
               }`}
             >
               {link.name}
               {active && (
                 <motion.span
                   layoutId="activeNavIndicator"
-                  className="absolute bottom-0 left-2 right-2 h-0.5 bg-[#a855f7] rounded-full"
+                  className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full bg-accent"
                   transition={{ type: 'spring', stiffness: 420, damping: 30 }}
                 />
               )}
             </Link>
           );
         })}
-        <CommandPalette />
       </div>
-
-      <MobileBottomNav />
+      <CommandPalette />
     </>
   );
 }
-

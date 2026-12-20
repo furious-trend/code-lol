@@ -1,5 +1,5 @@
 /**
- * agent-notes: { ctx: "TDD tests for settings page Supabase integration", deps: ["app/settings/page.tsx", "lib/supabase/client.ts"], state: active, last: "tara@2026-08-27" }
+ * agent-notes: { ctx: "TDD tests for settings page Supabase integration", deps: ["app/settings/page.tsx", "lib/supabase/client.ts"], state: active, last: "sato@2026-12-20" }
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
@@ -89,7 +89,8 @@ describe('Settings Page — Supabase Integration', () => {
   it('loads humor_preference from props (tamil)', () => {
     render(<SettingsPageClient initialProfile={makeProfile({ humor_preference: 'tamil' })} userId="user-123" />);
     const btn = screen.getByRole('button', { name: /tamil comedy/i });
-    expect(btn.className).toMatch(/emerald/);
+    expect(btn.className).toMatch(/accent/);
+    expect(btn.getAttribute('aria-pressed')).toBe('true');
   });
 
   // ─── Username update ───────────────────────────────────────────────────────
@@ -190,8 +191,18 @@ describe('Settings Page — Supabase Integration', () => {
     render(<SettingsPageClient initialProfile={makeProfile()} userId="user-123" />);
     fireEvent.click(screen.getByRole('button', { name: /save/i }));
 
-    await waitFor(() =>
-      expect(screen.getByText(/DB write error/i)).toBeTruthy()
-    );
+    await waitFor(() => {
+      const status = screen.getByRole('status');
+      expect(status.textContent).toMatch(/couldn't save your settings/i);
+      expect(status.textContent).not.toMatch(/DB write error/i);
+    });
+  });
+
+  it('shows inline validation instead of saving an empty username', async () => {
+    render(<SettingsPageClient initialProfile={makeProfile({ display_name: '' })} userId="user-123" />);
+    fireEvent.click(screen.getByRole('button', { name: /save/i }));
+
+    expect(screen.getByText(/Pick a username to save/i)).toBeTruthy();
+    expect(sb._update).not.toHaveBeenCalled();
   });
 });

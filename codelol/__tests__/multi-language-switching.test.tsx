@@ -44,7 +44,8 @@ describe('LanguageToggleBar Component', () => {
   it('highlights the active language', () => {
     render(<LanguageToggleBar activeLanguage="python" />);
     const pythonBtn = screen.getByText('Python').closest('button');
-    expect(pythonBtn?.className).toContain('bg-pink-600');
+    expect(pythonBtn?.getAttribute('aria-pressed')).toBe('true');
+    expect(pythonBtn?.className).toContain('bg-accent-soft');
   });
 
   it('updates cookie, localStorage, URL, and calls refresh when another language is clicked', async () => {

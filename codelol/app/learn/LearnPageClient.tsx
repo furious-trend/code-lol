@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Client component for interactive lesson workspace and code execution", deps: ["@/lib/lessons", "@/components/RoastCard", "./UnifiedTutorialClient"], state: "active", last: "sato@2026-10-31" }
+// agent-notes: { ctx: "Client component for interactive lesson workspace and code execution", deps: ["@/lib/lessons", "@/components/RoastCard", "./UnifiedTutorialClient"], state: "active", last: "sato@2026-12-20" }
 'use client'
 
 import { useState, useEffect } from 'react';
@@ -16,7 +16,10 @@ import { saveLessonProgress } from '@/lib/progress';
 import confetti from 'canvas-confetti';
 import { motion, AnimatePresence } from 'framer-motion';
 import SkillTreeView from '@/components/SkillTreeView';
-import { Map as MapIcon, LayoutList, BookOpen } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { buttonClasses } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Spinner } from '@/components/ui/Spinner';
 import { useMicroCelebration } from '@/hooks/useMicroCelebration';
 import UnifiedTutorialClient from './UnifiedTutorialClient';
 import { normalizeHumorPreference } from '@/lib/humorLanguages';
@@ -76,27 +79,26 @@ export default function LearnPageClient({ initialLevel, highestUnlockedLevel, in
 
   const getTierFlavorText = (level: number) => {
     const lesson = allLessons[level - 1];
-    if (!lesson) return "Loading...";
+    if (!lesson) return "Loading lesson…";
     switch(lesson.tier) {
       case 'Beginner': return "Warming up the engines...";
       case 'Intermediate': return "Things are getting interesting...";
-      case 'Expert': return "Brain melting sequence initiated 🤯";
-      case 'Interview': return "Advanced territory ahead 🔥";
+      case 'Expert': return "Brain melting sequence initiated";
+      case 'Interview': return "Advanced territory ahead";
       default: return "Loading next challenge...";
     }
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-4rem)] bg-zinc-950 text-zinc-50 relative">
+    <div className="relative flex min-h-[calc(100dvh-4rem)] flex-col bg-background text-foreground">
       <AnimatePresence mode="wait">
         {isLoadingLevel ? (
-          <motion.div 
+          <motion.div
             key="loading"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="flex-1 flex flex-col items-center justify-center gap-4"
+            className="flex flex-1 flex-col items-center justify-center gap-4 py-16"
           >
-            <div className="w-16 h-16 border-4 border-[var(--color-discovery-teal)] border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-xl font-bold text-[var(--color-discovery-teal)] animate-pulse">{getTierFlavorText(currentLevel)}</p>
+            <Spinner label={getTierFlavorText(currentLevel)} />
           </motion.div>
         ) : viewMode === 'tutorial' ? (
           <motion.div key="tutorial" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex-1 w-full">
@@ -107,11 +109,11 @@ export default function LearnPageClient({ initialLevel, highestUnlockedLevel, in
             />
           </motion.div>
         ) : viewMode === 'map' ? (
-          <motion.div key="map" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.05 }} className="flex-1 flex flex-col h-full w-full absolute inset-0 pt-16">
+          <motion.div key="map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex w-full flex-1 flex-col">
             <SkillTreeView currentLevel={currentLevel} onSelectLevel={handleSelectLevel} />
           </motion.div>
         ) : (
-          <motion.div key="lesson" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="flex-1 flex flex-col pt-12">
+          <motion.div key="lesson" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="flex flex-1 flex-col">
             <LessonView 
               currentLevel={currentLevel} 
               highestUnlockedLevel={highestUnlockedLevel}
@@ -188,10 +190,16 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
 
   if (!lesson) {
     return (
-      <div className="flex h-screen items-center justify-center flex-col gap-6 bg-zinc-950 text-white">
-        <h1 className="text-4xl font-bold">More Levels Coming Soon!</h1>
-        <p className="text-zinc-400">You&apos;ve reached the end of the available content. CodeLOL is expanding!</p>
-        <Link href="/" className="bg-blue-600 hover:bg-blue-500 py-2 px-6 rounded-lg font-bold">Go Home</Link>
+      <div className="mx-auto w-full max-w-2xl px-4 py-16 sm:px-6">
+        <EmptyState
+          title="More levels coming soon"
+          description="You've reached the end of the available content. CodeLOL is expanding."
+          action={
+            <Link href="/" className={buttonClasses({ variant: 'primary' })}>
+              Go home
+            </Link>
+          }
+        />
       </div>
     );
   }
@@ -266,7 +274,7 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
           const outputChecks = lesson.verificationChecks.filter((c: any) => c.type === 'requires_output');
           for (const check of outputChecks) {
             if (check.pattern && !new RegExp(check.pattern).test(finalOutput)) {
-              mismatchError = `❌ Output mismatch!\nExpected: ${check.expectedMessage}\nReceived: ${finalOutput}`;
+              mismatchError = `Output mismatch!\nExpected: ${check.expectedMessage}\nReceived: ${finalOutput}`;
               break;
             }
           }
@@ -342,24 +350,23 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
 
   const getTierColor = (tier: string) => {
     switch (tier) {
-      case 'Beginner': return 'text-green-400 border-green-500 bg-green-950/30';
-      case 'Intermediate': return 'text-blue-400 border-blue-500 bg-blue-950/30';
-      case 'Expert': return 'text-red-400 border-red-500 bg-red-950/30';
-      case 'Interview': return 'text-purple-400 border-purple-500 bg-purple-950/30';
-      default: return 'text-zinc-400 border-zinc-500 bg-zinc-900';
+      case 'Beginner': return 'text-success border-success/30 bg-success/10';
+      case 'Intermediate': return 'text-warning border-warning/30 bg-warning/10';
+      case 'Expert': return 'text-danger border-danger/40 bg-danger/10';
+      case 'Interview': return 'text-accent-strong border-accent-strong/40 bg-accent-soft';
+      default: return 'text-muted border-line bg-surface';
     }
   };
 
   if (showTierComplete) {
     return (
-      <div className="flex h-[calc(100vh-4rem)] flex-col items-center justify-center bg-[#0c0d10] text-[#f4f4f6] gap-6 text-center px-4">
-        <h1 className="text-4xl md:text-6xl font-semibold tracking-tight text-[#a855f7]">
-          Tier complete
-        </h1>
-        <p className="text-xl text-[#a1a6b3]">You finished {lesson.tier}. Ready for the next set?</p>
-        <button 
+      <div className="flex min-h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-5 bg-background px-4 text-center text-foreground">
+        <h1 className="font-display text-title font-bold text-accent-strong">Tier complete</h1>
+        <p className="text-body text-muted">You finished {lesson.tier}. Ready for the next set?</p>
+        <button
+          type="button"
           onClick={() => { setShowTierComplete(false); setCurrentLevel(currentLevel + 1); }}
-          className="mt-4 bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white py-3 px-8 rounded-lg font-semibold text-base transition-all"
+          className={buttonClasses({ variant: 'primary' })}
         >
           Continue
         </button>
@@ -368,83 +375,94 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
   }
 
   return (
-    <div className="flex flex-col flex-1 p-4 md:p-6 gap-6 font-sans w-full mx-auto overflow-y-auto">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/[0.08] pb-4">
-        <div className="flex items-center gap-4">
-          <h1 className="text-2xl font-semibold text-[#f4f4f6] tabular-nums">
+    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 font-sans md:p-6">
+      <div className="flex flex-col items-start justify-between gap-4 border-b border-line pb-4 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-display text-section font-bold tabular-nums text-foreground">
             Level {currentLevel} of {allLessons.length}
           </h1>
-          <div className={`px-3 py-1 rounded-md text-xs font-medium border ${getTierColor(lesson.tier)}`}>
+          <div className={`rounded-control border px-2.5 py-1 text-label font-medium ${getTierColor(lesson.tier)}`}>
             {lesson.tier}
           </div>
         </div>
         <div className="flex items-center gap-2">
-           <button 
-             onClick={() => setCurrentLevel(Math.max(1, currentLevel - 1))}
-             disabled={currentLevel === 1}
-             className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 text-zinc-300 hover:text-white text-xs font-bold rounded-lg transition-colors border border-zinc-700"
-           >
-             ← Previous Level
-           </button>
-           <button 
-             onClick={() => setCurrentLevel(Math.min(highestUnlockedLevel, currentLevel + 1))}
-             disabled={currentLevel >= highestUnlockedLevel}
-             className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 text-zinc-300 hover:text-white text-xs font-bold rounded-lg transition-colors border border-zinc-700"
-           >
-             Next Level →
-           </button>
+          <button
+            type="button"
+            onClick={() => setCurrentLevel(Math.max(1, currentLevel - 1))}
+            disabled={currentLevel === 1}
+            className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+          >
+            <ArrowLeft size={14} aria-hidden="true" />
+            Previous level
+          </button>
+          <button
+            type="button"
+            onClick={() => setCurrentLevel(Math.min(highestUnlockedLevel, currentLevel + 1))}
+            disabled={currentLevel >= highestUnlockedLevel}
+            className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+          >
+            Next level
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
         </div>
-        <div className="text-sm font-medium text-zinc-500 flex gap-4">
-          <Link href="/" className="hover:text-zinc-300 transition-colors">Home</Link>
-          <Link href="/problems" className="hover:text-zinc-300 transition-colors">Problems</Link>
+        <div className="flex gap-4 text-small font-medium text-muted">
+          <Link href="/" className="focus-ring rounded-control transition-colors hover:text-foreground">Home</Link>
+          <Link href="/problems" className="focus-ring rounded-control transition-colors hover:text-foreground">Problems</Link>
         </div>
       </div>
 
-      <div className="lg:hidden flex items-center gap-1 p-1 rounded-xl bg-[#13151a] border border-white/[0.08]">
+      <div className="flex items-center gap-1 rounded-control border border-line bg-surface p-1 lg:hidden">
         {(['prompt', 'code', 'output'] as const).map((tab) => {
           const active = mobileTab === tab;
           return (
             <button
               key={tab}
               type="button"
+              aria-pressed={active}
               onClick={() => setMobileTab(tab)}
-              className={`flex-1 py-2 rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
-                active ? 'bg-[#a855f7] text-white' : 'text-[#a1a6b3] hover:text-[#f4f4f6]'
+              className={`focus-ring flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control py-2 text-small font-medium capitalize transition-colors ${
+                active ? 'bg-accent-soft text-accent-strong' : 'text-muted hover:text-foreground'
               }`}
             >
               <span>{tab}</span>
               {tab === 'output' && output && (
-                <span className={`w-1.5 h-1.5 rounded-full ${hasRunSuccessfully ? 'bg-[#22c55e]' : 'bg-[#ef4444]'}`} />
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full ${hasRunSuccessfully ? 'bg-success' : 'bg-danger'}`}
+                />
               )}
             </button>
           );
         })}
       </div>
 
-      <motion.div 
-        animate={shake ? { x: [-8, 8, -6, 6, -3, 3, 0] } : {}} 
+      <motion.div
+        animate={shake ? { x: [-8, 8, -6, 6, -3, 3, 0] } : {}}
         transition={{ duration: 0.4 }}
-        className="flex flex-col lg:flex-row gap-6 h-full min-h-0 flex-1"
+        className="flex min-h-0 flex-1 flex-col gap-6 lg:flex-row"
       >
-        <div className={`lg:w-[400px] xl:w-[500px] flex-col gap-6 shrink-0 overflow-y-auto pr-2 custom-scrollbar ${mobileTab === 'prompt' ? 'flex' : 'hidden lg:flex'}`}>
-          <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-purple-500 opacity-50"></div>
-            
-            <div className="flex items-center gap-4 mb-4">
-              <span className="text-5xl drop-shadow-md">{lesson.sticker}</span>
-              <h2 className="text-3xl font-bold">{lesson.title}</h2>
+        <div className={`custom-scrollbar min-w-0 shrink-0 flex-col gap-6 overflow-y-auto lg:w-[400px] xl:w-[500px] ${mobileTab === 'prompt' ? 'flex' : 'hidden lg:flex'}`}>
+          <div className="relative overflow-hidden rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
+            <div className="mb-4 flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-line bg-background font-mono text-label font-medium text-accent-strong"
+              >
+                {String(currentLevel).padStart(2, '0')}
+              </span>
+              <h2 className="font-display text-section font-bold text-foreground">{lesson.title}</h2>
             </div>
-            
+
             {lesson.biteSized ? (
-              <div className="space-y-4 mb-6">
-                <p className="text-zinc-200 text-lg leading-relaxed">
+              <div className="mb-6 space-y-4">
+                <p className="text-body leading-relaxed text-foreground">
                   {humorPref === 'general' && lesson.biteSized.meaningGeneral ? lesson.biteSized.meaningGeneral : lesson.biteSized.meaning}
                 </p>
                 {((humorPref === 'tamil' && lesson.biteSized.funnyEgTamil) || (humorPref === 'general' && (lesson.biteSized.funnyEgGeneral || lesson.biteSized.funnyEgTamil))) && (
-                  <div className="bg-pink-950/20 p-4 rounded-xl border border-pink-900/50">
-                    <p className="text-pink-200 italic">
-                      <span className="font-bold text-pink-500 mr-2">
-                        {humorPref === 'tamil' ? 'Tamil Humor:' : 'Joke:'}
+                  <div className="rounded-control border border-line bg-accent-soft p-4">
+                    <p className="text-small italic text-foreground">
+                      <span className="mr-2 font-semibold text-accent-strong">
+                        {humorPref === 'tamil' ? 'Tamil humor:' : 'Joke:'}
                       </span>
                       {humorPref === 'general' && lesson.biteSized.funnyEgGeneral ? lesson.biteSized.funnyEgGeneral : lesson.biteSized.funnyEgTamil}
                     </p>
@@ -452,61 +470,59 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
                 )}
               </div>
             ) : (
-              <p className="text-zinc-300 leading-relaxed text-lg mb-6">
+              <p className="mb-6 text-body leading-relaxed text-muted">
                 Missing explanation data.
               </p>
             )}
 
             {lesson.examples && lesson.examples.length > 0 && (
-              <div className="space-y-4 mb-6">
-                <h3 className="font-bold text-zinc-500 uppercase tracking-widest text-xs">Examples</h3>
+              <div className="mb-6 space-y-3">
+                <h3 className="text-label font-medium text-muted">Examples</h3>
                 {lesson.examples.map((ex: any, i: number) => (
-                  <div key={i} className="bg-zinc-950 p-4 rounded-xl border border-zinc-800">
-                    <p className="text-zinc-400 text-sm mb-2">{ex.explanation}</p>
-                    <pre className="text-blue-300 text-sm font-mono overflow-x-auto whitespace-pre-wrap"><code>{ex.code}</code></pre>
+                  <div key={i} className="rounded-control border border-line bg-background p-4">
+                    <p className="mb-2 text-small text-muted">{ex.explanation}</p>
+                    <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-small text-foreground"><code>{ex.code}</code></pre>
                   </div>
                 ))}
               </div>
             )}
-            
-            <div className="space-y-4 mb-6">
-               <h3 className="font-bold text-zinc-500 uppercase tracking-widest text-xs">Your Mission</h3>
-               <div className="bg-zinc-950 p-4 rounded-xl border border-zinc-800">
-                 <p className="text-zinc-300 text-sm">
-                   Write any program you want, as long as you use the concepts taught in this lesson!
-                 </p>
-                 {lesson.codeExample && (
-                   <div className="mt-4 pt-4 border-t border-zinc-800">
-                     <p className="text-zinc-500 text-xs uppercase mb-2 flex justify-between">
-                       <span>Target Code / Hint</span>
-                       <span className="text-zinc-600">(Try not to copy-paste!)</span>
-                     </p>
-                     <pre className="text-blue-300/80 text-sm font-mono overflow-x-auto whitespace-pre-wrap blur-[2px] hover:blur-none transition-all cursor-help"><code>{lesson.codeExample}</code></pre>
-                   </div>
-                 )}
-               </div>
-            </div>
 
+            <div className="mb-6 space-y-3">
+              <h3 className="text-label font-medium text-muted">Your mission</h3>
+              <div className="rounded-control border border-line bg-background p-4">
+                <p className="text-small text-foreground">
+                  Write any program you want, as long as you use the concepts taught in this lesson!
+                </p>
+                {lesson.codeExample && (
+                  <div className="mt-4 border-t border-line pt-4">
+                    <p className="mb-2 flex justify-between gap-2 text-label text-muted">
+                      <span>Target code / hint</span>
+                      <span className="text-faint">(Try not to copy-paste!)</span>
+                    </p>
+                    <pre className="cursor-help overflow-x-auto whitespace-pre-wrap font-mono text-small text-foreground/80 blur-[2px] transition-all hover:blur-none"><code>{lesson.codeExample}</code></pre>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className={`flex-1 flex-col gap-4 h-[720px] lg:h-auto ${mobileTab === 'prompt' ? 'hidden lg:flex' : 'flex'}`}>
-          <div className={`flex-col flex-1 border border-white/[0.08] rounded-2xl overflow-hidden bg-[#13151a] min-h-[300px] ${mobileTab === 'code' ? 'flex' : 'hidden lg:flex'}`}>
-            <div className="bg-[#0e1014] border-b border-white/[0.08] p-3 px-4 flex items-center justify-between">
-              <div className="flex gap-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
-                <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></div>
-                <div className="w-2.5 h-2.5 rounded-full bg-green-500/80"></div>
-              </div>
-              <button 
+        <div className={`flex min-w-0 flex-1 flex-col gap-4 ${mobileTab === 'prompt' ? 'hidden lg:flex' : 'flex'}`}>
+          <div className={`min-h-[300px] flex-1 flex-col overflow-hidden rounded-card border border-line bg-background ${mobileTab === 'code' ? 'flex' : 'hidden lg:flex'}`}>
+            <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3">
+              <span className="font-mono text-label font-medium text-muted">
+                {learningLanguage === 'python' ? 'main.py' : 'index.js'}
+              </span>
+              <button
+                type="button"
                 onClick={() => { setMobileTab('output'); handleRun(); }}
                 disabled={isRunning}
-                className={`bg-[#a855f7] hover:bg-[#9333ea] border-b-[3px] border-[#6b21a8] active:border-b-0 active:translate-y-[2px] text-white font-semibold py-1.5 px-5 rounded-lg text-sm transition-all flex items-center gap-2 ${isRunning ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className={buttonClasses({ variant: 'primary', size: 'sm' })}
               >
                 {isRunning ? 'Running...' : 'Run Code'}
               </button>
             </div>
-            <div className="flex-1 relative">
+            <div className="relative flex-1">
               <Editor
                 height="100%"
                 language={learningLanguage === 'python' ? 'python' : 'javascript'}
@@ -516,7 +532,7 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
                 options={{
                   minimap: { enabled: false },
                   fontSize: 15,
-                  fontFamily: 'var(--font-geist-mono), monospace',
+                  fontFamily: 'var(--font-jetbrains), monospace',
                   padding: { top: 20, bottom: 20 },
                   scrollBeyondLastLine: false,
                   wordWrap: 'on'
@@ -525,16 +541,16 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
             </div>
           </div>
 
-          <div className={`h-44 border border-white/[0.08] rounded-2xl overflow-hidden bg-[#0e1014] shrink-0 flex-col ${mobileTab === 'output' ? 'flex flex-1 min-h-[240px] lg:flex-none' : 'hidden lg:flex'}`}>
-            <div className="bg-zinc-900 border-b border-zinc-800 p-2 px-4 flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">Console Output</span>
+          <div className={`h-44 shrink-0 flex-col overflow-hidden rounded-card border border-line bg-background ${mobileTab === 'output' ? 'flex min-h-[240px] flex-1 lg:flex-none' : 'hidden lg:flex'}`}>
+            <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-2.5">
+              <span className="font-mono text-label font-medium text-muted">Console output</span>
             </div>
-            <div className="flex-1 p-4 overflow-y-auto font-mono text-sm">
-               {output ? (
-                 <pre className="text-zinc-300 whitespace-pre-wrap break-words">{output}</pre>
-               ) : (
-                 <span className="text-zinc-600 italic">Hit &apos;Run Code&apos; to see the magic happen.</span>
-               )}
+            <div className="flex-1 overflow-y-auto p-4 font-mono text-small">
+              {output ? (
+                <pre className="whitespace-pre-wrap break-words text-foreground">{output}</pre>
+              ) : (
+                <span className="italic text-faint">Run your code to see its output here.</span>
+              )}
             </div>
           </div>
 
@@ -546,48 +562,52 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
           />
 
           {(isRoasting || roastError || roastData) && (
-            <div className="animate-in fade-in slide-in-from-top-4 duration-500">
+            <div className="space-y-3">
               {isRoasting && (
-                <div className="bg-purple-900/20 border border-purple-500/20 rounded-xl p-4 animate-pulse flex flex-col items-center">
-                  <span className="text-3xl mb-2">🔥</span>
-                  <p className="text-purple-400 font-bold text-sm tracking-widest text-center">{roastStatus}</p>
+                <div className="rounded-card border border-line bg-surface p-4">
+                  <Spinner label={roastStatus || 'Bugsy is writing a roast'} />
                 </div>
               )}
-              
+
               {roastError && (
-                <div className="bg-red-900/20 border border-red-500/20 rounded-xl p-4">
-                  <p className="text-red-400 text-sm text-center">{roastError}</p>
+                <div role="alert" className="rounded-control border border-danger/40 bg-danger/10 p-4">
+                  <p className="text-small text-danger">{roastError}</p>
                 </div>
               )}
-              
+
               {roastData && !isRoasting && (
-                 <RoastCard 
-                   roast={roastData.roast}
-                   fix={roastData.fix}
-                   mood={roastData.mood}
-                   gifUrl={roastData.gifUrl}
-                   language={learningLanguage}
-                   source={roastData.source}
-                   onDismiss={clearRoast}
-                 />
+                <RoastCard
+                  roast={roastData.roast}
+                  fix={roastData.fix}
+                  mood={roastData.mood}
+                  gifUrl={roastData.gifUrl}
+                  language={learningLanguage}
+                  source={roastData.source}
+                  onDismiss={clearRoast}
+                />
               )}
             </div>
           )}
 
           {hasRunSuccessfully && (
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-xl animate-in fade-in slide-in-from-bottom-8 duration-700 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div
+              role="status"
+              className="flex flex-col items-start justify-between gap-4 rounded-card border border-success/30 bg-success/10 p-5 shadow-card sm:flex-row sm:items-center"
+            >
               <div>
-                <h4 className="text-green-400 font-bold text-xl flex items-center gap-2">
-                  <span>🎉</span> Great Job! Code Executed Successfully!
+                <h4 className="flex items-center gap-2 font-display text-section font-semibold text-success">
+                  <CheckCircle2 size={19} aria-hidden="true" />
+                  Great job! Code executed successfully.
                 </h4>
-                <p className="text-zinc-400 text-sm mt-1">You&apos;re ready for the next lesson challenge.</p>
+                <p className="mt-1 text-small text-muted">You&apos;re ready for the next lesson challenge.</p>
               </div>
-              <button 
+              <button
+                type="button"
                 onClick={nextLevel}
                 disabled={isSaving}
-                className="bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-8 rounded-xl transition-all hover:scale-105 active:scale-95 shadow-lg shadow-green-600/20 flex items-center gap-2 shrink-0 disabled:opacity-50"
+                className={buttonClasses({ variant: 'primary', className: 'shrink-0' })}
               >
-                {isSaving ? 'Saving...' : 'Next Level ➔'}
+                {isSaving ? 'Saving...' : 'Next level'}
               </button>
             </div>
           )}

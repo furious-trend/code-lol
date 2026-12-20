@@ -1,20 +1,25 @@
+// agent-notes: { ctx: "404 page with Bugsy, friendly copy and home recovery link", deps: ["next/link", "@/components/Bugsy", "@/components/ui/Button", "@/components/ui/PageShell"], state: "active", last: "sato@2026-12-20" }
 import Link from 'next/link';
 import { Bugsy } from '@/components/Bugsy';
+import { buttonClasses } from '@/components/ui/Button';
+import { PageShell } from '@/components/ui/PageShell';
 
 export default function NotFound() {
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center p-6 text-center">
-      <Bugsy size={120} mood="dizzy" />
-      <h2 className="text-4xl font-black text-amber-500 mt-8 mb-4">404 - Bug Not Found</h2>
-      <p className="text-zinc-400 text-lg max-w-md mb-8">
-        We searched everywhere, but this page seems to have escaped into the ether. Maybe a missing semicolon?
-      </p>
-      <Link 
-        href="/"
-        className="bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 px-8 rounded-full transition-all hover:scale-105 active:scale-95"
-      >
-        Return to Safety
-      </Link>
-    </div>
+    <PageShell variant="narrow" fill className="items-center justify-center text-center">
+      <div className="flex flex-col items-center gap-4">
+        <Bugsy size={112} mood="dizzy" />
+        <p className="font-mono text-label text-muted">404</p>
+        <h1 className="font-display text-title font-bold text-foreground">
+          Bug not found.
+        </h1>
+        <p className="max-w-md text-body text-muted">
+          We searched everywhere, but this page seems to have escaped into the ether. Maybe a missing semicolon?
+        </p>
+        <Link href="/" className={`${buttonClasses({ variant: 'primary' })} mt-2`}>
+          Back home
+        </Link>
+      </div>
+    </PageShell>
   );
 }

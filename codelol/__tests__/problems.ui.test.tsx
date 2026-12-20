@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "UI tests for problem solver page gating, hints, and feedback", deps: ["../app/problems/[id]/page", "@/lib/executor", "@/lib/progress"], state: active, last: "tara@2026-10-30" }
+// agent-notes: { ctx: "UI tests for problem solver page gating, hints, and feedback", deps: ["../app/problems/[id]/page", "@/lib/executor", "@/lib/progress"], state: active, last: "sato@2026-12-20" }
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import ProblemSolverPage from '../app/problems/[id]/page';
@@ -123,7 +123,7 @@ describe('ProblemSolverPage - Execution Feedback', () => {
     // Editor should have the shake animation and red pulse border
     const editorWrapper = screen.getByTestId('editor-wrapper');
     expect(editorWrapper.getAttribute('data-animate')).toContain('-8,8');
-    expect(editorWrapper.className).toContain('shadow-[0_0_15px_rgba(239,68,68,0.5)]');
+    expect(editorWrapper.className).toContain('border-danger/50');
   });
 
   it('triggers neon green aura on success', async () => {
@@ -142,7 +142,7 @@ describe('ProblemSolverPage - Execution Feedback', () => {
 
     // Terminal output should have the neon green aura
     const terminalWrapper = screen.getByTestId('terminal-wrapper');
-    expect(terminalWrapper.className).toContain('shadow-[inset_0_0_20px_rgba(34,197,94,0.3)]');
+    expect(terminalWrapper.className).toContain('border-success/30');
   });
 
   it('runs beginner script problem with expectedOutput and passes without test harness when stdout matches', async () => {
@@ -253,7 +253,7 @@ describe('ProblemSolverPage - Solution Gating & Progressive Hints', () => {
     const giveUpBtn = screen.getByText(/I Give Up \(Reveal Solution\)/i);
     fireEvent.click(giveUpBtn);
 
-    expect(screen.getByText(/Wait! Give Up Already\? 🏳️/i)).toBeDefined();
+    expect(screen.getByText(/Wait! Give Up Already\?/i)).toBeDefined();
     expect(screen.getByText(/Giving up already\? StackOverflow is weeping/i)).toBeDefined();
     
     // Clicking cancel closes the modal
@@ -357,7 +357,7 @@ describe('ProblemSolverPage - Solution Gating & Progressive Hints', () => {
 
     // Clicking it triggers the forfeit dialog
     fireEvent.click(stuckBtn);
-    expect(screen.getByText(/Wait! Give Up Already\? 🏳️/i)).toBeDefined();
+    expect(screen.getByText(/Wait! Give Up Already\?/i)).toBeDefined();
   });
 });
 

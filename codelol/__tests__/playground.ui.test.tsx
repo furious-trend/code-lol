@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "UI tests for Playground draft persistence and beginner tip non-overlapping layout", deps: ["../app/playground/page", "@/lib/executor"], state: "active", last: "tara@2026-11-26" }
+// agent-notes: { ctx: "UI tests for Playground draft persistence and beginner tip non-overlapping layout", deps: ["../app/playground/page", "@/lib/executor"], state: "active", last: "sato@2026-12-20" }
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import PlaygroundPage from '../app/playground/page';
@@ -99,7 +99,8 @@ describe('PlaygroundPage fixes', () => {
     });
 
     render(<PlaygroundPage />);
-    const runBtn = screen.getByRole('button', { name: /Submit & Roast/i });
+    expect(screen.getByRole('button', { name: /Roast me/i })).toBeDefined();
+    const runBtn = screen.getByRole('button', { name: /^Run$/i });
     fireEvent.click(runBtn);
 
     await waitFor(() => {

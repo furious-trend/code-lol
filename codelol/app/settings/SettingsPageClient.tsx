@@ -1,11 +1,16 @@
+// agent-notes: { ctx: "Settings workspace with profile, humor, learning language and audio prefs saved to Supabase/local storage", deps: ["@/lib/supabase/client", "lodash.debounce", "@/lib/humorLanguages", "@/components/ui/PageShell"], state: "active", last: "sato@2026-12-20" }
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AlertCircle, CheckCircle2, Volume2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import debounce from "lodash.debounce";
 import { HUMOR_LANGUAGES, normalizeHumorPreference } from "@/lib/humorLanguages";
 import type { HumorPreference } from "@/lib/python/types";
+import { PageShell } from "@/components/ui/PageShell";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { buttonClasses } from "@/components/ui/Button";
 
 type HumorPref = HumorPreference;
 
@@ -22,28 +27,97 @@ interface SettingsPageClientProps {
   userId: string;
 }
 
+interface ProfileErrorLike {
+  code?: string;
+  message?: string;
+}
+
+const LANGUAGE_CHOICES = [
+  { id: 'javascript', label: 'JavaScript', description: 'The language of the web' },
+  { id: 'python', label: 'Python', description: 'Data, AI, and simplicity' },
+  { id: 'c', label: 'C', description: 'Memory and systems' },
+  { id: 'cpp', label: 'C++', description: 'Games and performance' },
+  { id: 'java', label: 'Java', description: 'Enterprise and Android' },
+  { id: 'sql', label: 'SQL', description: 'Databases and queries' },
+  { id: 'typescript', label: 'TypeScript', description: 'Typed JavaScript' },
+  { id: 'rust', label: 'Rust', description: 'Memory safety and speed' },
+] as const;
+
+const HUMOR_COPY: Record<HumorPref, { title: string; subtext: string }> = {
+  general: { title: 'General Meme Sense', subtext: 'Global dev memes and StackOverflow' },
+  tamil: { title: 'Tamil Comedy Sense', subtext: 'தமிழ் & Tanglish, Kollywood' },
+  kannada: { title: 'Kannada Comedy Sense', subtext: 'ಕನ್ನಡ & Kanglish, Sandalwood' },
+  malayalam: { title: 'Malayalam Comedy Sense', subtext: 'മലയാളം & Manglish, Mollywood' },
+  telugu: { title: 'Telugu Comedy Sense', subtext: 'తెలుగు & Tenglish, Tollywood' },
+  hindi: { title: 'Hindi Comedy Sense', subtext: 'हिन्दी & Hinglish, Bollywood' },
+};
+
+const MEME_PREVIEW: Record<HumorPref, string> = {
+  general: '"Coffee Overdose: My code works, I have no idea why." — General Dev Humor',
+  tamil: '"Vadivelu Counters: Enna da idhu, code ah idhu?" — Tamil Tech Trolls',
+  kannada: '"Yen guru idu, syntax nodi compiler-e shock aagide!" — Kannada Tech Trolls',
+  malayalam: '"Enthuvaade ithu, code kandittu compiler-um shocked!" — Malayalam Tech Trolls',
+  telugu: '"Idem code ra babu, compiler ki kuda fuse egirindi!" — Telugu Tech Trolls',
+  hindi: '"Bhai yeh kya code likha hai, compiler bhi confused hai!" — Hindi Tech Trolls',
+};
+
+const INPUT_CLASSES =
+  'focus-ring w-full rounded-control border border-line bg-background px-3.5 py-2.5 text-body text-foreground placeholder:text-faint transition-colors hover:border-line-strong disabled:opacity-60';
+
+function mapProfileError(error: ProfileErrorLike): string {
+  if (error.code === '23505') {
+    return 'That username is already taken — try another';
+  }
+  if (error.code === '23503' || error.code === 'PGRST116') {
+    return "We couldn't find your profile. Refresh the page and try again.";
+  }
+  return "We couldn't save your settings. Try again in a moment.";
+}
+
 export default function SettingsPageClient({ initialProfile, userId }: SettingsPageClientProps) {
   const [displayName, setDisplayName] = useState(initialProfile.display_name ?? '');
-  
+
   const initialHumorPref = normalizeHumorPreference(initialProfile.humor_preference);
-    
+
   const [humorPref, setHumorPref] = useState<HumorPref>(initialHumorPref);
   const [langPref, setLangPref] = useState<string>(
     (initialProfile.learning_language as string) || 'javascript'
   );
-  
+
   const [soundMuted, setSoundMuted] = useState(false);
   const [soundVolume, setSoundVolume] = useState(1.0);
-  
+
   const [isSaving, setIsSaving] = useState(false);
   const [toast, setToast] = useState<Toast>(null);
   const [usernameError, setUsernameError] = useState<string>('');
+  const [nameError, setNameError] = useState<string>('');
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((next: Toast) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast(next);
+    if (next) {
+      toastTimerRef.current = setTimeout(() => {
+        setToast(null);
+        toastTimerRef.current = null;
+      }, 4000);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     // Read local audio settings
     const storedMuted = localStorage.getItem('sound_muted');
     if (storedMuted !== null) setSoundMuted(storedMuted === 'true');
-    
+
     const storedVolume = localStorage.getItem('sound_volume');
     if (storedVolume !== null) setSoundVolume(parseFloat(storedVolume));
 
@@ -51,9 +125,9 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
     if (userId === 'local-guest') {
       const storedHumor = localStorage.getItem('guest_humor');
       if (storedHumor) setHumorPref(normalizeHumorPreference(storedHumor));
-      
+
       const storedLang = localStorage.getItem('guest_lang');
-      if (storedLang && ['python', 'javascript', 'typescript', 'c', 'cpp', 'java', 'rust', 'sql'].includes(storedLang)) {
+      if (storedLang && LANGUAGE_CHOICES.some((l) => l.id === storedLang)) {
         setLangPref(storedLang);
       }
 
@@ -84,30 +158,30 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const debouncedCheckUsername = useCallback(
-    // eslint-disable-next-line react-hooks/use-memo
     debounce((name: string, uid: string) => checkUsername(name, uid), 500),
     []
   );
 
   const handleUsernameChange = (val: string) => {
     setDisplayName(val);
+    if (nameError) setNameError('');
     if (userId) debouncedCheckUsername(val, userId);
   };
 
   // ── Save all changes to Supabase ───────────────────────────────────────────
   const saveSettings = async () => {
     if (!userId) return;
-    setIsSaving(true);
-    setToast(null);
-
-    const supabase = createClient();
     const trimmedName = displayName.trim();
 
     if (!trimmedName) {
-      setToast({ type: 'error', msg: 'Username cannot be empty' });
-      setIsSaving(false);
+      setNameError('Pick a username to save');
       return;
     }
+    setNameError('');
+    setIsSaving(true);
+    showToast(null);
+
+    const supabase = createClient();
 
     if (userId === 'local-guest') {
       // Just save local settings
@@ -116,9 +190,8 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
       localStorage.setItem('guest_humor', humorPref);
       localStorage.setItem('guest_lang', langPref);
       localStorage.setItem('guest_name', trimmedName);
-      setToast({ type: 'success', msg: 'Local settings saved! (Profile partially stored for guest)' });
+      showToast({ type: 'success', msg: 'Saved on this device. Sign in to sync your profile.' });
       setIsSaving(false);
-      setTimeout(() => setToast(null), 4000);
       return;
     }
 
@@ -130,14 +203,15 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
       .limit(1);
 
     if (checkError) {
-      setToast({ type: 'error', msg: 'Error checking username availability' });
+      console.error('Username availability check failed:', checkError);
+      showToast({ type: 'error', msg: "We couldn't check that username. Try again in a moment." });
       setIsSaving(false);
       return;
     }
 
     const isTaken = existingUser && existingUser.length > 0 && existingUser[0].id !== userId;
     if (isTaken) {
-      setToast({ type: 'error', msg: 'That username is already taken — try another' });
+      showToast({ type: 'error', msg: 'That username is already taken — try another' });
       setIsSaving(false);
       return;
     }
@@ -149,11 +223,8 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
       .eq('id', userId);
 
     if (profileError) {
-      if (profileError.code === '23505') {
-        setToast({ type: 'error', msg: 'That username is already taken — try another' });
-      } else {
-        setToast({ type: 'error', msg: profileError.message });
-      }
+      console.error('Profile update failed:', profileError);
+      showToast({ type: 'error', msg: mapProfileError(profileError) });
       setIsSaving(false);
       return;
     }
@@ -162,249 +233,181 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
     localStorage.setItem('sound_muted', String(soundMuted));
     localStorage.setItem('sound_volume', String(soundVolume));
 
-    setToast({ type: 'success', msg: 'Settings saved successfully!' });
+    showToast({ type: 'success', msg: 'Settings saved successfully!' });
     setIsSaving(false);
-    setTimeout(() => setToast(null), 4000);
   };
 
   return (
-    <div className="min-h-screen flex items-start justify-center bg-zinc-950 text-white p-8 pt-24 relative overflow-hidden">
-      <div className="absolute inset-0 z-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-blue-600 via-zinc-950 to-zinc-950" />
+    <PageShell variant="default">
+      <div className="mx-auto max-w-4xl space-y-8">
+        <PageHeader
+          title="Settings"
+          description="Tune your profile, humor style, learning language, and sound."
+        />
 
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="relative z-10 w-full max-w-2xl bg-zinc-900/40 backdrop-blur-2xl border border-zinc-800/50 rounded-3xl p-8 shadow-2xl"
-      >
-        <h1 className="text-2xl font-semibold mb-8 text-[#f4f4f6]">
-          Settings
-        </h1>
-
-        <div className="space-y-8">
+        <div className="space-y-6">
           {/* ── Account Details ──────────────────────────────────────── */}
-          <section className="space-y-4">
-            <h2 className="text-xl font-semibold text-zinc-300">Account Details</h2>
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="settings-username" className="block text-sm text-zinc-500 mb-1">
-                  Username
-                </label>
-                <input
-                  id="settings-username"
-                  type="text"
-                  value={displayName}
-                  onChange={(e) => handleUsernameChange(e.target.value)}
-                  className={`w-full bg-zinc-950/50 border rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all ${usernameError ? 'border-red-500' : 'border-zinc-800'}`}
-                />
-                {usernameError && (
-                  <p className="text-red-500 text-xs mt-1">{usernameError}</p>
-                )}
-              </div>
+          <section className="space-y-4 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
+            <h2 className="font-display text-section font-semibold text-foreground">Account details</h2>
+            <div>
+              <label htmlFor="settings-username" className="mb-1.5 block text-label font-medium text-muted">
+                Username
+              </label>
+              <input
+                id="settings-username"
+                type="text"
+                value={displayName}
+                onChange={(e) => handleUsernameChange(e.target.value)}
+                aria-invalid={Boolean(usernameError || nameError)}
+                aria-describedby={usernameError || nameError ? 'settings-username-error' : undefined}
+                className={`${INPUT_CLASSES} ${usernameError || nameError ? 'border-danger/60' : ''}`}
+              />
+              {(usernameError || nameError) && (
+                <p
+                  id="settings-username-error"
+                  role="alert"
+                  className="mt-1.5 flex items-center gap-1.5 text-small text-danger"
+                >
+                  <AlertCircle size={14} aria-hidden="true" />
+                  <span>{usernameError || nameError}</span>
+                </p>
+              )}
             </div>
           </section>
 
           {/* ── Humor Preference ─────────────────────────────────────── */}
-          <section className="space-y-4">
-            <h2 className="text-xl font-semibold text-zinc-300">Humor Preference</h2>
-            <p className="text-sm text-zinc-500 mb-4">Choose your meme flavor for victories and defeats.</p>
+          <section className="space-y-4 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
+            <div>
+              <h2 className="font-display text-section font-semibold text-foreground">Humor preference</h2>
+              <p className="mt-1 text-small text-muted">Choose your meme flavor for victories and defeats.</p>
+            </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {HUMOR_LANGUAGES.map((lang) => {
-                const subtextMap: Record<HumorPref, string> = {
-                  general: 'Global Dev Memes, StackOverflow',
-                  tamil: 'தமிழ் & Tanglish · Kollywood',
-                  kannada: 'ಕನ್ನಡ & Kanglish · Sandalwood',
-                  malayalam: 'മലയാളം & Manglish · Mollywood',
-                  telugu: 'తెలుగు & Tenglish · Tollywood',
-                  hindi: 'हिन्दी & Hinglish · Bollywood',
-                };
-                const titleMap: Record<HumorPref, string> = {
-                  general: 'General Meme Sense',
-                  tamil: 'Tamil Comedy Sense',
-                  kannada: 'Kannada Comedy Sense',
-                  malayalam: 'Malayalam Comedy Sense',
-                  telugu: 'Telugu Comedy Sense',
-                  hindi: 'Hindi Comedy Sense',
-                };
+                const copy = HUMOR_COPY[lang.id];
+                const active = humorPref === lang.id;
                 return (
                   <button
                     key={lang.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setHumorPref(lang.id)}
-                    className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
-                      humorPref === lang.id
-                        ? lang.id === 'general'
-                          ? 'border-blue-500 bg-blue-500/10'
-                          : lang.id === 'tamil'
-                            ? 'border-emerald-500 bg-emerald-500/10'
-                            : 'border-purple-500 bg-purple-500/10'
-                        : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
+                    className={`focus-ring min-h-11 cursor-pointer rounded-control border p-3.5 text-left transition-colors ${
+                      active
+                        ? 'border-accent-strong/60 bg-accent-soft'
+                        : 'border-line bg-background hover:border-line-strong hover:bg-surface-raised'
                     }`}
                   >
-                    <div className="font-semibold text-sm mb-1">{titleMap[lang.id]}</div>
-                    <div className="text-xs text-zinc-400">{subtextMap[lang.id]}</div>
+                    <div className={`mb-1 text-small font-semibold ${active ? 'text-accent-strong' : 'text-foreground'}`}>
+                      {copy.title}
+                    </div>
+                    <div className="text-small text-muted">{copy.subtext}</div>
                   </button>
                 );
               })}
             </div>
-            
-            <div className="mt-4 p-4 rounded-xl border border-zinc-800/50 bg-zinc-950/80">
-              <h3 className="text-sm font-semibold text-zinc-400 mb-2">Live Meme Preview</h3>
+
+            <div className="rounded-card border border-line bg-background p-4">
+              <h3 className="mb-2 text-label font-medium text-muted">Live meme preview</h3>
               <AnimatePresence mode="wait">
                 <motion.div
                   key={humorPref}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
-                  className="p-3 rounded-lg bg-zinc-900 border border-zinc-800 text-sm text-zinc-300 italic"
+                  className="rounded-control border border-line bg-surface p-3 text-small italic text-foreground"
                   data-testid="meme-preview"
                 >
-                  {humorPref === 'general'
-                    ? '"Coffee Overdose: My code works, I have no idea why." - General Dev Humor'
-                    : humorPref === 'tamil'
-                      ? '"Vadivelu Counters: Enna da idhu, code ah idhu?" - Tamil Tech Trolls'
-                      : humorPref === 'kannada'
-                        ? '"Yen guru idu, syntax nodi compiler-e shock aagide!" - Kannada Tech Trolls'
-                        : humorPref === 'malayalam'
-                          ? '"Enthuvaade ithu, code kandittu compiler-um shocked!" - Malayalam Tech Trolls'
-                          : humorPref === 'telugu'
-                            ? '"Idem code ra babu, compiler ki kuda fuse egirindi!" - Telugu Tech Trolls'
-                            : '"Bhai yeh kya code likha hai, compiler bhi confused hai!" - Hindi Tech Trolls'
-                  }
+                  {MEME_PREVIEW[humorPref]}
                 </motion.div>
               </AnimatePresence>
             </div>
           </section>
 
           {/* ── Language Preference ─────────────────────────────────────── */}
-          <section className="space-y-4">
-            <h2 className="text-xl font-semibold text-zinc-300">Learning Language</h2>
-            <p className="text-sm text-zinc-500 mb-4">Choose the primary language you want to learn and battle in.</p>
+          <section className="space-y-4 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
+            <div>
+              <h2 className="font-display text-section font-semibold text-foreground">Learning language</h2>
+              <p className="mt-1 text-small text-muted">Choose the primary language you want to learn and battle in.</p>
+            </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <button
-                onClick={() => setLangPref('javascript')}
-                className={`p-4 rounded-xl border text-left transition-all ${
-                  langPref === 'javascript'
-                    ? 'border-yellow-500 bg-yellow-500/10'
-                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
-                }`}
-              >
-                <div className="font-semibold mb-1">JavaScript</div>
-                <div className="text-sm text-zinc-500">The language of the web</div>
-              </button>
-              <button
-                onClick={() => setLangPref('python')}
-                className={`p-4 rounded-xl border text-left transition-all ${
-                  langPref === 'python'
-                    ? 'border-blue-500 bg-blue-500/10'
-                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
-                }`}
-              >
-                <div className="font-semibold mb-1">Python</div>
-                <div className="text-sm text-zinc-500">Data, AI, and simplicity</div>
-              </button>
-              <button
-                onClick={() => setLangPref('c')}
-                className={`p-4 rounded-xl border text-left transition-all ${
-                  langPref === 'c'
-                    ? 'border-indigo-500 bg-indigo-500/10'
-                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
-                }`}
-              >
-                <div className="font-semibold mb-1">C</div>
-                <div className="text-sm text-zinc-500">Memory & Systems</div>
-              </button>
-              <button
-                onClick={() => setLangPref('cpp')}
-                className={`p-4 rounded-xl border text-left transition-all ${
-                  langPref === 'cpp'
-                    ? 'border-cyan-500 bg-cyan-500/10'
-                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
-                }`}
-              >
-                <div className="font-semibold mb-1">C++</div>
-                <div className="text-sm text-zinc-500">Games & Performance</div>
-              </button>
-              <button
-                onClick={() => setLangPref('java')}
-                className={`p-4 rounded-xl border text-left transition-all ${
-                  langPref === 'java'
-                    ? 'border-red-500 bg-red-500/10'
-                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
-                }`}
-              >
-                <div className="font-semibold mb-1">Java</div>
-                <div className="text-sm text-zinc-500">Enterprise & Android</div>
-              </button>
-              <button
-                onClick={() => setLangPref('sql')}
-                className={`p-4 rounded-xl border text-left transition-all ${
-                  langPref === 'sql'
-                    ? 'border-emerald-500 bg-emerald-500/10'
-                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
-                }`}
-              >
-                <div className="font-semibold mb-1">SQL</div>
-                <div className="text-sm text-zinc-500">Databases & Queries</div>
-              </button>
-              <button
-                onClick={() => setLangPref('typescript')}
-                className={`p-4 rounded-xl border text-left transition-all ${
-                  langPref === 'typescript'
-                    ? 'border-sky-500 bg-sky-500/10'
-                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
-                }`}
-              >
-                <div className="font-semibold mb-1">TypeScript</div>
-                <div className="text-sm text-zinc-500">Typed JavaScript</div>
-              </button>
-              <button
-                onClick={() => setLangPref('rust')}
-                className={`p-4 rounded-xl border text-left transition-all ${
-                  langPref === 'rust'
-                    ? 'border-orange-500 bg-orange-500/10'
-                    : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'
-                }`}
-              >
-                <div className="font-semibold mb-1">Rust</div>
-                <div className="text-sm text-zinc-500">Memory Safety & Speed</div>
-              </button>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {LANGUAGE_CHOICES.map((lang) => {
+                const active = langPref === lang.id;
+                return (
+                  <button
+                    key={lang.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setLangPref(lang.id)}
+                    className={`focus-ring min-h-11 cursor-pointer rounded-control border p-3.5 text-left transition-colors ${
+                      active
+                        ? 'border-accent-strong/60 bg-accent-soft'
+                        : 'border-line bg-background hover:border-line-strong hover:bg-surface-raised'
+                    }`}
+                  >
+                    <div className={`mb-0.5 text-small font-semibold ${active ? 'text-accent-strong' : 'text-foreground'}`}>
+                      {lang.label}
+                    </div>
+                    <div className="text-small text-muted">{lang.description}</div>
+                  </button>
+                );
+              })}
             </div>
           </section>
 
           {/* ── Audio Settings ─────────────────────────────────────── */}
-          <section className="space-y-4">
-            <h2 className="text-xl font-semibold text-zinc-300">Audio Settings</h2>
-            <p className="text-sm text-zinc-500 mb-4">Control the volume of memes and celebrations.</p>
+          <section className="space-y-4 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
+            <div>
+              <h2 className="flex items-center gap-2 font-display text-section font-semibold text-foreground">
+                <Volume2 size={18} className="text-accent-strong" aria-hidden="true" />
+                Audio settings
+              </h2>
+              <p className="mt-1 text-small text-muted">Control the volume of memes and celebrations.</p>
+            </div>
 
-            <div className="space-y-4 p-4 rounded-xl border border-zinc-800/50 bg-zinc-950/80">
-              <div className="flex items-center justify-between">
+            <div className="space-y-4 rounded-control border border-line bg-background p-4">
+              <div className="flex items-center justify-between gap-4">
                 <div>
-                  <div className="font-semibold text-white">Mute Sound</div>
-                  <div className="text-sm text-zinc-500">Disable all meme and celebration sounds</div>
+                  <div className="text-small font-semibold text-foreground">Mute sound</div>
+                  <div className="text-small text-muted">Disable all meme and celebration sounds</div>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" className="sr-only peer" checked={soundMuted} onChange={(e) => setSoundMuted(e.target.checked)} />
-                  <div className="w-11 h-6 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
-                </label>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={soundMuted}
+                  aria-label="Mute sound"
+                  onClick={() => setSoundMuted((prev) => !prev)}
+                  className={`focus-ring relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors ${
+                    soundMuted
+                      ? 'border-accent bg-accent'
+                      : 'border-line-strong bg-surface-raised'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`inline-block h-4 w-4 transform rounded-full bg-foreground transition-transform ${
+                      soundMuted ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
               </div>
 
               {!soundMuted && (
                 <div>
-                  <div className="flex justify-between mb-2 mt-4">
-                    <label htmlFor="volume-slider" className="text-sm font-semibold text-zinc-300">Volume</label>
-                    <span className="text-sm text-zinc-400">{Math.round(soundVolume * 100)}%</span>
+                  <div className="mb-2 flex justify-between">
+                    <label htmlFor="volume-slider" className="text-small font-medium text-muted">Volume</label>
+                    <span className="font-mono text-small text-muted">{Math.round(soundVolume * 100)}%</span>
                   </div>
-                  <input 
-                    id="volume-slider" 
-                    type="range" 
-                    min="0" 
-                    max="1" 
-                    step="0.05" 
+                  <input
+                    id="volume-slider"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
                     value={soundVolume}
                     onChange={(e) => setSoundVolume(parseFloat(e.target.value))}
-                    className="w-full h-2 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-emerald-500" 
+                    className="focus-ring h-2 w-full cursor-pointer appearance-none rounded-full bg-surface-raised accent-[var(--color-accent)]"
                   />
                 </div>
               )}
@@ -412,32 +415,46 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
           </section>
 
           {/* ── Save Button ──────────────────────────────────────────── */}
-          <div className="pt-6 border-t border-zinc-800/50 flex justify-end">
-            <motion.button
-              whileHover={isSaving ? {} : { scale: 1.05 }}
-              whileTap={isSaving ? {} : { scale: 0.95 }}
+          <div className="flex justify-end border-t border-line pt-6">
+            <button
+              type="button"
               onClick={saveSettings}
               disabled={isSaving}
-              className="bg-white text-black font-semibold px-6 py-3 rounded-xl shadow-lg shadow-white/10 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+              className={buttonClasses({ variant: 'primary' })}
             >
-              {isSaving ? 'Saving…' : 'Save Changes'}
-            </motion.button>
+              {isSaving ? 'Saving…' : 'Save changes'}
+            </button>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* ── Toast Notification ─────────────────────────────────────────── */}
-      <motion.div
-        initial={{ opacity: 0, y: 50 }}
-        animate={{ opacity: toast ? 1 : 0, y: toast ? 0 : 50 }}
-        className={`fixed bottom-8 right-8 px-6 py-3 rounded-xl shadow-lg font-medium text-white ${
-          toast?.type === 'error' ? 'bg-red-500' : 'bg-emerald-500'
-        }`}
-        role="status"
-        aria-live="polite"
-      >
-        {toast?.msg ?? ''}
-      </motion.div>
-    </div>
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`fixed bottom-24 right-4 z-50 flex max-w-sm items-center gap-2.5 rounded-control border px-4 py-3 text-small font-medium shadow-card lg:bottom-6 lg:right-6 ${
+            toast.type === 'error'
+              ? 'border-danger/40 bg-surface text-danger'
+              : 'border-success/40 bg-surface text-success'
+          }`}
+        >
+          {toast.type === 'error' ? (
+            <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+          ) : (
+            <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
+          )}
+          <span>{toast.msg}</span>
+          <button
+            type="button"
+            onClick={() => showToast(null)}
+            aria-label="Dismiss notification"
+            className="focus-ring ml-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </PageShell>
   );
 }
