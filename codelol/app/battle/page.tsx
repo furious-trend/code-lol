@@ -1,10 +1,10 @@
 // agent-notes: { ctx: "Battle lobby page with token host and join panels, real problem counts and validated 6-char lobby code", deps: ["@/lib/battles", "@/lib/practice/arenaProblems", "@/components/ui/PageShell"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, DoorOpen, Swords } from 'lucide-react';
-import { createBattle, joinBattle, sendBattleInvite } from '@/lib/battles';
+import { createBattle, joinBattle } from '@/lib/battles';
 import { ARENA_PROBLEMS, ArenaCategory } from '@/lib/practice/arenaProblems';
 import { PageShell } from '@/components/ui/PageShell';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -53,14 +53,6 @@ export default function BattleLobbyPage() {
   const [isJoining, setIsJoining] = useState(false);
   const [error, setError] = useState('');
   const [joinError, setJoinError] = useState('');
-  const [inviteFriendId, setInviteFriendId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const inviteParam = new URLSearchParams(window.location.search).get('invite');
-      if (inviteParam) setInviteFriendId(inviteParam);
-    }
-  }, []);
 
   const trimmedRoomCode = roomCode.trim();
 
@@ -71,10 +63,6 @@ export default function BattleLobbyPage() {
 
     const battle = await createBattle(selectedProblem, maxPlayers, timeLimit, selectedLanguage);
     if (battle) {
-      if (inviteFriendId) {
-        const chosen = trackProblems.find((p) => p.id === selectedProblem);
-        await sendBattleInvite(inviteFriendId, battle.room_code, chosen?.label || selectedProblem);
-      }
       router.push(`/battle/${battle.room_code}`);
     } else {
       setError("We couldn't create that lobby. Try again in a moment.");
