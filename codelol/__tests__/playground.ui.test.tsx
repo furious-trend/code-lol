@@ -99,7 +99,7 @@ describe('PlaygroundPage fixes', () => {
     });
 
     render(<PlaygroundPage />);
-    expect(screen.getByRole('button', { name: /Roast me/i })).toBeDefined();
+    expect(screen.queryByRole('button', { name: /Roast me/i })).toBeNull();
     const runBtn = screen.getByRole('button', { name: /^Run$/i });
     fireEvent.click(runBtn);
 

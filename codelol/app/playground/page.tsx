@@ -213,12 +213,20 @@ function PlaygroundContent() {
       setExecResult(result);
 
       if (result.exitCode === 0 && !result.timedOut) {
+        const outText = result.stdout || 'Code ran successfully with no output.';
         setLastRunSuccess(true);
-        setOutput(result.stdout || 'Code ran successfully with no output.');
+        setOutput(outText);
+        setLoadingMsg(getRandomLoadingMessage());
+        playMemeSound(true, humorPref);
+        void handleRoast(code, outText, true, '', humorPref, language, roastLang);
       } else {
         setLastRunSuccess(false);
         const errText = result.stderr || result.stdout || 'Execution failed.';
-        setOutput(errText.startsWith('Error') ? errText : `Error: ${errText}`);
+        const formattedErr = errText.startsWith('Error') ? errText : `Error: ${errText}`;
+        setOutput(formattedErr);
+        setLoadingMsg(getRandomLoadingMessage());
+        playMemeSound(false, humorPref);
+        void handleRoast(code, formattedErr, false, '', humorPref, language, roastLang);
       }
     } catch {
       setLastRunSuccess(false);
@@ -227,15 +235,6 @@ function PlaygroundContent() {
     } finally {
       setIsRunning(false);
     }
-  };
-
-  const handleRoastMe = async () => {
-    if (isRoasting || isRunning) return;
-    setMobileTab('output');
-    setLoadingMsg(getRandomLoadingMessage());
-    const currentOutput = output || 'Code has not been run yet.';
-    await handleRoast(code, currentOutput, lastRunSuccess ?? false, '', humorPref, language, roastLang);
-    playMemeSound(lastRunSuccess === true, humorPref);
   };
 
   useEffect(() => {
@@ -308,15 +307,6 @@ function PlaygroundContent() {
           >
             <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
             <span>Reset</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleRoastMe}
-            disabled={isRoasting || isRunning}
-            className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'flex-1 whitespace-nowrap sm:flex-none' })}
-          >
-            {isRoasting ? 'Roasting…' : 'Roast me'}
           </button>
 
           <button
