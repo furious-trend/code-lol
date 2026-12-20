@@ -1009,7 +1009,7 @@ console.log(JSON.stringify(_results));
           aria-label="Arena code editor"
           className="focus-ring min-h-[320px] w-full flex-1 resize-none rounded-card border border-line bg-background p-4 font-mono text-sm text-foreground"
         />
-        <p className="mt-2 hidden font-mono text-label text-faint sm:block">Ctrl/Cmd + Enter runs your code</p>
+        <p className="mt-2 hidden font-mono text-label text-muted sm:block">Ctrl/Cmd + Enter runs your code</p>
       </div>
     </div>
   );

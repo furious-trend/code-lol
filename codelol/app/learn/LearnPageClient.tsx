@@ -16,7 +16,7 @@ import { saveLessonProgress } from '@/lib/progress';
 import confetti from 'canvas-confetti';
 import { motion, AnimatePresence } from 'framer-motion';
 import SkillTreeView from '@/components/SkillTreeView';
-import { CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { buttonClasses } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Spinner } from '@/components/ui/Spinner';
@@ -79,7 +79,7 @@ export default function LearnPageClient({ initialLevel, highestUnlockedLevel, in
 
   const getTierFlavorText = (level: number) => {
     const lesson = allLessons[level - 1];
-    if (!lesson) return "Loading...";
+    if (!lesson) return "Loading lesson…";
     switch(lesson.tier) {
       case 'Beginner': return "Warming up the engines...";
       case 'Intermediate': return "Things are getting interesting...";
@@ -392,7 +392,8 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
             disabled={currentLevel === 1}
             className={buttonClasses({ variant: 'secondary', size: 'sm' })}
           >
-            ← Previous Level
+            <ArrowLeft size={14} aria-hidden="true" />
+            Previous level
           </button>
           <button
             type="button"
@@ -400,7 +401,8 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
             disabled={currentLevel >= highestUnlockedLevel}
             className={buttonClasses({ variant: 'secondary', size: 'sm' })}
           >
-            Next Level →
+            Next level
+            <ArrowRight size={14} aria-hidden="true" />
           </button>
         </div>
         <div className="flex gap-4 text-small font-medium text-muted">

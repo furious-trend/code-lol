@@ -117,7 +117,7 @@ export default function BattleLobbyPage() {
               <Swords size={18} aria-hidden="true" />
             </span>
             <div>
-              <h2 className="font-display text-section font-semibold text-foreground">Create Battle</h2>
+              <h2 className="font-display text-section font-semibold text-foreground">Create battle</h2>
               <p className="text-small text-muted">Configure the rules and host an arena</p>
             </div>
           </div>
@@ -231,7 +231,7 @@ export default function BattleLobbyPage() {
                 disabled={isCreating}
                 className={buttonClasses({ variant: 'primary', className: 'w-full' })}
               >
-                {isCreating ? 'Generating room...' : 'Host Battle'}
+                {isCreating ? 'Generating room...' : 'Host battle'}
               </button>
             </div>
           </form>
@@ -244,7 +244,7 @@ export default function BattleLobbyPage() {
               <DoorOpen size={18} aria-hidden="true" />
             </span>
             <div>
-              <h2 className="font-display text-section font-semibold text-foreground">Join Arena</h2>
+              <h2 className="font-display text-section font-semibold text-foreground">Join battle</h2>
               <p className="text-small text-muted">Enter a code to jump into battle</p>
             </div>
           </div>
@@ -267,12 +267,22 @@ export default function BattleLobbyPage() {
                 autoComplete="off"
                 spellCheck={false}
                 aria-invalid={Boolean(joinError)}
-                aria-describedby="battle-room-code-help"
-                className="focus-ring w-full rounded-control border border-line bg-background px-4 py-4 text-center font-mono text-title font-semibold uppercase tracking-[0.25em] text-foreground placeholder:text-faint"
+                aria-describedby={joinError ? 'battle-room-code-help battle-join-error' : 'battle-room-code-help'}
+                className={`focus-ring w-full rounded-control border bg-background px-4 py-4 text-center font-mono text-xl font-semibold uppercase tracking-[0.2em] text-foreground placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-muted ${joinError ? 'border-danger' : 'border-line'}`}
               />
               <p id="battle-room-code-help" className="mt-2 text-center font-mono text-label text-muted">
                 6-character lobby code
               </p>
+              {joinError && (
+                <p
+                  id="battle-join-error"
+                  role="alert"
+                  className="mt-2 flex items-center justify-center gap-1.5 text-small font-medium text-danger"
+                >
+                  <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
+                  <span>{joinError}</span>
+                </p>
+              )}
             </div>
 
             <div className="pt-2">
@@ -281,20 +291,20 @@ export default function BattleLobbyPage() {
                 disabled={isJoining || trimmedRoomCode.length < 6}
                 className={buttonClasses({ variant: 'primary', className: 'w-full' })}
               >
-                {isJoining ? 'Joining room...' : 'Enter Arena'}
+                {isJoining ? 'Joining room...' : 'Enter battle'}
               </button>
             </div>
           </form>
         </section>
       </div>
 
-      {(error || joinError) && (
+      {error && (
         <div
           role="alert"
           className="mx-auto mt-6 flex max-w-xl items-start gap-2 rounded-control border border-danger/40 bg-danger/10 px-4 py-3 text-small font-medium text-danger"
         >
           <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <span>{error || joinError}</span>
+          <span>{error}</span>
         </div>
       )}
     </PageShell>

@@ -1,8 +1,9 @@
-// agent-notes: { ctx: "Root layout with metadata, local fonts, conditional Navbar and AmbientJoke", deps: ["./globals.css", "@/components/Navbar", "@/components/AmbientJoke", "@/components/ConditionalLayout", "@/components/ui/MotionProvider"], state: "active", last: "sato@2026-12-20" }
+// agent-notes: { ctx: "Root layout with metadata, local fonts, conditional Navbar/MobileBottomNav and AmbientJoke", deps: ["./globals.css", "@/components/Navbar", "@/components/MobileBottomNav", "@/components/AmbientJoke", "@/components/ConditionalLayout", "@/components/ui/MotionProvider"], state: "active", last: "sato@2026-12-20" }
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { AmbientJoke } from "@/components/AmbientJoke";
 import { ConditionalLayout } from "@/components/ConditionalLayout";
 import { MotionProvider } from "@/components/ui/MotionProvider";
@@ -63,6 +64,7 @@ export default function RootLayout({
         <MotionProvider>
           <ConditionalLayout>
             <Navbar />
+            <MobileBottomNav />
           </ConditionalLayout>
           <main className="flex-1 w-full flex flex-col pb-[calc(env(safe-area-inset-bottom)+4rem)] lg:pb-0">
             {children}

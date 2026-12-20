@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Live Interactive Compiler component with Monaco runner, terminal console, and Bugsy reactions in hyper-violet theme", deps: ["@monaco-editor/react", "@/lib/executor", "@/hooks/useMemeSound", "@/hooks/useRoast", "@/components/RoastCard", "@/components/Bugsy"], state: active, last: "sato@2026-12-20" }
+// agent-notes: { ctx: "Live Interactive Compiler component with Monaco runner, terminal console, and Bugsy reactions in graphite theme", deps: ["@monaco-editor/react", "@/lib/executor", "@/hooks/useMemeSound", "@/hooks/useRoast", "@/components/RoastCard", "@/components/Bugsy"], state: active, last: "sato@2026-12-20" }
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -203,7 +203,7 @@ export function InteractiveCompiler({
           <span className="truncate font-mono text-label font-medium text-muted">
             <span className="sm:hidden">{language.toUpperCase()}</span>
             <span className="hidden sm:inline">
-              Interactive compiler · {LANGUAGES[normalizeSupportedLanguage(language)]?.label || language}
+              Interactive compiler ({LANGUAGES[normalizeSupportedLanguage(language)]?.label || language})
             </span>
           </span>
           {topicTitle && (
@@ -304,11 +304,11 @@ export function InteractiveCompiler({
                 <span>Executing...</span>
               </>
             ) : isCoolingDown ? (
-              <span>Cooldown (2s)...</span>
+              <span>Wait a moment…</span>
             ) : (
               <>
                 <Play size={14} aria-hidden="true" />
-                <span>Run Code</span>
+                <span>Run</span>
               </>
             )}
           </button>
@@ -372,7 +372,7 @@ export function InteractiveCompiler({
           options={{
             minimap: { enabled: false },
             fontSize: 14,
-            fontFamily: 'var(--font-geist-mono), ui-monospace, monospace',
+            fontFamily: 'var(--font-jetbrains), ui-monospace, monospace',
             padding: { top: 16, bottom: 16 },
             scrollBeyondLastLine: false,
             wordWrap: 'on',
@@ -403,8 +403,9 @@ export function InteractiveCompiler({
               </div>
             )}
             {execResult && (
-              <span className="font-mono text-label text-muted">
-                {execResult.engine} · {execResult.runtimeMs}ms
+              <span className="flex items-center gap-1.5 font-mono text-label text-muted">
+                <span>{execResult.engine}</span>
+                <span>{execResult.runtimeMs}ms</span>
               </span>
             )}
             {execStatus === 'loading_engine' && (
@@ -483,7 +484,7 @@ export function InteractiveCompiler({
             </div>
           ) : (
             <p className="italic text-muted">
-              Click &apos;Run Code&apos; to compile and see live terminal output.
+              Click &apos;Run&apos; to compile and see live terminal output.
             </p>
           )}
         </div>

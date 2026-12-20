@@ -1,11 +1,10 @@
 'use client';
 
-// agent-notes: { ctx: "Desktop nav links with aria-current and mobile bottom nav mount", deps: ["next/link", "next/navigation", "framer-motion", "./CommandPalette", "./MobileBottomNav"], state: "active", last: "sato@2026-12-20" }
+// agent-notes: { ctx: "Desktop nav links with aria-current active indicator", deps: ["next/link", "next/navigation", "framer-motion", "./CommandPalette"], state: "active", last: "sato@2026-12-20" }
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { CommandPalette } from './CommandPalette';
-import { MobileBottomNav } from './MobileBottomNav';
 import { isNavActive } from '@/lib/navigation';
 
 interface NavLinkItem {
@@ -56,10 +55,8 @@ export function NavbarClientLinks({ navLinks, activeLang }: NavbarClientLinksPro
             </Link>
           );
         })}
-        <CommandPalette />
       </div>
-
-      <MobileBottomNav />
+      <CommandPalette />
     </>
   );
 }

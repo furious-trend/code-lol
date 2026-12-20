@@ -1,3 +1,4 @@
+// agent-notes: { ctx: "Mobile quick-insert code symbol bar for the problem editor", deps: [], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 interface MobileSymbolBarProps {
@@ -9,7 +10,7 @@ const SYMBOLS = ['{', '}', '(', ')', '[', ']', ';', '"', '=', 'Tab'] as const;
 export function MobileSymbolBar({ onInsert }: MobileSymbolBarProps) {
   return (
     <div
-      className="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar px-2 py-1.5 bg-[#0e1014] border-t border-white/[0.08]"
+      className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-line bg-surface px-2 py-1.5 lg:hidden"
       aria-label="Quick code symbols"
     >
       {SYMBOLS.map((sym) => (
@@ -17,7 +18,7 @@ export function MobileSymbolBar({ onInsert }: MobileSymbolBarProps) {
           key={sym}
           type="button"
           onClick={() => onInsert(sym === 'Tab' ? '  ' : sym)}
-          className="shrink-0 min-w-[36px] min-h-[36px] px-2.5 rounded-md bg-[#191c23] hover:bg-[#232732] active:scale-95 border border-white/[0.10] font-mono text-xs font-semibold text-[#f4f4f6] transition-transform cursor-pointer"
+          className="focus-ring min-h-11 min-w-[44px] shrink-0 rounded-control border border-line bg-surface-raised px-2.5 font-mono text-small font-semibold text-foreground transition-colors hover:border-line-strong active:translate-y-px"
         >
           {sym}
         </button>

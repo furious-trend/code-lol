@@ -1,5 +1,5 @@
 /**
- * agent-notes: { ctx: "TDD tests for settings page Supabase integration", deps: ["app/settings/page.tsx", "lib/supabase/client.ts"], state: active, last: "tara@2026-08-27" }
+ * agent-notes: { ctx: "TDD tests for settings page Supabase integration", deps: ["app/settings/page.tsx", "lib/supabase/client.ts"], state: active, last: "sato@2026-12-20" }
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
@@ -89,7 +89,7 @@ describe('Settings Page — Supabase Integration', () => {
   it('loads humor_preference from props (tamil)', () => {
     render(<SettingsPageClient initialProfile={makeProfile({ humor_preference: 'tamil' })} userId="user-123" />);
     const btn = screen.getByRole('button', { name: /tamil comedy/i });
-    expect(btn.className).toMatch(/success/);
+    expect(btn.className).toMatch(/accent/);
     expect(btn.getAttribute('aria-pressed')).toBe('true');
   });
 

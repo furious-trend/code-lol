@@ -27,7 +27,7 @@ export function Wordmark({ href, size = 'md', className = '' }: WordmarkProps) {
 
   if (href) {
     return (
-      <Link href={href} className="focus-ring inline-flex items-center rounded-md">
+      <Link href={href} className="focus-ring inline-flex min-h-11 items-center rounded-md">
         {mark}
       </Link>
     );

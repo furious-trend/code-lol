@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Python library view mounting interactive library compiler and sidebar in hyper-violet theme", deps: ["@/components/library/InteractiveLibraryClient", "@/lib/python/types"], state: active, last: "sato@2026-12-20" }
+// agent-notes: { ctx: "Python library view mounting interactive library compiler and sidebar in graphite theme", deps: ["@/components/library/InteractiveLibraryClient", "@/lib/python/types"], state: active, last: "sato@2026-12-20" }
 'use client';
 
 import React from 'react';

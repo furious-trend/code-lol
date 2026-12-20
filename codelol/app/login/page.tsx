@@ -243,7 +243,7 @@ function LoginForm() {
   };
 
   return (
-    <div className="flex min-h-[calc(100dvh-4rem)] items-start justify-center bg-background px-4 pb-10 pt-10 text-foreground sm:items-center">
+    <div className="flex min-h-dvh items-start justify-center bg-background px-4 pb-10 pt-10 text-foreground sm:items-center">
       <div className="w-full max-w-md">
         <div className="mb-5 flex items-center justify-between gap-3">
           <Link
@@ -287,7 +287,7 @@ function LoginForm() {
                     : 'text-muted hover:text-foreground'
                 }`}
               >
-                Sign In
+                Sign in
               </button>
               <button
                 type="button"
@@ -299,7 +299,7 @@ function LoginForm() {
                     : 'text-muted hover:text-foreground'
                 }`}
               >
-                Sign Up
+                Sign up
               </button>
             </div>
           )}
@@ -365,7 +365,7 @@ function LoginForm() {
                       {loading ? (
                         <Loader2 size={16} className="animate-spin" aria-hidden="true" />
                       ) : (
-                        <span>Send Login Code</span>
+                        <span>Send login code</span>
                       )}
                     </button>
                   </form>
@@ -411,7 +411,7 @@ function LoginForm() {
                       {loading ? (
                         <Loader2 size={16} className="animate-spin" aria-hidden="true" />
                       ) : (
-                        <span>Create Account</span>
+                        <span>Create account</span>
                       )}
                     </button>
                   </form>
@@ -487,7 +487,7 @@ function LoginForm() {
                   {loading ? (
                     <Loader2 size={16} className="animate-spin" aria-hidden="true" />
                   ) : (
-                    <span>{tab === 'signup' ? 'Verify & Create Account' : 'Verify & Sign In'}</span>
+                    <span>{tab === 'signup' ? 'Verify & create account' : 'Verify & sign in'}</span>
                   )}
                 </button>
 
@@ -519,8 +519,8 @@ function LoginForm() {
                   onClick={handleLocalGuestLogin}
                   className={buttonClasses({ variant: 'secondary', className: 'w-full' })}
                 >
-                  <span>Continue as Localhost Guest</span>
-                  <span className="font-mono text-label text-muted">(local-guest)</span>
+                  <span className="whitespace-nowrap">Continue as localhost guest</span>
+                  <span className="hidden font-mono text-label text-muted sm:inline">(local-guest)</span>
                 </button>
               </div>
             )}
@@ -535,7 +535,7 @@ export default function Login() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-background px-4">
+        <div className="flex min-h-dvh items-center justify-center bg-background px-4">
           <Spinner label="Loading sign in" />
         </div>
       }

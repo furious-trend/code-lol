@@ -45,11 +45,11 @@ const LANGUAGE_CHOICES = [
 
 const HUMOR_COPY: Record<HumorPref, { title: string; subtext: string }> = {
   general: { title: 'General Meme Sense', subtext: 'Global dev memes and StackOverflow' },
-  tamil: { title: 'Tamil Comedy Sense', subtext: 'தமிழ் & Tanglish · Kollywood' },
-  kannada: { title: 'Kannada Comedy Sense', subtext: 'ಕನ್ನಡ & Kanglish · Sandalwood' },
-  malayalam: { title: 'Malayalam Comedy Sense', subtext: 'മലയാളം & Manglish · Mollywood' },
-  telugu: { title: 'Telugu Comedy Sense', subtext: 'తెలుగు & Tenglish · Tollywood' },
-  hindi: { title: 'Hindi Comedy Sense', subtext: 'हिन्दी & Hinglish · Bollywood' },
+  tamil: { title: 'Tamil Comedy Sense', subtext: 'தமிழ் & Tanglish, Kollywood' },
+  kannada: { title: 'Kannada Comedy Sense', subtext: 'ಕನ್ನಡ & Kanglish, Sandalwood' },
+  malayalam: { title: 'Malayalam Comedy Sense', subtext: 'മലയാളം & Manglish, Mollywood' },
+  telugu: { title: 'Telugu Comedy Sense', subtext: 'తెలుగు & Tenglish, Tollywood' },
+  hindi: { title: 'Hindi Comedy Sense', subtext: 'हिन्दी & Hinglish, Bollywood' },
 };
 
 const MEME_PREVIEW: Record<HumorPref, string> = {
@@ -190,7 +190,7 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
       localStorage.setItem('guest_humor', humorPref);
       localStorage.setItem('guest_lang', langPref);
       localStorage.setItem('guest_name', trimmedName);
-      showToast({ type: 'success', msg: 'Local settings saved! (Profile partially stored for guest)' });
+      showToast({ type: 'success', msg: 'Saved on this device. Sign in to sync your profile.' });
       setIsSaving(false);
       return;
     }
@@ -294,11 +294,11 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
                     onClick={() => setHumorPref(lang.id)}
                     className={`focus-ring min-h-11 cursor-pointer rounded-control border p-3.5 text-left transition-colors ${
                       active
-                        ? 'border-success/50 bg-success/10'
+                        ? 'border-accent-strong/60 bg-accent-soft'
                         : 'border-line bg-background hover:border-line-strong hover:bg-surface-raised'
                     }`}
                   >
-                    <div className={`mb-1 text-small font-semibold ${active ? 'text-success' : 'text-foreground'}`}>
+                    <div className={`mb-1 text-small font-semibold ${active ? 'text-accent-strong' : 'text-foreground'}`}>
                       {copy.title}
                     </div>
                     <div className="text-small text-muted">{copy.subtext}</div>
@@ -380,7 +380,7 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
                   onClick={() => setSoundMuted((prev) => !prev)}
                   className={`focus-ring relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors ${
                     soundMuted
-                      ? 'border-success/50 bg-success/70'
+                      ? 'border-accent bg-accent'
                       : 'border-line-strong bg-surface-raised'
                   }`}
                 >
@@ -422,7 +422,7 @@ export default function SettingsPageClient({ initialProfile, userId }: SettingsP
               disabled={isSaving}
               className={buttonClasses({ variant: 'primary' })}
             >
-              {isSaving ? 'Saving…' : 'Save Changes'}
+              {isSaving ? 'Saving…' : 'Save changes'}
             </button>
           </div>
         </div>

@@ -28,6 +28,7 @@ import { MobileSymbolBar } from '@/components/MobileSymbolBar';
 import { normalizeHumorPreference } from '@/lib/humorLanguages';
 import type { HumorPreference } from '@/lib/python/types';
 import { buttonClasses } from '@/components/ui/Button';
+import { PageShell } from '@/components/ui/PageShell';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Spinner } from '@/components/ui/Spinner';
 import {
@@ -819,6 +820,7 @@ return (async () => {
   if (problem.difficulty === "Expert") badgeColor = "border-danger/40 bg-danger/10 text-danger";
 
   return (
+    <PageShell variant="wide" fill fixed bleed>
     <>
     {/* Mobile Workspace Tabs (< lg) */}
     <div className="sticky top-16 z-30 flex gap-1 border-b border-line bg-surface p-1.5 lg:hidden">
@@ -869,9 +871,9 @@ return (async () => {
       </button>
     </div>
 
-    <div className="flex min-h-[calc(100dvh-4rem)] flex-col bg-background font-sans text-foreground lg:flex-row">
+    <div className="flex flex-1 flex-col bg-background font-sans text-foreground lg:min-h-0 lg:flex-row">
       {/* Left Panel: Problem Description + Test Cases & Roast */}
-      <div className={`h-auto w-full flex-col border-line lg:h-[calc(100dvh-4rem)] lg:w-1/2 lg:border-r ${mobileTab === 'editor' ? 'hidden lg:flex' : 'flex'}`}>
+      <div className={`h-auto w-full flex-col border-line lg:w-1/2 lg:border-r ${mobileTab === 'editor' ? 'hidden lg:flex' : 'flex'}`}>
         
         {/* Problem Description Area (Scrollable) */}
         <div className={`flex-1 p-6 md:p-8 overflow-y-auto ${mobileTab === 'desc' ? 'block' : 'hidden lg:block'}`}>
@@ -990,7 +992,7 @@ return (async () => {
                 ) : (
                   <Lock size={15} aria-hidden="true" />
                 )}
-                <span>{isSolved ? 'Solution & Breakdown' : isForfeited ? 'Solution (Forfeited)' : 'Official Solution'}</span>
+                <span>{isSolved ? 'Solution & breakdown' : isForfeited ? 'Solution (forfeited)' : 'Official solution'}</span>
                 {isSolved && (
                   <span className="rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-label font-medium text-success">
                     Passed
@@ -1022,7 +1024,7 @@ return (async () => {
                 >
                   <span className="flex items-center gap-2">
                     <Lightbulb size={16} className="text-warning" aria-hidden="true" />
-                    <span>Progressive Hints</span>
+                    <span>Progressive hints</span>
                   </span>
                   <span className="text-label font-medium text-muted">{showHints ? 'Hide hints' : 'Reveal hints'}</span>
                 </button>
@@ -1102,7 +1104,7 @@ return (async () => {
                     </span>
                     <div>
                       <p className="text-small font-semibold text-foreground">
-                        {isSolved ? 'Official Solution Unlocked!' : 'Solution Revealed (Forfeited)'}
+                        {isSolved ? 'Official solution unlocked!' : 'Solution revealed (forfeited)'}
                       </p>
                       <p className="text-label text-muted">
                         {isSolved ? 'Compare your algorithm with the reference solution.' : 'Reviewed with 0 XP awarded.'}
@@ -1203,7 +1205,7 @@ return (async () => {
                   <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-line bg-surface-raised text-muted">
                     <Lock size={24} strokeWidth={1.75} aria-hidden="true" />
                   </div>
-                  <h3 className="font-display text-section font-semibold text-foreground">Solution Locked</h3>
+                  <h3 className="font-display text-section font-semibold text-foreground">Solution locked</h3>
                   <p className="mt-2 max-w-md text-small text-muted">
                     Pass all test cases to unlock the official solution and breakdown.
                   </p>
@@ -1223,10 +1225,10 @@ return (async () => {
                         className={buttonClasses({ variant: 'danger' })}
                       >
                         <Flag size={15} aria-hidden="true" />
-                        I Give Up (Reveal Solution)
+                        I give up (reveal solution)
                       </button>
                     </div>
-                    <p className="mt-3 text-label text-faint">
+                    <p className="mt-3 text-label text-muted">
                       Giving up reveals the code immediately, but awards 0 XP for this challenge.
                     </p>
                 </div>
@@ -1237,7 +1239,7 @@ return (async () => {
                     <div className="flex items-start gap-3 rounded-card border border-success/30 bg-success/10 p-4 text-small text-success">
                       <CheckCircle2 size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
                       <div>
-                        <p className="font-semibold text-foreground">Challenge Passed! Compare your approach with the reference solution.</p>
+                        <p className="font-semibold text-foreground">Challenge passed! Compare your approach with the reference solution.</p>
                         <p className="mt-0.5 text-label text-muted">Full XP awarded. Study the breakdown below to optimize your solution.</p>
                       </div>
                     </div>
@@ -1456,7 +1458,7 @@ return (async () => {
       </div>
 
       {/* Right Panel: Write Program (Code Editor) */}
-      <div className={`h-auto w-full flex-col lg:h-[calc(100dvh-4rem)] lg:w-1/2 ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
+      <div className={`h-auto w-full flex-col lg:w-1/2 ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
         <motion.div 
           data-testid="editor-wrapper"
           animate={
@@ -1466,21 +1468,21 @@ return (async () => {
           }
           transition={{ duration: 0.35 }}
           className={`flex flex-1 flex-col bg-surface p-4 transition-colors duration-300 sm:p-6 ${
-            mobileTab === 'editor' ? 'min-h-[calc(100dvh-10rem)]' : 'h-full'
+            mobileTab === 'editor' ? 'min-h-[60dvh] lg:min-h-0' : 'h-full'
           } ${
             testResults && testResults.passed !== testResults.total
               ? 'border-l border-danger/50'
               : 'border-l border-line'
           }`}
         >
-          <div className="flex justify-between items-center mb-4">
-            <div className="flex items-center gap-3">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
               <h3 className="flex items-center gap-1.5 font-mono text-label font-medium text-muted">
                 <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
                 {activeLang === 'javascript' ? 'index.js' : LANGUAGES[normalizeSupportedLanguage(activeLang)].fileName}
               </h3>
-              <span className="hidden items-center gap-1 rounded-control border border-line bg-background px-2 py-0.5 font-mono text-label text-muted sm:inline-flex">
-                <kbd>Ctrl/Cmd</kbd>+<kbd>Enter</kbd> to run
+              <span className="hidden items-center gap-1 whitespace-nowrap rounded-control border border-line bg-background px-2 py-0.5 font-mono text-label text-muted lg:inline-flex">
+                <kbd>Ctrl/Cmd</kbd>+<kbd>Enter</kbd>
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -1501,7 +1503,7 @@ return (async () => {
                 className={buttonClasses({ variant: 'secondary', size: 'sm' })}
                 aria-label="Run sample tests"
               >
-                {isRunningSamples ? 'Running…' : 'Run Sample Tests'}
+                {isRunningSamples ? 'Running…' : 'Run Sample'}
               </button>
               <motion.button
                 whileTap={{ scale: 0.97 }}
@@ -1511,7 +1513,7 @@ return (async () => {
                 className={buttonClasses({ variant: 'primary', size: 'sm' })}
                 aria-label="Run automated test cases and roast"
               >
-                {isSubmitting || isRoasting ? 'Compiling…' : 'Submit & Roast'}
+                {isSubmitting || isRoasting ? 'Compiling…' : 'Submit & roast'}
               </motion.button>
             </div>
           </div>
@@ -1567,7 +1569,7 @@ return (async () => {
               <Bugsy mood="dizzy" size={64} />
             </div>
 
-            <h3 id="forfeit-dialog-title" className="font-display text-section font-semibold text-foreground">Wait! Give Up Already? 🏳️</h3>
+            <h3 id="forfeit-dialog-title" className="font-display text-section font-semibold text-foreground">Wait! Give Up Already?</h3>
 
             {/* Humor Quote */}
             <div className="my-5 w-full rounded-card border border-line bg-background p-4 text-small leading-relaxed">
@@ -1615,5 +1617,6 @@ return (async () => {
       />
     )}
     </>
+    </PageShell>
   );
 }

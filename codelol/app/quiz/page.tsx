@@ -358,8 +358,9 @@ export default function QuizPage() {
       <div className="mx-auto w-full max-w-2xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="font-mono text-label text-muted">
-              {currentTopic.title} · Question {currentQuestionIndex + 1} of {currentQuiz.length}
+            <p className="flex flex-wrap items-center gap-x-2 font-mono text-label text-muted">
+              <span>{currentTopic.title}</span>
+              <span>Question {currentQuestionIndex + 1} of {currentQuiz.length}</span>
             </p>
             <h1 className="mt-1 font-display text-title font-bold text-foreground">{currentTopic.title}</h1>
           </div>

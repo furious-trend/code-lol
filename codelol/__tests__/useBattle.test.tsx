@@ -26,9 +26,9 @@ describe('Battle Lobby Page UI', () => {
 
     render(<BattleLobbyPage />);
     
-    expect(screen.getByRole('heading', { name: 'Create Battle', level: 2 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Create battle', level: 2 })).toBeTruthy();
     
-    const hostBtn = screen.getByRole('button', { name: /Host Battle/i });
+    const hostBtn = screen.getByRole('button', { name: /Host battle/i });
     fireEvent.click(hostBtn);
     
     await waitFor(() => {
@@ -44,7 +44,7 @@ describe('Battle Lobby Page UI', () => {
     const input = screen.getByPlaceholderText('e.g. XY7Z9A');
     fireEvent.change(input, { target: { value: 'XY7Z9A' } });
     
-    const joinBtn = screen.getByRole('button', { name: /Enter Arena/i });
+    const joinBtn = screen.getByRole('button', { name: /Enter battle/i });
     fireEvent.click(joinBtn);
     
     await waitFor(() => {

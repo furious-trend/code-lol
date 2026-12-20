@@ -1,11 +1,13 @@
 // agent-notes: { ctx: "Immersive three-step onboarding wizard for username, humor style and learning language", deps: ["@/lib/supabase/client", "@/components/Bugsy", "@/lib/humorLanguages", "@/lib/languages"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, CheckCircle2, Loader2, XCircle } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowLeft, AlertCircle, CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { Bugsy } from '@/components/Bugsy';
+import { Wordmark } from '@/components/ui/Wordmark';
 import { HUMOR_LANGUAGES } from '@/lib/humorLanguages';
 import { LANGUAGE_LIST } from '@/lib/languages';
 import type { HumorPreference } from '@/lib/python/types';
@@ -57,6 +59,35 @@ const CONFETTI_PARTICLES = Array.from({ length: 24 }, (_, i) => {
 
 const INPUT_CLASSES =
   'focus-ring w-full rounded-control border border-line bg-background px-3.5 py-3 pr-10 text-body text-foreground placeholder:text-faint transition-colors hover:border-line-strong';
+
+const LANGUAGE_IDS = LANGUAGE_LIST.map((lang) => lang.id);
+const HUMOR_IDS = HUMOR_LANGUAGES.map((lang) => lang.id);
+
+function handleRadioKeyDown<T extends string>(
+  event: KeyboardEvent<HTMLButtonElement>,
+  ids: readonly T[],
+  current: T | null,
+  onSelect: (id: T) => void,
+) {
+  const currentIndex = current === null ? 0 : ids.indexOf(current);
+  if (currentIndex === -1) return;
+  let nextIndex = currentIndex;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+    nextIndex = (currentIndex + 1) % ids.length;
+  } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+    nextIndex = (currentIndex - 1 + ids.length) % ids.length;
+  } else if (event.key === 'Home') {
+    nextIndex = 0;
+  } else if (event.key === 'End') {
+    nextIndex = ids.length - 1;
+  } else {
+    return;
+  }
+  event.preventDefault();
+  onSelect(ids[nextIndex]);
+  const group = event.currentTarget.parentElement;
+  group?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[nextIndex]?.focus();
+}
 
 export default function Onboarding() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -210,7 +241,7 @@ export default function Onboarding() {
   };
 
   const stepTitle =
-    step === 1 ? 'Choose Username' : step === 2 ? 'Pick Your Vibe' : 'Choose Your Language';
+    step === 1 ? 'Choose username' : step === 2 ? 'Pick your vibe' : 'Choose your language';
   const stepDescription =
     step === 1
       ? 'This is how other coders will see you in arenas'
@@ -219,8 +250,19 @@ export default function Onboarding() {
         : 'What language do you want to master first?';
 
   return (
-    <div className="relative flex min-h-[100dvh] items-start justify-center overflow-hidden bg-background px-4 py-8 text-foreground sm:items-center">
-      <div className="relative w-full max-w-lg rounded-panel border border-line bg-surface p-5 shadow-card sm:p-8">
+    <div className="relative flex min-h-dvh items-start justify-center overflow-hidden bg-background px-4 pb-10 pt-10 text-foreground sm:items-center sm:py-8">
+      <div className="relative w-full max-w-lg">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <Link
+            href="/"
+            className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-small font-medium text-muted transition-colors hover:bg-surface-raised hover:text-foreground sm:min-h-9"
+          >
+            <ArrowLeft size={15} aria-hidden="true" />
+            <span>Back to home</span>
+          </Link>
+          <Wordmark href="/" size="sm" />
+        </div>
+        <div className="rounded-panel border border-line bg-surface p-5 shadow-card sm:p-8">
         {/* Header: Bugsy inside the flow + progress */}
         <div className="mb-6 flex items-start gap-3">
           <div className="shrink-0">
@@ -299,7 +341,7 @@ export default function Onboarding() {
 
           {step === 2 && (
             <div role="radiogroup" aria-label="Humor style" className="space-y-3 pt-1">
-              {HUMOR_LANGUAGES.map((lang) => {
+              {HUMOR_LANGUAGES.map((lang, index) => {
                 const active = humorPref === lang.id;
                 return (
                   <button
@@ -307,6 +349,13 @@ export default function Onboarding() {
                     type="button"
                     role="radio"
                     aria-checked={active}
+                    tabIndex={active || (humorPref === null && index === 0) ? 0 : -1}
+                    onKeyDown={(event) =>
+                      handleRadioKeyDown(event, HUMOR_IDS, humorPref, (id) => {
+                        setHumorPref(id);
+                        setError('');
+                      })
+                    }
                     onClick={() => {
                       setHumorPref(lang.id);
                       setError('');
@@ -338,7 +387,7 @@ export default function Onboarding() {
               aria-label="Primary learning language"
               className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2"
             >
-              {LANGUAGE_LIST.map((lang) => {
+              {LANGUAGE_LIST.map((lang, index) => {
                 const active = langPref === lang.id;
                 return (
                   <button
@@ -346,6 +395,13 @@ export default function Onboarding() {
                     type="button"
                     role="radio"
                     aria-checked={active}
+                    tabIndex={active || (langPref === null && index === 0) ? 0 : -1}
+                    onKeyDown={(event) =>
+                      handleRadioKeyDown(event, LANGUAGE_IDS, langPref, (id) => {
+                        setLangPref(id);
+                        setError('');
+                      })
+                    }
                     onClick={() => {
                       setLangPref(lang.id);
                       setError('');
@@ -417,6 +473,7 @@ export default function Onboarding() {
             ))}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

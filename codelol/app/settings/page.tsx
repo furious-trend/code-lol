@@ -1,27 +1,9 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+// agent-notes: { ctx: "Settings server page loading the current profile then rendering the settings client", deps: ["@/lib/supabase/server", "./SettingsPageClient"], state: "active", last: "sato@2026-12-20" }
+import { createClient } from "@/lib/supabase/server";
 import SettingsPageClient from "./SettingsPageClient";
-import { redirect } from "next/navigation";
 
 export default async function Settings() {
-  const cookieStore = await cookies();
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          // This is a Server Component, so we can't set cookies directly here 
-          // without triggering an error if the headers are already sent,
-          // but we can pass it for reading.
-        },
-      },
-    }
-  );
+  const supabase = await createClient();
 
   const { data: { user } } = await supabase.auth.getUser();
   const userId = user?.id || 'local-guest';

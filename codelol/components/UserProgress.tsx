@@ -1,7 +1,8 @@
-// agent-notes: { ctx: "Navbar daily workout streak indicator based on programs and learning activity (not XP)", deps: ["@/lib/progress"], state: "active", last: "antigravity@2026-12-10" }
+// agent-notes: { ctx: "Navbar daily workout streak indicator based on programs and learning activity (not XP)", deps: ["@/lib/progress", "lucide-react"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Flame } from 'lucide-react';
 import { getDailyWorkoutState } from '@/lib/progress';
 
 export function UserProgress() {
@@ -35,17 +36,17 @@ export function UserProgress() {
 
   return (
     <div
-      className="hidden sm:flex items-center gap-2.5 bg-zinc-900 border border-zinc-800 rounded-full py-1 px-3"
+      className="hidden items-center gap-2 rounded-control border border-line bg-surface px-3 py-1 sm:flex"
       title={`Daily Workout Streak: ${streak} day(s) • Today: ${todayPrograms} program(s), ${todayLearning} learning`}
     >
-      <div className="flex items-center gap-1 text-amber-400 font-bold text-xs">
-        <span>🔥</span>
+      <div className="flex items-center gap-1 font-mono text-label font-semibold text-warning">
+        <Flame size={13} aria-hidden="true" />
         <span>{streak}d Streak</span>
       </div>
-      <span className="text-zinc-700 text-xs">|</span>
-      <div className="text-[11px] font-semibold text-zinc-400">
+      <span className="h-3 w-px bg-line" aria-hidden="true" />
+      <div className="text-label font-medium text-muted">
         {totalToday > 0 ? (
-          <span className="text-emerald-400">{totalToday} today</span>
+          <span className="text-success">{totalToday} today</span>
         ) : (
           <span>Workout today</span>
         )}

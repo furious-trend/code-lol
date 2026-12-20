@@ -265,7 +265,7 @@ export default function ProblemsDashboardClient({
             </span>
             <span className="text-small text-muted">/ {stats.totalModules}</span>
           </div>
-          <span className="text-label text-faint">Library topics studied</span>
+          <span className="text-label text-muted">Library topics studied</span>
         </div>
 
         <div className={cardClasses({ className: 'flex flex-col gap-1.5 p-4' })}>
@@ -276,7 +276,7 @@ export default function ProblemsDashboardClient({
             </span>
             <span className="text-small text-muted">/ {stats.totalModules}</span>
           </div>
-          <span className="text-label text-faint">Code harnesses passed</span>
+          <span className="text-label text-muted">Code harnesses passed</span>
         </div>
 
         <div className={cardClasses({ className: 'flex flex-col gap-1.5 p-4' })}>
@@ -286,7 +286,7 @@ export default function ProblemsDashboardClient({
               {stats.percent}%
             </span>
           </div>
-          <span className="text-label text-faint">Lesson and challenge both done</span>
+          <span className="text-label text-muted">Lesson and challenge both done</span>
         </div>
       </section>
 
@@ -295,7 +295,7 @@ export default function ProblemsDashboardClient({
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line pb-3">
           <h2 className="flex items-center gap-2 font-display text-section font-semibold text-foreground">
             <Trophy size={20} className="text-accent-strong" aria-hidden="true" />
-            <span>Curriculum Problems</span>
+            <span>Curriculum problems</span>
           </h2>
           <span className="text-small text-muted">
             {chapterGroups.length} {chapterGroups.length === 1 ? 'chapter' : 'chapters'} in{' '}
@@ -489,19 +489,19 @@ export default function ProblemsDashboardClient({
                                   className: 'w-full',
                                 })}
                               >
-                                Finish Module by Reading
+                                Finish module by reading
                                 <BookOpen size={14} aria-hidden="true" />
                               </Link>
                             ) : (
                               <Link
                                 href={challengeHref}
                                 className={buttonClasses({
-                                  variant: 'primary',
+                                  variant: 'secondary',
                                   size: 'sm',
                                   className: 'w-full',
                                 })}
                               >
-                                Solve Challenge
+                                Solve challenge
                                 <Code2 size={14} aria-hidden="true" />
                               </Link>
                             )}

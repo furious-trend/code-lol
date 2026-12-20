@@ -1,8 +1,8 @@
-// agent-notes: { ctx: "Comic speech-bubble card displaying Bugsy, roast, fix, and gif with dynamic language support", deps: ["@/lib/moodToGif", "@/components/Bugsy"], state: active, last: "dani@2026-11-27" }
+// agent-notes: { ctx: "Roast speech-bubble card showing Bugsy, roast, output and reaction media in workbench tokens", deps: ["@/lib/moodToGif", "@/components/Bugsy", "./ReactionMedia", "lucide-react"], state: "active", last: "sato@2026-12-20" }
+import { CheckCircle2, Flame, Volume2 } from 'lucide-react';
 import { RoastMood } from '@/lib/moodToGif';
 import { Bugsy } from './Bugsy';
 import { ReactionMedia } from './ReactionMedia';
-import { motion } from 'framer-motion';
 
 interface RoastCardProps {
   roast: string;
@@ -18,77 +18,89 @@ interface RoastCardProps {
 
 export function RoastCard({ roast, fix, gifUrl, output, source, onDismiss, onReplayAudio }: RoastCardProps) {
   return (
-    <div className="flex flex-col sm:flex-row gap-4 items-start w-full motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 duration-500">
-      
+    <div className="flex w-full flex-col items-start gap-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-500 sm:flex-row">
       {/* Bugsy Avatar */}
-      <div className="hidden sm:flex flex-col items-center gap-2 pt-4">
+      <div className="hidden flex-col items-center gap-2 pt-4 sm:flex">
         <Bugsy size={80} mood={fix ? 'laughing' : 'happy'} />
       </div>
 
       {/* Speech Bubble Card */}
-      <div className="relative flex flex-col border-2 border-amber-500/50 rounded-2xl overflow-hidden bg-zinc-900/90 shadow-[4px_4px_0px_0px_rgba(245,158,11,0.3)] flex-1 min-h-[150px] -rotate-1 hover:rotate-0 transition-transform duration-300 w-full">
-        
+      <div className="relative flex min-h-[150px] w-full flex-1 flex-col overflow-hidden rounded-card border border-warning/40 bg-surface shadow-card">
         {/* Speech Bubble Tail (Desktop) */}
-        <div className="absolute hidden sm:block top-8 -left-3 w-4 h-4 bg-zinc-900 border-l-2 border-t-2 border-amber-500/50 -rotate-45" />
+        <div
+          aria-hidden="true"
+          className="absolute -left-2 top-8 hidden h-4 w-4 -rotate-45 border-l border-t border-warning/40 bg-surface sm:block"
+        />
 
-        <div className="bg-amber-950/30 border-b-2 border-amber-500/20 p-2 px-4 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="sm:hidden"><Bugsy size={24} mood={fix ? 'laughing' : 'happy'} /></span>
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-              {/* Critical fix: hide decorative emoji from AT (Dani #3) */}
-              <span aria-hidden="true">{!fix ? '✅ ' : '🔥 '}</span>
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-warning/30 bg-warning/10 px-4 py-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="sm:hidden">
+              <Bugsy size={24} mood={fix ? 'laughing' : 'happy'} />
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-display text-small font-semibold text-warning">
+              {!fix ? (
+                <CheckCircle2 size={14} aria-hidden="true" />
+              ) : (
+                <Flame size={14} aria-hidden="true" />
+              )}
               {!fix ? 'Bugsy Says...' : 'Roast Time!'}
             </span>
             {source === 'browser-ai' && (
               <span
-                className="text-[9px] px-1.5 py-0.5 rounded-full border font-mono border-purple-500/40 text-purple-400 bg-purple-900/20"
+                className="rounded-control border border-accent-strong/40 bg-accent-soft px-1.5 py-0.5 font-mono text-label text-accent-strong"
                 aria-label="On-device AI"
               >
-                <span aria-hidden="true">🧠 on-device AI</span>
+                On-device AI
               </span>
             )}
           </div>
-          <div className="flex gap-4">
+          <div className="flex shrink-0 items-center gap-2">
             {onReplayAudio && (
-              /* Critical fix: clean accessible name, emoji aria-hidden (Dani #3) */
               <button
+                type="button"
                 onClick={onReplayAudio}
                 aria-label="Replay audio"
-                className="text-xs text-amber-400 hover:text-amber-200 transition-colors flex items-center gap-1"
+                className="focus-ring inline-flex min-h-9 items-center gap-1 rounded-control px-1.5 text-label font-medium text-warning transition-colors hover:bg-warning/10"
               >
-                <span aria-hidden="true">🔊</span> Replay
+                <Volume2 size={13} aria-hidden="true" />
+                <span className="hidden sm:inline">Replay</span>
               </button>
             )}
             <button
+              type="button"
               onClick={onDismiss}
               aria-label="Dismiss roast"
-              className="text-xs text-amber-500 hover:text-amber-300 transition-colors font-bold"
+              className="focus-ring inline-flex min-h-9 items-center rounded-control px-2 text-label font-medium text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
             >
               Dismiss
             </button>
           </div>
         </div>
-        
-        <div className="flex-1 p-5 overflow-y-auto flex flex-col gap-5">
+
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
           {output && (
-            <div className="mt-2 p-3 bg-black border border-amber-500/20 rounded-xl">
-              <span className="text-[10px] text-amber-400 font-mono uppercase block mb-1">Execution Output (scroll to see more)</span>
-              <pre className="text-xs sm:text-sm text-zinc-300 font-mono whitespace-pre-wrap break-words max-h-36 overflow-y-auto custom-scrollbar">{output}</pre>
+            <div className="rounded-control border border-line bg-background p-3">
+              <span className="mb-1 block font-mono text-label font-medium text-warning">
+                Execution Output (scroll to see more)
+              </span>
+              <pre className="custom-scrollbar max-h-36 overflow-y-auto whitespace-pre-wrap break-words font-mono text-small text-foreground">
+                {output}
+              </pre>
             </div>
           )}
 
           {roast && (
-            <p className="text-xl font-bold text-white leading-relaxed text-center">
+            <p className="text-center font-display text-section font-semibold leading-snug text-foreground">
               &quot;{roast}&quot;
             </p>
           )}
-          
+
           {gifUrl && (
-            <div className="w-full rounded-xl overflow-hidden border-2 border-amber-500/20 bg-zinc-950 flex justify-center">
+            <div className="flex w-full justify-center overflow-hidden rounded-card border border-line bg-background">
               <ReactionMedia
                 src={gifUrl}
                 alt="Bugsy reacting to your code"
-                className="w-full h-auto object-contain max-h-[300px]"
+                className="h-auto max-h-[300px] w-full object-contain"
               />
             </div>
           )}

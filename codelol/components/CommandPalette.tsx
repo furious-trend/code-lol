@@ -1,7 +1,7 @@
 'use client';
 
 // agent-notes: { ctx: "Command palette with canonical destinations, token styling and focus rings", deps: ["next/navigation", "lucide-react", "@/lib/navigation"], state: "active", last: "sato@2026-12-20" }
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 import { NAV_ITEMS } from '@/lib/navigation';
@@ -44,19 +44,57 @@ export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const router = useRouter();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setOpen((prev) => !prev);
-      } else if (e.key === 'Escape') {
-        setOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    const trigger = triggerRef.current;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled])'
+        );
+        if (!focusable || focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      (previouslyFocused && document.contains(previouslyFocused)
+        ? previouslyFocused
+        : trigger
+      )?.focus();
+    };
+  }, [open]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -78,14 +116,15 @@ export function CommandPalette() {
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="focus-ring hidden min-h-9 items-center gap-2 rounded-control border border-line bg-surface px-2.5 py-1.5 text-small text-muted transition-colors hover:border-line-strong hover:bg-surface-raised hover:text-foreground lg:inline-flex"
+        className="focus-ring hidden min-h-10 items-center gap-2 rounded-control border border-line bg-surface px-2.5 py-1.5 text-small text-muted transition-colors hover:border-line-strong hover:bg-surface-raised hover:text-foreground lg:inline-flex"
         aria-label="Quick search"
       >
         <Search size={13} strokeWidth={1.75} aria-hidden="true" />
         <span>Jump</span>
-        <kbd className="rounded-md border border-line bg-background px-1.5 py-0.5 font-mono text-label text-faint">
+        <kbd className="rounded-md border border-line bg-background px-1.5 py-0.5 font-mono text-label text-muted">
           ⌘K
         </kbd>
       </button>
@@ -96,6 +135,7 @@ export function CommandPalette() {
           onClick={() => setOpen(false)}
         >
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Quick search"

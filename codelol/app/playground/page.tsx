@@ -21,11 +21,12 @@ import { defineCodeLolMonacoTheme } from '@/lib/monacoTheme';
 import { getRandomLoadingMessage, getRandomEmptyMessage } from '@/lib/funnyCopy';
 import { createClient } from '@/lib/supabase/client';
 import { translateBeginnerError } from '@/lib/beginnerErrors';
-import { HUMOR_LANGUAGES, normalizeHumorPreference } from '@/lib/humorLanguages';
+import { normalizeHumorPreference } from '@/lib/humorLanguages';
 import type { HumorPreference } from '@/lib/python/types';
 import { Code2, Lightbulb, RotateCcw, Terminal, XCircle } from 'lucide-react';
 import { Spinner } from '@/components/ui/Spinner';
 import { buttonClasses } from '@/components/ui/Button';
+import { PageShell } from '@/components/ui/PageShell';
 
 function getDraftKey(lang: SupportedLanguage): string {
   return `codelol:playground:draft:${lang}`;
@@ -221,16 +222,15 @@ function PlaygroundContent() {
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] p-3 sm:p-4 md:p-8 gap-3 sm:gap-4 bg-background text-foreground font-sans w-full max-w-7xl mx-auto overflow-x-hidden">
+    <PageShell variant="wide" fill fixed className="gap-3 overflow-x-hidden sm:gap-4">
 
       {/* Header and Controls */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-title font-bold text-foreground">Playground</h1>
-          <p className="text-muted text-small">Write, run, and experiment with your code.</p>
+          <p className="mt-1 text-small text-muted">Write, run, and experiment with your code.</p>
         </div>
-
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
           <select 
             value={language}
             aria-label="Programming Language"
@@ -244,7 +244,7 @@ function PlaygroundContent() {
               setExecStatus('ready');
               clearRoast();
             }}
-            className="flex-1 sm:flex-none bg-surface border border-line rounded-lg p-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong focus:border-accent-strong cursor-pointer min-w-[130px]"
+            className="focus-ring min-w-[130px] flex-1 cursor-pointer rounded-control border border-line bg-surface p-2 text-small text-foreground focus:border-accent-strong sm:flex-none"
           >
             {LANGUAGE_LIST.map((lang) => (
               <option key={lang.id} value={lang.id}>
@@ -253,32 +253,10 @@ function PlaygroundContent() {
             ))}
           </select>
           
-          <select 
-            value={humorPref}
-            aria-label="Humor Language"
-            onChange={async (e) => {
-              const val = normalizeHumorPreference(e.target.value);
-              setHumorPref(val);
-              localStorage.setItem('guest_humor', val);
-              const supabaseClient = createClient();
-              const { data: { user } } = await supabaseClient.auth.getUser();
-              if (user) {
-                await supabaseClient.from('profiles').update({ humor_preference: val }).eq('id', user.id);
-              }
-            }}
-            className="flex-1 sm:flex-none bg-surface border border-line rounded-lg p-2 text-sm text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong focus:border-accent-strong cursor-pointer min-w-[125px]"
-          >
-            {HUMOR_LANGUAGES.map((lang) => (
-              <option key={lang.id} value={lang.id}>
-                {lang.nativeLabel}
-              </option>
-            ))}
-          </select>
-          
           <button
             type="button"
             onClick={handleResetCode}
-            className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'col-span-2 sm:col-span-1 gap-1.5' })}
+            className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'shrink-0 gap-1.5' })}
             title="Reset code back to original template"
             aria-label="Reset code to default"
           >
@@ -290,7 +268,7 @@ function PlaygroundContent() {
             type="button"
             onClick={handleRoastMe}
             disabled={isRoasting || isRunning}
-            className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'col-span-1' })}
+            className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'flex-1 whitespace-nowrap sm:flex-none' })}
           >
             {isRoasting ? 'Roasting…' : 'Roast me'}
           </button>
@@ -299,7 +277,7 @@ function PlaygroundContent() {
             type="button"
             onClick={handleRun}
             disabled={isRunning}
-            className={buttonClasses({ variant: 'primary', size: 'sm', className: 'col-span-1' })}
+            className={buttonClasses({ variant: 'primary', size: 'sm', className: 'flex-1 whitespace-nowrap sm:flex-none' })}
           >
             {isRunning ? 'Running…' : 'Run'}
           </button>
@@ -363,14 +341,10 @@ function PlaygroundContent() {
         
         {/* Editor Area */}
         <div className={`flex-1 border border-line rounded-card overflow-hidden bg-surface flex-col min-h-[300px] ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
-          <div className="bg-surface border-b border-line p-2 px-4 flex items-center justify-between gap-2">
-            <div className="flex items-center">
-              <div className="flex gap-2">
-                <div className="w-3 h-3 rounded-full bg-danger/80"></div>
-                <div className="w-3 h-3 rounded-full bg-warning/80"></div>
-                <div className="w-3 h-3 rounded-full bg-success/80"></div>
-              </div>
-              <span className="ml-4 text-xs font-mono text-muted">{LANGUAGES[language].fileName}</span>
+          <div className="bg-surface border-b border-line px-4 py-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+              <span className="text-xs font-mono text-muted">{LANGUAGES[language].fileName}</span>
             </div>
             <div className="flex items-center gap-2">
               {language !== 'sql' && (
@@ -386,7 +360,7 @@ function PlaygroundContent() {
                   {showStdin ? 'Hide Stdin' : 'Custom Input (stdin)'}
                 </button>
               )}
-              <span className="hidden sm:inline text-label font-mono text-faint">Ctrl/Cmd+Enter</span>
+              <span className="hidden sm:inline text-label font-mono text-muted">Ctrl/Cmd+Enter</span>
             </div>
           </div>
           {showStdin && language !== 'sql' && (
@@ -400,11 +374,11 @@ function PlaygroundContent() {
                 onChange={(e) => setStdin(e.target.value)}
                 rows={2}
                 placeholder="Enter input lines passed to your program..."
-                className="w-full bg-surface border border-line rounded-lg px-3 py-1.5 text-xs font-mono text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong focus:border-accent-strong resize-y"
+                className="focus-ring w-full resize-y rounded-control border border-line bg-surface px-3 py-1.5 font-mono text-small text-foreground focus:border-accent-strong"
               />
             </div>
           )}
-          <div className="flex-1 relative">
+          <div className="relative h-[50dvh] min-h-[280px] lg:h-auto lg:flex-1">
             <Editor
               height="100%"
               language={LANGUAGES[language].monacoId}
@@ -424,7 +398,7 @@ function PlaygroundContent() {
               options={{
                 minimap: { enabled: false },
                 fontSize: 14,
-                fontFamily: 'var(--font-geist-mono), monospace',
+                fontFamily: 'var(--font-jetbrains), monospace',
                 padding: { top: 16, bottom: 16 },
                 scrollBeyondLastLine: false,
                 roundedSelection: false,
@@ -469,8 +443,9 @@ function PlaygroundContent() {
                 {formatStatusLabel(execStatus, language)}
               </span>
               {execResult && (
-                <span className="text-muted">
-                  {execResult.engine} · {execResult.runtimeMs}ms
+                <span className="flex items-center gap-1.5 text-muted">
+                  <span>{execResult.engine}</span>
+                  <span>{execResult.runtimeMs}ms</span>
                 </span>
               )}
             </div>
@@ -596,7 +571,7 @@ function PlaygroundContent() {
         </div>
         
       </div>
-    </div>
+    </PageShell>
   );
 }
 
