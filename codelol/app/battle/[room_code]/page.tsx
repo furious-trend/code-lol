@@ -1135,7 +1135,7 @@ let _log = [];
               onClick={() => router.push('/battle')}
               className={buttonClasses({ variant: 'secondary' })}
             >
-              Back to lobby / Rematch
+              Back to lobby
             </button>
           </div>
         </div>

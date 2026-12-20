@@ -27,6 +27,7 @@ const ICONS: Record<string, LucideIcon> = {
   Swords,
   Trophy,
   Terminal,
+  Settings,
 };
 
 const MORE_ICONS: Record<string, LucideIcon> = {

@@ -58,8 +58,29 @@ export function LanguageSwitcher() {
         // Fall back to local storage
       }
 
+      const cookieMatch = document.cookie.match(/(?:^|; )learning_language=([^;]+)/);
+      if (cookieMatch && cookieMatch[1] && LANGUAGE_OPTIONS.some((l) => l.id === cookieMatch[1])) {
+        setActiveLang(cookieMatch[1]);
+        return;
+      }
+
       const stored = localStorage.getItem('guest_lang');
-      if (stored) setActiveLang(stored);
+      if (stored) {
+        setActiveLang(stored);
+        return;
+      }
+
+      const path = window.location.pathname;
+      if (
+        path === '/learn' ||
+        path === '/lessons' ||
+        path.startsWith('/lessons/') ||
+        path === '/practice' ||
+        path === '/problems' ||
+        path.startsWith('/problems/')
+      ) {
+        setActiveLang('python');
+      }
     }
     loadLang();
   }, [supabase]);

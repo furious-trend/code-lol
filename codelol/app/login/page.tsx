@@ -519,7 +519,7 @@ function LoginForm() {
                   onClick={handleLocalGuestLogin}
                   className={buttonClasses({ variant: 'secondary', className: 'w-full' })}
                 >
-                  <span className="whitespace-nowrap">Continue as Localhost Guest</span>
+                  <span className="whitespace-nowrap">Continue as localhost guest</span>
                   <span className="hidden font-mono text-label text-muted sm:inline">(local-guest)</span>
                 </button>
               </div>

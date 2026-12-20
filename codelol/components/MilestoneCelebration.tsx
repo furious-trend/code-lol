@@ -79,7 +79,7 @@ export function MilestoneCelebration({ milestone, type, onDismiss }: MilestoneCe
             className={buttonClasses({ variant: 'primary', className: 'w-full' })}
           >
             <Sparkles size={16} aria-hidden="true" />
-            <span>Keep Being Awesome</span>
+            <span>Keep being awesome</span>
           </button>
         </motion.div>
       </div>

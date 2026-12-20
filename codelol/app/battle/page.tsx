@@ -268,7 +268,7 @@ export default function BattleLobbyPage() {
                 spellCheck={false}
                 aria-invalid={Boolean(joinError)}
                 aria-describedby={joinError ? 'battle-room-code-help battle-join-error' : 'battle-room-code-help'}
-                className={`focus-ring w-full rounded-control border bg-background px-4 py-4 text-center font-mono text-title font-semibold uppercase tracking-[0.25em] text-foreground placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-faint ${joinError ? 'border-danger' : 'border-line'}`}
+                className={`focus-ring w-full rounded-control border bg-background px-4 py-4 text-center font-mono text-xl font-semibold uppercase tracking-[0.2em] text-foreground placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-muted ${joinError ? 'border-danger' : 'border-line'}`}
               />
               <p id="battle-room-code-help" className="mt-2 text-center font-mono text-label text-muted">
                 6-character lobby code

@@ -222,7 +222,7 @@ function PlaygroundContent() {
   };
 
   return (
-    <PageShell variant="wide" fill className="gap-3 overflow-x-hidden sm:gap-4 lg:h-[calc(100dvh-4rem)]">
+    <PageShell variant="wide" fill fixed className="gap-3 overflow-x-hidden sm:gap-4">
 
       {/* Header and Controls */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -443,8 +443,9 @@ function PlaygroundContent() {
                 {formatStatusLabel(execStatus, language)}
               </span>
               {execResult && (
-                <span className="text-muted">
-                  {execResult.engine} · {execResult.runtimeMs}ms
+                <span className="flex items-center gap-1.5 text-muted">
+                  <span>{execResult.engine}</span>
+                  <span>{execResult.runtimeMs}ms</span>
                 </span>
               )}
             </div>

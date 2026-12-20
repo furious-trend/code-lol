@@ -45,11 +45,11 @@ const LANGUAGE_CHOICES = [
 
 const HUMOR_COPY: Record<HumorPref, { title: string; subtext: string }> = {
   general: { title: 'General Meme Sense', subtext: 'Global dev memes and StackOverflow' },
-  tamil: { title: 'Tamil Comedy Sense', subtext: 'தமிழ் & Tanglish · Kollywood' },
-  kannada: { title: 'Kannada Comedy Sense', subtext: 'ಕನ್ನಡ & Kanglish · Sandalwood' },
-  malayalam: { title: 'Malayalam Comedy Sense', subtext: 'മലയാളം & Manglish · Mollywood' },
-  telugu: { title: 'Telugu Comedy Sense', subtext: 'తెలుగు & Tenglish · Tollywood' },
-  hindi: { title: 'Hindi Comedy Sense', subtext: 'हिन्दी & Hinglish · Bollywood' },
+  tamil: { title: 'Tamil Comedy Sense', subtext: 'தமிழ் & Tanglish, Kollywood' },
+  kannada: { title: 'Kannada Comedy Sense', subtext: 'ಕನ್ನಡ & Kanglish, Sandalwood' },
+  malayalam: { title: 'Malayalam Comedy Sense', subtext: 'മലയാളം & Manglish, Mollywood' },
+  telugu: { title: 'Telugu Comedy Sense', subtext: 'తెలుగు & Tenglish, Tollywood' },
+  hindi: { title: 'Hindi Comedy Sense', subtext: 'हिन्दी & Hinglish, Bollywood' },
 };
 
 const MEME_PREVIEW: Record<HumorPref, string> = {

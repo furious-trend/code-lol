@@ -371,7 +371,10 @@ export default function Leaderboard() {
                 {/* 1st Place */}
                 <div className="order-1 flex flex-col items-center rounded-card border border-accent-strong/50 bg-accent-soft p-5 text-center shadow-card sm:order-2 md:p-6">
                   <Crown size={20} className="text-accent-strong" aria-hidden="true" />
-                  <span className="mt-1 font-mono text-label font-medium text-accent-strong">Rank 1 · Champion</span>
+                  <span className="mt-1 flex items-center gap-1.5 font-mono text-label font-medium text-accent-strong">
+                    <span>Rank 1</span>
+                    <span>Champion</span>
+                  </span>
                   <h3 className="mt-1 max-w-full truncate font-display text-section font-bold text-foreground">
                     {globalUsers[0].display_name}
                   </h3>

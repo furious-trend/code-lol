@@ -28,6 +28,7 @@ import { MobileSymbolBar } from '@/components/MobileSymbolBar';
 import { normalizeHumorPreference } from '@/lib/humorLanguages';
 import type { HumorPreference } from '@/lib/python/types';
 import { buttonClasses } from '@/components/ui/Button';
+import { PageShell } from '@/components/ui/PageShell';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Spinner } from '@/components/ui/Spinner';
 import {
@@ -819,6 +820,7 @@ return (async () => {
   if (problem.difficulty === "Expert") badgeColor = "border-danger/40 bg-danger/10 text-danger";
 
   return (
+    <PageShell variant="wide" fill fixed bleed>
     <>
     {/* Mobile Workspace Tabs (< lg) */}
     <div className="sticky top-16 z-30 flex gap-1 border-b border-line bg-surface p-1.5 lg:hidden">
@@ -869,9 +871,9 @@ return (async () => {
       </button>
     </div>
 
-    <div className="flex min-h-[calc(100dvh-4rem)] flex-col bg-background font-sans text-foreground lg:flex-row">
+    <div className="flex flex-1 flex-col bg-background font-sans text-foreground lg:min-h-0 lg:flex-row">
       {/* Left Panel: Problem Description + Test Cases & Roast */}
-      <div className={`h-auto w-full flex-col border-line lg:h-[calc(100dvh-4rem)] lg:w-1/2 lg:border-r ${mobileTab === 'editor' ? 'hidden lg:flex' : 'flex'}`}>
+      <div className={`h-auto w-full flex-col border-line lg:w-1/2 lg:border-r ${mobileTab === 'editor' ? 'hidden lg:flex' : 'flex'}`}>
         
         {/* Problem Description Area (Scrollable) */}
         <div className={`flex-1 p-6 md:p-8 overflow-y-auto ${mobileTab === 'desc' ? 'block' : 'hidden lg:block'}`}>
@@ -1456,7 +1458,7 @@ return (async () => {
       </div>
 
       {/* Right Panel: Write Program (Code Editor) */}
-      <div className={`h-auto w-full flex-col lg:h-[calc(100dvh-4rem)] lg:w-1/2 ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
+      <div className={`h-auto w-full flex-col lg:w-1/2 ${mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'}`}>
         <motion.div 
           data-testid="editor-wrapper"
           animate={
@@ -1466,7 +1468,7 @@ return (async () => {
           }
           transition={{ duration: 0.35 }}
           className={`flex flex-1 flex-col bg-surface p-4 transition-colors duration-300 sm:p-6 ${
-            mobileTab === 'editor' ? 'min-h-[calc(100dvh-10rem)]' : 'h-full'
+            mobileTab === 'editor' ? 'min-h-[60dvh] lg:min-h-0' : 'h-full'
           } ${
             testResults && testResults.passed !== testResults.total
               ? 'border-l border-danger/50'
@@ -1615,5 +1617,6 @@ return (async () => {
       />
     )}
     </>
+    </PageShell>
   );
 }

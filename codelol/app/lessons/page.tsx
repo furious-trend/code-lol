@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Interactive Library hub combining sidebar index, content, and live compiler in hyper-violet theme", deps: ["./PythonLessonsView", "@/components/library/InteractiveLibraryClient", "@/lib/supabase/client"], state: active, last: "sato@2026-12-20" }
+// agent-notes: { ctx: "Interactive Library hub combining sidebar index, content, and live compiler in graphite theme", deps: ["./PythonLessonsView", "@/components/library/InteractiveLibraryClient", "@/lib/supabase/client"], state: active, last: "sato@2026-12-20" }
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';

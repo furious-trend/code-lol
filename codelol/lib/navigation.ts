@@ -1,5 +1,5 @@
 // agent-notes: { ctx: "Single source of truth for nav items and immersive routes", deps: [], state: active, last: "sato@2026-12-20" }
-export type NavIconName = 'Home' | 'BookOpen' | 'Code2' | 'Swords' | 'Trophy' | 'Terminal';
+export type NavIconName = 'Home' | 'BookOpen' | 'Code2' | 'Swords' | 'Trophy' | 'Terminal' | 'Settings';
 
 export interface NavItem {
   href: string;
@@ -23,7 +23,7 @@ export const MORE_NAV_ITEMS: readonly NavItem[] = [
   { href: '/leaderboard', label: 'Leaderboard', icon: 'Trophy' },
   { href: '/quiz', label: 'Quiz', icon: 'BookOpen' },
   { href: '/practice', label: 'Practice', icon: 'Code2' },
-  { href: '/settings', label: 'Settings', icon: 'Home' },
+  { href: '/settings', label: 'Settings', icon: 'Settings' },
 ];
 
 const IMMERSIVE_EXACT = new Set(['/login', '/onboarding']);

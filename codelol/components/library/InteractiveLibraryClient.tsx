@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Interactive Library client combining sidebar, live compiler, and exercises in hyper-violet theme", deps: ["@/lib/lessons/unifiedTopics", "./LibrarySidebar", "./LibraryHeader", "./LiveExampleCard", "./InteractiveCompiler", "./PracticeExercise", "@/lib/supabase/client"], state: active, last: "sato@2026-12-20" }
+// agent-notes: { ctx: "Interactive Library client combining sidebar, live compiler, and exercises in graphite theme", deps: ["@/lib/lessons/unifiedTopics", "./LibrarySidebar", "./LibraryHeader", "./LiveExampleCard", "./InteractiveCompiler", "./PracticeExercise", "@/lib/supabase/client"], state: active, last: "sato@2026-12-20" }
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';

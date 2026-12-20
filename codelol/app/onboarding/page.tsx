@@ -1,7 +1,7 @@
 // agent-notes: { ctx: "Immersive three-step onboarding wizard for username, humor style and learning language", deps: ["@/lib/supabase/client", "@/components/Bugsy", "@/lib/humorLanguages", "@/lib/languages"], state: "active", last: "sato@2026-12-20" }
 'use client';
 
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -59,6 +59,35 @@ const CONFETTI_PARTICLES = Array.from({ length: 24 }, (_, i) => {
 
 const INPUT_CLASSES =
   'focus-ring w-full rounded-control border border-line bg-background px-3.5 py-3 pr-10 text-body text-foreground placeholder:text-faint transition-colors hover:border-line-strong';
+
+const LANGUAGE_IDS = LANGUAGE_LIST.map((lang) => lang.id);
+const HUMOR_IDS = HUMOR_LANGUAGES.map((lang) => lang.id);
+
+function handleRadioKeyDown<T extends string>(
+  event: KeyboardEvent<HTMLButtonElement>,
+  ids: readonly T[],
+  current: T | null,
+  onSelect: (id: T) => void,
+) {
+  const currentIndex = current === null ? 0 : ids.indexOf(current);
+  if (currentIndex === -1) return;
+  let nextIndex = currentIndex;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+    nextIndex = (currentIndex + 1) % ids.length;
+  } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+    nextIndex = (currentIndex - 1 + ids.length) % ids.length;
+  } else if (event.key === 'Home') {
+    nextIndex = 0;
+  } else if (event.key === 'End') {
+    nextIndex = ids.length - 1;
+  } else {
+    return;
+  }
+  event.preventDefault();
+  onSelect(ids[nextIndex]);
+  const group = event.currentTarget.parentElement;
+  group?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[nextIndex]?.focus();
+}
 
 export default function Onboarding() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -312,7 +341,7 @@ export default function Onboarding() {
 
           {step === 2 && (
             <div role="radiogroup" aria-label="Humor style" className="space-y-3 pt-1">
-              {HUMOR_LANGUAGES.map((lang) => {
+              {HUMOR_LANGUAGES.map((lang, index) => {
                 const active = humorPref === lang.id;
                 return (
                   <button
@@ -320,6 +349,13 @@ export default function Onboarding() {
                     type="button"
                     role="radio"
                     aria-checked={active}
+                    tabIndex={active || (humorPref === null && index === 0) ? 0 : -1}
+                    onKeyDown={(event) =>
+                      handleRadioKeyDown(event, HUMOR_IDS, humorPref, (id) => {
+                        setHumorPref(id);
+                        setError('');
+                      })
+                    }
                     onClick={() => {
                       setHumorPref(lang.id);
                       setError('');
@@ -351,7 +387,7 @@ export default function Onboarding() {
               aria-label="Primary learning language"
               className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2"
             >
-              {LANGUAGE_LIST.map((lang) => {
+              {LANGUAGE_LIST.map((lang, index) => {
                 const active = langPref === lang.id;
                 return (
                   <button
@@ -359,6 +395,13 @@ export default function Onboarding() {
                     type="button"
                     role="radio"
                     aria-checked={active}
+                    tabIndex={active || (langPref === null && index === 0) ? 0 : -1}
+                    onKeyDown={(event) =>
+                      handleRadioKeyDown(event, LANGUAGE_IDS, langPref, (id) => {
+                        setLangPref(id);
+                        setError('');
+                      })
+                    }
                     onClick={() => {
                       setLangPref(lang.id);
                       setError('');
