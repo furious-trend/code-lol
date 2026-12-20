@@ -102,7 +102,10 @@ export async function POST(request: Request) {
       user = data?.user ?? null;
     }
 
-    if (!hasAuth || user) {
+    const isPlaceholderSupabase =
+      (process.env.NEXT_PUBLIC_SUPABASE_URL || '').includes('placeholder.supabase.co');
+
+    if (!isPlaceholderSupabase && (!hasAuth || user)) {
       const rateLimit = await checkRateLimit(supabase, '/api/roast', 10, 60);
       if (!rateLimit.success) {
         return NextResponse.json({ error: rateLimit.error }, { status: 429 });
