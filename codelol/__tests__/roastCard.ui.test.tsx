@@ -202,26 +202,17 @@ describe('AiRoastControls', () => {
     });
   });
 
-  it('renders English and Tanglish toggle buttons and calls onHumorPrefChange', async () => {
-    const onHumorPrefChange = vi.fn();
+  it('does not render duplicate roast language toggle buttons', async () => {
     const { AiRoastControls } = await import('@/components/AiRoastControls');
     render(
       <AiRoastControls
         humorPref="general"
-        onHumorPrefChange={onHumorPrefChange}
+        onHumorPrefChange={vi.fn()}
       />
     );
 
-    const tanglishBtn = screen.getByRole('button', { name: /tanglish/i });
-    const englishBtn = screen.getByRole('button', { name: /english/i });
-    expect(tanglishBtn).toBeInTheDocument();
-    expect(englishBtn).toBeInTheDocument();
-
-    fireEvent.click(tanglishBtn);
-    expect(onHumorPrefChange).toHaveBeenCalledWith('tamil');
-
-    fireEvent.click(englishBtn);
-    expect(onHumorPrefChange).toHaveBeenCalledWith('general');
+    expect(screen.queryByRole('button', { name: /tanglish/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /english/i })).not.toBeInTheDocument();
   });
 });
 
