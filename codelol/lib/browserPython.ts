@@ -79,8 +79,32 @@ export async function executeBrowserPython(
     return { output: '', error: 'Browser environment required for Python execution' };
   }
 
+  let pyodide: PyodideInterface;
   try {
-    const pyodide = await getPyodide();
+    pyodide = await getPyodide();
+  } catch {
+    // Fallback to server /api/compile if Pyodide WASM/CDN fails to load in browser
+    try {
+      const res = await fetch('/api/compile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language: 'python', code, stdin: '' }),
+      });
+      const data = (await res.json()) as { actual?: string; error?: string };
+      const stdout = String(data?.actual ?? '').replace(/\r?\n$/, '');
+      const rawErr = data?.error && data.error !== 'None' ? String(data.error) : '';
+      return {
+        output: stdout,
+        error: rawErr || (!res.ok ? `Compilation failed with status ${res.status}` : undefined),
+        verificationResults: [],
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to run Python.';
+      return { output: '', error: msg };
+    }
+  }
+
+  try {
     if (!sqliteLoaded && code.includes('sqlite3') && pyodide.loadPackage) {
       await pyodide.loadPackage('sqlite3');
       sqliteLoaded = true;
