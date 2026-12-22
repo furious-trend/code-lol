@@ -40,7 +40,7 @@ import {
   type RoastLanguage,
 } from '@/lib/roastLanguages';
 import type { HumorPreference } from '@/lib/python/types';
-import { Code2, Lightbulb, RotateCcw, Terminal, XCircle } from 'lucide-react';
+import { Code2, Download, Lightbulb, RotateCcw, Terminal, XCircle } from 'lucide-react';
 import { Spinner } from '@/components/ui/Spinner';
 import { buttonClasses } from '@/components/ui/Button';
 import { PageShell } from '@/components/ui/PageShell';
@@ -114,6 +114,19 @@ function PlaygroundContent() {
     setExecResult(null);
     setExecStatus('ready');
     clearRoast();
+  };
+
+  const handleSaveAsFile = () => {
+    const fileName = LANGUAGES[language].fileName;
+    const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   useEffect(() => {
@@ -281,6 +294,17 @@ function PlaygroundContent() {
             ))}
           </select>
           
+          <button
+            type="button"
+            onClick={handleSaveAsFile}
+            className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'shrink-0 gap-1.5' })}
+            title={`Save code as ${LANGUAGES[language].fileName}`}
+            aria-label={`Save code as ${LANGUAGES[language].fileName}`}
+          >
+            <Download size={14} strokeWidth={1.75} aria-hidden="true" />
+            <span>Save</span>
+          </button>
+
           <button
             type="button"
             onClick={handleResetCode}

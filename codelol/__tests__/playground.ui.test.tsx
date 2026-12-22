@@ -117,4 +117,21 @@ describe('PlaygroundPage fixes', () => {
     const roastOverlayContainer = screen.getByTestId('playground-roast-stage');
     expect(roastOverlayContainer.contains(tipEl)).toBe(false);
   });
+
+  it('downloads the current program as a file when clicking Save', async () => {
+    const createObjectURL = vi.fn(() => 'blob:mock-url');
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, writable: true, configurable: true });
+    Object.defineProperty(URL, 'revokeObjectURL', { value: revokeObjectURL, writable: true, configurable: true });
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    render(<PlaygroundPage />);
+
+    const saveBtn = screen.getByRole('button', { name: /save code as main\.js/i });
+    fireEvent.click(saveBtn);
+
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    clickSpy.mockRestore();
+  });
 });
