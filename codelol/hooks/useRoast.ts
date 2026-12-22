@@ -115,7 +115,7 @@ export function useRoast() {
         (typeof window !== 'undefined' ? window.localStorage.getItem('codelol_roast_lang') : null) ||
         'Tamil (Tanglish)';
 
-      // Server critic path (Mistral AI + zero-token regional fallback)
+      // Server critic path (OmniRoute AI)
       const roastRes = await fetch('/api/roast', {
         method: 'POST',
         headers: {

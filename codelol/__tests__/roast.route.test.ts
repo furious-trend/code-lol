@@ -14,7 +14,7 @@ vi.mock('../lib/rateLimit', () => ({
   checkGuestRateLimit: vi.fn(() => ({ success: true, allowed: true })),
 }));
 
-describe('/api/roast route (Mistral AI only, no local jokes)', () => {
+describe('/api/roast route (OmniRoute only)', () => {
   beforeEach(() => {
     vi.resetModules();
   });
@@ -30,17 +30,17 @@ describe('/api/roast route (Mistral AI only, no local jokes)', () => {
       body: JSON.stringify(body),
     });
 
-  it('returns 503 when MISTRAL_API_KEY is not configured', async () => {
-    const prevKey = process.env.MISTRAL_API_KEY;
-    delete process.env.MISTRAL_API_KEY;
+  it('returns 503 when OMNIROUTE_BASE_URL is not configured', async () => {
+    const prevUrl = process.env.OMNIROUTE_BASE_URL;
+    delete process.env.OMNIROUTE_BASE_URL;
     try {
       const response = await POST(createRequest({ code: 'console.log(', output: 'SyntaxError', isSuccess: false }));
       expect(response.status).toBe(503);
       const data = await response.json();
       expect(data.fallback).toBe(true);
-      expect(data.error).toContain('MISTRAL_API_KEY');
+      expect(data.error).toContain('OMNIROUTE_BASE_URL');
     } finally {
-      if (prevKey !== undefined) process.env.MISTRAL_API_KEY = prevKey;
+      if (prevUrl !== undefined) process.env.OMNIROUTE_BASE_URL = prevUrl;
     }
   });
 
@@ -49,10 +49,12 @@ describe('/api/roast route (Mistral AI only, no local jokes)', () => {
     expect(response.status).toBe(400);
   });
 
-  it('calls Mistral mistral-small-latest when MISTRAL_API_KEY is configured', async () => {
-    const prevKey = process.env.MISTRAL_API_KEY;
+  it('calls OmniRoute chat completions when OMNIROUTE_BASE_URL is configured', async () => {
+    const prevUrl = process.env.OMNIROUTE_BASE_URL;
+    const prevKey = process.env.OMNIROUTE_API_KEY;
     const prevFetch = global.fetch;
-    process.env.MISTRAL_API_KEY = 'test-mistral-key';
+    process.env.OMNIROUTE_BASE_URL = 'http://localhost:20128/v1';
+    process.env.OMNIROUTE_API_KEY = 'test-omni-key';
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -75,28 +77,30 @@ describe('/api/roast route (Mistral AI only, no local jokes)', () => {
       expect(response.status).toBe(200);
       const data = await response.json();
       expect(data.fallback).toBe(false);
-      expect(data.source).toBe('mistral');
+      expect(data.source).toBe('omniroute');
       expect(data.message).toBe('Periya aalu pah nee! Mass panita po.');
       expect(global.fetch).toHaveBeenCalledWith(
-        'https://api.mistral.ai/v1/chat/completions',
+        'http://localhost:20128/v1/chat/completions',
         expect.objectContaining({
           method: 'POST',
           headers: expect.objectContaining({
-            Authorization: 'Bearer test-mistral-key',
+            Authorization: 'Bearer test-omni-key',
           }),
         })
       );
     } finally {
-      if (prevKey === undefined) delete process.env.MISTRAL_API_KEY;
-      else process.env.MISTRAL_API_KEY = prevKey;
+      if (prevUrl === undefined) delete process.env.OMNIROUTE_BASE_URL;
+      else process.env.OMNIROUTE_BASE_URL = prevUrl;
+      if (prevKey === undefined) delete process.env.OMNIROUTE_API_KEY;
+      else process.env.OMNIROUTE_API_KEY = prevKey;
       global.fetch = prevFetch;
     }
   });
 
-  it('retries once on Mistral 429 and returns 429 without local jokes if still busy', async () => {
-    const prevKey = process.env.MISTRAL_API_KEY;
+  it('retries once on OmniRoute 429 and returns 429 without local jokes if still busy', async () => {
+    const prevUrl = process.env.OMNIROUTE_BASE_URL;
     const prevFetch = global.fetch;
-    process.env.MISTRAL_API_KEY = 'test-mistral-key';
+    process.env.OMNIROUTE_BASE_URL = 'http://localhost:20128/v1';
     global.fetch = vi.fn().mockResolvedValue({
       ok: false,
       status: 429,
@@ -120,37 +124,8 @@ describe('/api/roast route (Mistral AI only, no local jokes)', () => {
       expect(data.fallback).toBe(true);
       expect(data.roast).toBeUndefined();
     } finally {
-      if (prevKey === undefined) delete process.env.MISTRAL_API_KEY;
-      else process.env.MISTRAL_API_KEY = prevKey;
-      global.fetch = prevFetch;
-    }
-  });
-
-  it('returns 402 error message when Mistral returns Payment Required', async () => {
-    const prevKey = process.env.MISTRAL_API_KEY;
-    const prevFetch = global.fetch;
-    process.env.MISTRAL_API_KEY = 'test-mistral-key';
-    global.fetch = vi.fn().mockResolvedValue({
-      ok: false,
-      status: 402,
-      json: async () => ({}),
-    }) as unknown as typeof fetch;
-
-    try {
-      const response = await POST(
-        createRequest({
-          language: 'python',
-          roastLang: 'English',
-          code: 'print(1)',
-          passed: true,
-        })
-      );
-      expect(response.status).toBe(402);
-      const data = await response.json();
-      expect(data.error).toContain('402');
-    } finally {
-      if (prevKey === undefined) delete process.env.MISTRAL_API_KEY;
-      else process.env.MISTRAL_API_KEY = prevKey;
+      if (prevUrl === undefined) delete process.env.OMNIROUTE_BASE_URL;
+      else process.env.OMNIROUTE_BASE_URL = prevUrl;
       global.fetch = prevFetch;
     }
   });
@@ -175,9 +150,9 @@ describe('/api/roast route (Mistral AI only, no local jokes)', () => {
     } as unknown as Awaited<ReturnType<typeof createClient>>);
     vi.mocked(checkGuestRateLimit).mockReturnValueOnce({ success: true, allowed: true });
 
-    const prevKey = process.env.MISTRAL_API_KEY;
+    const prevUrl = process.env.OMNIROUTE_BASE_URL;
     const prevFetch = global.fetch;
-    process.env.MISTRAL_API_KEY = 'test-mistral-key';
+    process.env.OMNIROUTE_BASE_URL = 'http://localhost:20128/v1';
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -194,8 +169,8 @@ describe('/api/roast route (Mistral AI only, no local jokes)', () => {
       expect(response.status).toBe(200);
       expect(checkGuestRateLimit).toHaveBeenCalledWith('roast:203.0.113.1', 20, 60_000);
     } finally {
-      if (prevKey === undefined) delete process.env.MISTRAL_API_KEY;
-      else process.env.MISTRAL_API_KEY = prevKey;
+      if (prevUrl === undefined) delete process.env.OMNIROUTE_BASE_URL;
+      else process.env.OMNIROUTE_BASE_URL = prevUrl;
       global.fetch = prevFetch;
     }
   });
