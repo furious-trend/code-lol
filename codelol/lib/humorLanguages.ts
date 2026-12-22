@@ -65,9 +65,17 @@ export const HUMOR_LANGUAGES: readonly HumorLanguageOption[] = [
 const VALID_HUMOR_SET = new Set<string>(HUMOR_LANGUAGES.map((l) => l.id));
 
 export function normalizeHumorPreference(value?: string | null): HumorPreference {
-  if (value && VALID_HUMOR_SET.has(value)) {
-    return value as HumorPreference;
+  if (!value) return 'general';
+  const trimmed = value.trim();
+  if (VALID_HUMOR_SET.has(trimmed)) {
+    return trimmed as HumorPreference;
   }
+  const lower = trimmed.toLowerCase();
+  if (lower.includes('tamil') || lower.includes('tanglish')) return 'tamil';
+  if (lower.includes('telugu') || lower.includes('tenglish')) return 'telugu';
+  if (lower.includes('hindi') || lower.includes('hinglish')) return 'hindi';
+  if (lower.includes('kannada') || lower.includes('kanglish')) return 'kannada';
+  if (lower.includes('malayalam') || lower.includes('manglish')) return 'malayalam';
   return 'general';
 }
 

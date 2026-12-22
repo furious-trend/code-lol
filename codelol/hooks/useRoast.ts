@@ -91,12 +91,19 @@ export function useRoast() {
         }
       }
 
-      // Pre-select and warm up the reaction meme video in parallel with /api/roast
+      const resolvedRoastLang =
+        roastLang ||
+        (typeof window !== 'undefined' ? window.localStorage.getItem('codelol_roast_lang') : null) ||
+        humorPref ||
+        'Tamil (Tanglish)';
+
+      // Pre-select and warm up the reaction meme video using the exact selected roast language
+      // (regional memes stay isolated to their language; English memes are included in all languages)
       let preselectedGifUrl = '';
       try {
         const { getResultGif } = await import('@/lib/localGifs');
         const { isVideoUrl, toPlayableMediaUrl } = await import('@/components/ReactionMedia');
-        preselectedGifUrl = getResultGif(!!isSuccess, humorPref);
+        preselectedGifUrl = getResultGif(!!isSuccess, resolvedRoastLang);
         if (
           typeof window !== 'undefined' &&
           typeof navigator !== 'undefined' &&
@@ -109,11 +116,6 @@ export function useRoast() {
           }).catch(() => {});
         }
       } catch { /* ignore */ }
-
-      const resolvedRoastLang =
-        roastLang ||
-        (typeof window !== 'undefined' ? window.localStorage.getItem('codelol_roast_lang') : null) ||
-        'Tamil (Tanglish)';
 
       // Server critic path (NVIDIA AI multi-key pool)
       const roastRes = await fetch('/api/roast', {

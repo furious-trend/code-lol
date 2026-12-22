@@ -57,9 +57,20 @@ function clampToMaxWords(raw: string, maxWords = MAX_RESPONSE_WORDS): string {
   return sliced.join(' ');
 }
 
+const LANGUAGE_SLANG_HINTS: Record<RoastLanguage, string> = {
+  'Tamil (Tanglish)': 'Use Tamil slang words like da, machi, bro, semma, thalaiva, mass (ONLY Tamil, NO Hindi/Telugu/Kannada/Malayalam).',
+  'Telugu (Tenglish)': 'Use Telugu slang words like mawa, ra, babu, bro, keka, adurs (ONLY Telugu, NO Tamil/Hindi/Kannada/Malayalam).',
+  'Hindi (Hinglish)': 'Use Hindi slang words like bhai, yaar, dost, mast, badhiya (ONLY Hindi, NO Tamil/Telugu/Kannada/Malayalam).',
+  'Kannada (Kanglish)': 'Use Kannada slang words like guru, maga, bro, sakkath, super (ONLY Kannada, NO Tamil/Telugu/Hindi/Malayalam).',
+  'Malayalam (Manglish)': 'Use Malayalam slang words like aliya, macha, mone, pwoli, adipoli (ONLY Malayalam, NO Tamil/Telugu/Hindi/Kannada).',
+  English: 'Use clean, witty Gen-Z English only (no Indian regional slang).',
+};
+
 function buildSystemPrompt(roastLang: RoastLanguage): string {
+  const slangHint = LANGUAGE_SLANG_HINTS[roastLang];
   return `You are code-lol, a witty coding critic.
-Reply in ${roastLang} using natural Romanized everyday slang (no native script, no quotes, no labels, no extra lines).
+Reply strictly in ${roastLang} using natural Romanized everyday slang (no native script, no quotes, no labels, no extra lines).
+${slangHint}
 STRICT LIMIT: 1 complete sentence, 5 to 7 words total (never more than 8 words).
 
 If FAILED: read the Output/Error and roast that exact mistake sharply.

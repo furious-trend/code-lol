@@ -61,3 +61,33 @@ test('isVideoUrl detects mp4 URLs accurately', () => {
   expect(isVideoUrl('https://huggingface.co/datasets/shafiqahmed0075/codelol-media/resolve/main/memes/tamil/right/test.mp4')).toBe(true)
   expect(isVideoUrl('/gifs/happy/happy_5.gif')).toBe(false)
 })
+
+test('full roast language labels map to their exact meme pool + English memes', () => {
+  const labelMap = [
+    ['Tamil (Tanglish)', 'tamil'],
+    ['Telugu (Tenglish)', 'telugu'],
+    ['Hindi (Hinglish)', 'hindi'],
+    ['Kannada (Kanglish)', 'kannada'],
+    ['Malayalam (Manglish)', 'malayalam'],
+    ['English', 'english'],
+  ] as const
+
+  for (const [label, folder] of labelMap) {
+    const rightPool = getMemePool(true, label)
+    const wrongPool = getMemePool(false, label)
+    const engRight = getMemePool(true, 'English')
+    const engWrong = getMemePool(false, 'English')
+
+    for (const u of engRight) expect(rightPool).toContain(u)
+    for (const u of engWrong) expect(wrongPool).toContain(u)
+
+    if (folder !== 'english') {
+      const otherFolders = ['tamil', 'telugu', 'hindi', 'kannada', 'malayalam'].filter((f) => f !== folder)
+      for (const url of [...rightPool, ...wrongPool]) {
+        for (const other of otherFolders) {
+          expect(url).not.toContain(`/memes/${other}/`)
+        }
+      }
+    }
+  }
+})
