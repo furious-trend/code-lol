@@ -233,4 +233,50 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
       global.fetch = prevFetch;
     }
   });
+
+  it('reads output/error and caps response to maximum 8 words on 1 line', async () => {
+    const prevKeys = process.env.NVIDIA_API_KEYS;
+    const prevFetch = global.fetch;
+    process.env.NVIDIA_API_KEYS = 'key-cap';
+    let capturedBody = '';
+    global.fetch = vi.fn().mockImplementation(async (_url, init) => {
+      capturedBody = String(init?.body || '');
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          choices: [
+            {
+              message: {
+                content: 'Line 1: One two three four five six seven eight nine ten eleven\nSecond line',
+              },
+            },
+          ],
+        }),
+      };
+    }) as unknown as typeof fetch;
+
+    try {
+      const res = await POST(
+        createRequest({
+          code: 'print(1/0)',
+          stdout: 'traceback here',
+          error: 'ZeroDivisionError: division by zero',
+          passed: false,
+          language: 'python',
+          roastLang: 'Tamil',
+        })
+      );
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.message).toBe('One two three four five six seven eight');
+      expect(data.message.split(/\s+/).length).toBeLessThanOrEqual(8);
+      expect(capturedBody).toContain('ZeroDivisionError: division by zero');
+      expect(capturedBody).toContain('traceback here');
+    } finally {
+      if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
+      else process.env.NVIDIA_API_KEYS = prevKeys;
+      global.fetch = prevFetch;
+    }
+  });
 });

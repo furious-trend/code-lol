@@ -28,19 +28,34 @@ interface ChatCompletionResponse {
   }>;
 }
 
+const MAX_RESPONSE_WORDS = 8;
+
+function clampToMaxWords(raw: string, maxWords = MAX_RESPONSE_WORDS): string {
+  const firstLine = raw
+    .split(/\r?\n/)
+    .map((line) =>
+      line
+        .replace(/^(line\s*\d+|roast|appreciation|output|compiler)\s*:\s*/i, '')
+        .replace(/^["'`]+|["'`]+$/g, '')
+        .trim()
+    )
+    .find(Boolean);
+
+  if (!firstLine) return '';
+  const words = firstLine.split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return firstLine;
+  return words.slice(0, maxWords).join(' ');
+}
+
 function buildSystemPrompt(roastLang: RoastLanguage): string {
-  return `You are code-lol, a savage, funny Indian cinema-style coding critic.
-Reply in ${roastLang} using natural Romanized everyday slang (NO native script, NO textbook translations, NO emojis overload).
-Max 2 short lines (under 25 words total).
+  return `You are code-lol, a witty coding critic.
+Reply in ${roastLang} using natural Romanized everyday slang (no native script, no quotes, no labels, no extra lines).
+STRICT LIMIT: 1 single line, MAXIMUM 8 WORDS TOTAL.
 
-If code FAILED:
-Line 1: One punchy, funny regional roast dialogue (e.g., Tamil: "Onna padika vachathuku naalu maadu vangirukalam!" or "Padi da parama!"; Hindi: "Beta tumse na ho payega!"; Telugu: "Idhi code ah leka comedy ah?"; Kannada: "Yen guru idu, compiler kooda altha ide!"; Malayalam: "Mone ithokke enthu code aanu?").
-Line 2: Briefly roast the exact compiler error in 1 short phrase.
+If FAILED: read the Output/Error and roast that exact mistake sharply.
+If PASSED: read the Output and give a short, normal, friendly appreciation.
 
-If code PASSED:
-One mass, hype appreciation dialogue (e.g., Tamil: "Periya aalu pah nee! Mass panita po." or "Neeya pah idhu!"; Hindi: "Kya baat hai boss, aag laga di!"; Telugu: "Mass ra mama, next level code!"; Kannada: "Guru, benki code hakidya!"; Malayalam: "Pwoli macha, mass aakki!").
-
-Keep it witty and PG-13. Roast the code, never use slurs.`;
+Never use slurs. Output ONLY the line (8 words max).`;
 }
 
 async function callNvidiaApi(
@@ -52,8 +67,8 @@ async function callNvidiaApi(
 ): Promise<{ text: string | null; status: number }> {
   const payload: Record<string, unknown> = {
     model,
-    max_tokens: 80,
-    temperature: 0.9,
+    max_tokens: 32,
+    temperature: 0.75,
     messages: [
       { role: 'system', content: systemPrompt },
       { role: 'user', content: userPrompt },
@@ -76,7 +91,8 @@ async function callNvidiaApi(
   }
 
   const data = (await res.json()) as ChatCompletionResponse;
-  const content = data.choices?.[0]?.message?.content?.trim() || '';
+  const rawContent = data.choices?.[0]?.message?.content?.trim() || '';
+  const content = clampToMaxWords(rawContent);
   return { text: content || null, status: res.status };
 }
 
@@ -166,9 +182,10 @@ export async function POST(request: Request) {
       : normalizeRoastLanguage(humorPref);
 
     const systemPrompt = buildSystemPrompt(resolvedRoastLang);
+    const trimmedOutput = resolvedStdout.slice(0, 200) || '(no output)';
     const userPrompt = isErrorCase
-      ? `FAILED (${language || 'code'})\nError: ${resolvedError.slice(0, 300)}\nCode:\n${code.slice(0, 400)}`
-      : `PASSED (${language || 'code'})\nCode:\n${code.slice(0, 300)}`;
+      ? `FAILED (${language || 'code'})\nError: ${resolvedError.slice(0, 240)}\nOutput: ${trimmedOutput}`
+      : `PASSED (${language || 'code'})\nOutput: ${trimmedOutput}`;
 
     const targetUrl = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
     const rankedKeys = keyPool.rankKeys(apiKeys);
