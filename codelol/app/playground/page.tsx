@@ -20,6 +20,7 @@ import { getAllLessons } from '@/lib/lessons/index';
 
 import { useRoast } from '@/hooks/useRoast';
 import { RoastCard } from '@/components/RoastCard';
+import { MemeVideoPool } from '@/components/MemeVideoPool';
 import { AiRoastControls } from '@/components/AiRoastControls';
 import { Bugsy } from '@/components/Bugsy';
 import { useMemeSound } from '@/hooks/useMemeSound';
@@ -90,7 +91,7 @@ function PlaygroundContent() {
   const [lastRunSuccess, setLastRunSuccess] = useState<boolean | null>(null);
   const [loadingMsg, setLoadingMsg] = useState("Running...");
   const [emptyMsg, setEmptyMsg] = useState("Run your code to see results and get roasted!");
-  const { isRoasting, roastStatus, roastData, roastError, handleRoast, clearRoast } = useRoast();
+  const { isRoasting, roastStatus, roastData, roastError, runTrigger, notifyRunStart, handleRoast, clearRoast } = useRoast();
   const { playMemeSound } = useMemeSound();
   const [humorPref, setHumorPref] = useState<HumorPreference>('general');
   const [roastLang, setRoastLang] = useState<RoastLanguage>(DEFAULT_ROAST_LANGUAGE);
@@ -198,6 +199,7 @@ function PlaygroundContent() {
     setExecStatus('running');
     setOutput('Running...');
     clearRoast();
+    notifyRunStart?.();
 
     try {
       const result = await runCode({
@@ -560,6 +562,7 @@ function PlaygroundContent() {
                   output={output}
                   language={language}
                   source={roastData.source}
+                  hideMedia
                   onDismiss={clearRoast}
                   onReplayAudio={
                     roastData.gifUrl && !isVideoUrl(roastData.gifUrl)
@@ -587,6 +590,17 @@ function PlaygroundContent() {
               </motion.div>
             )}
           </AnimatePresence>
+          <MemeVideoPool
+            activeSlot={
+              roastData && !isRoasting
+                ? roastData.verdict === 'praise'
+                  ? 'appreciate'
+                  : 'roast'
+                : null
+            }
+            humorPref={roastLang || humorPref}
+            runTrigger={runTrigger}
+          />
           </div>
         </div>
         

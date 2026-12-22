@@ -1,9 +1,10 @@
-// agent-notes: { ctx: "Reaction media renderer for gif and video memes with muted autoplay and tap-to-unmute", deps: ["@/hooks/useMemeSound", "lucide-react"], state: "active", last: "sato@2026-12-20" }
+// agent-notes: { ctx: "Reaction media renderer for gif and direct-streaming video memes with muted autoplay fallback", deps: ["@/hooks/useMemeSound", "@/lib/memeVideoPool", "lucide-react"], state: "active", last: "antigravity@2026-12-22" }
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import { stopMemeSound } from '@/hooks/useMemeSound';
+import { normalizeMemeVideoUrl } from '@/lib/memeVideoPool';
 
 interface ReactionMediaProps {
   src: string;
@@ -17,10 +18,7 @@ export function isVideoUrl(url: string): boolean {
 }
 
 export function toPlayableMediaUrl(url: string): string {
-  if (url.startsWith('https://huggingface.co/datasets/shafiqahmed0075/codelol-media/')) {
-    return `/api/meme?url=${encodeURIComponent(url)}`;
-  }
-  return url;
+  return normalizeMemeVideoUrl(url);
 }
 
 export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
@@ -102,6 +100,7 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
           autoPlay
           muted
           playsInline
+          loop
           preload="auto"
           disablePictureInPicture
           controlsList="nodownload nofullscreen noremoteplayback"
@@ -112,7 +111,6 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
             setIsVideoReady(true);
             syncPlayAndAudio();
           }}
-          onEnded={() => setHasFinished(true)}
           onError={() => setHasError(true)}
         />
         {needsUnmuteTap && (

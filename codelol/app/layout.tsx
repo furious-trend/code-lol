@@ -61,6 +61,10 @@ export default function RootLayout({
       lang="en"
       className={`${displayFont.variable} ${sansFont.variable} ${monoFont.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="preconnect" href="https://huggingface.co" />
+        <link rel="dns-prefetch" href="https://huggingface.co" />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans relative">
         <MotionProvider>
           <ConditionalLayout>

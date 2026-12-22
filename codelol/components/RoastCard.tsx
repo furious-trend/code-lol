@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Roast speech-bubble card showing Bugsy, roast, output and reaction media in workbench tokens", deps: ["@/lib/moodToGif", "@/components/Bugsy", "./ReactionMedia", "lucide-react"], state: "active", last: "sato@2026-12-20" }
+// agent-notes: { ctx: "Roast speech-bubble card showing Bugsy, roast, output and reaction media in workbench tokens", deps: ["@/lib/moodToGif", "@/components/Bugsy", "./ReactionMedia", "lucide-react"], state: "active", last: "antigravity@2026-12-22" }
 import { CheckCircle2, Flame, Volume2 } from 'lucide-react';
 import { RoastMood } from '@/lib/moodToGif';
 import { Bugsy } from './Bugsy';
@@ -12,11 +12,12 @@ interface RoastCardProps {
   output?: string;
   language?: string;
   source?: 'browser-ai' | 'server-fallback';
+  hideMedia?: boolean;
   onDismiss: () => void;
   onReplayAudio?: () => void;
 }
 
-export function RoastCard({ roast, fix, gifUrl, output, source, onDismiss, onReplayAudio }: RoastCardProps) {
+export function RoastCard({ roast, fix, gifUrl, output, source, hideMedia = false, onDismiss, onReplayAudio }: RoastCardProps) {
   return (
     <div className="flex w-full flex-col items-start gap-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-500 sm:flex-row">
       {/* Bugsy Avatar */}
@@ -95,7 +96,7 @@ export function RoastCard({ roast, fix, gifUrl, output, source, onDismiss, onRep
             </p>
           )}
 
-          {gifUrl && (
+          {gifUrl && !hideMedia && (
             <div className="flex w-full justify-center overflow-hidden rounded-card border border-line bg-background">
               <ReactionMedia
                 src={gifUrl}

@@ -18,9 +18,14 @@ export function useRoast() {
   const [roastStatus, setRoastStatus] = useState<string>('');
   const [roastData, setRoastData] = useState<RoastResult | null>(null);
   const [roastError, setRoastError] = useState<string>('');
+  const [runTrigger, setRunTrigger] = useState(0);
 
   // Monotonic run-id for stale-result guard
   const runIdRef = useRef(0);
+
+  const notifyRunStart = useCallback(() => {
+    setRunTrigger((c) => c + 1);
+  }, []);
 
   const clearRoast = useCallback(() => {
     setRoastData(null);
@@ -97,24 +102,13 @@ export function useRoast() {
         humorPref ||
         'Tamil (Tanglish)';
 
-      // Pre-select and warm up the reaction meme video using the exact selected roast language
-      // (regional memes stay isolated to their language; English memes are included in all languages)
+      // Pre-select the reaction meme video URL for the exact selected roast language
+      // (actual video preloading and direct streaming is handled by MemeVideoPool)
       let preselectedGifUrl = '';
       try {
         const { getResultGif } = await import('@/lib/localGifs');
-        const { isVideoUrl, toPlayableMediaUrl } = await import('@/components/ReactionMedia');
-        preselectedGifUrl = getResultGif(!!isSuccess, resolvedRoastLang);
-        if (
-          typeof window !== 'undefined' &&
-          typeof navigator !== 'undefined' &&
-          !navigator.userAgent.includes('jsdom') &&
-          preselectedGifUrl &&
-          isVideoUrl(preselectedGifUrl)
-        ) {
-          fetch(toPlayableMediaUrl(preselectedGifUrl), {
-            headers: { Range: 'bytes=0-262143' },
-          }).catch(() => {});
-        }
+        const { normalizeMemeVideoUrl } = await import('@/lib/memeVideoPool');
+        preselectedGifUrl = normalizeMemeVideoUrl(getResultGif(!!isSuccess, resolvedRoastLang));
       } catch { /* ignore */ }
 
       // Server critic path (NVIDIA AI multi-key pool)
@@ -154,6 +148,7 @@ export function useRoast() {
         mood: mood,
         gifUrl: gifUrl,
         source: 'server-fallback',
+        verdict: isSuccess ? 'praise' : 'roast',
       };
 
       setRoastData(finalResult);
@@ -174,6 +169,8 @@ export function useRoast() {
     roastStatus,
     roastData,
     roastError,
+    runTrigger,
+    notifyRunStart,
     handleRoast,
     clearRoast
   };

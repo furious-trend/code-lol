@@ -9,6 +9,7 @@ import { getAllLessons } from '@/lib/lessons';
 import Link from 'next/link';
 import { useRoast } from '@/hooks/useRoast';
 import { RoastCard } from '@/components/RoastCard';
+import { MemeVideoPool } from '@/components/MemeVideoPool';
 import { AiRoastControls } from '@/components/AiRoastControls';
 import { executeCode } from '@/lib/executor';
 import { useMemeSound } from '@/hooks/useMemeSound';
@@ -151,7 +152,7 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
   const [shake, setShake] = useState(false);
 
   // Auto-roast state handled by hook
-  const { isRoasting, roastStatus, roastData, roastError, handleRoast, clearRoast } = useRoast();
+  const { isRoasting, roastStatus, roastData, roastError, runTrigger, notifyRunStart, handleRoast, clearRoast } = useRoast();
   const { playMemeSound } = useMemeSound();
 
   const [isSaving, setIsSaving] = useState(false);
@@ -208,6 +209,7 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
     setIsRunning(true);
     setOutput('Running...');
     clearRoast();
+    notifyRunStart?.();
     
     // 1. Syntax Checks
     if (lesson.verificationChecks) {
@@ -583,11 +585,23 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
                   gifUrl={roastData.gifUrl}
                   language={learningLanguage}
                   source={roastData.source}
+                  hideMedia
                   onDismiss={clearRoast}
                 />
               )}
             </div>
           )}
+          <MemeVideoPool
+            activeSlot={
+              roastData && !isRoasting
+                ? roastData.verdict === 'praise'
+                  ? 'appreciate'
+                  : 'roast'
+                : null
+            }
+            humorPref={humorPref}
+            runTrigger={runTrigger}
+          />
 
           {hasRunSuccessfully && (
             <div

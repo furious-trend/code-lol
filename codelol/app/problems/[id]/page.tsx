@@ -8,6 +8,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { problems, getModuleProblem, resolveActiveLanguage, ModuleProblem, getProblemSolution } from '@/lib/problems';
 import { useRoast } from '@/hooks/useRoast';
 import { RoastCard } from '@/components/RoastCard';
+import { MemeVideoPool } from '@/components/MemeVideoPool';
 import { AiRoastControls } from '@/components/AiRoastControls';
 import { useMemeSound } from '@/hooks/useMemeSound';
 import { executeCode } from '@/lib/executor';
@@ -106,7 +107,7 @@ export default function ProblemSolverPage() {
   const [activeWorkspaceTab, setActiveWorkspaceTab] = useState<'problem' | 'solution'>('problem');
   const [copiedSolution, setCopiedSolution] = useState(false);
 
-  const { isRoasting, roastStatus, roastData, roastError, handleRoast, clearRoast } = useRoast();
+  const { isRoasting, roastStatus, roastData, roastError, runTrigger, notifyRunStart, handleRoast, clearRoast } = useRoast();
   const { playMemeSound } = useMemeSound();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const startTimeRef = useRef<number | null>(null);
@@ -145,6 +146,7 @@ export default function ProblemSolverPage() {
     setSuiteResults(null);
     setRawOutput('');
     clearRoast();
+    notifyRunStart?.();
   }, [id]);
 
   useEffect(() => {
@@ -490,6 +492,7 @@ export default function ProblemSolverPage() {
     setSuiteResults(null);
     setRawOutput('');
     clearRoast();
+    notifyRunStart?.();
 
     const stdinTests = (problem as { stdinTestCases?: TestCase[] })?.stdinTestCases;
     const expectedOutput = (problem as { expectedOutput?: string })?.expectedOutput;
@@ -566,6 +569,7 @@ export default function ProblemSolverPage() {
     setSuiteResults(null);
     setRawOutput('');
     clearRoast();
+    notifyRunStart?.();
 
     const expectedOutput = (problem as any)?.expectedOutput;
     const isScriptProblem = expectedOutput !== undefined && expectedOutput !== null;
@@ -1450,11 +1454,23 @@ return (async () => {
                    output={rawOutput || undefined}
                    language={activeLang}
                    source={roastData.source}
+                   hideMedia
                    onDismiss={() => clearRoast()}
                  />
               )}
             </div>
           )}
+          <MemeVideoPool
+            activeSlot={
+              roastData && !isRoasting
+                ? roastData.verdict === 'praise'
+                  ? 'appreciate'
+                  : 'roast'
+                : null
+            }
+            humorPref={humorPref}
+            runTrigger={runTrigger}
+          />
         </div>
       </div>
 

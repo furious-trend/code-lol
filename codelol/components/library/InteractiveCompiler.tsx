@@ -19,6 +19,7 @@ import { defineCodeLolMonacoTheme } from '@/lib/monacoTheme';
 import { useMemeSound } from '@/hooks/useMemeSound';
 import { useRoast } from '@/hooks/useRoast';
 import { RoastCard } from '@/components/RoastCard';
+import { MemeVideoPool } from '@/components/MemeVideoPool';
 import { AiRoastControls } from '@/components/AiRoastControls';
 import { Bugsy } from '@/components/Bugsy';
 import { Play, RotateCcw, Copy, Check, Terminal, CheckCircle2, Lightbulb, Eye, Loader2 } from 'lucide-react';
@@ -87,7 +88,7 @@ export function InteractiveCompiler({
   }, [humorPref]);
 
   const { playMemeSound } = useMemeSound();
-  const { isRoasting, roastStatus, roastData, roastError, handleRoast, clearRoast } = useRoast();
+  const { isRoasting, roastStatus, roastData, roastError, runTrigger, notifyRunStart, handleRoast, clearRoast } = useRoast();
 
   useEffect(() => {
     setCode(initialCode);
@@ -115,6 +116,7 @@ export function InteractiveCompiler({
     setExecResult(null);
     setExecStatus('running');
     clearRoast();
+    notifyRunStart?.();
 
     const normalizedLang = normalizeSupportedLanguage(language);
 
@@ -531,12 +533,24 @@ export function InteractiveCompiler({
                 output={output}
                 language={language}
                 source={roastData.source}
+                hideMedia
                 onDismiss={clearRoast}
               />
             </div>
           )}
         </div>
       )}
+      <MemeVideoPool
+        activeSlot={
+          roastData && !isRoasting
+            ? roastData.verdict === 'praise'
+              ? 'appreciate'
+              : 'roast'
+            : null
+        }
+        humorPref={activeHumorPref}
+        runTrigger={runTrigger}
+      />
     </div>
   );
 }

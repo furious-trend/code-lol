@@ -14,6 +14,7 @@ import { recordDailyWorkoutStreak } from '@/lib/progress';
 import { useRoast } from '@/hooks/useRoast';
 import { useMemeSound } from '@/hooks/useMemeSound';
 import { RoastCard } from '@/components/RoastCard';
+import { MemeVideoPool } from '@/components/MemeVideoPool';
 import { AiRoastControls } from '@/components/AiRoastControls';
 import { Spinner } from '@/components/ui/Spinner';
 import { normalizeHumorPreference } from '@/lib/humorLanguages';
@@ -92,7 +93,7 @@ export default function PracticeArenaClient() {
   const [tamilStyle, setTamilStyle] = useState<'tamil' | 'tanglish'>('tamil');
   const [humorPref, setHumorPref] = useState<HumorPreference>('general');
   const [lastRoastOutput, setLastRoastOutput] = useState<string>('');
-  const { isRoasting, roastStatus, roastData, roastError, handleRoast, clearRoast } = useRoast();
+  const { isRoasting, roastStatus, roastData, roastError, runTrigger, notifyRunStart, handleRoast, clearRoast } = useRoast();
   const { playMemeSound } = useMemeSound();
 
   useEffect(() => {
@@ -192,6 +193,7 @@ export default function PracticeArenaClient() {
     setCaseResults(null);
     setRuntimeError(null);
     clearRoast();
+    notifyRunStart?.();
   };
 
   const extractMarkedJson = (rawOutput: string, marker: string) => {
@@ -482,6 +484,7 @@ console.log(JSON.stringify(_results));
     setCaseResults(null);
     setRuntimeError(null);
     clearRoast();
+    notifyRunStart?.();
     try {
       if (problem.category === 'Databases') {
         await runSqlCases(mode);
@@ -1051,11 +1054,23 @@ console.log(JSON.stringify(_results));
                   output={lastRoastOutput || undefined}
                   language={problem.category === 'Databases' ? 'sql' : lang}
                   source={roastData.source}
+                  hideMedia
                   onDismiss={() => clearRoast()}
                 />
               )}
             </div>
           )}
+          <MemeVideoPool
+            activeSlot={
+              roastData && !isRoasting
+                ? roastData.verdict === 'praise'
+                  ? 'appreciate'
+                  : 'roast'
+                : null
+            }
+            humorPref={humorPref}
+            runTrigger={runTrigger}
+          />
         </div>
       </div>
 
