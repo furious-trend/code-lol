@@ -132,7 +132,7 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
   });
 
   it('returns 429 when app rate limit is exceeded', async () => {
-    vi.mocked(checkRateLimit).mockResolvedValueOnce({
+    vi.mocked(checkGuestRateLimit).mockReturnValueOnce({
       success: false,
       allowed: false,
       error: 'Slow down! Too many requests, try again in a minute',

@@ -6,7 +6,7 @@ import {
   normalizeRoastLanguage,
   type RoastLanguage,
 } from '@/lib/roastLanguages';
-import { checkRateLimit, checkGuestRateLimit } from '@/lib/rateLimit';
+import { checkGuestRateLimit } from '@/lib/rateLimit';
 import { createClient } from '@/lib/supabase/server';
 
 const DEFAULT_NVIDIA_BASE_URL = 'https://integrate.api.nvidia.com/v1';
@@ -152,21 +152,15 @@ export async function POST(request: Request) {
       user = data?.user ?? null;
     }
 
-    const isPlaceholderSupabase =
-      (process.env.NEXT_PUBLIC_SUPABASE_URL || '').includes('placeholder.supabase.co');
-
-    if (!isPlaceholderSupabase && (!hasAuth || user)) {
-      const rateLimit = await checkRateLimit(supabase, '/api/roast', 60, 60);
-      if (!rateLimit.success) {
-        return NextResponse.json({ error: rateLimit.error }, { status: 429 });
-      }
-    } else {
-      const forwardedFor = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-      const guestIp = forwardedFor || request.headers.get('x-real-ip') || 'anonymous-guest';
-      const guestLimit = checkGuestRateLimit(`roast:${guestIp}`, 40, 60_000);
-      if (!guestLimit.allowed) {
-        return NextResponse.json({ error: guestLimit.error }, { status: 429 });
-      }
+    // Use per-user (60/min) or per-IP guest (40/min) in-memory limiter so a missing/failing
+    // Supabase check_rate_limit RPC on production never falsely blocks logged-in users.
+    const forwardedFor = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+    const guestIp = forwardedFor || request.headers.get('x-real-ip') || 'anonymous-guest';
+    const rateKey = user?.id ? `roast:user:${user.id}` : `roast:${guestIp}`;
+    const rateMax = user?.id ? 60 : 40;
+    const rateLimit = checkGuestRateLimit(rateKey, rateMax, 60_000);
+    if (!rateLimit.allowed) {
+      return NextResponse.json({ error: rateLimit.error }, { status: 429 });
     }
 
     if (!code) {
