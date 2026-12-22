@@ -168,7 +168,7 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
       });
       const response = await POST(request);
       expect(response.status).toBe(200);
-      expect(checkGuestRateLimit).toHaveBeenCalledWith('roast:203.0.113.1', 20, 60_000);
+      expect(checkGuestRateLimit).toHaveBeenCalledWith('roast:203.0.113.1', 40, 60_000);
     } finally {
       if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
       else process.env.NVIDIA_API_KEYS = prevKeys;

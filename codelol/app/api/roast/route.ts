@@ -119,14 +119,14 @@ export async function POST(request: Request) {
       (process.env.NEXT_PUBLIC_SUPABASE_URL || '').includes('placeholder.supabase.co');
 
     if (!isPlaceholderSupabase && (!hasAuth || user)) {
-      const rateLimit = await checkRateLimit(supabase, '/api/roast', 10, 60);
+      const rateLimit = await checkRateLimit(supabase, '/api/roast', 60, 60);
       if (!rateLimit.success) {
         return NextResponse.json({ error: rateLimit.error }, { status: 429 });
       }
     } else {
       const forwardedFor = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
       const guestIp = forwardedFor || request.headers.get('x-real-ip') || 'anonymous-guest';
-      const guestLimit = checkGuestRateLimit(`roast:${guestIp}`, 20, 60_000);
+      const guestLimit = checkGuestRateLimit(`roast:${guestIp}`, 40, 60_000);
       if (!guestLimit.allowed) {
         return NextResponse.json({ error: guestLimit.error }, { status: 429 });
       }
