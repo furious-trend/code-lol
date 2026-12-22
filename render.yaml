@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: codelol-omniroute
+    runtime: docker
+    dockerfilePath: ./omniroute/Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "20128"
+      - key: DATA_DIR
+        value: /app/data
+      - key: REQUIRE_API_KEY
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: API_KEY_SECRET
+        generateValue: true
+      - key: INITIAL_PASSWORD
+        sync: false
