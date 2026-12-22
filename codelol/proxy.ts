@@ -50,7 +50,11 @@ export async function proxy(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    const isLocalhost = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+    const requestHost = (request.headers.get('host') || url.hostname).split(':')[0].toLowerCase();
+    const isLocalhost =
+      requestHost === 'localhost' ||
+      requestHost === '127.0.0.1' ||
+      requestHost === '::1';
     const isLocalGuest = isLocalhost && request.cookies.get('codelol_local_guest')?.value === '1';
 
     // All app pages require authentication except public auth/API/metadata routes
