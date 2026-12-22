@@ -12,12 +12,50 @@ const MISTRAL_CHAT_URL = 'https://api.mistral.ai/v1/chat/completions';
 const MISTRAL_MODEL = 'mistral-small-latest';
 const MISTRAL_TIMEOUT_MS = 10_000;
 
-interface MistralChatResponse {
+interface ChatCompletionResponse {
   choices?: Array<{
     message?: {
       content?: string;
     };
   }>;
+}
+
+async function callOpenAiCompatible(
+  url: string,
+  apiKey: string,
+  model: string,
+  systemPrompt: string,
+  userPrompt: string
+): Promise<{ text: string | null; status: number }> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (apiKey) {
+    headers.Authorization = `Bearer ${apiKey}`;
+  }
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      model,
+      max_tokens: 65,
+      temperature: 0.9,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+    }),
+    signal: AbortSignal.timeout(MISTRAL_TIMEOUT_MS),
+  });
+
+  if (!res.ok) {
+    return { text: null, status: res.status };
+  }
+
+  const data = (await res.json()) as ChatCompletionResponse;
+  const content = data.choices?.[0]?.message?.content?.trim() || '';
+  return { text: content || null, status: res.status };
 }
 
 function buildSystemPrompt(roastLang: RoastLanguage): string {
@@ -33,38 +71,6 @@ If code PASSED:
 One mass, hype appreciation dialogue (e.g., Tamil: "Periya aalu pah nee! Mass panita po." or "Neeya pah idhu!"; Hindi: "Kya baat hai boss, aag laga di!"; Telugu: "Mass ra mama, next level code!"; Kannada: "Guru, benki code hakidya!"; Malayalam: "Pwoli macha, mass aakki!").
 
 Keep it witty and PG-13. Roast the code, never use slurs.`;
-}
-
-async function callMistral(
-  apiKey: string,
-  systemPrompt: string,
-  userPrompt: string
-): Promise<{ text: string | null; status: number }> {
-  const res = await fetch(MISTRAL_CHAT_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: MISTRAL_MODEL,
-      max_tokens: 65,
-      temperature: 0.9,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-    }),
-    signal: AbortSignal.timeout(MISTRAL_TIMEOUT_MS),
-  });
-
-  if (!res.ok) {
-    return { text: null, status: res.status };
-  }
-
-  const data = (await res.json()) as MistralChatResponse;
-  const content = data.choices?.[0]?.message?.content?.trim() || '';
-  return { text: content || null, status: res.status };
 }
 
 export async function POST(request: Request) {
@@ -138,10 +144,14 @@ export async function POST(request: Request) {
       ? normalizeRoastLanguage(rawRoastLang)
       : normalizeRoastLanguage(humorPref);
 
+    const omniBaseUrl = process.env.OMNIROUTE_BASE_URL?.trim();
+    const omniApiKey = process.env.OMNIROUTE_API_KEY?.trim() || '';
+    const omniModel = process.env.OMNIROUTE_MODEL?.trim() || 'auto';
     const mistralKey = process.env.MISTRAL_API_KEY?.trim();
-    if (!mistralKey) {
+
+    if (!omniBaseUrl && !mistralKey) {
       return NextResponse.json(
-        { error: 'MISTRAL_API_KEY is not configured on the server.', fallback: true },
+        { error: 'Neither OMNIROUTE_BASE_URL nor MISTRAL_API_KEY is configured on the server.', fallback: true },
         { status: 503 }
       );
     }
@@ -153,13 +163,20 @@ export async function POST(request: Request) {
       ? `FAILED (${language || 'code'})\nError: ${resolvedError.slice(0, 300)}\nCode:\n${code.slice(0, 400)}`
       : `PASSED (${language || 'code'})\nCode:\n${code.slice(0, 300)}`;
 
+    const targetUrl = omniBaseUrl
+      ? `${omniBaseUrl.replace(/\/+$/, '')}/chat/completions`
+      : MISTRAL_CHAT_URL;
+    const targetKey = omniBaseUrl ? omniApiKey : (mistralKey || '');
+    const targetModel = omniBaseUrl ? omniModel : MISTRAL_MODEL;
+    const providerLabel = omniBaseUrl ? 'omniroute' : 'mistral';
+
     try {
-      let result = await callMistral(mistralKey, systemPrompt, userPrompt);
+      let result = await callOpenAiCompatible(targetUrl, targetKey, targetModel, systemPrompt, userPrompt);
 
       // Rate-limit protection: wait 1 second and retry once on HTTP 429
       if (result.status === 429) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
-        result = await callMistral(mistralKey, systemPrompt, userPrompt);
+        result = await callOpenAiCompatible(targetUrl, targetKey, targetModel, systemPrompt, userPrompt);
       }
 
       if (result.text) {
@@ -169,7 +186,7 @@ export async function POST(request: Request) {
           fix: '',
           mood: isErrorCase ? 'facepalm' : 'happy',
           fallback: false,
-          source: 'mistral',
+          source: providerLabel,
           roastLang: resolvedRoastLang,
         });
       }
@@ -177,15 +194,15 @@ export async function POST(request: Request) {
       const status = result.status === 429 ? 429 : result.status === 402 ? 402 : 502;
       const errMsg =
         result.status === 402
-          ? 'Mistral AI quota/billing required (HTTP 402). Check your Mistral account.'
+          ? `${providerLabel === 'omniroute' ? 'OmniRoute' : 'Mistral AI'} quota/billing required (HTTP 402).`
           : result.status === 429
-            ? 'Mistral AI rate limit reached (HTTP 429). Please wait a second and try again.'
-            : `Mistral AI returned HTTP ${result.status}.`;
+            ? `${providerLabel === 'omniroute' ? 'OmniRoute' : 'Mistral AI'} rate limit reached (HTTP 429). Please wait a second and try again.`
+            : `${providerLabel === 'omniroute' ? 'OmniRoute' : 'Mistral AI'} returned HTTP ${result.status}.`;
       return NextResponse.json({ error: errMsg, fallback: true }, { status });
-    } catch (mistralErr) {
-      console.error('Mistral AI request failed:', mistralErr);
+    } catch (providerErr) {
+      console.error(`${providerLabel} request failed:`, providerErr);
       return NextResponse.json(
-        { error: 'Failed to reach Mistral AI. Please try again.', fallback: true },
+        { error: `Failed to reach ${providerLabel === 'omniroute' ? 'OmniRoute' : 'Mistral AI'}. Please try again.`, fallback: true },
         { status: 502 }
       );
     }
