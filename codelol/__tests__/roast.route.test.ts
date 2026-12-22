@@ -1,4 +1,4 @@
-import { POST } from '../app/api/roast/route';
+import { POST, __resetKeyPoolForTests } from '../app/api/roast/route';
 import { checkRateLimit, checkGuestRateLimit } from '../lib/rateLimit';
 import { createClient } from '@/lib/supabase/server';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -17,6 +17,7 @@ vi.mock('../lib/rateLimit', () => ({
 describe('/api/roast route (OmniRoute only)', () => {
   beforeEach(() => {
     vi.resetModules();
+    __resetKeyPoolForTests();
   });
 
   afterEach(() => {
@@ -171,6 +172,72 @@ describe('/api/roast route (OmniRoute only)', () => {
     } finally {
       if (prevUrl === undefined) delete process.env.OMNIROUTE_BASE_URL;
       else process.env.OMNIROUTE_BASE_URL = prevUrl;
+      global.fetch = prevFetch;
+    }
+  });
+
+  it('distributes requests round-robin across OMNIROUTE_API_KEYS', async () => {
+    const prevUrl = process.env.OMNIROUTE_BASE_URL;
+    const prevKeys = process.env.OMNIROUTE_API_KEYS;
+    const prevFetch = global.fetch;
+    process.env.OMNIROUTE_BASE_URL = 'https://integrate.api.nvidia.com/v1';
+    process.env.OMNIROUTE_API_KEYS = 'key-a,key-b,key-c';
+    const seenAuth: string[] = [];
+    global.fetch = vi.fn().mockImplementation(async (_url, init) => {
+      const auth = (init?.headers as Record<string, string>)?.Authorization || '';
+      seenAuth.push(auth);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ choices: [{ message: { content: 'Mass!' } }] }),
+      };
+    }) as unknown as typeof fetch;
+
+    try {
+      await POST(createRequest({ code: 'print(1)', passed: true, language: 'python' }));
+      await POST(createRequest({ code: 'print(2)', passed: true, language: 'python' }));
+      await POST(createRequest({ code: 'print(3)', passed: true, language: 'python' }));
+      expect(seenAuth).toEqual(['Bearer key-a', 'Bearer key-b', 'Bearer key-c']);
+    } finally {
+      if (prevUrl === undefined) delete process.env.OMNIROUTE_BASE_URL;
+      else process.env.OMNIROUTE_BASE_URL = prevUrl;
+      if (prevKeys === undefined) delete process.env.OMNIROUTE_API_KEYS;
+      else process.env.OMNIROUTE_API_KEYS = prevKeys;
+      global.fetch = prevFetch;
+    }
+  });
+
+  it('fails over immediately on 429 and cools down the rate-limited key', async () => {
+    const prevUrl = process.env.OMNIROUTE_BASE_URL;
+    const prevKeys = process.env.OMNIROUTE_API_KEYS;
+    const prevFetch = global.fetch;
+    process.env.OMNIROUTE_BASE_URL = 'https://integrate.api.nvidia.com/v1';
+    process.env.OMNIROUTE_API_KEYS = 'key-1,key-2,key-3';
+    const seenAuth: string[] = [];
+    global.fetch = vi.fn().mockImplementation(async (_url, init) => {
+      const auth = (init?.headers as Record<string, string>)?.Authorization || '';
+      seenAuth.push(auth);
+      if (auth === 'Bearer key-1') {
+        return { ok: false, status: 429, json: async () => ({}) };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ choices: [{ message: { content: 'Recovered!' } }] }),
+      };
+    }) as unknown as typeof fetch;
+
+    try {
+      const res = await POST(createRequest({ code: 'print(1)', passed: true, language: 'python' }));
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.message).toBe('Recovered!');
+      expect(seenAuth).toEqual(['Bearer key-1', 'Bearer key-2']);
+    } finally {
+      if (prevUrl === undefined) delete process.env.OMNIROUTE_BASE_URL;
+      else process.env.OMNIROUTE_BASE_URL = prevUrl;
+      if (prevKeys === undefined) delete process.env.OMNIROUTE_API_KEYS;
+      else process.env.OMNIROUTE_API_KEYS = prevKeys;
       global.fetch = prevFetch;
     }
   });

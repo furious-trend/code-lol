@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Token-efficient OmniRoute AI regional roast agent for 6 languages with 429 retry and no local fallback jokes", deps: ["@/lib/roastLanguages", "@/lib/rateLimit", "@/lib/supabase/server"], state: "active", last: "antigravity@2026-12-22" }
+// agent-notes: { ctx: "Multi-key round-robin + cooldown failover OpenAI-compatible/OmniRoute roast API for 6 regional languages", deps: ["@/lib/roastLanguages", "@/lib/rateLimit", "@/lib/supabase/server"], state: "active", last: "antigravity@2026-12-22" }
 
 import { NextResponse } from 'next/server';
 import {
@@ -9,11 +9,70 @@ import { checkRateLimit, checkGuestRateLimit } from '@/lib/rateLimit';
 import { createClient } from '@/lib/supabase/server';
 
 const REQUEST_TIMEOUT_MS = 10_000;
+const COOLDOWN_RATE_LIMIT_MS = 60_000;
+const COOLDOWN_AUTH_ERROR_MS = 5 * 60_000;
+const COOLDOWN_SERVER_ERROR_MS = 30_000;
+
+// Module-level round-robin cursor and per-key cooldown state (persists per warm serverless instance)
+let roundRobinCursor = 0;
+const keyCooldowns = new Map<string, number>();
+
+export function __resetKeyPoolForTests() {
+  roundRobinCursor = 0;
+  keyCooldowns.clear();
+}
+
+function getConfiguredApiKeys(): string[] {
+  const multi = process.env.OMNIROUTE_API_KEYS?.trim();
+  if (multi) {
+    const parsed = Array.from(
+      new Set(
+        multi
+          .split(',')
+          .map((k) => k.trim())
+          .filter(Boolean)
+      )
+    );
+    if (parsed.length > 0) return parsed;
+  }
+  const single = process.env.OMNIROUTE_API_KEY?.trim() || '';
+  return [single];
+}
+
+function buildOrderedKeys(keys: string[], now: number): string[] {
+  if (keys.length <= 1) return keys;
+
+  const start = roundRobinCursor % keys.length;
+  roundRobinCursor = (roundRobinCursor + 1) % keys.length;
+
+  const rotated: string[] = [];
+  for (let i = 0; i < keys.length; i++) {
+    rotated.push(keys[(start + i) % keys.length]);
+  }
+
+  const healthy = rotated.filter((k) => (keyCooldowns.get(k) ?? 0) <= now);
+  const cooling = rotated
+    .filter((k) => (keyCooldowns.get(k) ?? 0) > now)
+    .sort((a, b) => (keyCooldowns.get(a) ?? 0) - (keyCooldowns.get(b) ?? 0));
+
+  return [...healthy, ...cooling];
+}
+
+function markKeyCooldown(key: string, status: number, now: number) {
+  if (!key) return;
+  if (status === 429) {
+    keyCooldowns.set(key, now + COOLDOWN_RATE_LIMIT_MS);
+  } else if (status === 401 || status === 403) {
+    keyCooldowns.set(key, now + COOLDOWN_AUTH_ERROR_MS);
+  } else if (status >= 500 || status === 0) {
+    keyCooldowns.set(key, now + COOLDOWN_SERVER_ERROR_MS);
+  }
+}
 
 interface ChatCompletionResponse {
   choices?: Array<{
     message?: {
-      content?: string;
+      content?: string | null;
     };
   }>;
 }
@@ -47,18 +106,24 @@ async function callOmniRoute(
     headers.Authorization = `Bearer ${apiKey}`;
   }
 
+  const payload: Record<string, unknown> = {
+    model,
+    max_tokens: url.includes('integrate.api.nvidia.com') ? 80 : 65,
+    temperature: 0.9,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt },
+    ],
+  };
+
+  if (url.includes('integrate.api.nvidia.com')) {
+    payload.chat_template_kwargs = { enable_thinking: false };
+  }
+
   const res = await fetch(url, {
     method: 'POST',
     headers,
-    body: JSON.stringify({
-      model,
-      max_tokens: 65,
-      temperature: 0.9,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-    }),
+    body: JSON.stringify(payload),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
@@ -143,7 +208,7 @@ export async function POST(request: Request) {
       : normalizeRoastLanguage(humorPref);
 
     const omniBaseUrl = process.env.OMNIROUTE_BASE_URL?.trim();
-    const omniApiKey = process.env.OMNIROUTE_API_KEY?.trim() || '';
+    const omniKeys = getConfiguredApiKeys();
     const omniModel = process.env.OMNIROUTE_MODEL?.trim() || 'auto';
 
     if (!omniBaseUrl) {
@@ -161,43 +226,62 @@ export async function POST(request: Request) {
       : `PASSED (${language || 'code'})\nCode:\n${code.slice(0, 300)}`;
 
     const targetUrl = `${omniBaseUrl.replace(/\/+$/, '')}/chat/completions`;
+    const now = Date.now();
+    const orderedKeys = buildOrderedKeys(omniKeys, now);
+    const isMultiKey = orderedKeys.length > 1;
 
-    try {
-      let result = await callOmniRoute(targetUrl, omniApiKey, omniModel, systemPrompt, userPrompt);
+    let lastStatus = 502;
+    let lastHadNetworkError = false;
 
-      // Rate-limit protection: wait 1 second and retry once on HTTP 429
-      if (result.status === 429) {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        result = await callOmniRoute(targetUrl, omniApiKey, omniModel, systemPrompt, userPrompt);
+    for (let i = 0; i < orderedKeys.length; i++) {
+      const apiKey = orderedKeys[i];
+      try {
+        let result = await callOmniRoute(targetUrl, apiKey, omniModel, systemPrompt, userPrompt);
+
+        // Single-key mode: preserve 1-second retry on HTTP 429
+        if (!isMultiKey && result.status === 429) {
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+          result = await callOmniRoute(targetUrl, apiKey, omniModel, systemPrompt, userPrompt);
+        }
+
+        if (result.text) {
+          return NextResponse.json({
+            roast: result.text,
+            message: result.text,
+            fix: '',
+            mood: isErrorCase ? 'facepalm' : 'happy',
+            fallback: false,
+            source: 'omniroute',
+            roastLang: resolvedRoastLang,
+          });
+        }
+
+        lastStatus = result.status;
+        lastHadNetworkError = false;
+        markKeyCooldown(apiKey, result.status, Date.now());
+      } catch (providerErr) {
+        console.error(`AI provider request failed (key slot ${i + 1}/${orderedKeys.length}):`, providerErr);
+        lastStatus = 502;
+        lastHadNetworkError = true;
+        markKeyCooldown(apiKey, 0, Date.now());
       }
+    }
 
-      if (result.text) {
-        return NextResponse.json({
-          roast: result.text,
-          message: result.text,
-          fix: '',
-          mood: isErrorCase ? 'facepalm' : 'happy',
-          fallback: false,
-          source: 'omniroute',
-          roastLang: resolvedRoastLang,
-        });
-      }
-
-      const status = result.status === 429 ? 429 : result.status === 402 ? 402 : 502;
-      const errMsg =
-        result.status === 402
-          ? 'OmniRoute provider quota/billing required (HTTP 402).'
-          : result.status === 429
-            ? 'OmniRoute rate limit reached (HTTP 429). Please wait a second and try again.'
-            : `OmniRoute returned HTTP ${result.status}.`;
-      return NextResponse.json({ error: errMsg, fallback: true }, { status });
-    } catch (providerErr) {
-      console.error('OmniRoute request failed:', providerErr);
+    if (lastHadNetworkError) {
       return NextResponse.json(
         { error: 'Failed to reach OmniRoute. Please try again.', fallback: true },
         { status: 502 }
       );
     }
+
+    const status = lastStatus === 429 ? 429 : lastStatus === 402 ? 402 : 502;
+    const errMsg =
+      lastStatus === 402
+        ? 'OmniRoute provider quota/billing required (HTTP 402).'
+        : lastStatus === 429
+          ? 'OmniRoute rate limit reached (HTTP 429). Please wait a second and try again.'
+          : `OmniRoute returned HTTP ${lastStatus}.`;
+    return NextResponse.json({ error: errMsg, fallback: true }, { status });
   } catch (err) {
     console.error('Error roasting code:', err);
     return NextResponse.json(
