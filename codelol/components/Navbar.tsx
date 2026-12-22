@@ -15,7 +15,6 @@ export const navLinks = NAV_ITEMS.map(({ label, href }) => ({ name: label, path:
 export default async function Navbar() {
   const [supabase, cookieStore] = await Promise.all([createClient(), cookies()])
   const cookieLang = cookieStore.get('learning_language')?.value
-  const isLocalGuestCookie = cookieStore.get('codelol_local_guest')?.value === '1'
   const { data: { user } } = await supabase.auth.getUser()
 
   let activeLang = cookieLang
@@ -36,8 +35,6 @@ export default async function Navbar() {
 
   const handleLogout = async () => {
     'use server'
-    const cookieStore = await cookies()
-    cookieStore.delete('codelol_local_guest')
     const supabase = await createClient()
     await supabase.auth.signOut()
     redirect('/login')
@@ -67,10 +64,10 @@ export default async function Navbar() {
             <span className="hidden text-xs font-medium sm:inline">Settings</span>
           </Link>
 
-          {user || isLocalGuestCookie ? (
+          {user ? (
             <>
               <span className="hidden max-w-[160px] truncate text-xs font-medium text-muted xl:inline-block">
-                {user ? user.email : 'Guest'}
+                {user.email}
               </span>
               <form action={handleLogout}>
                 <button

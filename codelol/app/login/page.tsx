@@ -66,23 +66,6 @@ function LoginForm() {
   const [otpSent, setOtpSent] = useState(false);
   const [activeEmail, setActiveEmail] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
-  const [isLocalhost, setIsLocalhost] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const host = window.location.hostname;
-      setIsLocalhost(host === 'localhost' || host === '127.0.0.1');
-    }
-  }, []);
-
-  const handleLocalGuestLogin = () => {
-    document.cookie = 'codelol_local_guest=1; path=/; max-age=604800; SameSite=Lax';
-    try {
-      localStorage.setItem('codelol_guest_id', 'local-guest');
-    } catch {}
-    router.push(nextPath);
-    router.refresh();
-  };
 
   const supabase = createClient();
 
@@ -510,19 +493,6 @@ function LoginForm() {
                   </button>
                 </div>
               </form>
-            )}
-
-            {isLocalhost && (
-              <div className="mt-6 border-t border-line pt-5">
-                <button
-                  type="button"
-                  onClick={handleLocalGuestLogin}
-                  className={buttonClasses({ variant: 'secondary', className: 'w-full' })}
-                >
-                  <span className="whitespace-nowrap">Continue as localhost guest</span>
-                  <span className="hidden font-mono text-label text-muted sm:inline">(local-guest)</span>
-                </button>
-              </div>
             )}
           </div>
         </div>

@@ -88,14 +88,16 @@ describe('Auth Proxy Route Protection', () => {
     expect(res.headers.get('location')).toBe('http://localhost:3000/');
   });
 
-  it('allows codelol_local_guest=1 on localhost but ignores it on production domains', async () => {
+  it('ignores codelol_local_guest=1 on both localhost and production domains', async () => {
     mockGetUser.mockResolvedValueOnce({ data: { user: null } });
     const localReq = new NextRequest('http://localhost:3000/learn', {
       headers: { cookie: 'codelol_local_guest=1' },
     });
     const localRes = await proxy(localReq);
-    expect(localRes.status).toBe(200);
-    expect(localRes.headers.get('location')).toBeNull();
+    expect(localRes.status).toBe(307);
+    expect(localRes.headers.get('location')).toBe(
+      'http://localhost:3000/login?next=%2Flearn'
+    );
 
     mockGetUser.mockResolvedValueOnce({ data: { user: null } });
     const prodReq = new NextRequest('https://codelol.vercel.app/learn', {
