@@ -45,19 +45,20 @@ import { Spinner } from '@/components/ui/Spinner';
 import { buttonClasses } from '@/components/ui/Button';
 import { PageShell } from '@/components/ui/PageShell';
 
-function getDraftKey(lang: SupportedLanguage): string {
-  return `codelol:playground:draft:${lang}`;
-}
+const PLAYGROUND_STARTER_CODE: Record<SupportedLanguage, string> = {
+  python: 'print("Hello, CodeLOL!")\n',
+  javascript: 'console.log("Hello, CodeLOL!");\n',
+  typescript: 'const greeting: string = "Hello, CodeLOL!";\nconsole.log(greeting);\n',
+  c: LANGUAGES.c.defaultStarterCode,
+  cpp: LANGUAGES.cpp.defaultStarterCode,
+  java: LANGUAGES.java.defaultStarterCode,
+  rust: LANGUAGES.rust.defaultStarterCode,
+  sql: LANGUAGES.sql.defaultStarterCode,
+};
 
-/** Returns saved localStorage draft for the given language or falls back to its starter template. */
-function resolvePlaygroundCode(lang: SupportedLanguage): string {
-  if (typeof window !== 'undefined') {
-    try {
-      const saved = localStorage.getItem(getDraftKey(lang)) || localStorage.getItem(`draft_playground_${lang}`);
-      if (saved && saved.trim().length > 0) return saved;
-    } catch {}
-  }
-  return LANGUAGES[lang].defaultStarterCode;
+/** Returns clean starter code for the given language (no draft persistence in Playground). */
+function getPlaygroundStarterCode(lang: SupportedLanguage): string {
+  return PLAYGROUND_STARTER_CODE[lang] ?? LANGUAGES[lang].defaultStarterCode;
 }
 
 function formatStatusLabel(status: ExecutionStatus, lang: SupportedLanguage): string {
@@ -78,7 +79,7 @@ function PlaygroundContent() {
   const snippetId = searchParams.get('snippet');
   
   const [language, setLanguage] = useState<SupportedLanguage>('javascript');
-  const [code, setCode] = useState(() => resolvePlaygroundCode('javascript'));
+  const [code, setCode] = useState(() => getPlaygroundStarterCode('javascript'));
   const [stdin, setStdin] = useState('');
   const [showStdin, setShowStdin] = useState(false);
   const [output, setOutput] = useState('');
@@ -87,7 +88,6 @@ function PlaygroundContent() {
   const [mobileTab, setMobileTab] = useState<'editor' | 'output'>('editor');
   const [isRunning, setIsRunning] = useState(false);
   const [lastRunSuccess, setLastRunSuccess] = useState<boolean | null>(null);
-  const [resetUndo, setResetUndo] = useState<string | null>(null);
   const [loadingMsg, setLoadingMsg] = useState("Running...");
   const [emptyMsg, setEmptyMsg] = useState("Run your code to see results and get roasted!");
   const { isRoasting, roastStatus, roastData, roastError, handleRoast, clearRoast } = useRoast();
@@ -109,28 +109,11 @@ function PlaygroundContent() {
   const beginnerTip = translateBeginnerError(output || roastError, language);
 
   const handleResetCode = () => {
-    const defaultCode = LANGUAGES[language].defaultStarterCode;
-    setResetUndo(code);
-    setCode(defaultCode);
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.removeItem(getDraftKey(language));
-        localStorage.removeItem(`draft_playground_${language}`);
-      } catch {}
-    }
+    setCode(getPlaygroundStarterCode(language));
     setOutput('');
     setExecResult(null);
     setExecStatus('ready');
     clearRoast();
-  };
-
-  const handleUndoReset = () => {
-    if (resetUndo === null) return;
-    setCode(resetUndo);
-    try {
-      localStorage.setItem(getDraftKey(language), resetUndo);
-    } catch {}
-    setResetUndo(null);
   };
 
   useEffect(() => {
@@ -151,7 +134,7 @@ function PlaygroundContent() {
           setLearningLanguage(normalized);
           if (!snippetId) {
             setLanguage(normalized);
-            setCode(resolvePlaygroundCode(normalized));
+            setCode(getPlaygroundStarterCode(normalized));
           }
         }
       } else {
@@ -166,7 +149,7 @@ function PlaygroundContent() {
           setLearningLanguage(normalized);
           if (!snippetId) {
             setLanguage(normalized);
-            setCode(resolvePlaygroundCode(normalized));
+            setCode(getPlaygroundStarterCode(normalized));
           }
         }
       }
@@ -264,7 +247,7 @@ function PlaygroundContent() {
               const newLang = normalizeSupportedLanguage(e.target.value);
               setLanguage(newLang);
               setLearningLanguage(newLang);
-              setCode(resolvePlaygroundCode(newLang));
+              setCode(getPlaygroundStarterCode(newLang));
               setOutput('');
               setExecResult(null);
               setExecStatus('ready');
@@ -319,23 +302,6 @@ function PlaygroundContent() {
           </button>
         </div>
       </div>
-
-      {resetUndo !== null && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-line bg-surface px-3 py-2 text-small text-muted"
-        >
-          <span>Draft cleared</span>
-          <button
-            type="button"
-            onClick={handleUndoReset}
-            className="focus-ring rounded-control px-2 py-1 font-medium text-accent-strong hover:bg-surface-raised"
-          >
-            Undo
-          </button>
-        </div>
-      )}
 
       {/* Mobile Tab Switcher */}
       <div className="flex lg:hidden bg-surface border border-line rounded-card p-1 gap-1 shrink-0">
@@ -423,13 +389,7 @@ function PlaygroundContent() {
               onMount={handleEditorMount}
               value={code}
               onChange={(value) => {
-                const val = value || '';
-                setCode(val);
-                if (typeof window !== 'undefined') {
-                  try {
-                    localStorage.setItem(getDraftKey(language), val);
-                  } catch {}
-                }
+                setCode(value || '');
               }}
               options={{
                 minimap: { enabled: false },

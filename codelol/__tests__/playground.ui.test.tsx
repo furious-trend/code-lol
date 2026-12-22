@@ -77,16 +77,22 @@ describe('PlaygroundPage fixes', () => {
     localStorage.clear();
   });
 
-  it('preserves saved guest draft in localStorage when guest_lang is set', async () => {
-    localStorage.setItem('guest_lang', 'javascript');
-    localStorage.setItem('draft_playground_javascript', 'console.log("My saved draft");');
+  it('ignores saved localStorage drafts and uses simple top-level starter code', async () => {
+    localStorage.setItem('guest_lang', 'python');
+    localStorage.setItem('draft_playground_python', 'print("old draft")');
+    localStorage.setItem('codelol:playground:draft:python', 'print("old draft 2")');
 
     render(<PlaygroundPage />);
 
     await waitFor(() => {
       const editor = screen.getByTestId('monaco-mock') as HTMLTextAreaElement;
-      expect(editor.value).toBe('console.log("My saved draft");');
+      expect(editor.value.trim()).toBe('print("Hello, CodeLOL!")');
+      expect(editor.value).not.toContain('def solve');
     });
+
+    const editor = screen.getByTestId('monaco-mock') as HTMLTextAreaElement;
+    fireEvent.change(editor, { target: { value: 'print(123)' } });
+    expect(localStorage.getItem('codelol:playground:draft:python')).toBe('print("old draft 2")');
   });
 
   it('renders Beginner Tip outside the absolute roast status overlay container so errors never overlap tips', async () => {
