@@ -44,18 +44,28 @@ function clampToMaxWords(raw: string, maxWords = MAX_RESPONSE_WORDS): string {
   if (!firstLine) return '';
   const words = firstLine.split(/\s+/).filter(Boolean);
   if (words.length <= maxWords) return firstLine;
-  return words.slice(0, maxWords).join(' ');
+
+  const sliced = words.slice(0, maxWords);
+  // Prefer ending on a complete sentence boundary within the 8-word cap
+  let lastPunctIdx = -1;
+  for (let i = 0; i < sliced.length; i++) {
+    if (/[.!?]$/.test(sliced[i])) lastPunctIdx = i;
+  }
+  if (lastPunctIdx >= 2) {
+    return sliced.slice(0, lastPunctIdx + 1).join(' ');
+  }
+  return sliced.join(' ');
 }
 
 function buildSystemPrompt(roastLang: RoastLanguage): string {
   return `You are code-lol, a witty coding critic.
 Reply in ${roastLang} using natural Romanized everyday slang (no native script, no quotes, no labels, no extra lines).
-STRICT LIMIT: 1 single line, MAXIMUM 8 WORDS TOTAL.
+STRICT LIMIT: 1 complete sentence, 5 to 7 words total (never more than 8 words).
 
 If FAILED: read the Output/Error and roast that exact mistake sharply.
 If PASSED: read the Output and give a short, normal, friendly appreciation.
 
-Never use slurs. Output ONLY the line (8 words max).`;
+Never use slurs. Output ONLY the single sentence.`;
 }
 
 async function callNvidiaApi(
