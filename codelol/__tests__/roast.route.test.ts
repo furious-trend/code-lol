@@ -1,3 +1,4 @@
+// agent-notes: { ctx: "Unit tests for /api/roast direct NVIDIA AI endpoint with multi-key load balancing and failover", deps: ["@/app/api/roast/route", "@/lib/rateLimit", "@/lib/supabase/server"], state: "active", last: "antigravity@2026-12-22" }
 import { POST, __resetKeyPoolForTests } from '../app/api/roast/route';
 import { checkRateLimit, checkGuestRateLimit } from '../lib/rateLimit';
 import { createClient } from '@/lib/supabase/server';
@@ -14,7 +15,7 @@ vi.mock('../lib/rateLimit', () => ({
   checkGuestRateLimit: vi.fn(() => ({ success: true, allowed: true })),
 }));
 
-describe('/api/roast route (OmniRoute only)', () => {
+describe('/api/roast route (direct NVIDIA AI key pool)', () => {
   beforeEach(() => {
     vi.resetModules();
     __resetKeyPoolForTests();
@@ -31,17 +32,20 @@ describe('/api/roast route (OmniRoute only)', () => {
       body: JSON.stringify(body),
     });
 
-  it('returns 503 when OMNIROUTE_BASE_URL is not configured', async () => {
-    const prevUrl = process.env.OMNIROUTE_BASE_URL;
-    delete process.env.OMNIROUTE_BASE_URL;
+  it('returns 503 when NVIDIA_API_KEYS is not configured', async () => {
+    const prevKeys = process.env.NVIDIA_API_KEYS;
+    const prevKey = process.env.NVIDIA_API_KEY;
+    delete process.env.NVIDIA_API_KEYS;
+    delete process.env.NVIDIA_API_KEY;
     try {
       const response = await POST(createRequest({ code: 'console.log(', output: 'SyntaxError', isSuccess: false }));
       expect(response.status).toBe(503);
       const data = await response.json();
       expect(data.fallback).toBe(true);
-      expect(data.error).toContain('OMNIROUTE_BASE_URL');
+      expect(data.error).toContain('NVIDIA_API_KEYS');
     } finally {
-      if (prevUrl !== undefined) process.env.OMNIROUTE_BASE_URL = prevUrl;
+      if (prevKeys !== undefined) process.env.NVIDIA_API_KEYS = prevKeys;
+      if (prevKey !== undefined) process.env.NVIDIA_API_KEY = prevKey;
     }
   });
 
@@ -50,12 +54,10 @@ describe('/api/roast route (OmniRoute only)', () => {
     expect(response.status).toBe(400);
   });
 
-  it('calls OmniRoute chat completions when OMNIROUTE_BASE_URL is configured', async () => {
-    const prevUrl = process.env.OMNIROUTE_BASE_URL;
-    const prevKey = process.env.OMNIROUTE_API_KEY;
+  it('calls NVIDIA chat completions when NVIDIA_API_KEYS is configured', async () => {
+    const prevKeys = process.env.NVIDIA_API_KEYS;
     const prevFetch = global.fetch;
-    process.env.OMNIROUTE_BASE_URL = 'http://localhost:20128/v1';
-    process.env.OMNIROUTE_API_KEY = 'test-omni-key';
+    process.env.NVIDIA_API_KEYS = 'test-nv-key';
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -78,30 +80,28 @@ describe('/api/roast route (OmniRoute only)', () => {
       expect(response.status).toBe(200);
       const data = await response.json();
       expect(data.fallback).toBe(false);
-      expect(data.source).toBe('omniroute');
+      expect(data.source).toBe('nvidia-ai');
       expect(data.message).toBe('Periya aalu pah nee! Mass panita po.');
       expect(global.fetch).toHaveBeenCalledWith(
-        'http://localhost:20128/v1/chat/completions',
+        'https://integrate.api.nvidia.com/v1/chat/completions',
         expect.objectContaining({
           method: 'POST',
           headers: expect.objectContaining({
-            Authorization: 'Bearer test-omni-key',
+            Authorization: 'Bearer test-nv-key',
           }),
         })
       );
     } finally {
-      if (prevUrl === undefined) delete process.env.OMNIROUTE_BASE_URL;
-      else process.env.OMNIROUTE_BASE_URL = prevUrl;
-      if (prevKey === undefined) delete process.env.OMNIROUTE_API_KEY;
-      else process.env.OMNIROUTE_API_KEY = prevKey;
+      if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
+      else process.env.NVIDIA_API_KEYS = prevKeys;
       global.fetch = prevFetch;
     }
   });
 
-  it('retries once on OmniRoute 429 and returns 429 without local jokes if still busy', async () => {
-    const prevUrl = process.env.OMNIROUTE_BASE_URL;
+  it('retries once on single-key 429 and returns 429 without local jokes if still busy', async () => {
+    const prevKeys = process.env.NVIDIA_API_KEYS;
     const prevFetch = global.fetch;
-    process.env.OMNIROUTE_BASE_URL = 'http://localhost:20128/v1';
+    process.env.NVIDIA_API_KEYS = 'only-key';
     global.fetch = vi.fn().mockResolvedValue({
       ok: false,
       status: 429,
@@ -125,8 +125,8 @@ describe('/api/roast route (OmniRoute only)', () => {
       expect(data.fallback).toBe(true);
       expect(data.roast).toBeUndefined();
     } finally {
-      if (prevUrl === undefined) delete process.env.OMNIROUTE_BASE_URL;
-      else process.env.OMNIROUTE_BASE_URL = prevUrl;
+      if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
+      else process.env.NVIDIA_API_KEYS = prevKeys;
       global.fetch = prevFetch;
     }
   });
@@ -151,9 +151,9 @@ describe('/api/roast route (OmniRoute only)', () => {
     } as unknown as Awaited<ReturnType<typeof createClient>>);
     vi.mocked(checkGuestRateLimit).mockReturnValueOnce({ success: true, allowed: true });
 
-    const prevUrl = process.env.OMNIROUTE_BASE_URL;
+    const prevKeys = process.env.NVIDIA_API_KEYS;
     const prevFetch = global.fetch;
-    process.env.OMNIROUTE_BASE_URL = 'http://localhost:20128/v1';
+    process.env.NVIDIA_API_KEYS = 'guest-test-key';
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -170,18 +170,16 @@ describe('/api/roast route (OmniRoute only)', () => {
       expect(response.status).toBe(200);
       expect(checkGuestRateLimit).toHaveBeenCalledWith('roast:203.0.113.1', 20, 60_000);
     } finally {
-      if (prevUrl === undefined) delete process.env.OMNIROUTE_BASE_URL;
-      else process.env.OMNIROUTE_BASE_URL = prevUrl;
+      if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
+      else process.env.NVIDIA_API_KEYS = prevKeys;
       global.fetch = prevFetch;
     }
   });
 
-  it('distributes requests round-robin across OMNIROUTE_API_KEYS', async () => {
-    const prevUrl = process.env.OMNIROUTE_BASE_URL;
-    const prevKeys = process.env.OMNIROUTE_API_KEYS;
+  it('distributes sequential requests evenly across NVIDIA_API_KEYS', async () => {
+    const prevKeys = process.env.NVIDIA_API_KEYS;
     const prevFetch = global.fetch;
-    process.env.OMNIROUTE_BASE_URL = 'https://integrate.api.nvidia.com/v1';
-    process.env.OMNIROUTE_API_KEYS = 'key-a,key-b,key-c';
+    process.env.NVIDIA_API_KEYS = 'key-a,key-b,key-c';
     const seenAuth: string[] = [];
     global.fetch = vi.fn().mockImplementation(async (_url, init) => {
       const auth = (init?.headers as Record<string, string>)?.Authorization || '';
@@ -199,20 +197,16 @@ describe('/api/roast route (OmniRoute only)', () => {
       await POST(createRequest({ code: 'print(3)', passed: true, language: 'python' }));
       expect(seenAuth).toEqual(['Bearer key-a', 'Bearer key-b', 'Bearer key-c']);
     } finally {
-      if (prevUrl === undefined) delete process.env.OMNIROUTE_BASE_URL;
-      else process.env.OMNIROUTE_BASE_URL = prevUrl;
-      if (prevKeys === undefined) delete process.env.OMNIROUTE_API_KEYS;
-      else process.env.OMNIROUTE_API_KEYS = prevKeys;
+      if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
+      else process.env.NVIDIA_API_KEYS = prevKeys;
       global.fetch = prevFetch;
     }
   });
 
   it('fails over immediately on 429 and cools down the rate-limited key', async () => {
-    const prevUrl = process.env.OMNIROUTE_BASE_URL;
-    const prevKeys = process.env.OMNIROUTE_API_KEYS;
+    const prevKeys = process.env.NVIDIA_API_KEYS;
     const prevFetch = global.fetch;
-    process.env.OMNIROUTE_BASE_URL = 'https://integrate.api.nvidia.com/v1';
-    process.env.OMNIROUTE_API_KEYS = 'key-1,key-2,key-3';
+    process.env.NVIDIA_API_KEYS = 'key-1,key-2,key-3';
     const seenAuth: string[] = [];
     global.fetch = vi.fn().mockImplementation(async (_url, init) => {
       const auth = (init?.headers as Record<string, string>)?.Authorization || '';
@@ -234,10 +228,8 @@ describe('/api/roast route (OmniRoute only)', () => {
       expect(data.message).toBe('Recovered!');
       expect(seenAuth).toEqual(['Bearer key-1', 'Bearer key-2']);
     } finally {
-      if (prevUrl === undefined) delete process.env.OMNIROUTE_BASE_URL;
-      else process.env.OMNIROUTE_BASE_URL = prevUrl;
-      if (prevKeys === undefined) delete process.env.OMNIROUTE_API_KEYS;
-      else process.env.OMNIROUTE_API_KEYS = prevKeys;
+      if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
+      else process.env.NVIDIA_API_KEYS = prevKeys;
       global.fetch = prevFetch;
     }
   });
