@@ -602,7 +602,6 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
             }
             humorPref={humorPref}
             runTrigger={runTrigger}
-            onEnded={clearRoast}
           />
 
           {hasRunSuccessfully && (

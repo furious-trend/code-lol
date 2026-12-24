@@ -601,7 +601,6 @@ function PlaygroundContent() {
             }
             humorPref={roastLang || humorPref}
             runTrigger={runTrigger}
-            onEnded={clearRoast}
           />
           </div>
         </div>
