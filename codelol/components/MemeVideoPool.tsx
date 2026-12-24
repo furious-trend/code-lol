@@ -55,6 +55,7 @@ export function MemeVideoPool({
   const prevActiveSlotRef = useRef<MemeSlotKind | null>(null);
   const replacementTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initializedRef = useRef(false);
+  const rotatedOnEndRef = useRef<MemeSlotKind | null>(null);
   const humorPrefRef = useRef(humorPref);
 
   const clearReplacementTimer = useCallback(() => {
@@ -154,30 +155,51 @@ export function MemeVideoPool({
     }));
   }, [humorPref, activeSlot]);
 
-  // 2. When user clicks Run Code, refill any missing or failed slot immediately while compile is in flight
+  // 2. When user clicks Run Code, refill any missing, failed, or previously played (dirty) slot immediately while compile is in flight
   useEffect(() => {
     if (runTrigger <= 0) return;
     initializedRef.current = true;
     setHasEnded(false);
-    populateMissingSlots(humorPrefRef.current, false);
-  }, [runTrigger, populateMissingSlots]);
+    rotateDirtySlots(null);
+  }, [runTrigger, rotateDirtySlots]);
 
   // 3. Instant Playback Swap on Result
   useEffect(() => {
     const prevActive = prevActiveSlotRef.current;
     prevActiveSlotRef.current = activeSlot;
 
-    // Pause previously active video & mark it dirty for post-playback rotation
+    // Pause previously active video & immediately rotate it to a fresh unseen meme
     if (prevActive && prevActive !== activeSlot) {
       const prevVideo = videoRefs.current[prevActive];
       if (prevVideo) {
         prevVideo.pause();
         prevVideo.muted = true;
       }
-      setSlots((prev) => ({
-        ...prev,
-        [prevActive]: { ...prev[prevActive], dirty: true },
-      }));
+      if (rotatedOnEndRef.current === prevActive) {
+        rotatedOnEndRef.current = null;
+      } else {
+        setSlots((prev) => {
+          const current = prev[prevActive];
+          const exclude = new Set(failedUrlsRef.current);
+          if (current.url) exclude.add(current.url);
+          const nextUrl = pickSlotVideoUrl(prevActive, humorPrefRef.current, exclude);
+          if (!nextUrl || nextUrl === current.url) {
+            return {
+              ...prev,
+              [prevActive]: { ...current, dirty: true },
+            };
+          }
+          return {
+            ...prev,
+            [prevActive]: {
+              url: nextUrl,
+              retries: 0,
+              failed: false,
+              dirty: false,
+            },
+          };
+        });
+      }
       setHasEnded(false);
     }
 
@@ -299,6 +321,7 @@ export function MemeVideoPool({
     setHasEnded(true);
     setIsBuffering(false);
     setNeedsUnmuteTap(false);
+    rotatedOnEndRef.current = kind;
     // Rotate the finished slot to the next unseen meme from the shuffle bag
     setSlots((prev) => {
       const current = prev[kind];
