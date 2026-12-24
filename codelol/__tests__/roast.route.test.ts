@@ -271,6 +271,7 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
       const data = await res.json();
       expect(data.message).toBe('One two three four five six seven eight nine');
       expect(data.message.split(/\s+/).length).toBeLessThanOrEqual(9);
+      expect(capturedBody).toContain('print(1/0)');
       expect(capturedBody).toContain('ZeroDivisionError: division by zero');
       expect(capturedBody).toContain('traceback here');
       expect(capturedBody).toContain('Onna padika vachathuku naalu madu vangidalam');

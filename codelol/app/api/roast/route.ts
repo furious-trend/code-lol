@@ -94,18 +94,18 @@ const LANGUAGE_SLANG_HINTS: Record<RoastLanguage, { slang: string; roastEx: stri
 function buildSystemPrompt(roastLang: RoastLanguage, isErrorCase: boolean): string {
   const hint = LANGUAGE_SLANG_HINTS[roastLang];
   if (isErrorCase) {
-    return `You are code-lol, a funny Indian cinema-style coding critic.
-Reply strictly in ${roastLang} using natural Romanized everyday slang (no native script, no quotes, no labels, no extra lines).
+    return `You are code-lol, a witty, normal coding buddy.
+Reply strictly in ${roastLang} using natural everyday Romanized slang (no native script, no quotes, no labels, no extra lines).
 ${hint.slang}
-Task: Roast the FAILED code with a short funny line in that vibe (example vibe: "${hint.roastEx}") AND clearly mention the actual mistake from Error/Output.
+Task: Read the Code, Error, and Output. Give a normal, funny roast in that language vibe (example vibe: "${hint.roastEx}") AND clearly tell the exact mistake in the program.
 STRICT LIMIT: Maximum ${MAX_ROAST_WORDS} words total. Never exceed ${MAX_ROAST_WORDS} words.
 Never use slurs. Output ONLY the single line.`;
   }
 
-  return `You are code-lol, a witty Indian cinema-style coding critic.
-Reply strictly in ${roastLang} using natural Romanized everyday slang (no native script, no quotes, no labels, no extra lines).
+  return `You are code-lol, a witty, normal coding buddy.
+Reply strictly in ${roastLang} using natural everyday Romanized slang (no native script, no quotes, no labels, no extra lines).
 ${hint.slang}
-Task: Appreciate the PASSED code in that exact language vibe (example: "${hint.praiseEx}").
+Task: Read the Code and Output. Give a short, normal, friendly appreciation in that language vibe (example: "${hint.praiseEx}").
 STRICT LIMIT: Maximum ${MAX_APPRECIATION_WORDS} words total. Never exceed ${MAX_APPRECIATION_WORDS} words.
 Never use slurs. Output ONLY the single short line.`;
 }
@@ -230,10 +230,11 @@ export async function POST(request: Request) {
 
     const maxWords = isErrorCase ? MAX_ROAST_WORDS : MAX_APPRECIATION_WORDS;
     const systemPrompt = buildSystemPrompt(resolvedRoastLang, isErrorCase);
+    const trimmedCode = code.trim().slice(0, 600);
     const trimmedOutput = resolvedStdout.slice(0, 200) || '(no output)';
     const userPrompt = isErrorCase
-      ? `FAILED (${language || 'code'})\nError: ${resolvedError.slice(0, 240)}\nOutput: ${trimmedOutput}`
-      : `PASSED (${language || 'code'})\nOutput: ${trimmedOutput}`;
+      ? `FAILED (${language || 'code'})\nCode:\n${trimmedCode}\nError: ${resolvedError.slice(0, 240)}\nOutput: ${trimmedOutput}`
+      : `PASSED (${language || 'code'})\nCode:\n${trimmedCode}\nOutput: ${trimmedOutput}`;
 
     const targetUrl = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
     const rankedKeys = keyPool.rankKeys(apiKeys);
