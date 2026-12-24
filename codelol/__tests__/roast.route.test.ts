@@ -376,4 +376,46 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
       global.fetch = prevFetch;
     }
   });
+
+  it('replaces error-echoing technical roasts with a fluent native reference dialogue while keeping AI English hint', async () => {
+    const prevKeys = process.env.NVIDIA_API_KEYS;
+    const prevFetch = global.fetch;
+    process.env.NVIDIA_API_KEYS = 'key-guard';
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content:
+                "ROAST: Missing close quote, string left hangin' dude!\nHINT: Close the double quote at the end of your print statement.",
+            },
+          },
+        ],
+      }),
+    }) as unknown as typeof fetch;
+
+    try {
+      const res = await POST(
+        createRequest({
+          code: 'print("hello)',
+          stdout: '',
+          error: 'SyntaxError: unterminated string literal',
+          passed: false,
+          language: 'python',
+          roastLang: 'Tamil (Tanglish)',
+        })
+      );
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.roast).not.toMatch(/missing|quote|string/i);
+      expect(data.hint).toBe('Close the double quote at the end of your print statement.');
+    } finally {
+      if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
+      else process.env.NVIDIA_API_KEYS = prevKeys;
+      global.fetch = prevFetch;
+    }
+  });
 });

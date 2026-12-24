@@ -174,6 +174,21 @@ const REFERENCE_DIALOGUES: Record<RoastLanguage, { failed: string[]; passed: str
   },
 };
 
+const TECHNICAL_ROAST_LEAK_RE =
+  /\b(missing|quote|quotes|string|colon|semicolon|bracket|brackets|parenthes\w*|indent\w*|syntax\w*|traceback|unterminated|unexpected|undefined|variable|exception|typeerror|nameerror|valueerror|keyerror|zerodivision\w*|division by zero)\b/i;
+
+function pickFreshReferenceDialogue(
+  roastLang: RoastLanguage,
+  isErrorCase: boolean,
+  recentRoasts: string[]
+): string {
+  const pool = REFERENCE_DIALOGUES[roastLang][isErrorCase ? 'failed' : 'passed'];
+  const recentSet = new Set(recentRoasts.map((r) => r.trim().toLowerCase()));
+  const fresh = pool.filter((line) => !recentSet.has(line.trim().toLowerCase()));
+  const source = fresh.length > 0 ? fresh : pool;
+  return source[Math.floor(Math.random() * source.length)];
+}
+
 function buildSystemPrompt(
   roastLang: RoastLanguage,
   isErrorCase: boolean,
@@ -196,6 +211,7 @@ RULES FOR "roast" (Language: ${roastLang}, Status: ${status}):
 - Speak strictly in natural, fluent, everyday TALKABLE Romanized slang (the exact way college friends, strict teachers, or Indian parents roast out loud).
 - NEVER translate English insults word-for-word. NEVER use formal, textbook, or literary words. Broken/stiff grammar is strictly forbidden.
 - NO technical error explanations inside "roast", NO hashtags, NO emojis, NO explaining the joke.
+- CRITICAL: Do NOT mention or roast the specific error message, output text, line number, quote, colon, bracket, semicolon, string, or variable name inside "roast". Roast ONLY their coding skills/logic like the reference dialogues below.
 - If you are unsure how to phrase a new joke fluently in ${roastLang}, use or lightly remix one of the reference dialogues below so it always sounds 100% natural.
 - Keep it harsh, savage, and funny about their coding skills/logic—no slurs, no hate speech, no self-harm jokes.
 - Length: 1 short, hard-hitting sentence (5 to ${MAX_ROAST_WORDS} words).
@@ -389,9 +405,13 @@ export async function POST(request: Request) {
 
         if (result.text) {
           keyPool.recordSuccess(apiKey);
+          const finalRoast =
+            isErrorCase && TECHNICAL_ROAST_LEAK_RE.test(result.text)
+              ? pickFreshReferenceDialogue(resolvedRoastLang, true, recentRoasts)
+              : result.text;
           return NextResponse.json({
-            roast: result.text,
-            message: result.text,
+            roast: finalRoast,
+            message: finalRoast,
             hint: result.hint,
             fix: '',
             mood: isErrorCase ? 'facepalm' : 'happy',
