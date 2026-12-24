@@ -17,8 +17,6 @@ import {
   Clock,
   Copy,
   Crown,
-  MessageSquare,
-  Send,
   Share2,
   Swords,
   XCircle,
@@ -34,14 +32,6 @@ import { RoastCard } from '@/components/RoastCard';
 import { useMemeSound } from '@/hooks/useMemeSound';
 
 import { createClient } from '@/lib/supabase/client';
-
-interface BattleChatMsg {
-  id: string;
-  senderId: string;
-  senderName: string;
-  text: string;
-  ts: number;
-}
 
 export default function BattleRoomPage() {
   const params = useParams();
@@ -61,13 +51,6 @@ export default function BattleRoomPage() {
   const [humorPref, setHumorPref] = useState<'general' | 'tamil'>('general');
   const { isRoasting, roastStatus, roastData, roastError, handleRoast, clearRoast } = useRoast();
   const { playMemeSound } = useMemeSound();
-
-  // Ephemeral in-battle chat (disappears automatically when battle finishes)
-  const [chatMessages, setChatMessages] = useState<BattleChatMsg[]>([]);
-  const [chatInput, setChatInput] = useState('');
-  const chatChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
-  const chatEndRef = useRef<HTMLDivElement>(null);
-  const chatSeqRef = useRef(0);
 
   // Room invite link copy state for waiting room
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -143,63 +126,6 @@ export default function BattleRoomPage() {
       await navigator.clipboard.writeText(`${window.location.origin}/battle/${battle.room_code}`);
       setCopiedInvite(true);
       setTimeout(() => setCopiedInvite(false), 2000);
-    } catch {}
-  };
-
-  // Ephemeral Realtime Broadcast chat for this battle room (auto-clears on finish)
-  useEffect(() => {
-    if (!battle?.room_code || battle.status === 'finished') {
-      setChatMessages([]);
-      return;
-    }
-
-    const channel = supabase.channel(`battle-chat:${battle.room_code}`, {
-      config: { broadcast: { self: false } },
-    });
-
-    channel
-      .on('broadcast', { event: 'chat' }, ({ payload }) => {
-        if (payload && typeof payload.text === 'string') {
-          setChatMessages((prev) => [...prev.slice(-49), payload as BattleChatMsg]);
-        }
-      })
-      .subscribe();
-
-    chatChannelRef.current = channel;
-    return () => {
-      supabase.removeChannel(channel);
-      chatChannelRef.current = null;
-    };
-  }, [battle?.room_code, battle?.status, supabase]);
-
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [chatMessages]);
-
-  const handleSendChat = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = chatInput.trim();
-    if (!trimmed || !battle || battle.status === 'finished') return;
-
-    const senderName = myParticipantRecord?.profiles?.display_name || 'Player';
-    chatSeqRef.current += 1;
-    const msg: BattleChatMsg = {
-      id: `chat-${chatSeqRef.current}`,
-      senderId: currentUserId || 'guest',
-      senderName,
-      text: trimmed,
-      ts: chatSeqRef.current,
-    };
-
-    setChatInput('');
-    setChatMessages((prev) => [...prev.slice(-49), msg]);
-
-    try {
-      await chatChannelRef.current?.send({
-        type: 'broadcast',
-        event: 'chat',
-        payload: msg,
-      });
     } catch {}
   };
 
@@ -733,50 +659,6 @@ let _log = [];
                 to {battle.max_players} players.
               </p>
             </div>
-
-            {/* Ephemeral Waiting Room Chat */}
-            <div className="mt-4 w-full rounded-card border border-line bg-surface p-4 text-left shadow-card">
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-label font-medium text-muted">
-                  <MessageSquare size={14} className="text-accent-strong" aria-hidden="true" />
-                  Arena chat
-                </span>
-                <span className="text-label text-muted">Clears when match ends</span>
-              </div>
-              <div className="mb-3 h-28 space-y-1.5 overflow-y-auto pr-1 text-small">
-                {chatMessages.length === 0 ? (
-                  <p className="italic text-muted">No messages yet. Say hi before the match starts!</p>
-                ) : (
-                  chatMessages.map((m) => (
-                    <div key={m.id} className="rounded-control border border-line bg-background px-2.5 py-1.5">
-                      <span className="font-semibold text-accent-strong">{m.senderName}: </span>
-                      <span className="text-foreground">{m.text}</span>
-                    </div>
-                  ))
-                )}
-                <div ref={chatEndRef} />
-              </div>
-              <form onSubmit={handleSendChat} className="flex gap-2">
-                <label htmlFor="waiting-chat-input" className="sr-only">
-                  Message combatants
-                </label>
-                <input
-                  id="waiting-chat-input"
-                  type="text"
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Message combatants..."
-                  className="focus-ring min-h-11 flex-1 rounded-control border border-line bg-background px-3 py-1.5 text-small text-foreground placeholder:text-faint"
-                />
-                <button
-                  type="submit"
-                  className={buttonClasses({ variant: 'secondary', size: 'sm' })}
-                >
-                  <Send size={13} aria-hidden="true" />
-                  <span>Send</span>
-                </button>
-              </form>
-            </div>
           </div>
         </div>
       )}
@@ -993,50 +875,6 @@ let _log = [];
             <div className="mt-4 rounded-control border border-line bg-background p-3">
               <span className="mb-1 block text-label font-medium text-muted">Objective</span>
               <p className="text-small font-medium text-foreground">{problem?.title}</p>
-            </div>
-
-            {/* Ephemeral In-Battle Chat */}
-            <div className="mt-4 flex flex-col rounded-card border border-line bg-background p-3">
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-label font-medium text-muted">
-                  <MessageSquare size={13} className="text-accent-strong" aria-hidden="true" />
-                  Battle chat
-                </span>
-                <span className="text-label text-muted">Auto-clears</span>
-              </div>
-              <div className="mb-2.5 h-36 space-y-1.5 overflow-y-auto pr-1 text-small">
-                {chatMessages.length === 0 ? (
-                  <p className="italic text-muted">Send a quick message to opponents...</p>
-                ) : (
-                  chatMessages.map((m) => (
-                    <div key={m.id} className="rounded-control border border-line bg-surface px-2.5 py-1.5">
-                      <span className="font-semibold text-accent-strong">{m.senderName}: </span>
-                      <span className="text-foreground">{m.text}</span>
-                    </div>
-                  ))
-                )}
-                <div ref={chatEndRef} />
-              </div>
-              <form onSubmit={handleSendChat} className="flex gap-1.5">
-                <label htmlFor="battle-chat-input" className="sr-only">
-                  Type battle message
-                </label>
-                <input
-                  id="battle-chat-input"
-                  type="text"
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Type message..."
-                  className="focus-ring min-h-11 min-w-0 flex-1 rounded-control border border-line bg-surface px-2.5 py-1.5 text-small text-foreground placeholder:text-faint"
-                />
-                <button
-                  type="submit"
-                  aria-label="Send battle message"
-                  className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'shrink-0' })}
-                >
-                  <Send size={13} aria-hidden="true" />
-                </button>
-              </form>
             </div>
           </aside>
         </div>
