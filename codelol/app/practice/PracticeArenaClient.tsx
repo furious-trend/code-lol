@@ -1070,6 +1070,7 @@ console.log(JSON.stringify(_results));
             }
             humorPref={humorPref}
             runTrigger={runTrigger}
+            onEnded={() => clearRoast()}
           />
         </div>
       </div>

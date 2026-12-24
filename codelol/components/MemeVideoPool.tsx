@@ -27,6 +27,8 @@ interface MemeVideoPoolProps {
   humorPref?: string;
   /** Increment on every Run Code click so missing/failed slots refill during compile */
   runTrigger?: number;
+  /** Called once when the active meme video finishes playing */
+  onEnded?: () => void;
   className?: string;
 }
 
@@ -34,6 +36,7 @@ export function MemeVideoPool({
   activeSlot,
   humorPref = 'general',
   runTrigger = 0,
+  onEnded,
   className = 'h-auto max-h-[300px] w-full object-contain',
 }: MemeVideoPoolProps) {
   const [slots, setSlots] = useState<Record<MemeSlotKind, SlotState>>({
@@ -42,6 +45,7 @@ export function MemeVideoPool({
   });
   const [isBuffering, setIsBuffering] = useState(false);
   const [needsUnmuteTap, setNeedsUnmuteTap] = useState(false);
+  const [hasEnded, setHasEnded] = useState(false);
 
   const videoRefs = useRef<Record<MemeSlotKind, HTMLVideoElement | null>>({
     roast: null,
@@ -154,6 +158,7 @@ export function MemeVideoPool({
   useEffect(() => {
     if (runTrigger <= 0) return;
     initializedRef.current = true;
+    setHasEnded(false);
     populateMissingSlots(humorPrefRef.current, false);
   }, [runTrigger, populateMissingSlots]);
 
@@ -173,6 +178,7 @@ export function MemeVideoPool({
         ...prev,
         [prevActive]: { ...prev[prevActive], dirty: true },
       }));
+      setHasEnded(false);
     }
 
     clearReplacementTimer();
@@ -180,6 +186,11 @@ export function MemeVideoPool({
     if (!activeSlot) {
       setIsBuffering(false);
       setNeedsUnmuteTap(false);
+      setHasEnded(false);
+      return;
+    }
+
+    if (hasEnded) {
       return;
     }
 
@@ -246,7 +257,7 @@ export function MemeVideoPool({
     return () => {
       clearReplacementTimer();
     };
-  }, [activeSlot, slots, clearReplacementTimer, populateMissingSlots, rotateDirtySlots]);
+  }, [activeSlot, slots, hasEnded, clearReplacementTimer, populateMissingSlots, rotateDirtySlots]);
 
   const handleSlotError = (kind: MemeSlotKind) => {
     setSlots((prev) => {
@@ -279,8 +290,39 @@ export function MemeVideoPool({
     });
   };
 
+  const handleSlotEnded = useCallback((kind: MemeSlotKind) => {
+    const video = videoRefs.current[kind];
+    if (video) {
+      video.pause();
+      video.muted = true;
+    }
+    setHasEnded(true);
+    setIsBuffering(false);
+    setNeedsUnmuteTap(false);
+    // Rotate the finished slot to the next unseen meme from the shuffle bag
+    setSlots((prev) => {
+      const current = prev[kind];
+      const exclude = new Set(failedUrlsRef.current);
+      if (current.url) exclude.add(current.url);
+      const nextUrl = pickSlotVideoUrl(kind, humorPrefRef.current, exclude);
+      return {
+        ...prev,
+        [kind]: {
+          url: nextUrl,
+          retries: 0,
+          failed: !nextUrl,
+          dirty: false,
+        },
+      };
+    });
+    onEnded?.();
+  }, [onEnded]);
+
   const activeIsVisible =
-    activeSlot !== null && Boolean(slots[activeSlot].url) && !slots[activeSlot].failed;
+    !hasEnded &&
+    activeSlot !== null &&
+    Boolean(slots[activeSlot].url) &&
+    !slots[activeSlot].failed;
 
   return (
     <div
@@ -308,9 +350,8 @@ export function MemeVideoPool({
               videoRefs.current[kind] = el;
             }}
             src={slot.url || undefined}
-            muted={!isActive}
+            muted={!isActive || hasEnded}
             playsInline
-            loop
             preload="auto"
             disablePictureInPicture
             controlsList="nodownload nofullscreen noremoteplayback"
@@ -318,19 +359,24 @@ export function MemeVideoPool({
             aria-label={kind === 'roast' ? 'Bugsy roast reaction video' : 'Bugsy appreciation reaction video'}
             className={className}
             style={
-              isActive
+              isActive && !hasEnded
                 ? { position: 'relative', opacity: 1, pointerEvents: 'auto' }
                 : { position: 'absolute', opacity: 0, pointerEvents: 'none', inset: 0 }
             }
             onCanPlay={() => {
-              if (isActive) {
+              if (isActive && !hasEnded) {
                 setIsBuffering(false);
               }
             }}
             onCanPlayThrough={() => {
-              if (isActive) {
+              if (isActive && !hasEnded) {
                 setIsBuffering(false);
                 rotateDirtySlots(kind);
+              }
+            }}
+            onEnded={() => {
+              if (isActive) {
+                handleSlotEnded(kind);
               }
             }}
             onError={() => {

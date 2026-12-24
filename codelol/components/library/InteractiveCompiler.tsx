@@ -550,6 +550,7 @@ export function InteractiveCompiler({
         }
         humorPref={activeHumorPref}
         runTrigger={runTrigger}
+        onEnded={clearRoast}
       />
     </div>
   );

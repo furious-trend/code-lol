@@ -10,6 +10,7 @@ interface ReactionMediaProps {
   src: string;
   alt: string;
   className?: string;
+  onEnded?: () => void;
 }
 
 export function isVideoUrl(url: string): boolean {
@@ -21,7 +22,7 @@ export function toPlayableMediaUrl(url: string): string {
   return normalizeMemeVideoUrl(url);
 }
 
-export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
+export function ReactionMedia({ src, alt, className, onEnded }: ReactionMediaProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const isVideo = isVideoUrl(src);
   const playableSrc = isVideo ? toPlayableMediaUrl(src) : src;
@@ -100,7 +101,6 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
           autoPlay
           muted
           playsInline
-          loop
           preload="auto"
           disablePictureInPicture
           controlsList="nodownload nofullscreen noremoteplayback"
@@ -110,6 +110,10 @@ export function ReactionMedia({ src, alt, className }: ReactionMediaProps) {
           onCanPlay={() => {
             setIsVideoReady(true);
             syncPlayAndAudio();
+          }}
+          onEnded={() => {
+            setHasFinished(true);
+            onEnded?.();
           }}
           onError={() => setHasError(true)}
         />

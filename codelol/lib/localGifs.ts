@@ -37,11 +37,11 @@ function readPersistedBag(key: string): ShuffleBagState | null {
   if (memoryBags.has(key)) {
     return memoryBags.get(key) || null;
   }
-  if (typeof window === 'undefined' || !window.sessionStorage) {
+  if (typeof window === 'undefined' || !window.localStorage) {
     return null;
   }
   try {
-    const raw = window.sessionStorage.getItem(SHUFFLE_BAG_STORAGE_KEY);
+    const raw = window.localStorage.getItem(SHUFFLE_BAG_STORAGE_KEY);
     if (!raw) return null;
     const all = JSON.parse(raw) as Record<string, ShuffleBagState>;
     const entry = all?.[key];
@@ -57,14 +57,14 @@ function readPersistedBag(key: string): ShuffleBagState | null {
 
 function persistBag(key: string, state: ShuffleBagState): void {
   memoryBags.set(key, state);
-  if (typeof window === 'undefined' || !window.sessionStorage) {
+  if (typeof window === 'undefined' || !window.localStorage) {
     return;
   }
   try {
-    const raw = window.sessionStorage.getItem(SHUFFLE_BAG_STORAGE_KEY);
+    const raw = window.localStorage.getItem(SHUFFLE_BAG_STORAGE_KEY);
     const all = raw ? (JSON.parse(raw) as Record<string, ShuffleBagState>) : {};
     all[key] = state;
-    window.sessionStorage.setItem(SHUFFLE_BAG_STORAGE_KEY, JSON.stringify(all));
+    window.localStorage.setItem(SHUFFLE_BAG_STORAGE_KEY, JSON.stringify(all));
   } catch {
     // Ignore storage write errors
   }
