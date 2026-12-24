@@ -1,6 +1,7 @@
-// agent-notes: { ctx: "2-slot MP4 meme pool selection and URL normalization helpers for instant playback", deps: ["@/lib/localGifs"], state: "active", last: "antigravity@2026-12-22" }
+// agent-notes: { ctx: "2-slot MP4 meme pool selection using a Fisher-Yates shuffle bag and URL normalization for instant non-repeating playback", deps: ["@/lib/localGifs", "@/lib/humorLanguages"], state: "active", last: "antigravity@2026-12-24" }
 
-import { getMemePool } from '@/lib/localGifs';
+import { getMemePool, pickFromShuffleBag } from '@/lib/localGifs';
+import { normalizeHumorPreference } from '@/lib/humorLanguages';
 
 export type MemeSlotKind = 'roast' | 'appreciate';
 
@@ -24,8 +25,9 @@ export function normalizeMemeVideoUrl(url: string): string {
 }
 
 /**
- * Pick a single random MP4 URL for the given slot ('roast' or 'appreciate')
- * and humor language, avoiding any URLs in `excludeUrls` when alternatives exist.
+ * Pick the next unseen MP4 URL for the given slot ('roast' or 'appreciate')
+ * and humor language using a shuffle bag, avoiding any URLs in `excludeUrls`
+ * when alternatives exist so memes don't repeat.
  */
 export function pickSlotVideoUrl(
   slot: MemeSlotKind,
@@ -33,19 +35,13 @@ export function pickSlotVideoUrl(
   excludeUrls?: ReadonlySet<string>
 ): string {
   const isCorrect = slot === 'appreciate';
-  const pool = getMemePool(isCorrect, humorPref)
+  const normalizedPref = normalizeHumorPreference(humorPref);
+  const pool = getMemePool(isCorrect, normalizedPref)
     .map(normalizeMemeVideoUrl)
     .filter((u) => {
       const clean = u.split('?')[0].split('#')[0].toLowerCase();
       return clean.endsWith('.mp4') || clean.endsWith('.webm') || clean.endsWith('.mov');
     });
 
-  if (pool.length === 0) return '';
-
-  const candidates = excludeUrls && excludeUrls.size > 0
-    ? pool.filter((u) => !excludeUrls.has(u))
-    : pool;
-
-  const source = candidates.length > 0 ? candidates : pool;
-  return source[Math.floor(Math.random() * source.length)];
+  return pickFromShuffleBag(`slot:${normalizedPref}:${slot}`, pool, excludeUrls);
 }

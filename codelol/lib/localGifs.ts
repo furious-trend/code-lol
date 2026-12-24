@@ -1,4 +1,4 @@
-// agent-notes: { ctx: "Helper to select Hugging Face MP4 reaction memes by humor preference and right/wrong outcome", deps: ["./memeManifest.json", "./humorLanguages"], state: active, last: "antigravity@2026-12-18" }
+// agent-notes: { ctx: "Helper to select Hugging Face MP4 reaction memes using a per-language/mood Fisher-Yates shuffle bag so memes never repeat back-to-back", deps: ["./memeManifest.json", "./humorLanguages"], state: active, last: "antigravity@2026-12-24" }
 import memeManifest from './memeManifest.json';
 import { normalizeHumorPreference } from './humorLanguages';
 import type { HumorPreference } from './python/types';
@@ -14,6 +14,110 @@ const PREF_TO_DATASET_LANG: Record<HumorPreference, DatasetLang> = {
   telugu: 'telugu',
   hindi: 'hindi',
 };
+
+const SHUFFLE_BAG_STORAGE_KEY = 'codelol_meme_shuffle_bags_v1';
+
+interface ShuffleBagState {
+  remaining: string[];
+  lastUrl: string;
+}
+
+const memoryBags = new Map<string, ShuffleBagState>();
+
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function readPersistedBag(key: string): ShuffleBagState | null {
+  if (memoryBags.has(key)) {
+    return memoryBags.get(key) || null;
+  }
+  if (typeof window === 'undefined' || !window.sessionStorage) {
+    return null;
+  }
+  try {
+    const raw = window.sessionStorage.getItem(SHUFFLE_BAG_STORAGE_KEY);
+    if (!raw) return null;
+    const all = JSON.parse(raw) as Record<string, ShuffleBagState>;
+    const entry = all?.[key];
+    if (entry && Array.isArray(entry.remaining)) {
+      memoryBags.set(key, entry);
+      return entry;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return null;
+}
+
+function persistBag(key: string, state: ShuffleBagState): void {
+  memoryBags.set(key, state);
+  if (typeof window === 'undefined' || !window.sessionStorage) {
+    return;
+  }
+  try {
+    const raw = window.sessionStorage.getItem(SHUFFLE_BAG_STORAGE_KEY);
+    const all = raw ? (JSON.parse(raw) as Record<string, ShuffleBagState>) : {};
+    all[key] = state;
+    window.sessionStorage.setItem(SHUFFLE_BAG_STORAGE_KEY, JSON.stringify(all));
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
+/**
+ * Picks the next unseen URL from a per-key Fisher-Yates shuffle bag.
+ * Guarantees every unique URL in `pool` is shown once before any URL repeats,
+ * and avoids back-to-back repeats across reshuffles and page navigations.
+ */
+export function pickFromShuffleBag(
+  bagKey: string,
+  pool: string[],
+  excludeUrls?: ReadonlySet<string>
+): string {
+  const uniquePool = Array.from(new Set(pool));
+  if (uniquePool.length === 0) return '';
+  if (uniquePool.length === 1) return uniquePool[0];
+
+  const validSet = new Set(uniquePool);
+  const existing = readPersistedBag(bagKey);
+  let remaining = (existing?.remaining || []).filter((u) => validSet.has(u));
+  const lastUrl = existing?.lastUrl || '';
+
+  if (remaining.length === 0) {
+    remaining = shuffleArray(uniquePool);
+    // Prevent repeating the very last shown meme right after reshuffling
+    if (lastUrl && remaining[0] === lastUrl) {
+      const swapIdx = 1 + Math.floor(Math.random() * (remaining.length - 1));
+      [remaining[0], remaining[swapIdx]] = [remaining[swapIdx], remaining[0]];
+    }
+  }
+
+  let pickIdx = 0;
+  if (excludeUrls && excludeUrls.size > 0) {
+    const foundIdx = remaining.findIndex((u) => !excludeUrls.has(u));
+    if (foundIdx !== -1) {
+      pickIdx = foundIdx;
+    } else {
+      // All remaining items are excluded — refill from non-excluded items in full pool
+      const freshCandidates = uniquePool.filter((u) => !excludeUrls.has(u));
+      if (freshCandidates.length > 0) {
+        const picked = shuffleArray(freshCandidates)[0];
+        persistBag(bagKey, { remaining, lastUrl: picked });
+        return picked;
+      }
+    }
+  }
+
+  const [picked] = remaining.splice(pickIdx, 1);
+  persistBag(bagKey, { remaining, lastUrl: picked });
+  return picked;
+}
 
 /**
  * Returns the pool of reaction meme URLs for a given outcome and humor language.
@@ -31,11 +135,11 @@ export function getMemePool(
   const englishPool = memeManifest.english[mood] ?? [];
 
   if (datasetLang === 'english') {
-    return englishPool;
+    return Array.from(new Set(englishPool));
   }
 
   const regionalPool = memeManifest[datasetLang]?.[mood] ?? [];
-  return [...regionalPool, ...englishPool];
+  return Array.from(new Set([...regionalPool, ...englishPool]));
 }
 
 export const tamilHappyGifs = getMemePool(true, 'tamil');
@@ -43,23 +147,12 @@ export const tamilRoastingGifs = getMemePool(false, 'tamil');
 export const generalHappyGifs = getMemePool(true, 'general');
 export const generalRoastingGifs = getMemePool(false, 'general');
 
-let lastGifIndex = -1;
-
 export function getResultGif(
   isCorrect: boolean,
   humorPref: HumorPreference | string = 'general'
 ): string {
-  const pool = getMemePool(isCorrect, humorPref);
-  if (pool.length === 0) {
-    return '';
-  }
-
-  let randomIndex = Math.floor(Math.random() * pool.length);
-  if (pool.length > 1) {
-    while (randomIndex === lastGifIndex) {
-      randomIndex = Math.floor(Math.random() * pool.length);
-    }
-  }
-  lastGifIndex = randomIndex;
-  return pool[randomIndex];
+  const normalizedPref = normalizeHumorPreference(humorPref);
+  const mood: MemeMood = isCorrect ? 'right' : 'wrong';
+  const pool = getMemePool(isCorrect, normalizedPref);
+  return pickFromShuffleBag(`gif:${normalizedPref}:${mood}`, pool);
 }
