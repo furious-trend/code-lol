@@ -28,9 +28,10 @@ interface ChatCompletionResponse {
   }>;
 }
 
-const MAX_RESPONSE_WORDS = 8;
+const MAX_ROAST_WORDS = 9;
+const MAX_APPRECIATION_WORDS = 5;
 
-function clampToMaxWords(raw: string, maxWords = MAX_RESPONSE_WORDS): string {
+function clampToMaxWords(raw: string, maxWords: number): string {
   const firstLine = raw
     .split(/\r?\n/)
     .map((line) =>
@@ -46,7 +47,7 @@ function clampToMaxWords(raw: string, maxWords = MAX_RESPONSE_WORDS): string {
   if (words.length <= maxWords) return firstLine;
 
   const sliced = words.slice(0, maxWords);
-  // Prefer ending on a complete sentence boundary within the 8-word cap
+  // Prefer ending on a complete sentence boundary within the word cap
   let lastPunctIdx = -1;
   for (let i = 0; i < sliced.length; i++) {
     if (/[.!?]$/.test(sliced[i])) lastPunctIdx = i;
@@ -57,26 +58,56 @@ function clampToMaxWords(raw: string, maxWords = MAX_RESPONSE_WORDS): string {
   return sliced.join(' ');
 }
 
-const LANGUAGE_SLANG_HINTS: Record<RoastLanguage, string> = {
-  'Tamil (Tanglish)': 'Use Tamil slang words like da, machi, bro, semma, thalaiva, mass (ONLY Tamil, NO Hindi/Telugu/Kannada/Malayalam).',
-  'Telugu (Tenglish)': 'Use Telugu slang words like mawa, ra, babu, bro, keka, adurs (ONLY Telugu, NO Tamil/Hindi/Kannada/Malayalam).',
-  'Hindi (Hinglish)': 'Use Hindi slang words like bhai, yaar, dost, mast, badhiya (ONLY Hindi, NO Tamil/Telugu/Kannada/Malayalam).',
-  'Kannada (Kanglish)': 'Use Kannada slang words like guru, maga, bro, sakkath, super (ONLY Kannada, NO Tamil/Telugu/Hindi/Malayalam).',
-  'Malayalam (Manglish)': 'Use Malayalam slang words like aliya, macha, mone, pwoli, adipoli (ONLY Malayalam, NO Tamil/Telugu/Hindi/Kannada).',
-  English: 'Use clean, witty Gen-Z English only (no Indian regional slang).',
+const LANGUAGE_SLANG_HINTS: Record<RoastLanguage, { slang: string; roastEx: string; praiseEx: string }> = {
+  'Tamil (Tanglish)': {
+    slang: 'Use natural Tamil Tanglish slang ONLY (no Hindi/Telugu/Kannada/Malayalam).',
+    roastEx: 'Onna padika vachathuku naalu madu vangidalam',
+    praiseEx: 'Periya alu tha nenga!',
+  },
+  'Telugu (Tenglish)': {
+    slang: 'Use natural Telugu Tenglish slang ONLY (no Tamil/Hindi/Kannada/Malayalam).',
+    roastEx: 'Idhi code ah leka comedy ah?',
+    praiseEx: 'Mass ra mawa!',
+  },
+  'Hindi (Hinglish)': {
+    slang: 'Use natural Hindi Hinglish slang ONLY (no Tamil/Telugu/Kannada/Malayalam).',
+    roastEx: 'Beta tumse na ho payega',
+    praiseEx: 'Kya baat hai boss!',
+  },
+  'Kannada (Kanglish)': {
+    slang: 'Use natural Kannada Kanglish slang ONLY (no Tamil/Telugu/Hindi/Malayalam).',
+    roastEx: 'Yen guru compiler altha ide',
+    praiseEx: 'Guru benki code!',
+  },
+  'Malayalam (Manglish)': {
+    slang: 'Use natural Malayalam Manglish slang ONLY (no Tamil/Telugu/Hindi/Kannada).',
+    roastEx: 'Mone ithokke enthu code aanu',
+    praiseEx: 'Pwoli macha mass!',
+  },
+  English: {
+    slang: 'Use clean, witty English ONLY (no Indian regional slang).',
+    roastEx: 'Even my toaster codes better',
+    praiseEx: 'Clean code, total legend!',
+  },
 };
 
-function buildSystemPrompt(roastLang: RoastLanguage): string {
-  const slangHint = LANGUAGE_SLANG_HINTS[roastLang];
-  return `You are code-lol, a witty coding critic.
+function buildSystemPrompt(roastLang: RoastLanguage, isErrorCase: boolean): string {
+  const hint = LANGUAGE_SLANG_HINTS[roastLang];
+  if (isErrorCase) {
+    return `You are code-lol, a funny Indian cinema-style coding critic.
 Reply strictly in ${roastLang} using natural Romanized everyday slang (no native script, no quotes, no labels, no extra lines).
-${slangHint}
-STRICT LIMIT: 1 complete sentence, 5 to 7 words total (never more than 8 words).
+${hint.slang}
+Task: Roast the FAILED code with a short funny line in that vibe (example vibe: "${hint.roastEx}") AND clearly mention the actual mistake from Error/Output.
+STRICT LIMIT: Maximum ${MAX_ROAST_WORDS} words total. Never exceed ${MAX_ROAST_WORDS} words.
+Never use slurs. Output ONLY the single line.`;
+  }
 
-If FAILED: read the Output/Error and roast that exact mistake sharply.
-If PASSED: read the Output and give a short, normal, friendly appreciation.
-
-Never use slurs. Output ONLY the single sentence.`;
+  return `You are code-lol, a witty Indian cinema-style coding critic.
+Reply strictly in ${roastLang} using natural Romanized everyday slang (no native script, no quotes, no labels, no extra lines).
+${hint.slang}
+Task: Appreciate the PASSED code in that exact language vibe (example: "${hint.praiseEx}").
+STRICT LIMIT: Maximum ${MAX_APPRECIATION_WORDS} words total. Never exceed ${MAX_APPRECIATION_WORDS} words.
+Never use slurs. Output ONLY the single short line.`;
 }
 
 async function callNvidiaApi(
@@ -84,7 +115,8 @@ async function callNvidiaApi(
   apiKey: string,
   model: string,
   systemPrompt: string,
-  userPrompt: string
+  userPrompt: string,
+  maxWords: number
 ): Promise<{ text: string | null; status: number }> {
   const payload: Record<string, unknown> = {
     model,
@@ -113,7 +145,7 @@ async function callNvidiaApi(
 
   const data = (await res.json()) as ChatCompletionResponse;
   const rawContent = data.choices?.[0]?.message?.content?.trim() || '';
-  const content = clampToMaxWords(rawContent);
+  const content = clampToMaxWords(rawContent, maxWords);
   return { text: content || null, status: res.status };
 }
 
@@ -191,12 +223,13 @@ export async function POST(request: Request) {
           ? resolvedStdout
           : 'None';
 
-    const isErrorCase = !resolvedPassed || (resolvedError && resolvedError !== 'None');
+    const isErrorCase = Boolean(!resolvedPassed || (resolvedError && resolvedError !== 'None'));
     const resolvedRoastLang: RoastLanguage = rawRoastLang
       ? normalizeRoastLanguage(rawRoastLang)
       : normalizeRoastLanguage(humorPref);
 
-    const systemPrompt = buildSystemPrompt(resolvedRoastLang);
+    const maxWords = isErrorCase ? MAX_ROAST_WORDS : MAX_APPRECIATION_WORDS;
+    const systemPrompt = buildSystemPrompt(resolvedRoastLang, isErrorCase);
     const trimmedOutput = resolvedStdout.slice(0, 200) || '(no output)';
     const userPrompt = isErrorCase
       ? `FAILED (${language || 'code'})\nError: ${resolvedError.slice(0, 240)}\nOutput: ${trimmedOutput}`
@@ -213,12 +246,12 @@ export async function POST(request: Request) {
       const apiKey = rankedKeys[i];
       keyPool.acquire(apiKey);
       try {
-        let result = await callNvidiaApi(targetUrl, apiKey, model, systemPrompt, userPrompt);
+        let result = await callNvidiaApi(targetUrl, apiKey, model, systemPrompt, userPrompt, maxWords);
 
         // Single-key mode: retry once after 1s on HTTP 429
         if (!isMultiKey && result.status === 429) {
           await new Promise((resolve) => setTimeout(resolve, 1000));
-          result = await callNvidiaApi(targetUrl, apiKey, model, systemPrompt, userPrompt);
+          result = await callNvidiaApi(targetUrl, apiKey, model, systemPrompt, userPrompt, maxWords);
         }
 
         if (result.text) {
