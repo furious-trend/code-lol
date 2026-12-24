@@ -234,7 +234,7 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
     }
   });
 
-  it('reads output/error and caps failed roast response to maximum 9 words on 1 line', async () => {
+  it('reads output/error and caps failed roast response to maximum 14 words on 1 line', async () => {
     const prevKeys = process.env.NVIDIA_API_KEYS;
     const prevFetch = global.fetch;
     process.env.NVIDIA_API_KEYS = 'key-cap';
@@ -248,7 +248,7 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
           choices: [
             {
               message: {
-                content: 'Line 1: One two three four five six seven eight nine ten eleven\nSecond line',
+                content: 'ROAST: One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen\nHINT: Avoid dividing by zero.',
               },
             },
           ],
@@ -270,13 +270,14 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
       );
       expect(res.status).toBe(200);
       const data = await res.json();
-      expect(data.message).toBe('One two three four five six seven eight nine');
-      expect(data.message.split(/\s+/).length).toBeLessThanOrEqual(9);
+      expect(data.message).toBe('One two three four five six seven eight nine ten eleven twelve thirteen fourteen');
+      expect(data.message.split(/\s+/).length).toBeLessThanOrEqual(14);
       expect(capturedBody).toContain('print(1/0)');
       expect(capturedBody).toContain('ZeroDivisionError: division by zero');
       expect(capturedBody).toContain('traceback here');
       expect(capturedBody).toContain('Old repeated Tamil roast line');
       expect(capturedBody).toContain('DO NOT repeat');
+      expect(capturedBody).toContain('Onna padika vachathuku naalu maadu vangirukalam!');
     } finally {
       if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
       else process.env.NVIDIA_API_KEYS = prevKeys;
@@ -284,7 +285,7 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
     }
   });
 
-  it('caps passed appreciation response to maximum 5 words', async () => {
+  it('caps passed appreciation response to maximum 10 words', async () => {
     const prevKeys = process.env.NVIDIA_API_KEYS;
     const prevFetch = global.fetch;
     process.env.NVIDIA_API_KEYS = 'key-praise';
@@ -298,7 +299,7 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
           choices: [
             {
               message: {
-                content: 'Periya alu tha nenga semma mass code bro',
+                content: 'Periya alu tha nenga semma mass code bro vera level thalaiva',
               },
             },
           ],
@@ -319,9 +320,9 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
       );
       expect(res.status).toBe(200);
       const data = await res.json();
-      expect(data.message).toBe('Periya alu tha nenga semma');
-      expect(data.message.split(/\s+/).length).toBeLessThanOrEqual(5);
-      expect(capturedBody).toContain('completely fresh');
+      expect(data.message).toBe('Periya alu tha nenga semma mass code bro vera level');
+      expect(data.message.split(/\s+/).length).toBeLessThanOrEqual(10);
+      expect(capturedBody).toContain('Periya aalu pah nee! Mass panita po.');
     } finally {
       if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
       else process.env.NVIDIA_API_KEYS = prevKeys;
@@ -329,7 +330,7 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
     }
   });
 
-  it('returns both AI roast and AI hint when the program fails', async () => {
+  it('returns both AI roast and AI hint in English when the program fails', async () => {
     const prevKeys = process.env.NVIDIA_API_KEYS;
     const prevFetch = global.fetch;
     process.env.NVIDIA_API_KEYS = 'key-hint';
@@ -344,7 +345,7 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
           choices: [
             {
               message: {
-                content: 'ROAST: Missing that colon bro?\nHINT: Add a colon at the end of your if line.',
+                content: 'ROAST: Onna padika vachathuku naalu maadu vangirukalam!\nHINT: Add a colon at the end of your if line.',
               },
             },
           ],
@@ -360,17 +361,15 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
           error: 'SyntaxError: expected ":"',
           passed: false,
           language: 'python',
-          roastLang: 'English',
+          roastLang: 'Tamil (Tanglish)',
         })
       );
       expect(res.status).toBe(200);
       const data = await res.json();
-      expect(data.roast).toBe('Missing that colon bro?');
+      expect(data.roast).toBe('Onna padika vachathuku naalu maadu vangirukalam!');
       expect(data.hint).toBe('Add a colon at the end of your if line.');
-      expect(capturedBody).toContain('HINT:');
-      expect(capturedBody).toContain('teacher');
-      expect(capturedBody).toContain('parent');
-      expect(capturedBody).toContain('HARSH');
+      expect(capturedBody).toContain('English ONLY');
+      expect(capturedBody).toContain('TALKABLE Romanized slang');
     } finally {
       if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
       else process.env.NVIDIA_API_KEYS = prevKeys;

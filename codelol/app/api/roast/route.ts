@@ -28,9 +28,9 @@ interface ChatCompletionResponse {
   }>;
 }
 
-const MAX_ROAST_WORDS = 9;
-const MAX_APPRECIATION_WORDS = 5;
-const MAX_HINT_WORDS = 16;
+const MAX_ROAST_WORDS = 14;
+const MAX_APPRECIATION_WORDS = 10;
+const MAX_HINT_WORDS = 18;
 
 function clampWordsOnly(raw: string, maxWords: number): string {
   const cleaned = raw
@@ -97,105 +97,135 @@ function parseRoastAndHint(
   };
 }
 
-const LANGUAGE_SLANG_HINTS: Record<RoastLanguage, { roast: string; praise: string }> = {
+const REFERENCE_DIALOGUES: Record<RoastLanguage, { failed: string[]; passed: string[] }> = {
   'Tamil (Tanglish)': {
-    roast:
-      'Write in real everyday Tamil Tanglish (Romanized Tamil grammar + words like da, dei, ma, enna, idhukka, padichittu, moodittu, waste, thala, velangum, fees). Example vibe: "Idhukka da fees katti padikkira, olunga paru!". NEVER write pure English. NO Hindi/Telugu/Kannada/Malayalam.',
-    praise:
-      'Write in real everyday Tamil Tanglish (Romanized Tamil like semma da, mass pannita, kalakkita, thalaiva, super ma, periya aalu). Example vibe: "Semma da, kalakkita thala!". NEVER write pure English. NO Hindi/Telugu/Kannada/Malayalam.',
+    failed: [
+      'Onna padika vachathuku naalu maadu vangirukalam!',
+      'Padi da parama, keyboard-ah vidru!',
+      'Idha code nu solluviya? Compiler-ey alugudhu!',
+      'Enna da kodumai idhu, empty file kooda idha vida better!',
+      'Ayyo kadavule, un brain-um compiler-um sandai podudhu!',
+    ],
+    passed: [
+      'Periya aalu pah nee! Mass panita po.',
+      'Neeya pah idhu? Verithanam!',
+      'Vera level thalaiva, compiler-ey salute pannudhu!',
+    ],
   },
   'Telugu (Tenglish)': {
-    roast:
-      'Write in real everyday Telugu Tenglish (Romanized Telugu grammar + words like ra, babu, enti, idhi, chadhuvuko, siggu, waste, mawa, sir, daddy). Example vibe: "Idhena ra nuvvu nerchukunna coding, siggu ledu!". NEVER write pure English. NO Tamil/Hindi/Kannada/Malayalam.',
-    praise:
-      'Write in real everyday Telugu Tenglish (Romanized Telugu like keka ra, adurs, super babu, racha, mass mawa, goppa). Example vibe: "Keka ra babu, adurs!". NEVER write pure English. NO Tamil/Hindi/Kannada/Malayalam.',
+    failed: [
+      'Idhi code ah leka comedy show ah ra babu?',
+      'Chaduvukokunda keyboard enduku ra pattukuntav?',
+      'Ee code chusi compiler kuda edusthundi!',
+      'Neeku coding radhu ra, quiet ga nidrapo!',
+    ],
+    passed: [
+      'Mass ra mama! Next level kottavu.',
+      'Thaggedhe le, keka code idi!',
+    ],
   },
   'Hindi (Hinglish)': {
-    roast:
-      'Write in real everyday Hindi Hinglish (Romanized Hindi grammar + words like beta, kya, sharam, padhai, tuition, pitaji, nalayak, bakwas, bekaar). Example vibe: "Beta iske liye tuition lagwaya tha kya?". NEVER write pure English. NO Tamil/Telugu/Kannada/Malayalam.',
-    praise:
-      'Write in real everyday Hindi Hinglish (Romanized Hindi like shabash beta, kamaal, gajab, ekdum mast, lajawab, wah). Example vibe: "Shabash beta, kamaal kar diya!". NEVER write pure English. NO Tamil/Telugu/Kannada/Malayalam.',
+    failed: [
+      'Bhai padhai chhod de, yeh tere bas ka nahi hai!',
+      'Yeh code likha hai ya compiler ka murder kiya hai?',
+      'Itna ganda logic dekha toh laptop ne bhi haar maan li!',
+      'Beta tumse na ho payega, book khol lo!',
+    ],
+    passed: [
+      'Kya baat hai boss, aag laga di!',
+      'Bawaal code likha hai bhai, full respect!',
+    ],
   },
   'Kannada (Kanglish)': {
-    roast:
-      'Write in real everyday Kannada Kanglish (Romanized Kannada grammar + words like maga, guru, yen, idhu, odu, thale, waste, sir, appa). Example vibe: "Idhu coding-aa maga, olle thale kettogide!". NEVER write pure English. NO Tamil/Telugu/Hindi/Malayalam.',
-    praise:
-      'Write in real everyday Kannada Kanglish (Romanized Kannada like sakkath maga, benki guru, mast, chindi, super kanappa). Example vibe: "Sakkath maga, benki code!". NEVER write pure English. NO Tamil/Telugu/Hindi/Malayalam.',
+    failed: [
+      'Yen guru idu, compiler kooda altha ide!',
+      'Code bariyo badlu niddhe maadidre chennagirtittu!',
+      'Ninna code nodi system-ey hang aagtha ide!',
+      'Odhko guru, idella ninna kaili aagalla!',
+    ],
+    passed: [
+      'Guru, benki code hakidya!',
+      'Sakkath aagide maga, mass!',
+    ],
   },
   'Malayalam (Manglish)': {
-    roast:
-      'Write in real everyday Malayalam Manglish (Romanized Malayalam grammar + words like mone, mole, enthuva, ithu, padikku, nanam, chatha, sir, achan). Example vibe: "Enthuva mone ithu, ithinano padichathu?". NEVER write pure English. NO Tamil/Telugu/Hindi/Kannada.',
-    praise:
-      'Write in real everyday Malayalam Manglish (Romanized Malayalam like pwoli mone, adipoli, kidilan, mass, muthe, kalakki). Example vibe: "Pwoli mone, kidilan code!". NEVER write pure English. NO Tamil/Telugu/Hindi/Kannada.',
+    failed: [
+      'Ninakku coding pattoolla mone, vere valla panikkum po!',
+      'Ninte code kandittu compiler-inu thala karangunnu!',
+      'Ithenthuva da ithu, empty file ithinekkal bhedam!',
+      'Padi da mone, keyboard thottal pora!',
+    ],
+    passed: [
+      'Pwoli mone, mass aakki!',
+      'Kalakki aliya, adipoli code!',
+    ],
   },
   English: {
-    roast:
-      'Write in crisp, dramatic English ONLY (strict teacher / disappointed parent tone, no Indian regional slang). Example vibe: "I paid tuition for THIS disaster?"',
-    praise:
-      'Write in crisp, proud English ONLY (proud teacher / hyped parent tone, no Indian regional slang). Example vibe: "Finally, pure genius at work!"',
+    failed: [
+      "I've seen smarter logic inside a broken toaster.",
+      'Did you write this code or drop your cat on the keyboard?',
+      'Even the compiler is begging for mercy right now.',
+      'Delete the file and try reading the textbook once.',
+    ],
+    passed: [
+      'Absolute cinema. Not a single bug in sight.',
+      'Clean, sharp, and deadly. Respect.',
+    ],
   },
 };
-
-const ROAST_ANGLES = [
-  'Strict angry school/college teacher questioning if they ever studied',
-  'Disappointed Indian parent comparing them to the topper kid next door',
-  'Dramatic mom/dad sighing about wasted tuition and college fees',
-  'Savage lab examiner ready to tear up their record book',
-  'Grumpy tuition sir losing patience over a silly mistake',
-  'Furious parent staring at their report card in disbelief',
-];
-
-const PRAISE_ANGLES = [
-  'Proud strict teacher finally smiling and giving full marks',
-  'Shocked happy parent bragging about their genius kid',
-  'Hyped tuition sir calling them the class topper',
-  'Delighted mentor giving a big thumbs up',
-  'Excited parent celebrating a clean 100/100 score',
-  'Impressed examiner nodding in genuine respect',
-];
-
-function pickRandomAngle(list: string[]): string {
-  return list[Math.floor(Math.random() * list.length)];
-}
 
 function buildSystemPrompt(
   roastLang: RoastLanguage,
   isErrorCase: boolean,
   recentRoasts: string[] = []
 ): string {
-  const langGuide = LANGUAGE_SLANG_HINTS[roastLang];
-  const angle = pickRandomAngle(isErrorCase ? ROAST_ANGLES : PRAISE_ANGLES);
+  const status = isErrorCase ? 'FAILED' : 'PASSED';
+  const refs = REFERENCE_DIALOGUES[roastLang][isErrorCase ? 'failed' : 'passed'];
+  const refBlock = refs.map((line) => `- "${line}"`).join('\n');
   const avoidBlock =
     recentRoasts.length > 0
       ? `\nDO NOT repeat, reuse, or closely paraphrase any of these recent lines:\n${recentRoasts
           .slice(-8)
-          .map((line) => `- ${line.slice(0, 80)}`)
+          .map((line) => `- ${line.slice(0, 100)}`)
           .join('\n')}`
       : '';
 
   if (isErrorCase) {
-    return `You are code-lol acting as a strict, dramatic teacher or Indian parent roasting a student's mistake.
-Selected Language: ${roastLang} (MANDATORY — write ROAST strictly in ${roastLang} Romanized native phrasing, no native script, no quotes).
-${langGuide.roast}
-Persona angle: ${angle}.
-Rules for ROAST:
-- Make it HARSH, savage, and genuinely funny like an angry teacher or disappointed parent scolding the student (never use slurs or profanity).
-- DO NOT sound like a compiler or program error message. Roast the student's carelessness, NOT dry technical syntax.
-- STRICT LIMIT: Maximum ${MAX_ROAST_WORDS} words.
-Rules for HINT:
-- Give a clear, helpful 1-line technical clue from the Code and Error to help them fix it (clue only, never full copy-paste code), max ${MAX_HINT_WORDS} words.
+    return `You are code-lol.
+RULES FOR "roast" (Language: ${roastLang}, Status: ${status}):
+- Speak strictly in natural, fluent, everyday TALKABLE Romanized slang (the exact way college friends, strict teachers, or Indian parents roast out loud).
+- NEVER translate English insults word-for-word. NEVER use formal, textbook, or literary words. Broken/stiff grammar is strictly forbidden.
+- NO technical error explanations inside "roast", NO hashtags, NO emojis, NO explaining the joke.
+- If you are unsure how to phrase a new joke fluently in ${roastLang}, use or lightly remix one of the reference dialogues below so it always sounds 100% natural.
+- Keep it harsh, savage, and funny about their coding skills/logic—no slurs, no hate speech, no self-harm jokes.
+- Length: 1 short, hard-hitting sentence (5 to ${MAX_ROAST_WORDS} words).
+- NO other regional languages. Strictly ${roastLang}.
+
+Reference dialogues for ${roastLang} (FAILED):
+${refBlock}
+
+RULES FOR "hint" (Language: English ONLY):
+- Always write HINT strictly in clear, simple ENGLISH (even when ROAST is in ${roastLang}).
+- Give a helpful 1-line clue from the Code and Error to fix the bug (clue only, never full copy-paste code).
+- Maximum ${MAX_HINT_WORDS} words.
+
 Format strictly as 2 lines:
-ROAST: <harsh funny teacher/parent roast in ${roastLang}, max ${MAX_ROAST_WORDS} words>
-HINT: <short 1-line fix clue, max ${MAX_HINT_WORDS} words>${avoidBlock}`;
+ROAST: <fluent harsh talkable roast in ${roastLang}, 5 to ${MAX_ROAST_WORDS} words>
+HINT: <clear 1-line fix clue in English, max ${MAX_HINT_WORDS} words>${avoidBlock}`;
   }
 
-  return `You are code-lol acting as a proud teacher or hyped parent celebrating a student's clean code.
-Selected Language: ${roastLang} (MANDATORY — write strictly in ${roastLang} Romanized native phrasing, no native script, no quotes, no labels, no extra lines).
-${langGuide.praise}
-Persona angle: ${angle}.
-Task: React to their working code and output with a completely fresh, energetic, proud compliment in ${roastLang}.
-STRICT LIMIT: Maximum ${MAX_APPRECIATION_WORDS} words total. Never exceed ${MAX_APPRECIATION_WORDS} words.${avoidBlock}
-Never use slurs. Output ONLY the single fresh line.`;
+  return `You are code-lol.
+RULES FOR "roast" (Language: ${roastLang}, Status: ${status}):
+- Speak strictly in natural, fluent, everyday TALKABLE Romanized slang (hype, mass appreciation).
+- NEVER translate English phrases word-for-word. NEVER use formal, textbook, or literary words.
+- NO hashtags, NO emojis, NO quotes, NO labels, NO extra lines.
+- If you are unsure how to phrase a fresh compliment fluently in ${roastLang}, use or lightly remix one of the reference dialogues below so it always sounds 100% natural.
+- Length: 1 short, punchy line (max ${MAX_APPRECIATION_WORDS} words).
+- NO other regional languages. Strictly ${roastLang}.
+
+Reference dialogues for ${roastLang} (PASSED):
+${refBlock}${avoidBlock}
+Output ONLY the single fresh line.`;
 }
 
 function hintSafe(value: string): string {
@@ -213,7 +243,7 @@ async function callNvidiaApi(
 ): Promise<{ text: string | null; hint: string; status: number }> {
   const payload: Record<string, unknown> = {
     model,
-    max_tokens: expectHint ? 85 : 32,
+    max_tokens: expectHint ? 96 : 48,
     temperature: 0.95,
     top_p: 0.95,
     messages: [
