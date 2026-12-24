@@ -581,6 +581,7 @@ function LessonView({ currentLevel, highestUnlockedLevel, setCurrentLevel, humor
                 <RoastCard
                   roast={roastData.roast}
                   fix={roastData.fix}
+                  hint={roastData.hint}
                   mood={roastData.mood}
                   gifUrl={roastData.gifUrl}
                   language={learningLanguage}

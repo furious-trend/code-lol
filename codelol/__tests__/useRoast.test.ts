@@ -231,4 +231,26 @@ describe('useRoast AI integration', () => {
     expect(result.current.roastError).toContain('Slow down!');
     expect(result.current.roastData).toBeNull();
   });
+
+  it('stores AI hint on roastData when returned by /api/roast', async () => {
+    mockGetAiStatusSnapshot.mockReturnValue({ status: 'idle' });
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        roast: 'Missing colon bro',
+        hint: 'Add ":" at the end of your if line',
+        fix: '',
+        mood: 'facepalm',
+      }),
+    });
+
+    const { result } = renderHook(() => useRoast());
+
+    await act(async () => {
+      await result.current.handleRoast('if x > 0\n  print(x)', 'SyntaxError', false, '', 'general', 'python');
+    });
+
+    expect(result.current.roastData?.roast).toBe('Missing colon bro');
+    expect(result.current.roastData?.hint).toBe('Add ":" at the end of your if line');
+  });
 });

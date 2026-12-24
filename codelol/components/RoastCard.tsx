@@ -7,6 +7,7 @@ import { ReactionMedia } from './ReactionMedia';
 interface RoastCardProps {
   roast: string;
   fix: string;
+  hint?: string;
   mood: RoastMood;
   gifUrl: string;
   output?: string;
@@ -17,7 +18,7 @@ interface RoastCardProps {
   onReplayAudio?: () => void;
 }
 
-export function RoastCard({ roast, fix, gifUrl, output, source, hideMedia = false, onDismiss, onReplayAudio }: RoastCardProps) {
+export function RoastCard({ roast, fix, hint, gifUrl, output, source, hideMedia = false, onDismiss, onReplayAudio }: RoastCardProps) {
   return (
     <div className="flex w-full flex-col items-start gap-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-500 sm:flex-row">
       {/* Bugsy Avatar */}
@@ -94,6 +95,15 @@ export function RoastCard({ roast, fix, gifUrl, output, source, hideMedia = fals
             <p className="text-center font-display text-section font-semibold leading-snug text-foreground">
               &quot;{roast}&quot;
             </p>
+          )}
+
+          {hint && (
+            <div className="rounded-control border border-accent-strong/30 bg-accent-soft/40 p-3">
+              <span className="mb-1 block font-mono text-label font-semibold text-accent-strong">
+                Bugsy Hint
+              </span>
+              <p className="text-small text-foreground">{hint}</p>
+            </div>
           )}
 
           {gifUrl && !hideMedia && (

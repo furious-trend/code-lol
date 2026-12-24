@@ -7,6 +7,7 @@ import type { HumorPreference } from '@/lib/python/types';
 export interface RoastResult {
   roast: string;
   fix: string;
+  hint?: string;
   mood: RoastMood;
   gifUrl: string;
   source?: 'browser-ai' | 'server-fallback';
@@ -177,12 +178,14 @@ export function useRoast() {
       if (roastText) {
         saveRecentRoast(roastText);
       }
+      const hintText = typeof roastResponseData.hint === 'string' ? roastResponseData.hint.trim() : '';
       const mood: RoastMood = roastResponseData.mood || 'facepalm';
       const gifUrl = preselectedGifUrl;
 
       const finalResult: RoastResult = {
         roast: roastText,
         fix: roastResponseData.fix || '',
+        hint: hintText || undefined,
         mood: mood,
         gifUrl: gifUrl,
         source: 'server-fallback',

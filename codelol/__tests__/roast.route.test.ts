@@ -328,4 +328,50 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
       global.fetch = prevFetch;
     }
   });
+
+  it('returns both AI roast and AI hint when the program fails', async () => {
+    const prevKeys = process.env.NVIDIA_API_KEYS;
+    const prevFetch = global.fetch;
+    process.env.NVIDIA_API_KEYS = 'key-hint';
+    let capturedBody = '';
+
+    global.fetch = vi.fn().mockImplementation(async (_url, init) => {
+      capturedBody = String(init?.body || '');
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          choices: [
+            {
+              message: {
+                content: 'ROAST: Missing that colon bro?\nHINT: Add a colon at the end of your if line.',
+              },
+            },
+          ],
+        }),
+      };
+    }) as unknown as typeof fetch;
+
+    try {
+      const res = await POST(
+        createRequest({
+          code: 'if x > 0\n  print(x)',
+          stdout: '',
+          error: 'SyntaxError: expected ":"',
+          passed: false,
+          language: 'python',
+          roastLang: 'English',
+        })
+      );
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.roast).toBe('Missing that colon bro?');
+      expect(data.hint).toBe('Add a colon at the end of your if line.');
+      expect(capturedBody).toContain('HINT:');
+    } finally {
+      if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
+      else process.env.NVIDIA_API_KEYS = prevKeys;
+      global.fetch = prevFetch;
+    }
+  });
 });

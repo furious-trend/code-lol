@@ -557,6 +557,7 @@ function PlaygroundContent() {
                 <RoastCard 
                   roast={roastData.roast}
                   fix={roastData.fix}
+                  hint={roastData.hint}
                   mood={roastData.mood}
                   gifUrl={roastData.gifUrl}
                   output={output}

@@ -30,24 +30,19 @@ interface ChatCompletionResponse {
 
 const MAX_ROAST_WORDS = 9;
 const MAX_APPRECIATION_WORDS = 5;
+const MAX_HINT_WORDS = 16;
 
-function clampToMaxWords(raw: string, maxWords: number): string {
-  const firstLine = raw
-    .split(/\r?\n/)
-    .map((line) =>
-      line
-        .replace(/^(line\s*\d+|roast|appreciation|output|compiler)\s*:\s*/i, '')
-        .replace(/^["'`]+|["'`]+$/g, '')
-        .trim()
-    )
-    .find(Boolean);
+function clampWordsOnly(raw: string, maxWords: number): string {
+  const cleaned = raw
+    .replace(/^(line\s*\d+|roast|appreciation|hint|output|compiler)\s*:\s*/i, '')
+    .replace(/^["'`]+|["'`]+$/g, '')
+    .trim();
 
-  if (!firstLine) return '';
-  const words = firstLine.split(/\s+/).filter(Boolean);
-  if (words.length <= maxWords) return firstLine;
+  if (!cleaned) return '';
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return cleaned;
 
   const sliced = words.slice(0, maxWords);
-  // Prefer ending on a complete sentence boundary within the word cap
   let lastPunctIdx = -1;
   for (let i = 0; i < sliced.length; i++) {
     if (/[.!?]$/.test(sliced[i])) lastPunctIdx = i;
@@ -56,6 +51,50 @@ function clampToMaxWords(raw: string, maxWords: number): string {
     return sliced.slice(0, lastPunctIdx + 1).join(' ');
   }
   return sliced.join(' ');
+}
+
+function clampToMaxWords(raw: string, maxWords: number): string {
+  const firstLine = raw
+    .split(/\r?\n/)
+    .map((line) => clampWordsOnly(line, maxWords))
+    .find(Boolean);
+
+  return firstLine || '';
+}
+
+function parseRoastAndHint(
+  raw: string,
+  maxRoastWords: number,
+  expectHint: boolean
+): { text: string; hint: string } {
+  if (!expectHint) {
+    return { text: clampToMaxWords(raw, maxRoastWords), hint: '' };
+  }
+
+  const lines = raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  let roastLine = '';
+  let hintLine = '';
+
+  for (const line of lines) {
+    if (/^roast\s*:/i.test(line)) {
+      roastLine = line;
+    } else if (/^hint\s*:/i.test(line)) {
+      hintLine = line;
+    } else if (!roastLine) {
+      roastLine = line;
+    } else if (!hintLine) {
+      hintLine = line;
+    }
+  }
+
+  return {
+    text: clampWordsOnly(roastLine, maxRoastWords),
+    hint: hintLine ? clampWordsOnly(hintLine, MAX_HINT_WORDS) : '',
+  };
 }
 
 const LANGUAGE_SLANG_HINTS: Record<RoastLanguage, string> = {
@@ -106,12 +145,14 @@ function buildSystemPrompt(
 
   if (isErrorCase) {
     return `You are code-lol, a witty, normal coding buddy.
-Reply strictly in ${roastLang} using natural everyday Romanized slang (no native script, no quotes, no labels, no extra lines).
+Reply strictly in ${roastLang} using natural everyday Romanized slang (no native script, no quotes, no extra lines).
 ${hintSafe(slangHint)}
 Style angle: ${angle}.
-Task: Read the Code, Error, and Output. Write a completely fresh, normal funny roast AND clearly tell the exact mistake in the program.
-STRICT LIMIT: Maximum ${MAX_ROAST_WORDS} words total. Never exceed ${MAX_ROAST_WORDS} words.${avoidBlock}
-Never use slurs. Never use cliché stock phrases. Output ONLY the single fresh line.`;
+Task: Read the Code, Error, and Output. Write a completely fresh, normal funny roast AND a short 1-line hint to help fix the exact mistake (clue only, never give full copy-paste code).
+Format strictly as 2 lines:
+ROAST: <funny roast naming the mistake, max ${MAX_ROAST_WORDS} words>
+HINT: <short 1-line clue to fix the error, max ${MAX_HINT_WORDS} words>${avoidBlock}
+Never use slurs. Never use cliché stock phrases.`;
   }
 
   return `You are code-lol, a witty, normal coding buddy.
@@ -133,11 +174,12 @@ async function callNvidiaApi(
   model: string,
   systemPrompt: string,
   userPrompt: string,
-  maxWords: number
-): Promise<{ text: string | null; status: number }> {
+  maxWords: number,
+  expectHint = false
+): Promise<{ text: string | null; hint: string; status: number }> {
   const payload: Record<string, unknown> = {
     model,
-    max_tokens: 32,
+    max_tokens: expectHint ? 85 : 32,
     temperature: 0.95,
     top_p: 0.95,
     messages: [
@@ -158,13 +200,13 @@ async function callNvidiaApi(
   });
 
   if (!res.ok) {
-    return { text: null, status: res.status };
+    return { text: null, hint: '', status: res.status };
   }
 
   const data = (await res.json()) as ChatCompletionResponse;
   const rawContent = data.choices?.[0]?.message?.content?.trim() || '';
-  const content = clampToMaxWords(rawContent, maxWords);
-  return { text: content || null, status: res.status };
+  const parsed = parseRoastAndHint(rawContent, maxWords, expectHint);
+  return { text: parsed.text || null, hint: parsed.hint, status: res.status };
 }
 
 export async function POST(request: Request) {
@@ -252,6 +294,8 @@ export async function POST(request: Request) {
       ? rawRecentRoasts.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).slice(-8)
       : [];
 
+    const expectHint = isErrorCase;
+
     const maxWords = isErrorCase ? MAX_ROAST_WORDS : MAX_APPRECIATION_WORDS;
     const systemPrompt = buildSystemPrompt(resolvedRoastLang, isErrorCase, recentRoasts);
     const trimmedCode = code.trim().slice(0, 600);
@@ -271,12 +315,12 @@ export async function POST(request: Request) {
       const apiKey = rankedKeys[i];
       keyPool.acquire(apiKey);
       try {
-        let result = await callNvidiaApi(targetUrl, apiKey, model, systemPrompt, userPrompt, maxWords);
+        let result = await callNvidiaApi(targetUrl, apiKey, model, systemPrompt, userPrompt, maxWords, expectHint);
 
         // Single-key mode: retry once after 1s on HTTP 429
         if (!isMultiKey && result.status === 429) {
           await new Promise((resolve) => setTimeout(resolve, 1000));
-          result = await callNvidiaApi(targetUrl, apiKey, model, systemPrompt, userPrompt, maxWords);
+          result = await callNvidiaApi(targetUrl, apiKey, model, systemPrompt, userPrompt, maxWords, expectHint);
         }
 
         if (result.text) {
@@ -284,6 +328,7 @@ export async function POST(request: Request) {
           return NextResponse.json({
             roast: result.text,
             message: result.text,
+            hint: result.hint,
             fix: '',
             mood: isErrorCase ? 'facepalm' : 'happy',
             fallback: false,
