@@ -265,6 +265,7 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
           passed: false,
           language: 'python',
           roastLang: 'Tamil',
+          recentRoasts: ['Old repeated Tamil roast line'],
         })
       );
       expect(res.status).toBe(200);
@@ -274,7 +275,8 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
       expect(capturedBody).toContain('print(1/0)');
       expect(capturedBody).toContain('ZeroDivisionError: division by zero');
       expect(capturedBody).toContain('traceback here');
-      expect(capturedBody).toContain('Onna padika vachathuku naalu madu vangidalam');
+      expect(capturedBody).toContain('Old repeated Tamil roast line');
+      expect(capturedBody).toContain('DO NOT repeat');
     } finally {
       if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
       else process.env.NVIDIA_API_KEYS = prevKeys;
@@ -319,7 +321,7 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
       const data = await res.json();
       expect(data.message).toBe('Periya alu tha nenga semma');
       expect(data.message.split(/\s+/).length).toBeLessThanOrEqual(5);
-      expect(capturedBody).toContain('Periya alu tha nenga!');
+      expect(capturedBody).toContain('completely fresh');
     } finally {
       if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
       else process.env.NVIDIA_API_KEYS = prevKeys;

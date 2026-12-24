@@ -58,56 +58,73 @@ function clampToMaxWords(raw: string, maxWords: number): string {
   return sliced.join(' ');
 }
 
-const LANGUAGE_SLANG_HINTS: Record<RoastLanguage, { slang: string; roastEx: string; praiseEx: string }> = {
-  'Tamil (Tanglish)': {
-    slang: 'Use natural Tamil Tanglish slang ONLY (no Hindi/Telugu/Kannada/Malayalam).',
-    roastEx: 'Onna padika vachathuku naalu madu vangidalam',
-    praiseEx: 'Periya alu tha nenga!',
-  },
-  'Telugu (Tenglish)': {
-    slang: 'Use natural Telugu Tenglish slang ONLY (no Tamil/Hindi/Kannada/Malayalam).',
-    roastEx: 'Idhi code ah leka comedy ah?',
-    praiseEx: 'Mass ra mawa!',
-  },
-  'Hindi (Hinglish)': {
-    slang: 'Use natural Hindi Hinglish slang ONLY (no Tamil/Telugu/Kannada/Malayalam).',
-    roastEx: 'Beta tumse na ho payega',
-    praiseEx: 'Kya baat hai boss!',
-  },
-  'Kannada (Kanglish)': {
-    slang: 'Use natural Kannada Kanglish slang ONLY (no Tamil/Telugu/Hindi/Malayalam).',
-    roastEx: 'Yen guru compiler altha ide',
-    praiseEx: 'Guru benki code!',
-  },
-  'Malayalam (Manglish)': {
-    slang: 'Use natural Malayalam Manglish slang ONLY (no Tamil/Telugu/Hindi/Kannada).',
-    roastEx: 'Mone ithokke enthu code aanu',
-    praiseEx: 'Pwoli macha mass!',
-  },
-  English: {
-    slang: 'Use clean, witty English ONLY (no Indian regional slang).',
-    roastEx: 'Even my toaster codes better',
-    praiseEx: 'Clean code, total legend!',
-  },
+const LANGUAGE_SLANG_HINTS: Record<RoastLanguage, string> = {
+  'Tamil (Tanglish)': 'Use natural everyday Tamil Tanglish words ONLY (e.g. da, machi, bro, thala, semma, enna, podi). NO Hindi/Telugu/Kannada/Malayalam.',
+  'Telugu (Tenglish)': 'Use natural everyday Telugu Tenglish words ONLY (e.g. mawa, ra, babu, bro, enti, keka, adurs). NO Tamil/Hindi/Kannada/Malayalam.',
+  'Hindi (Hinglish)': 'Use natural everyday Hindi Hinglish words ONLY (e.g. bhai, yaar, dost, kya, mast, badhiya, arre). NO Tamil/Telugu/Kannada/Malayalam.',
+  'Kannada (Kanglish)': 'Use natural everyday Kannada Kanglish words ONLY (e.g. guru, maga, bro, yen, sakkath, super). NO Tamil/Telugu/Hindi/Malayalam.',
+  'Malayalam (Manglish)': 'Use natural everyday Malayalam Manglish words ONLY (e.g. aliya, macha, mone, enthu, pwoli, adipoli). NO Tamil/Telugu/Hindi/Kannada.',
+  English: 'Use clean, natural everyday English ONLY (no Indian regional slang).',
 };
 
-function buildSystemPrompt(roastLang: RoastLanguage, isErrorCase: boolean): string {
-  const hint = LANGUAGE_SLANG_HINTS[roastLang];
+const ROAST_ANGLES = [
+  'Playful friend sighing at the bug',
+  'Dry deadpan observation about the mistake',
+  'Cheeky college lab-partner tease',
+  'Light everyday sarcastic comment',
+  'Surprised roommate reaction',
+  'Quick funny punchline naming the bug',
+];
+
+const PRAISE_ANGLES = [
+  'Casual impressed friend',
+  'Short hype compliment',
+  'Cheerful teammate nod',
+  'Cool laid-back respect',
+  'Playful proud reaction',
+  'Simple genuine praise',
+];
+
+function pickRandomAngle(list: string[]): string {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function buildSystemPrompt(
+  roastLang: RoastLanguage,
+  isErrorCase: boolean,
+  recentRoasts: string[] = []
+): string {
+  const slangHint = LANGUAGE_SLANG_HINTS[roastLang];
+  const angle = pickRandomAngle(isErrorCase ? ROAST_ANGLES : PRAISE_ANGLES);
+  const avoidBlock =
+    recentRoasts.length > 0
+      ? `\nDO NOT repeat, reuse, or closely paraphrase any of these recent lines:\n${recentRoasts
+          .slice(-8)
+          .map((line) => `- ${line.slice(0, 80)}`)
+          .join('\n')}`
+      : '';
+
   if (isErrorCase) {
     return `You are code-lol, a witty, normal coding buddy.
 Reply strictly in ${roastLang} using natural everyday Romanized slang (no native script, no quotes, no labels, no extra lines).
-${hint.slang}
-Task: Read the Code, Error, and Output. Give a normal, funny roast in that language vibe (example vibe: "${hint.roastEx}") AND clearly tell the exact mistake in the program.
-STRICT LIMIT: Maximum ${MAX_ROAST_WORDS} words total. Never exceed ${MAX_ROAST_WORDS} words.
-Never use slurs. Output ONLY the single line.`;
+${hintSafe(slangHint)}
+Style angle: ${angle}.
+Task: Read the Code, Error, and Output. Write a completely fresh, normal funny roast AND clearly tell the exact mistake in the program.
+STRICT LIMIT: Maximum ${MAX_ROAST_WORDS} words total. Never exceed ${MAX_ROAST_WORDS} words.${avoidBlock}
+Never use slurs. Never use cliché stock phrases. Output ONLY the single fresh line.`;
   }
 
   return `You are code-lol, a witty, normal coding buddy.
 Reply strictly in ${roastLang} using natural everyday Romanized slang (no native script, no quotes, no labels, no extra lines).
-${hint.slang}
-Task: Read the Code and Output. Give a short, normal, friendly appreciation in that language vibe (example: "${hint.praiseEx}").
-STRICT LIMIT: Maximum ${MAX_APPRECIATION_WORDS} words total. Never exceed ${MAX_APPRECIATION_WORDS} words.
-Never use slurs. Output ONLY the single short line.`;
+${hintSafe(slangHint)}
+Style angle: ${angle}.
+Task: Read the Code and Output. Write a completely fresh, short normal appreciation reacting to what worked.
+STRICT LIMIT: Maximum ${MAX_APPRECIATION_WORDS} words total. Never exceed ${MAX_APPRECIATION_WORDS} words.${avoidBlock}
+Never use slurs. Never use cliché stock phrases. Output ONLY the single fresh line.`;
+}
+
+function hintSafe(value: string): string {
+  return value.trim();
 }
 
 async function callNvidiaApi(
@@ -121,7 +138,8 @@ async function callNvidiaApi(
   const payload: Record<string, unknown> = {
     model,
     max_tokens: 32,
-    temperature: 0.75,
+    temperature: 0.95,
+    top_p: 0.95,
     messages: [
       { role: 'system', content: systemPrompt },
       { role: 'user', content: userPrompt },
@@ -162,6 +180,7 @@ export async function POST(request: Request) {
       humorPref = 'general',
       language,
       roastLang: rawRoastLang,
+      recentRoasts: rawRecentRoasts,
     } = body as {
       code?: string;
       output?: string;
@@ -172,6 +191,7 @@ export async function POST(request: Request) {
       humorPref?: string;
       language?: string;
       roastLang?: string;
+      recentRoasts?: string[];
     };
 
     console.log('RECEIVED HUMOR PREF:', humorPref, 'LANGUAGE:', language, 'ROAST_LANG:', rawRoastLang);
@@ -228,8 +248,12 @@ export async function POST(request: Request) {
       ? normalizeRoastLanguage(rawRoastLang)
       : normalizeRoastLanguage(humorPref);
 
+    const recentRoasts = Array.isArray(rawRecentRoasts)
+      ? rawRecentRoasts.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).slice(-8)
+      : [];
+
     const maxWords = isErrorCase ? MAX_ROAST_WORDS : MAX_APPRECIATION_WORDS;
-    const systemPrompt = buildSystemPrompt(resolvedRoastLang, isErrorCase);
+    const systemPrompt = buildSystemPrompt(resolvedRoastLang, isErrorCase, recentRoasts);
     const trimmedCode = code.trim().slice(0, 600);
     const trimmedOutput = resolvedStdout.slice(0, 200) || '(no output)';
     const userPrompt = isErrorCase

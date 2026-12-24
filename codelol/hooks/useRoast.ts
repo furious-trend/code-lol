@@ -13,6 +13,39 @@ export interface RoastResult {
   verdict?: 'roast' | 'praise';
 }
 
+const RECENT_ROASTS_STORAGE_KEY = 'codelol_recent_roasts_v1';
+const MAX_RECENT_ROASTS = 10;
+
+function readRecentRoasts(): string[] {
+  if (typeof window === 'undefined' || !window.localStorage) return [];
+  try {
+    const raw = window.localStorage.getItem(RECENT_ROASTS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).slice(-MAX_RECENT_ROASTS);
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return [];
+}
+
+function saveRecentRoast(text: string): void {
+  const trimmed = text.trim();
+  if (!trimmed || typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    const existing = readRecentRoasts().filter((item) => item.toLowerCase() !== trimmed.toLowerCase());
+    existing.push(trimmed);
+    window.localStorage.setItem(
+      RECENT_ROASTS_STORAGE_KEY,
+      JSON.stringify(existing.slice(-MAX_RECENT_ROASTS))
+    );
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
 export function useRoast() {
   const [isRoasting, setIsRoasting] = useState(false);
   const [roastStatus, setRoastStatus] = useState<string>('');
@@ -112,6 +145,7 @@ export function useRoast() {
       } catch { /* ignore */ }
 
       // Server critic path (NVIDIA AI multi-key pool)
+      const recentRoasts = readRecentRoasts();
       const roastRes = await fetch('/api/roast', {
         method: 'POST',
         headers: {
@@ -127,6 +161,7 @@ export function useRoast() {
           humorPref,
           language,
           roastLang: resolvedRoastLang,
+          recentRoasts,
         }),
       });
 
@@ -139,6 +174,9 @@ export function useRoast() {
       if (runIdRef.current !== myRunId) return; // stale
 
       const roastText = roastResponseData.roast || roastResponseData.message || '';
+      if (roastText) {
+        saveRecentRoast(roastText);
+      }
       const mood: RoastMood = roastResponseData.mood || 'facepalm';
       const gifUrl = preselectedGifUrl;
 
