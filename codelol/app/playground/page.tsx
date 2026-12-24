@@ -464,12 +464,6 @@ function PlaygroundContent() {
                 />
                 {formatStatusLabel(execStatus, language)}
               </span>
-              {execResult && (
-                <span className="flex items-center gap-1.5 text-muted">
-                  <span>{execResult.engine}</span>
-                  <span>{execResult.runtimeMs}ms</span>
-                </span>
-              )}
             </div>
           )}
           {execResult?.sqlTables && execResult.sqlTables.length > 0 && (

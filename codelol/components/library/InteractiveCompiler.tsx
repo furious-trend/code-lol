@@ -413,12 +413,6 @@ export function InteractiveCompiler({
                 )}
               </div>
             )}
-            {execResult && (
-              <span className="flex items-center gap-1.5 font-mono text-label text-muted">
-                <span>{execResult.engine}</span>
-                <span>{execResult.runtimeMs}ms</span>
-              </span>
-            )}
             {execStatus === 'loading_engine' && (
               <span className="font-mono text-label text-accent-strong">Warming runtime...</span>
             )}

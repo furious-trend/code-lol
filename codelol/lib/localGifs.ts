@@ -20,6 +20,7 @@ const SHUFFLE_BAG_STORAGE_KEY = 'codelol_meme_shuffle_bags_v1';
 interface ShuffleBagState {
   remaining: string[];
   lastUrl: string;
+  recentUrls?: string[];
 }
 
 const memoryBags = new Map<string, ShuffleBagState>();
@@ -88,9 +89,18 @@ export function pickFromShuffleBag(
   const existing = readPersistedBag(bagKey);
   let remaining = (existing?.remaining || []).filter((u) => validSet.has(u));
   const lastUrl = existing?.lastUrl || '';
+  const prevRecent = (existing?.recentUrls || []).filter((u) => validSet.has(u));
+  const maxRecent = Math.min(uniquePool.length - 1, 5);
+  const recentToAvoid = new Set<string>([
+    ...prevRecent.slice(-maxRecent),
+    ...(lastUrl ? [lastUrl] : []),
+  ]);
 
   if (remaining.length === 0) {
-    remaining = shuffleArray(uniquePool);
+    const freshBatch = shuffleArray(uniquePool);
+    const nonRecent = freshBatch.filter((u) => !recentToAvoid.has(u));
+    const recent = freshBatch.filter((u) => recentToAvoid.has(u));
+    remaining = [...nonRecent, ...recent];
     // Prevent repeating the very last shown meme right after reshuffling
     if (lastUrl && remaining[0] === lastUrl) {
       const swapIdx = 1 + Math.floor(Math.random() * (remaining.length - 1));
@@ -108,14 +118,16 @@ export function pickFromShuffleBag(
       const freshCandidates = uniquePool.filter((u) => !excludeUrls.has(u));
       if (freshCandidates.length > 0) {
         const picked = shuffleArray(freshCandidates)[0];
-        persistBag(bagKey, { remaining, lastUrl: picked });
+        const nextRecent = [...prevRecent.filter((u) => u !== picked), picked].slice(-maxRecent);
+        persistBag(bagKey, { remaining, lastUrl: picked, recentUrls: nextRecent });
         return picked;
       }
     }
   }
 
   const [picked] = remaining.splice(pickIdx, 1);
-  persistBag(bagKey, { remaining, lastUrl: picked });
+  const nextRecent = [...prevRecent.filter((u) => u !== picked), picked].slice(-maxRecent);
+  persistBag(bagKey, { remaining, lastUrl: picked, recentUrls: nextRecent });
   return picked;
 }
 
