@@ -368,6 +368,9 @@ describe('/api/roast route (direct NVIDIA AI key pool)', () => {
       expect(data.roast).toBe('Missing that colon bro?');
       expect(data.hint).toBe('Add a colon at the end of your if line.');
       expect(capturedBody).toContain('HINT:');
+      expect(capturedBody).toContain('teacher');
+      expect(capturedBody).toContain('parent');
+      expect(capturedBody).toContain('HARSH');
     } finally {
       if (prevKeys === undefined) delete process.env.NVIDIA_API_KEYS;
       else process.env.NVIDIA_API_KEYS = prevKeys;
